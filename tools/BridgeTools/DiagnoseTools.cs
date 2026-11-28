@@ -57,7 +57,25 @@ public sealed class DiagnoseTools
             {
                 JobFailReason.Clear();
                 var allowed = bill.PawnAllowedToStartAnew(worker);
-                return new { bill = bill.LabelCap.ToString(), shouldDoNow = bill.ShouldDoNow(), bill.suspended, pawnAllowed = allowed, reason = JobFailReason.Reason };
+                var production = bill as Bill_Production;
+                return new
+                {
+                    bill = bill.LabelCap.ToString(),
+                    shouldDoNow = bill.ShouldDoNow(),
+                    bill.suspended,
+                    pawnAllowed = allowed,
+                    reason = JobFailReason.Reason,
+                    // "Do until you have X": what it counts and by which rules, and Better Workbench Management's own settings
+                    repeat = production == null ? null : $"{production.repeatMode?.defName} {production.targetCount}",
+                    counted = production?.repeatMode == BillRepeatModeDefOf.TargetCount ? production.recipe.WorkerCounter.CountProducts(production) : (int?)null,
+                    product = production?.recipe.products?.FirstOrDefault()?.thingDef?.defName,
+                    countRules = production == null ? null
+                        : $"equipped {production.includeEquipped}, tainted {production.includeTainted}, hp {production.hpRange}, quality {production.qualityRange}, stockpile {production.GetIncludeSlotGroup()?.ToString() ?? "any"}",
+                    betterWorkbenches = BetterWorkbenchesData(bill),
+                    countBreakdown = production?.repeatMode == BillRepeatModeDefOf.TargetCount || production?.repeatMode?.defName == "TD_XPerPerson"
+                        ? CountBreakdown(production)
+                        : null
+                };
             }).ToList();
             return new
             {
@@ -102,6 +120,93 @@ public sealed class DiagnoseTools
         {
             FloatMenuMakerMap.makingFor = previous;
             visit?.Leave();
+        }
+    }
+
+    // Where a "do until you have X" count comes from: the count as the bill shows it, the same with the MultiFloors fork's
+    // count of other levels switched off, and the product on each level by the base game's own measures (in storage, spawned
+    // anywhere, carried, in inventories). The difference between the first two is the fork's share.
+    private static object CountBreakdown(
+        Bill_Production bill
+    )
+    {
+        try
+        {
+            var product = bill.recipe.products?.FirstOrDefault()?.thingDef;
+            if (product == null)
+            {
+                return null;
+            }
+
+            var counter = bill.recipe.WorkerCounter;
+            var withLevels = counter.CountProducts(bill);
+            int? withoutLevels = null;
+            var settings = AccessTools.Field(AccessTools.TypeByName("MultiFloors.MultiFloorsModHandler"), "Settings")?.GetValue(null);
+            var setting = settings == null ? null : AccessTools.Field(settings.GetType(), "BillsAcrossLevels");
+            if (setting != null && (bool)setting.GetValue(settings))
+            {
+                setting.SetValue(settings, false);
+                try
+                {
+                    withoutLevels = counter.CountProducts(bill);
+                }
+                finally
+                {
+                    setting.SetValue(settings, true);
+                }
+            }
+
+            var maps = Find.Maps.Where(m => m.Tile == bill.Map.Tile).Select(map => new
+            {
+                map = map.ToString(),
+                inStorage = map.resourceCounter.GetCount(product),
+                spawned = map.listerThings.ThingsOfDef(product).Sum(t => t.stackCount),
+                carried = map.mapPawns.FreeColonistsSpawned.Sum(p => p.carryTracker.CarriedThing?.def == product ? p.carryTracker.CarriedThing.stackCount : 0),
+                inInventories = map.mapPawns.FreeColonistsSpawned.Sum(p => p.inventory.innerContainer.Where(t => t.def == product).Sum(t => t.stackCount))
+            }).ToList();
+            return new { product = product.defName, counted = withLevels, withoutOtherLevels = withoutLevels, repeatInfo = bill.RepeatInfoText, maps };
+        }
+        catch (Exception e)
+        {
+            return new { error = e.Message };
+        }
+    }
+
+    // Better Workbench Management's data for a bill, read by reflection: each field of its ExtendedBillData, with a thing
+    // filter (such as "count additional items") as the defs it allows
+    private static Dictionary<string, string> BetterWorkbenchesData(
+        Bill bill
+    )
+    {
+        try
+        {
+            var storageType = AccessTools.TypeByName("ImprovedWorkbenches.ExtendedBillDataStorage");
+            var storage = storageType == null ? null : Find.World.GetComponent(storageType);
+            var get = storage == null ? null : AccessTools.Method(storageType, "GetExtendedDataFor", new[] { typeof(Bill_Production) })
+                ?? AccessTools.Method(storageType, "GetOrCreateExtendedDataFor", new[] { typeof(Bill_Production) });
+            var data = get == null || bill is not Bill_Production production ? null : get.Invoke(storage, new object[] { production });
+            if (data == null)
+            {
+                return null;
+            }
+
+            var fields = new Dictionary<string, string>();
+            foreach (var field in AccessTools.GetDeclaredFields(data.GetType()))
+            {
+                var value = field.GetValue(data);
+                fields[field.Name] = value switch
+                {
+                    null => "null",
+                    ThingFilter filter => $"{filter.AllowedDefCount} defs: {string.Join(", ", filter.AllowedThingDefs.Take(25).Select(d => d.defName))}",
+                    _ => value.ToString()
+                };
+            }
+
+            return fields;
+        }
+        catch (Exception e)
+        {
+            return new Dictionary<string, string> { ["error"] = e.Message };
         }
     }
 
