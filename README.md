@@ -16,6 +16,7 @@ Ordoxous' RimWorld 1.7 mods, plus the tooling used to test them in a running gam
 | [DisallowedZone](DisallowedZone/README.md) | Disallowed Zone | `Ordo.DisallowedZone` | A zone you switch on in danger: while on, it's taken out of every colonist's and animal's allowed area, Unrestricted included, so pawns leave it, skip work in it and route around it | Harmony | 8 scenarios |
 | [Saddlebound](Saddlebound/README.md) | Saddlebound | `Ordo.Saddlebound` | Ideology memes and precepts for Giddy-Up riders: riding as a cultural need, preferred mount species, mourning fallen mounts, glory for kills from the saddle, and Horde Riders factions that raid mounted | Harmony, Ideology, Giddy-Up 2 - Continued (MultiFloors optional) | 19 scenarios |
 | [TabGroups](TabGroups/README.md) | Tab Groups | `Ordo.TabGroups` | Folds the bottom bar's main buttons into group buttons (Colonists, Knowledge, World, Other, Tools): clicking a group lists its tabs, hotkeys still work, and any button can be moved between groups in the settings | Harmony | 8 scenarios |
+| [IngredientStaging](IngredientStaging/README.md) | Ingredient Staging | `Ordo.IngredientStaging` | Haulers deliver a bill's ingredients into the workbench ahead of time, so the crafter starts at once; the bench holds exactly one batch for one opted-in bill. A per-bill "Pre-stage ingredients" checkbox, a hauling job with an exact-count guard, staged stacks drawn on the bench, staged items still counted as the colony's; tested in the user's whole mod list | Harmony | 24 scenarios |
 
 ## Layout
 

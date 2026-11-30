@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <WorkGiverDef>
+    <defName>Ordo_StageIngredients</defName>
+    <label>stage ingredients at workbenches</label>
+    <giverClass>Ordo.IngredientStaging.WorkGiver_StageIngredients</giverClass>
+    <workType>Hauling</workType>
+    <verb>stage ingredients at</verb>
+    <gerund>staging ingredients at</gerund>
+    <!-- Just above general hauling, beside filling fermenting barrels -->
+    <priorityInType>18</priorityInType>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+  </WorkGiverDef>
+
+  <JobDef>
+    <defName>Ordo_StageIngredient</defName>
+    <driverClass>Ordo.IngredientStaging.JobDriver_StageIngredient</driverClass>
+    <reportString>staging TargetA at TargetB.</reportString>
+    <suspendable>false</suspendable>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
+
+  <!-- A delivery reserves its bench's cell on this layer: one delivery per bench at a time, without blocking crafters,
+       who reserve the bench and its interaction cell on the default layer -->
+  <ReservationLayerDef>
+    <defName>Ordo_StagingDelivery</defName>
+  </ReservationLayerDef>
+</Defs>

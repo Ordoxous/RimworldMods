@@ -21,6 +21,7 @@ public static class ScenarioSets
         ("Ordo.NatureTab", () => NatureTabScenarios.All),
         ("Ordo.DisallowedZone", () => DisallowedZoneScenarios.All),
         ("Ordo.TabGroups", () => TabGroupsScenarios.All),
+        ("Ordo.IngredientStaging", () => IngredientStagingScenarios.All),
 #if MULTIFLOORS_FORK
         // The MultiFloors fork keeps MultiFloors' packageId; its scenarios are in the fork's own repo
         ("telardo.MultiFloors", () => MultiFloorsScenarios.All),

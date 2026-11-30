@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <Ordo_IngredientStaging_Staged>Staged: {0}</Ordo_IngredientStaging_Staged>
+  <Ordo_IngredientStaging_StagedFor>Staged for {0}: {1}</Ordo_IngredientStaging_StagedFor>
+  <Ordo_IngredientStaging_PreStage>Pre-stage ingredients</Ordo_IngredientStaging_PreStage>
+  <Ordo_IngredientStaging_PreStageDesc>Haulers bring one batch of this bill's ingredients to the workbench ahead of time, so the crafter can start as soon as they arrive. The workbench holds ingredients for one bill at a time: the first pre-staged bill in its list that isn't suspended and wants doing.</Ordo_IngredientStaging_PreStageDesc>
+  <Ordo_IngredientStaging_NotProduction>Only crafting bills can pre-stage ingredients.</Ordo_IngredientStaging_NotProduction>
+  <Ordo_IngredientStaging_NoStagingBench>This workbench can't hold staged ingredients.</Ordo_IngredientStaging_NoStagingBench>
+  <Ordo_IngredientStaging_NoIngredients>This recipe needs no ingredients.</Ordo_IngredientStaging_NoIngredients>
+  <Ordo_IngredientStaging_NotCounted>This recipe's ingredients are measured by amount, such as nutrition, rather than counted, so there's no exact batch to stage.</Ordo_IngredientStaging_NotCounted>
+  <Ordo_IngredientStaging_NotWholeItems>Some of this recipe's ingredients don't come to a whole number of items, so there's no exact batch to stage.</Ordo_IngredientStaging_NotWholeItems>
+  <Ordo_IngredientStaging_BillStagingNow>Haulers are bringing this bill's ingredients to the workbench.\n\n{0}</Ordo_IngredientStaging_BillStagingNow>
+  <Ordo_IngredientStaging_BillWaiting>This bill pre-stages ingredients, but the workbench is staging for {0} first. It stages for the first pre-staged bill that isn't suspended and wants doing.</Ordo_IngredientStaging_BillWaiting>
+  <Ordo_IngredientStaging_BillNotStaging>This bill pre-stages ingredients, but nothing is being staged for it now: it's suspended, its count is reached, or it can't be done yet.</Ordo_IngredientStaging_BillNotStaging>
+  <Ordo_IngredientStaging_Eject>Eject staged</Ordo_IngredientStaging_Eject>
+  <Ordo_IngredientStaging_EjectDesc>Drop the ingredients staged in this workbench on the floor beside it. Haulers will take them back to storage, and deliver them again if a bill still wants them.</Ordo_IngredientStaging_EjectDesc>
+</LanguageData>
