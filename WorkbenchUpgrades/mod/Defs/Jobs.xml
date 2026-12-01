@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Tools: haulers carry them in and swap them, just above general hauling -->
+  <WorkGiverDef>
+    <defName>Ordo_FitTools</defName>
+    <label>fit tools to workbenches</label>
+    <giverClass>Ordo.WorkbenchUpgrades.WorkGiver_FitTools</giverClass>
+    <workType>Hauling</workType>
+    <verb>fit tools to</verb>
+    <gerund>fitting tools to</gerund>
+    <priorityInType>17</priorityInType>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+  </WorkGiverDef>
+
+  <!-- Attachments: constructors mount and dismount them -->
+  <WorkGiverDef>
+    <defName>Ordo_FitAttachments</defName>
+    <label>fit attachments to workbenches</label>
+    <giverClass>Ordo.WorkbenchUpgrades.WorkGiver_FitAttachments</giverClass>
+    <workType>Construction</workType>
+    <verb>fit attachments to</verb>
+    <gerund>fitting attachments to</gerund>
+    <priorityInType>35</priorityInType>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+  </WorkGiverDef>
+
+  <JobDef>
+    <defName>Ordo_FitUpgrade</defName>
+    <driverClass>Ordo.WorkbenchUpgrades.JobDriver_FitUpgrade</driverClass>
+    <reportString>fitting TargetB to TargetA.</reportString>
+    <suspendable>false</suspendable>
+  </JobDef>
+
+  <JobDef>
+    <defName>Ordo_RemoveUpgrade</defName>
+    <driverClass>Ordo.WorkbenchUpgrades.JobDriver_RemoveUpgrade</driverClass>
+    <reportString>taking an upgrade out of TargetA.</reportString>
+    <suspendable>false</suspendable>
+  </JobDef>
+
+  <!-- An upgrade job reserves its bench's cell on this layer: one per bench at a time, without blocking crafters, who
+       reserve the bench on the default layer -->
+  <ReservationLayerDef>
+    <defName>Ordo_UpgradeWork</defName>
+  </ReservationLayerDef>
+</Defs>

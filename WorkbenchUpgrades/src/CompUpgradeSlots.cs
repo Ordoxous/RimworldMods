@@ -543,6 +543,16 @@ public class CompUpgradeSlots : ThingComp
     {
         base.PostSpawnSetup(respawningAfterLoad);
         EnsureSlots();
+        UpgradeTracker.For(parent.Map)?.Register(this);
+    }
+
+    public override void PostDeSpawn(
+        Map map,
+        DestroyMode mode = DestroyMode.Vanish
+    )
+    {
+        base.PostDeSpawn(map, mode);
+        UpgradeTracker.For(map)?.Deregister(this);
     }
 
     public override void PostDestroy(

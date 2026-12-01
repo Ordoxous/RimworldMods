@@ -33,8 +33,35 @@ public static class WorkbenchUpgradesScenarios
         new("slots_one_upgrade_per_bench", "slots", OneUpgradePerBench),
         new("slots_min_quality_and_condition", "slots", MinQualityAndCondition),
         new("slots_dev_satisfy_swaps", "slots", DevSatisfySwaps),
-        new("slots_saved", "slots", SlotsSaved)
+        new("slots_saved", "slots", SlotsSaved),
+        new("jobs_hauler_fits_best_wanted_tool", "jobs", HaulerFitsBestWantedTool),
+        new("jobs_constructor_installs_attachment", "jobs", ConstructorInstallsAttachment),
+        new("jobs_worn_tool_swapped_for_spare", "jobs", WornToolSwappedForSpare),
+        new("jobs_unwanted_taken_out", "jobs", UnwantedTakenOut),
+        new("jobs_forbidden_items_ignored", "jobs", ForbiddenItemsIgnored),
+        new("jobs_alert_when_unavailable", "jobs", AlertWhenUnavailable)
     };
+
+    // An upgrade item lying on the stage, as made at the given quality and condition. The stage's cleanup destroys every
+    // item on its site.
+    private static Thing PlaceItem(
+        ScenarioContext context,
+        WorkbenchUpgradeDef upgrade,
+        QualityCategory quality,
+        int x,
+        int z,
+        float condition = 1f
+    )
+    {
+        var item = CompUpgradeSlots.MakeItem(upgrade, quality);
+        item.HitPoints = Mathf.Max(1, Mathf.RoundToInt(item.MaxHitPoints * condition));
+        GenSpawn.Spawn(item, context.Cell(x, z), context.Map);
+        return item;
+    }
+
+    private static UpgradeSlot ToolSlot(
+        Thing bench
+    ) => Slots(bench).SlotsOf(UpgradeKind.Tool).First();
 
     private static ThingDef Def(
         string defName
@@ -411,6 +438,111 @@ public static class WorkbenchUpgradesScenarios
         context.Check($"the bench saves its slots: {saved.Length} characters", saved.Contains("<slots>") && saved.Contains("<wanted>Ordo_Anvil</wanted>"));
         context.Check("with their minimum quality", saved.Contains("<minQuality>Masterwork</minQuality>"));
         context.Check("and a reference from the tool slot to its fitted item", saved.Contains("<item>Thing_Ordo_HammerSet"));
+        return Task.CompletedTask;
+    }
+
+    // Of a Poor and a Good hammer set, the hauler brings the Good one; the Poor one stays where it was
+    private static async Task HaulerFitsBestWantedTool(
+        ScenarioContext context
+    )
+    {
+        var smithy = context.Build(Def("FueledSmithy"), 0, 0);
+        var slot = ToolSlot(smithy);
+        slot.wanted = HammerSet;
+        var poor = PlaceItem(context, HammerSet, QualityCategory.Poor, -8, 8);
+        var good = PlaceItem(context, HammerSet, QualityCategory.Good, 8, 8);
+        context.Worker(0, -6, WorkTypeDefOf.Hauling);
+        await context.Until("a hauler fits a hammer set", () => slot.item != null, 3000);
+        context.Check($"it's the Good one: {slot.item?.LabelCap}", slot.item == good);
+        context.Check("the slot is satisfied", slot.Satisfied);
+        context.Check("the Poor one is still on the map", poor.Spawned);
+    }
+
+    // Attachments are construction work: a hauler leaves the anvil alone, a constructor fits it
+    private static async Task ConstructorInstallsAttachment(
+        ScenarioContext context
+    )
+    {
+        var smithy = context.Build(Def("FueledSmithy"), 0, 0);
+        var slot = Slots(smithy).SlotsOf(UpgradeKind.Attachment).First();
+        slot.wanted = Anvil;
+        var anvil = PlaceItem(context, Anvil, QualityCategory.Normal, -8, 8);
+        context.Worker(0, -6, WorkTypeDefOf.Hauling);
+        await context.Step(1200);
+        context.Check("a hauler doesn't fit an anvil", slot.item == null && anvil.Spawned);
+        context.Worker(4, -6, WorkTypeDefOf.Construction);
+        await context.Until("a constructor fits the anvil", () => slot.item == anvil, 4000);
+        context.Check("the slot is satisfied", slot.Satisfied);
+    }
+
+    // A tool below the minimum condition keeps working until a spare turns up, then is swapped and left by the bench
+    private static async Task WornToolSwappedForSpare(
+        ScenarioContext context
+    )
+    {
+        var smithy = context.Build(Def("FueledSmithy"), 0, 0);
+        var slot = ToolSlot(smithy);
+        var worn = CompUpgradeSlots.MakeItem(HammerSet, QualityCategory.Normal);
+        worn.HitPoints = Mathf.RoundToInt(worn.MaxHitPoints * 0.2f);
+        Slots(smithy).TryFit(worn, slot);
+        context.Check("at 20% HP the hammer set is below the slot's 25% minimum", !slot.Satisfied);
+        context.Worker(0, -6, WorkTypeDefOf.Hauling);
+        await context.Step(900);
+        context.Check("with no spare, the worn one stays fitted", slot.item == worn);
+
+        var spare = PlaceItem(context, HammerSet, QualityCategory.Normal, 8, 8, 0.9f);
+        await context.Until("the hauler swaps in the spare", () => slot.item == spare, 3000);
+        context.Check("the worn one was taken out", !Slots(smithy).FittedItems.Contains(worn) && worn.SpawnedOrAnyParentSpawned);
+        context.Check("the slot is satisfied", slot.Satisfied);
+    }
+
+    private static async Task UnwantedTakenOut(
+        ScenarioContext context
+    )
+    {
+        var smithy = context.Build(Def("FueledSmithy"), 0, 0);
+        var slot = ToolSlot(smithy);
+        var item = Fit(context, smithy, HammerSet);
+        slot.wanted = null;
+        context.Worker(0, -6, WorkTypeDefOf.Hauling);
+        await context.Until("a hauler takes the hammer set out", () => slot.item == null, 3000);
+        context.Check("it's back on the map", item.SpawnedOrAnyParentSpawned && !Slots(smithy).FittedItems.Contains(item));
+        context.Check("the slot is satisfied, empty", slot.Satisfied && slot.WantsEmpty);
+    }
+
+    private static async Task ForbiddenItemsIgnored(
+        ScenarioContext context
+    )
+    {
+        var smithy = context.Build(Def("FueledSmithy"), 0, 0);
+        var slot = ToolSlot(smithy);
+        slot.wanted = HammerSet;
+        var item = PlaceItem(context, HammerSet, QualityCategory.Normal, 8, 8);
+        item.SetForbidden(true, false);
+        context.Worker(0, -6, WorkTypeDefOf.Hauling);
+        await context.Step(1200);
+        context.Check("a forbidden hammer set isn't fitted", slot.item == null && item.Spawned);
+        item.SetForbidden(false, false);
+        await context.Until("allowed, it's fitted", () => slot.item == item, 3000);
+    }
+
+    private static Task AlertWhenUnavailable(
+        ScenarioContext context
+    )
+    {
+        var smithy = context.Build(Def("FueledSmithy"), 0, 0);
+        var alert = new Alert_UpgradeUnavailable();
+        context.Check("a bench wanting nothing raises no alert", !alert.GetReport().AllCulprits.Contains(smithy));
+
+        Slots(smithy).SlotsOf(UpgradeKind.Attachment).First().wanted = Anvil;
+        context.Check("wanting an anvil that's nowhere raises the alert", alert.GetReport().AllCulprits.Contains(smithy));
+        context.Check($"its explanation names the bench and the anvil: {alert.GetExplanation()}",
+            alert.GetExplanation().ToString().IndexOf(Anvil.label, System.StringComparison.OrdinalIgnoreCase) >= 0);
+
+        var anvil = PlaceItem(context, Anvil, QualityCategory.Normal, 8, 8);
+        context.Check("with an anvil on the map, it clears", !alert.GetReport().AllCulprits.Contains(smithy));
+        anvil.SetForbidden(true, false);
+        context.Check("forbidden, the anvil doesn't count", alert.GetReport().AllCulprits.Contains(smithy));
         return Task.CompletedTask;
     }
 
