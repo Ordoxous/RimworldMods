@@ -110,7 +110,9 @@ public static partial class TweaksScenarios
         new("hemogen_off_ignores_cap", "hemogen settings", context => Hemogen(context, packs: 30, limit: false, expectBill: true), requiresMod: "biotechpatch.1trickPwnyta"),
         new("deterioration_alert_skips_tainted", "deterioration", context => DeteriorationAlert(context, skip: true, withClean: true), requiresMod: "MemeGoddess.TDPack"),
         new("deterioration_alert_only_tainted_inactive", "deterioration", context => DeteriorationAlert(context, skip: true, withClean: false), requiresMod: "MemeGoddess.TDPack"),
-        new("deterioration_alert_off_counts_tainted", "deterioration settings", context => DeteriorationAlert(context, skip: false, withClean: true), requiresMod: "MemeGoddess.TDPack")
+        new("deterioration_alert_off_counts_tainted", "deterioration settings", context => DeteriorationAlert(context, skip: false, withClean: true), requiresMod: "MemeGoddess.TDPack"),
+        new("tattered_apparel_alert_lists_items", "tattered", context => TatteredApparelAlert(context, on: true)),
+        new("tattered_apparel_alert_off_names_only", "tattered settings", context => TatteredApparelAlert(context, on: false))
     };
 
     private static Type SettingsManager => AccessTools.TypeByName("XmlExtensions.SettingsManager");
@@ -203,6 +205,7 @@ public static partial class TweaksScenarios
         {
             ["ArmorIndicators"] = "true",
             ["DeteriorationAlertSkipTainted"] = "true",
+            ["TatteredApparelAlertItems"] = "true",
             ["HaulDownedMechs"] = "true",
             ["HaulUnpoweredMechs"] = "true",
             ["ShutdownZonesAcrossLevels"] = "true",
@@ -1442,5 +1445,57 @@ public static partial class TweaksScenarios
             // The blank test map has nothing else deteriorating, so with only the tainted parka the alert goes quiet
             context.Check($"with only tainted apparel the alert is inactive (culprits: {string.Join(", ", culprits.Select(thing => thing.LabelCap))})", !report.active);
         }
+    }
+
+    // A colonist wears a parka at 40% (ratty), a tuque at 10% (tattered) and a shirt at 90%. A fresh alert's explanation lists
+    // the parka, the tuque in red and not the shirt; with the setting off, it's vanilla's list of names.
+    private static Task TatteredApparelAlert(
+        ScenarioContext context,
+        bool on
+    )
+    {
+        var pawn = context.Colonist(0, 0);
+        pawn.drafter.Drafted = false;
+
+        Apparel Wear(
+            string defName,
+            float fraction
+        )
+        {
+            var apparel = (Apparel)ThingMaker.MakeThing(ThingDef.Named(defName), ThingDefOf.Cloth);
+            apparel.HitPoints = Math.Max(1, (int)(apparel.MaxHitPoints * fraction));
+            pawn.apparel.Wear(apparel, false);
+            return apparel;
+        }
+
+        var parka = Wear("Apparel_Parka", 0.4f);
+        var tuque = Wear("Apparel_Tuque", 0.1f);
+        var shirt = Wear("Apparel_BasicShirt", 0.9f);
+        pawn.needs.mood.thoughts.situational.Notify_SituationalThoughtsDirty();
+
+        return WithSetting("TatteredApparelAlertItems", on ? "true" : "false", () =>
+        {
+            var alert = new Alert_TatteredApparel();
+            var culprits = alert.GetReport().culpritsPawns ?? new List<Pawn>();
+            context.Check("the colonist is a culprit of the tattered apparel alert", culprits.Contains(pawn));
+            if (!culprits.Contains(pawn))
+                return Task.CompletedTask;
+
+            var text = alert.GetExplanation().RawText;
+            string Label(Apparel apparel) => apparel.LabelNoCount.CapitalizeFirst();
+            context.Check($"the explanation names the colonist:\n{text}", text.Contains(pawn.NameShortColored.Resolve()));
+            if (on)
+            {
+                context.Check($"the ratty parka is listed, not in red:\n{text}", text.Contains("      " + Label(parka) + "\n") || text.Contains("      " + Label(parka) + "\r\n"));
+                context.Check($"the tattered tuque is listed in red:\n{text}", text.Contains(Label(tuque).Colorize(ColorLibrary.RedReadable)));
+                context.Check($"the shirt at 90% isn't listed:\n{text}", !text.Contains(Label(shirt)));
+            }
+            else
+            {
+                context.Check($"with the setting off, no items are listed:\n{text}", !text.Contains(Label(parka)) && !text.Contains(Label(tuque)));
+            }
+
+            return Task.CompletedTask;
+        });
     }
 }

@@ -12,6 +12,7 @@ internal static class TweaksSettings
 
     public static bool ArmorIndicators => GetBool("ArmorIndicators", true);
     public static bool DeteriorationAlertSkipTainted => GetBool("DeteriorationAlertSkipTainted", true);
+    public static bool TatteredApparelAlertItems => GetBool("TatteredApparelAlertItems", true);
     public static bool HaulDownedMechs => GetBool("HaulDownedMechs", true);
     public static bool HaulUnpoweredMechs => GetBool("HaulUnpoweredMechs", true);
     public static bool LimitHemogenFarming => GetBool("LimitHemogenFarming", true);

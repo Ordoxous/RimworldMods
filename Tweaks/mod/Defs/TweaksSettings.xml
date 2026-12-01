@@ -25,6 +25,12 @@
         <label>Show armor and damage numbers</label>
         <tooltip>Shows floating numbers for damage dealt and damage blocked by armor.</tooltip>
       </li>
+      <li Class="XmlExtensions.Setting.Checkbox">
+        <key>TatteredApparelAlertItems</key>
+        <defaultValue>true</defaultValue>
+        <label>Tattered apparel alert lists the items</label>
+        <tooltip>The "tattered apparel" alert lists, under each colonist, the worn items below half their hit points, with their quality and hit points. Items below a fifth, which upset colonists more, are in red.</tooltip>
+      </li>
       <li MayRequire="MemeGoddess.TDPack" Class="XmlExtensions.Setting.Checkbox">
         <key>DeteriorationAlertSkipTainted</key>
         <defaultValue>true</defaultValue>
