@@ -13,4 +13,5 @@
   <Project Path="SillyAnimalThings/SillyAnimalThings.csproj" />
   <Project Path="tools/BridgeTools/BridgeTools.csproj" />
   <Project Path="Tweaks\Tweaks.csproj" />
+  <Project Path="WorkbenchUpgrades/WorkbenchUpgrades.csproj" />
 </Solution>
