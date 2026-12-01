@@ -1,0 +1,457 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Workbench Upgrades catalogue. UPGRADES.md lists the same upgrades; keep the two in step. -->
+<Defs>
+
+  <ThingDef ParentName="Ordo_UpgradeItemBase">
+    <defName>Ordo_WrenchSet</defName>
+    <label>wrench set</label>
+    <description>A full set of wrenches and spanners. Work at the bench goes faster. Wears out with use.</description>
+    <techLevel>Industrial</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Equipment/WeaponMelee/Mace</texPath>
+    </graphicData>
+    <statBases>
+      <Mass>3</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <Steel>40</Steel>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Machining</soundWorking>
+      <workAmount>2000</workAmount>
+      <recipeUsers>
+        <li>TableMachining</li>
+      </recipeUsers>
+      <researchPrerequisite>Machining</researchPrerequisite>
+      <skillRequirements>
+        <Crafting>5</Crafting>
+      </skillRequirements>
+      <displayPriority>2031</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_WrenchSet</defName>
+    <label>wrench set</label>
+    <description>A full set of wrenches and spanners. Work at the bench goes faster. Wears out with use.</description>
+    <kind>Tool</kind>
+    <thing>Ordo_WrenchSet</thing>
+    <benches>
+      <li>TableMachining</li>
+      <li>BiofuelRefinery</li>
+      <li>FabricationBench</li>
+    </benches>
+    <durability>Wear</durability>
+    <wearPerWork>0.06</wearPerWork>
+    <workToInstall>0</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.StatOffset">
+        <stat>WorkTableWorkSpeedFactor</stat>
+        <value>0.08</value>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+  <ThingDef ParentName="Ordo_UpgradeItemBase">
+    <defName>Ordo_Calipers</defName>
+    <label>calipers and gauges</label>
+    <description>Precision calipers and gauges. What&apos;s made at the bench comes out better. Wears out with use.</description>
+    <techLevel>Industrial</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Book/Schematic/Schematic</texPath>
+    </graphicData>
+    <statBases>
+      <Mass>1</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <ComponentIndustrial>1</ComponentIndustrial>
+      <Steel>20</Steel>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Machining</soundWorking>
+      <workAmount>2000</workAmount>
+      <recipeUsers>
+        <li>TableMachining</li>
+      </recipeUsers>
+      <researchPrerequisite>Machining</researchPrerequisite>
+      <skillRequirements>
+        <Crafting>5</Crafting>
+      </skillRequirements>
+      <displayPriority>2032</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_Calipers</defName>
+    <label>calipers and gauges</label>
+    <description>Precision calipers and gauges. What&apos;s made at the bench comes out better. Wears out with use.</description>
+    <kind>Tool</kind>
+    <thing>Ordo_Calipers</thing>
+    <benches>
+      <li>TableMachining</li>
+      <li>FabricationBench</li>
+    </benches>
+    <durability>Wear</durability>
+    <wearPerWork>0.04</wearPerWork>
+    <workToInstall>0</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.QualityBonus">
+        <amount>0.15</amount>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+  <ThingDef ParentName="Ordo_UpgradeItemBase">
+    <defName>Ordo_PowerDrill</defName>
+    <label>power drill</label>
+    <description>A corded power drill. Machining goes faster. Wears out with use.</description>
+    <techLevel>Industrial</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Unfinished/UnfinishedComponent</texPath>
+    </graphicData>
+    <statBases>
+      <Mass>3</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <ComponentIndustrial>1</ComponentIndustrial>
+      <Steel>30</Steel>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Machining</soundWorking>
+      <workAmount>2500</workAmount>
+      <recipeUsers>
+        <li>TableMachining</li>
+      </recipeUsers>
+      <researchPrerequisite>Machining</researchPrerequisite>
+      <skillRequirements>
+        <Crafting>5</Crafting>
+      </skillRequirements>
+      <displayPriority>2033</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_PowerDrill</defName>
+    <label>power drill</label>
+    <description>A corded power drill. Machining goes faster. Wears out with use.</description>
+    <kind>Tool</kind>
+    <thing>Ordo_PowerDrill</thing>
+    <benches>
+      <li>TableMachining</li>
+    </benches>
+    <durability>Wear</durability>
+    <wearPerWork>0.1</wearPerWork>
+    <workToInstall>0</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.StatOffset">
+        <stat>WorkTableWorkSpeedFactor</stat>
+        <value>0.1</value>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+  <ThingDef ParentName="Ordo_UpgradeItemBase">
+    <defName>Ordo_MicrotoolKit</defName>
+    <label>microtool kit</label>
+    <description>Tweezers, microdrivers and a field loupe. Fabrication goes faster and comes out better. Wears out with use.</description>
+    <techLevel>Spacer</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Unfinished/UnfinishedComponent</texPath>
+    </graphicData>
+    <statBases>
+      <Mass>1</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <ComponentSpacer>1</ComponentSpacer>
+      <Plasteel>20</Plasteel>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Machining</soundWorking>
+      <workAmount>4000</workAmount>
+      <recipeUsers>
+        <li>FabricationBench</li>
+      </recipeUsers>
+      <researchPrerequisite>Fabrication</researchPrerequisite>
+      <skillRequirements>
+        <Crafting>8</Crafting>
+      </skillRequirements>
+      <displayPriority>2034</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_MicrotoolKit</defName>
+    <label>microtool kit</label>
+    <description>Tweezers, microdrivers and a field loupe. Fabrication goes faster and comes out better. Wears out with use.</description>
+    <kind>Tool</kind>
+    <thing>Ordo_MicrotoolKit</thing>
+    <benches>
+      <li>FabricationBench</li>
+      <li MayRequire="Ludeon.RimWorld.Biotech">SubcoreEncoder</li>
+    </benches>
+    <durability>Wear</durability>
+    <wearPerWork>0.05</wearPerWork>
+    <workToInstall>0</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.StatOffset">
+        <stat>WorkTableWorkSpeedFactor</stat>
+        <value>0.08</value>
+      </li>
+      <li Class="Ordo.WorkbenchUpgrades.QualityBonus">
+        <amount>0.1</amount>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+  <ThingDef ParentName="Ordo_UpgradeItemBase">
+    <defName>Ordo_BenchVise</defName>
+    <label>bench vise</label>
+    <description>A heavy vise bolted to the bench. Work goes faster and comes out a little better. Never wears out.</description>
+    <techLevel>Medieval</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Equipment/WeaponMelee/Mace</texPath>
+    </graphicData>
+    <statBases>
+      <Mass>20</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <Steel>60</Steel>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Smith</soundWorking>
+      <workAmount>2500</workAmount>
+      <recipeUsers>
+        <li>FueledSmithy</li>
+        <li>ElectricSmithy</li>
+      </recipeUsers>
+      <researchPrerequisite>Smithing</researchPrerequisite>
+      <displayPriority>2035</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_BenchVise</defName>
+    <label>bench vise</label>
+    <description>A heavy vise bolted to the bench. Work goes faster and comes out a little better. Never wears out.</description>
+    <kind>Attachment</kind>
+    <thing>Ordo_BenchVise</thing>
+    <benches>
+      <li>TableMachining</li>
+      <li>FabricationBench</li>
+    </benches>
+    <workToInstall>500</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.StatOffset">
+        <stat>WorkTableWorkSpeedFactor</stat>
+        <value>0.08</value>
+      </li>
+      <li Class="Ordo.WorkbenchUpgrades.QualityBonus">
+        <amount>0.1</amount>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+  <ThingDef ParentName="Ordo_UpgradeItemBase">
+    <defName>Ordo_Lathe</defName>
+    <label>lathe</label>
+    <description>A metal lathe. Guns made at the machining table come out better. Breaks down now and then.</description>
+    <techLevel>Industrial</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Unfinished/UnfinishedComponent</texPath>
+    </graphicData>
+    <statBases>
+      <Mass>50</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <ComponentIndustrial>3</ComponentIndustrial>
+      <Steel>100</Steel>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Machining</soundWorking>
+      <workAmount>7000</workAmount>
+      <recipeUsers>
+        <li>TableMachining</li>
+      </recipeUsers>
+      <researchPrerequisite>Machining</researchPrerequisite>
+      <skillRequirements>
+        <Crafting>5</Crafting>
+      </skillRequirements>
+      <displayPriority>2036</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_Lathe</defName>
+    <label>lathe</label>
+    <description>A metal lathe. Guns made at the machining table come out better. Breaks down now and then.</description>
+    <kind>Attachment</kind>
+    <thing>Ordo_Lathe</thing>
+    <benches>
+      <li>TableMachining</li>
+    </benches>
+    <durability>Breakdown</durability>
+    <workToInstall>1200</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.QualityBonus">
+        <amount>0.3</amount>
+        <products>RangedWeapons</products>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+  <ThingDef ParentName="Ordo_UpgradeItemBase">
+    <defName>Ordo_MechDisassemblyRig</defName>
+    <label>mech disassembly rig</label>
+    <description>Clamps and cutters for taking mechanoids apart. Shredding mechanoids gives more back. Breaks down now and then.</description>
+    <techLevel>Industrial</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Unfinished/UnfinishedComponent</texPath>
+    </graphicData>
+    <statBases>
+      <Mass>40</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <ComponentIndustrial>3</ComponentIndustrial>
+      <Steel>80</Steel>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Machining</soundWorking>
+      <workAmount>6000</workAmount>
+      <recipeUsers>
+        <li>TableMachining</li>
+      </recipeUsers>
+      <researchPrerequisite>Machining</researchPrerequisite>
+      <skillRequirements>
+        <Crafting>5</Crafting>
+      </skillRequirements>
+      <displayPriority>2037</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_MechDisassemblyRig</defName>
+    <label>mech disassembly rig</label>
+    <description>Clamps and cutters for taking mechanoids apart. Shredding mechanoids gives more back. Breaks down now and then.</description>
+    <kind>Attachment</kind>
+    <thing>Ordo_MechDisassemblyRig</thing>
+    <benches>
+      <li>TableMachining</li>
+    </benches>
+    <durability>Breakdown</durability>
+    <workToInstall>1200</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.YieldFactor">
+        <factor>0.2</factor>
+        <recipes>Butchery</recipes>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+  <ThingDef ParentName="Ordo_UpgradeItemBase">
+    <defName>Ordo_CncMill</defName>
+    <label>CNC mill</label>
+    <description>A computer-controlled mill. Fabrication goes much faster and comes out better, but the bench draws more power. Breaks down now and then.</description>
+    <techLevel>Spacer</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Unfinished/UnfinishedComponent</texPath>
+    </graphicData>
+    <statBases>
+      <Mass>60</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <ComponentSpacer>2</ComponentSpacer>
+      <Plasteel>60</Plasteel>
+      <Steel>60</Steel>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Machining</soundWorking>
+      <workAmount>10000</workAmount>
+      <recipeUsers>
+        <li>FabricationBench</li>
+      </recipeUsers>
+      <researchPrerequisite>Fabrication</researchPrerequisite>
+      <skillRequirements>
+        <Crafting>8</Crafting>
+      </skillRequirements>
+      <displayPriority>2038</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_CncMill</defName>
+    <label>CNC mill</label>
+    <description>A computer-controlled mill. Fabrication goes much faster and comes out better, but the bench draws more power. Breaks down now and then.</description>
+    <kind>Attachment</kind>
+    <thing>Ordo_CncMill</thing>
+    <benches>
+      <li>FabricationBench</li>
+    </benches>
+    <durability>Breakdown</durability>
+    <workToInstall>2000</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.StatOffset">
+        <stat>WorkTableWorkSpeedFactor</stat>
+        <value>0.25</value>
+      </li>
+      <li Class="Ordo.WorkbenchUpgrades.QualityBonus">
+        <amount>0.3</amount>
+      </li>
+      <li Class="Ordo.WorkbenchUpgrades.PowerFactor">
+        <factor>1.5</factor>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_PartsSortingBins</defName>
+    <label>parts sorting bins</label>
+    <description>Labelled bins for salvaged parts. Shredding mechanoids gives more back.</description>
+    <kind>Modification</kind>
+    <benches>
+      <li>TableMachining</li>
+    </benches>
+    <costList>
+      <Steel>50</Steel>
+    </costList>
+    <workToInstall>1000</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.YieldFactor">
+        <factor>0.15</factor>
+        <recipes>Butchery</recipes>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+</Defs>

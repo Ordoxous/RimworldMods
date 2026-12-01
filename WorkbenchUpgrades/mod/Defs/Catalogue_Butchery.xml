@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Workbench Upgrades catalogue. UPGRADES.md lists the same upgrades; keep the two in step. -->
+<Defs>
+
+  <ThingDef ParentName="Ordo_UpgradeItemBase">
+    <defName>Ordo_ButcherKnife</defName>
+    <label>butcher knife</label>
+    <description>A heavy, sharp knife for jointing carcasses. Butchering goes faster. Wears out with use.</description>
+    <techLevel>Neolithic</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Equipment/WeaponMelee/Knife</texPath>
+    </graphicData>
+    <statBases>
+      <Mass>1</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <Steel>20</Steel>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <workAmount>1200</workAmount>
+      <recipeUsers>
+        <li>CraftingSpot</li>
+      </recipeUsers>
+      <displayPriority>2008</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_ButcherKnife</defName>
+    <label>butcher knife</label>
+    <description>A heavy, sharp knife for jointing carcasses. Butchering goes faster. Wears out with use.</description>
+    <kind>Tool</kind>
+    <thing>Ordo_ButcherKnife</thing>
+    <benches>
+      <li>ButcherSpot</li>
+      <li>TableButcher</li>
+    </benches>
+    <durability>Wear</durability>
+    <wearPerWork>0.1</wearPerWork>
+    <workToInstall>0</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.StatOffset">
+        <stat>WorkTableWorkSpeedFactor</stat>
+        <value>0.1</value>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+  <ThingDef ParentName="Ordo_UpgradeItemBase">
+    <defName>Ordo_BoneSaw</defName>
+    <label>bone saw</label>
+    <description>A saw for cutting through bone cleanly. Butchering goes a little faster and wastes less meat. Wears out with use.</description>
+    <techLevel>Medieval</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Equipment/WeaponMelee/Knife</texPath>
+    </graphicData>
+    <statBases>
+      <Mass>2</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <Steel>35</Steel>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Smith</soundWorking>
+      <workAmount>1800</workAmount>
+      <recipeUsers>
+        <li>FueledSmithy</li>
+        <li>ElectricSmithy</li>
+      </recipeUsers>
+      <researchPrerequisite>Smithing</researchPrerequisite>
+      <displayPriority>2009</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_BoneSaw</defName>
+    <label>bone saw</label>
+    <description>A saw for cutting through bone cleanly. Butchering goes a little faster and wastes less meat. Wears out with use.</description>
+    <kind>Tool</kind>
+    <thing>Ordo_BoneSaw</thing>
+    <benches>
+      <li>TableButcher</li>
+    </benches>
+    <durability>Wear</durability>
+    <wearPerWork>0.08</wearPerWork>
+    <workToInstall>0</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.StatOffset">
+        <stat>WorkTableWorkSpeedFactor</stat>
+        <value>0.05</value>
+      </li>
+      <li Class="Ordo.WorkbenchUpgrades.YieldFactor">
+        <factor>0.1</factor>
+        <recipes>Butchery</recipes>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+  <ThingDef ParentName="Ordo_UpgradeItemBase">
+    <defName>Ordo_MeatHooks</defName>
+    <label>meat hooks</label>
+    <description>A rail of hooks to hang carcasses from. Butchering wastes less meat and leather. Never wears out.</description>
+    <techLevel>Medieval</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Equipment/WeaponMelee/Mace</texPath>
+    </graphicData>
+    <statBases>
+      <Mass>5</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <Steel>30</Steel>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Smith</soundWorking>
+      <workAmount>1500</workAmount>
+      <recipeUsers>
+        <li>FueledSmithy</li>
+        <li>ElectricSmithy</li>
+      </recipeUsers>
+      <researchPrerequisite>Smithing</researchPrerequisite>
+      <displayPriority>2010</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_MeatHooks</defName>
+    <label>meat hooks</label>
+    <description>A rail of hooks to hang carcasses from. Butchering wastes less meat and leather. Never wears out.</description>
+    <kind>Attachment</kind>
+    <thing>Ordo_MeatHooks</thing>
+    <benches>
+      <li>TableButcher</li>
+    </benches>
+    <workToInstall>300</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.YieldFactor">
+        <factor>0.1</factor>
+        <recipes>Butchery</recipes>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_DrainageChannel</defName>
+    <label>drainage channel</label>
+    <description>A channel cut into the butcher table that carries blood away. Butchering there leaves no blood on the floor.</description>
+    <kind>Modification</kind>
+    <benches>
+      <li>TableButcher</li>
+    </benches>
+    <costList>
+      <Steel>30</Steel>
+    </costList>
+    <workToInstall>800</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.SuppressFilth" />
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+</Defs>

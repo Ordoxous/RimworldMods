@@ -99,9 +99,26 @@ public class CompUpgradeSlots : ThingComp
 
     public IEnumerable<WorkbenchUpgradeDef> AllFitted => Slots.Select(slot => slot.Fitted).Where(upgrade => upgrade != null);
 
+    // The tier's count, plus tool slots from fitted attachments such as a tool rack. Read from the slot list's field, not
+    // Slots, which calls this to size itself.
     public int SlotsFor(
         UpgradeKind kind
-    ) => Props.SlotsFor(kind);
+    )
+    {
+        var count = Props.SlotsFor(kind);
+        if (kind == UpgradeKind.Tool)
+        {
+            foreach (var slot in slots)
+            {
+                if (slot.kind == UpgradeKind.Attachment && slot.Fitted is { } upgrade)
+                {
+                    count += upgrade.effects.Sum(effect => effect.ExtraToolSlots);
+                }
+            }
+        }
+
+        return count;
+    }
 
     public int UsedSlots(
         UpgradeKind kind
@@ -357,6 +374,9 @@ public class CompUpgradeSlots : ThingComp
     public void Notify_Changed()
     {
         active = null;
+        // Max HP is an immutable stat, cached per thing for good: clear it so a reinforced frame shows
+        StatDefOf.MaxHitPoints.Worker.ClearCacheForThing(parent);
+        StatDefOf.Flammability.Worker.ClearCacheForThing(parent);
         // The power draw is set when power vars are set up; redo it so a changed PowerFactor applies now
         if (parent.Spawned)
         {

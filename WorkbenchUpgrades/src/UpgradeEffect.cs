@@ -36,6 +36,9 @@ public abstract class UpgradeEffect
     // Whether bills at the bench make no filth
     public virtual bool SuppressesFilth => false;
 
+    // Tool slots the bench gains while this is fitted
+    public virtual int ExtraToolSlots => 0;
+
     // Multiplies how fast the bench's tools wear (a tool rack: below 1)
     public virtual float ToolWearFactor => 1f;
 
@@ -72,4 +75,20 @@ public class StatOffset : UpgradeEffect
             yield return "StatOffset has no stat";
         }
     }
+}
+
+/// <summary>A tool rack: more tool slots on the bench, and its tools wear slower.</summary>
+public class ToolRack : UpgradeEffect
+{
+    public int slots = 1;
+
+    public float wearFactor = 1f;
+
+    public override int ExtraToolSlots => slots;
+
+    public override float ToolWearFactor => wearFactor;
+
+    public override string Describe(
+        float scale
+    ) => "Ordo_WorkbenchUpgrades_ToolRack".Translate(slots, (wearFactor - 1f).ToStringByStyle(ToStringStyle.PercentZero, ToStringNumberSense.Offset)).Resolve();
 }

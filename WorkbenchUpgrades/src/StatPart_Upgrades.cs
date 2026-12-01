@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using RimWorld;
@@ -11,12 +12,27 @@ namespace Ordo.WorkbenchUpgrades;
 /// </summary>
 public class StatPart_Upgrades : StatPart
 {
+    // The defs with upgrade slots. HP and flammability are read for every thing in the game, so the part rules most out
+    // with one set lookup before looking for the comp.
+    private static HashSet<ThingDef> slotted;
+
+    private static bool Slotted(
+        Thing thing
+    )
+    {
+        slotted ??= new HashSet<ThingDef>(DefDatabase<ThingDef>.AllDefsListForReading.Where(def => def.HasComp(typeof(CompUpgradeSlots))));
+        return thing != null && slotted.Contains(thing.def);
+    }
+
+    // After a def reload the set is rebuilt
+    public static void ResetCache() => slotted = null;
+
     public override void TransformValue(
         StatRequest req,
         ref float val
     )
     {
-        if (req.Thing?.TryGetComp<CompUpgradeSlots>() is { } slots)
+        if (Slotted(req.Thing) && req.Thing.TryGetComp<CompUpgradeSlots>() is { } slots)
         {
             val *= 1f + slots.OffsetFor(parentStat);
         }
@@ -26,7 +42,7 @@ public class StatPart_Upgrades : StatPart
         StatRequest req
     )
     {
-        if (req.Thing?.TryGetComp<CompUpgradeSlots>() is not { } slots)
+        if (!Slotted(req.Thing) || req.Thing.TryGetComp<CompUpgradeSlots>() is not { } slots)
         {
             return null;
         }

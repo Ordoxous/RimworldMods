@@ -4,6 +4,16 @@ Every planned upgrade, with the benches it fits. The rules these follow (kinds, 
 
 The v1 catalogue has 65 upgrades: 24 tools, 28 attachments and 13 modifications. An item shared between families is listed once, in the family it fits first.
 
+**In the game:** the defs are in `mod/Defs/Catalogue_*.xml`, one file per family below, with the numbers (bonus, wear, charges, cost) this table leaves out. 60 of the 65 are in. Five wait on effects from build step 9: cutting table extension and precision jig (ingredient cost), cleanroom enclosure (a room requirement), mechlink tuning array and gestation accelerator (gestation speed); the assistant intelligence link has its speed bonus but not yet its skill requirement offset. Where the built upgrade differs from the table:
+
+- **Work light:** +5% speed. Vanilla has no darkness penalty on a bench's own stats to remove.
+- **Dust extraction hood:** no filth from the bench's bills, and +3% speed.
+- **Refrigerated prep drawer:** 25% less food poisoning and +5% speed, in place of keeping staged ingredients from rotting (a possible Ingredient Staging integration).
+- **Sterile prep surface:** 50% less food poisoning, rather than counting as a sterile tile.
+- **Copper kettle:** named brewing kettle, made of steel (vanilla has no copper).
+- **Parts sorting bins and mech disassembly rig:** raise what shredding mechanoids gives, which is the machining table's butchery recipe.
+- **Lab glassware:** at research benches it gives research speed, and uses a charge per 2,500 research work.
+
 **Bench names used below**
 
 | Name | defName |
@@ -73,7 +83,7 @@ The v1 catalogue has 65 upgrades: 24 tools, 28 attachments and 13 modifications.
 | Files & whetstone | Tool | Both smithies | Wear | Quality for melee weapons |
 | Crucible | Tool | Smelter | Charges | Smelting yield |
 | Anvil | Attachment | Both smithies | None | Quality |
-| Quench tank | Attachment | Both smithies | None | Chance of +1 quality on melee weapons |
+| Quench tank | Attachment | Both smithies | None | Quality for melee weapons |
 | Bellows | Attachment | Fueled smithy | None | +25% speed, +25% fuel use |
 | Power hammer | Attachment | Electric smithy | Breakdown | Large speed bonus |
 | Grinding wheel | Attachment | Electric smithy | Breakdown + Charges (discs) | Melee quality, speed |
@@ -126,7 +136,7 @@ The v1 catalogue has 65 upgrades: 24 tools, 28 attachments and 13 modifications.
 | Mortar & pestle | Tool | Drug lab | Wear | Speed |
 | Lab glassware | Tool | Drug lab, refinery, both research benches | Charges (breakage) | Yield; research speed at research benches |
 | Catalyst cartridge | Tool | Refinery | Charges | Yield |
-| Copper kettle | Attachment | Brewery | None | Wort yield |
+| Brewing kettle | Attachment | Brewery | None | Wort yield |
 | Fume hood | Attachment | Drug lab | Breakdown | Speed, no filth |
 | Distillation column | Attachment | Drug lab, refinery | Breakdown | Yield |
 

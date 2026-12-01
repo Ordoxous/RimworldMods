@@ -51,6 +51,7 @@
   <Ordo_WorkbenchUpgrades_Yield_StoneBlocks>Stone blocks</Ordo_WorkbenchUpgrades_Yield_StoneBlocks>
   <Ordo_WorkbenchUpgrades_FoodPoison>Food poisoning chance: {0}</Ordo_WorkbenchUpgrades_FoodPoison>
 
+  <Ordo_WorkbenchUpgrades_ToolRack>+{0} tool slot, tool wear {1}</Ordo_WorkbenchUpgrades_ToolRack>
   <Ordo_WorkbenchUpgrades_FuelUse>Fuel use: {0}</Ordo_WorkbenchUpgrades_FuelUse>
   <Ordo_WorkbenchUpgrades_PowerUse>Power use: {0}</Ordo_WorkbenchUpgrades_PowerUse>
   <Ordo_WorkbenchUpgrades_NoFilth>No filth from bills</Ordo_WorkbenchUpgrades_NoFilth>

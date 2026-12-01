@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Workbench Upgrades catalogue. UPGRADES.md lists the same upgrades; keep the two in step. -->
+<Defs>
+
+  <ThingDef ParentName="Ordo_UpgradeItemBase">
+    <defName>Ordo_ToolRack</defName>
+    <label>tool rack</label>
+    <description>A wall rack that keeps tools in reach and out of the way. Gives the bench one more tool slot, and its tools wear more slowly.</description>
+    <techLevel>Neolithic</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Equipment/WeaponMelee/Club</texPath>
+    </graphicData>
+    <statBases>
+      <Mass>8</Mass>
+      <Flammability>1</Flammability>
+    </statBases>
+    <costList>
+      <WoodLog>50</WoodLog>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <workAmount>1500</workAmount>
+      <recipeUsers>
+        <li>CraftingSpot</li>
+      </recipeUsers>
+      <displayPriority>2000</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_ToolRack</defName>
+    <label>tool rack</label>
+    <description>A wall rack that keeps tools in reach and out of the way. Gives the bench one more tool slot, and its tools wear more slowly.</description>
+    <kind>Attachment</kind>
+    <thing>Ordo_ToolRack</thing>
+    <tiers>1~3</tiers>
+    <workToInstall>300</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.ToolRack">
+        <slots>1</slots>
+        <wearFactor>0.75</wearFactor>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+  <ThingDef ParentName="Ordo_UpgradeItemBase">
+    <defName>Ordo_WorkLight</defName>
+    <label>work light</label>
+    <description>A bright electric lamp over the work surface. Work at the bench goes a little faster. Breaks down now and then.</description>
+    <techLevel>Industrial</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Unfinished/UnfinishedComponent</texPath>
+    </graphicData>
+    <statBases>
+      <Mass>4</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <ComponentIndustrial>1</ComponentIndustrial>
+      <Steel>30</Steel>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Machining</soundWorking>
+      <workAmount>2000</workAmount>
+      <recipeUsers>
+        <li>TableMachining</li>
+      </recipeUsers>
+      <researchPrerequisite>Machining</researchPrerequisite>
+      <skillRequirements>
+        <Crafting>5</Crafting>
+      </skillRequirements>
+      <displayPriority>2001</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_WorkLight</defName>
+    <label>work light</label>
+    <description>A bright electric lamp over the work surface. Work at the bench goes a little faster. Breaks down now and then.</description>
+    <kind>Attachment</kind>
+    <thing>Ordo_WorkLight</thing>
+    <tiers>2~3</tiers>
+    <durability>Breakdown</durability>
+    <workToInstall>400</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.StatOffset">
+        <stat>WorkTableWorkSpeedFactor</stat>
+        <value>0.05</value>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+  <ThingDef ParentName="Ordo_UpgradeItemBase">
+    <defName>Ordo_DustExtractionHood</defName>
+    <label>dust extraction hood</label>
+    <description>A powered hood that draws dust and mess away. Bills at the bench make no filth. Breaks down now and then.</description>
+    <techLevel>Industrial</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Unfinished/UnfinishedComponent</texPath>
+    </graphicData>
+    <statBases>
+      <Mass>15</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <ComponentIndustrial>2</ComponentIndustrial>
+      <Steel>60</Steel>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Machining</soundWorking>
+      <workAmount>3000</workAmount>
+      <recipeUsers>
+        <li>TableMachining</li>
+      </recipeUsers>
+      <researchPrerequisite>Machining</researchPrerequisite>
+      <skillRequirements>
+        <Crafting>5</Crafting>
+      </skillRequirements>
+      <displayPriority>2002</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_DustExtractionHood</defName>
+    <label>dust extraction hood</label>
+    <description>A powered hood that draws dust and mess away. Bills at the bench make no filth. Breaks down now and then.</description>
+    <kind>Attachment</kind>
+    <thing>Ordo_DustExtractionHood</thing>
+    <tiers>2~3</tiers>
+    <durability>Breakdown</durability>
+    <workToInstall>800</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.SuppressFilth" />
+      <li Class="Ordo.WorkbenchUpgrades.StatOffset">
+        <stat>WorkTableWorkSpeedFactor</stat>
+        <value>0.03</value>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_ReinforcedFrame</defName>
+    <label>reinforced frame</label>
+    <description>Steel bracing through the bench&apos;s frame. The bench has half again as many hit points and burns half as readily.</description>
+    <kind>Modification</kind>
+    <tiers>1~3</tiers>
+    <costList>
+      <Steel>60</Steel>
+    </costList>
+    <workToInstall>1200</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.StatOffset">
+        <stat>MaxHitPoints</stat>
+        <value>0.5</value>
+      </li>
+      <li Class="Ordo.WorkbenchUpgrades.StatOffset">
+        <stat>Flammability</stat>
+        <value>-0.5</value>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_AssistantLink</defName>
+    <label>assistant intelligence link</label>
+    <description>A link to a small assistant intelligence that guides the worker&apos;s hands. Work at the bench goes faster.</description>
+    <kind>Modification</kind>
+    <tiers>3~3</tiers>
+    <costList>
+      <ComponentSpacer>2</ComponentSpacer>
+      <Plasteel>40</Plasteel>
+    </costList>
+    <workToInstall>2500</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.StatOffset">
+        <stat>WorkTableWorkSpeedFactor</stat>
+        <value>0.1</value>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+</Defs>

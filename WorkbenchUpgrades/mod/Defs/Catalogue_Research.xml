@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Workbench Upgrades catalogue. UPGRADES.md lists the same upgrades; keep the two in step. -->
+<Defs>
+
+  <ThingDef ParentName="Ordo_UpgradeItemBase">
+    <defName>Ordo_DraftingSet</defName>
+    <label>drafting set</label>
+    <description>Rulers, compasses and drafting pens. Research goes faster. Wears out with use.</description>
+    <techLevel>Medieval</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Book/Schematic/Schematic</texPath>
+    </graphicData>
+    <statBases>
+      <Mass>1</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <Steel>10</Steel>
+      <WoodLog>10</WoodLog>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <workAmount>1000</workAmount>
+      <recipeUsers>
+        <li>CraftingSpot</li>
+      </recipeUsers>
+      <displayPriority>2046</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_DraftingSet</defName>
+    <label>drafting set</label>
+    <description>Rulers, compasses and drafting pens. Research goes faster. Wears out with use.</description>
+    <kind>Tool</kind>
+    <thing>Ordo_DraftingSet</thing>
+    <benches>
+      <li>SimpleResearchBench</li>
+      <li>HiTechResearchBench</li>
+    </benches>
+    <durability>Wear</durability>
+    <wearPerWork>0.04</wearPerWork>
+    <workToInstall>0</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.StatOffset">
+        <stat>ResearchSpeedFactor</stat>
+        <value>0.06</value>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+  <ThingDef ParentName="Ordo_UpgradeItemBase">
+    <defName>Ordo_DiagnosticScanner</defName>
+    <label>diagnostic scanner</label>
+    <description>A handheld scanner for testing parts and readings. Work and research at the bench go faster. Wears out with use.</description>
+    <techLevel>Spacer</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Unfinished/UnfinishedComponent</texPath>
+    </graphicData>
+    <statBases>
+      <Mass>1</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <ComponentSpacer>1</ComponentSpacer>
+      <Plasteel>15</Plasteel>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Machining</soundWorking>
+      <workAmount>4000</workAmount>
+      <recipeUsers>
+        <li>FabricationBench</li>
+      </recipeUsers>
+      <researchPrerequisite>Fabrication</researchPrerequisite>
+      <skillRequirements>
+        <Crafting>8</Crafting>
+      </skillRequirements>
+      <displayPriority>2047</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_DiagnosticScanner</defName>
+    <label>diagnostic scanner</label>
+    <description>A handheld scanner for testing parts and readings. Work and research at the bench go faster. Wears out with use.</description>
+    <kind>Tool</kind>
+    <thing>Ordo_DiagnosticScanner</thing>
+    <benches>
+      <li>HiTechResearchBench</li>
+      <li>FabricationBench</li>
+      <li MayRequire="Ludeon.RimWorld.Biotech">MechGestator</li>
+      <li MayRequire="Ludeon.RimWorld.Biotech">LargeMechGestator</li>
+      <li MayRequire="Ludeon.RimWorld.Biotech">SubcoreEncoder</li>
+    </benches>
+    <durability>Wear</durability>
+    <wearPerWork>0.04</wearPerWork>
+    <workToInstall>0</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.StatOffset">
+        <stat>WorkTableWorkSpeedFactor</stat>
+        <value>0.08</value>
+      </li>
+      <li Class="Ordo.WorkbenchUpgrades.StatOffset">
+        <stat>ResearchSpeedFactor</stat>
+        <value>0.08</value>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+  <ThingDef ParentName="Ordo_UpgradeItemBase">
+    <defName>Ordo_Chalkboard</defName>
+    <label>chalkboard</label>
+    <description>A wooden board to work through problems on. Research goes faster. Never wears out.</description>
+    <techLevel>Neolithic</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Book/Schematic/Schematic</texPath>
+    </graphicData>
+    <statBases>
+      <Mass>6</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <WoodLog>40</WoodLog>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <workAmount>1500</workAmount>
+      <recipeUsers>
+        <li>CraftingSpot</li>
+      </recipeUsers>
+      <displayPriority>2048</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_Chalkboard</defName>
+    <label>chalkboard</label>
+    <description>A wooden board to work through problems on. Research goes faster. Never wears out.</description>
+    <kind>Attachment</kind>
+    <thing>Ordo_Chalkboard</thing>
+    <benches>
+      <li>SimpleResearchBench</li>
+      <li>HiTechResearchBench</li>
+    </benches>
+    <workToInstall>400</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.StatOffset">
+        <stat>ResearchSpeedFactor</stat>
+        <value>0.08</value>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+  <ThingDef ParentName="Ordo_UpgradeItemBase">
+    <defName>Ordo_DataTerminal</defName>
+    <label>data terminal</label>
+    <description>A powerful data terminal. Research goes much faster, but the bench draws more power. Breaks down now and then.</description>
+    <techLevel>Industrial</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Unfinished/UnfinishedComponent</texPath>
+    </graphicData>
+    <statBases>
+      <Mass>20</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <ComponentIndustrial>4</ComponentIndustrial>
+      <Steel>50</Steel>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Machining</soundWorking>
+      <workAmount>6000</workAmount>
+      <recipeUsers>
+        <li>TableMachining</li>
+      </recipeUsers>
+      <researchPrerequisite>Machining</researchPrerequisite>
+      <skillRequirements>
+        <Crafting>5</Crafting>
+      </skillRequirements>
+      <displayPriority>2049</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_DataTerminal</defName>
+    <label>data terminal</label>
+    <description>A powerful data terminal. Research goes much faster, but the bench draws more power. Breaks down now and then.</description>
+    <kind>Attachment</kind>
+    <thing>Ordo_DataTerminal</thing>
+    <benches>
+      <li>HiTechResearchBench</li>
+    </benches>
+    <durability>Breakdown</durability>
+    <workToInstall>1000</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.StatOffset">
+        <stat>ResearchSpeedFactor</stat>
+        <value>0.2</value>
+      </li>
+      <li Class="Ordo.WorkbenchUpgrades.PowerFactor">
+        <factor>1.5</factor>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+</Defs>

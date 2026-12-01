@@ -1,0 +1,512 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Workbench Upgrades catalogue. UPGRADES.md lists the same upgrades; keep the two in step. -->
+<Defs>
+
+  <ThingDef ParentName="Ordo_UpgradeItemBase">
+    <defName>Ordo_HammerSet</defName>
+    <label>hammer set</label>
+    <description>A set of smithing hammers, from a heavy sledge to a fine planishing hammer. Work at a smithy goes faster and comes out a little better. Wears out with use.</description>
+    <techLevel>Medieval</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Equipment/WeaponMelee/Mace</texPath>
+    </graphicData>
+    <statBases>
+      <Mass>2</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <Steel>40</Steel>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Smith</soundWorking>
+      <workAmount>3000</workAmount>
+      <recipeUsers>
+        <li>FueledSmithy</li>
+        <li>ElectricSmithy</li>
+      </recipeUsers>
+      <researchPrerequisite>Smithing</researchPrerequisite>
+      <displayPriority>2012</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_HammerSet</defName>
+    <label>hammer set</label>
+    <description>A set of smithing hammers, from a heavy sledge to a fine planishing hammer. Work at a smithy goes faster and comes out a little better. Wears out with use.</description>
+    <kind>Tool</kind>
+    <thing>Ordo_HammerSet</thing>
+    <benches>
+      <li>FueledSmithy</li>
+      <li>ElectricSmithy</li>
+    </benches>
+    <durability>Wear</durability>
+    <wearPerWork>0.08</wearPerWork>
+    <workToInstall>0</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.StatOffset">
+        <stat>WorkTableWorkSpeedFactor</stat>
+        <value>0.08</value>
+      </li>
+      <li Class="Ordo.WorkbenchUpgrades.QualityBonus">
+        <amount>0.15</amount>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+  <ThingDef ParentName="Ordo_UpgradeItemBase">
+    <defName>Ordo_Tongs</defName>
+    <label>tongs</label>
+    <description>Long tongs for handling hot metal. Work at a smithy or smelter goes faster. Wears out with use.</description>
+    <techLevel>Medieval</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Equipment/WeaponMelee/Mace</texPath>
+    </graphicData>
+    <statBases>
+      <Mass>2</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <Steel>25</Steel>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Smith</soundWorking>
+      <workAmount>1500</workAmount>
+      <recipeUsers>
+        <li>FueledSmithy</li>
+        <li>ElectricSmithy</li>
+      </recipeUsers>
+      <researchPrerequisite>Smithing</researchPrerequisite>
+      <displayPriority>2013</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_Tongs</defName>
+    <label>tongs</label>
+    <description>Long tongs for handling hot metal. Work at a smithy or smelter goes faster. Wears out with use.</description>
+    <kind>Tool</kind>
+    <thing>Ordo_Tongs</thing>
+    <benches>
+      <li>FueledSmithy</li>
+      <li>ElectricSmithy</li>
+      <li>ElectricSmelter</li>
+    </benches>
+    <durability>Wear</durability>
+    <wearPerWork>0.06</wearPerWork>
+    <workToInstall>0</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.StatOffset">
+        <stat>WorkTableWorkSpeedFactor</stat>
+        <value>0.06</value>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+  <ThingDef ParentName="Ordo_UpgradeItemBase">
+    <defName>Ordo_FilesWhetstone</defName>
+    <label>files and whetstone</label>
+    <description>Files and a whetstone for finishing edges. Melee weapons made at a smithy come out better. Wears out with use.</description>
+    <techLevel>Medieval</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Equipment/WeaponMelee/Knife</texPath>
+    </graphicData>
+    <statBases>
+      <Mass>1</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <Steel>20</Steel>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Smith</soundWorking>
+      <workAmount>1500</workAmount>
+      <recipeUsers>
+        <li>FueledSmithy</li>
+        <li>ElectricSmithy</li>
+      </recipeUsers>
+      <researchPrerequisite>Smithing</researchPrerequisite>
+      <displayPriority>2014</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_FilesWhetstone</defName>
+    <label>files and whetstone</label>
+    <description>Files and a whetstone for finishing edges. Melee weapons made at a smithy come out better. Wears out with use.</description>
+    <kind>Tool</kind>
+    <thing>Ordo_FilesWhetstone</thing>
+    <benches>
+      <li>FueledSmithy</li>
+      <li>ElectricSmithy</li>
+    </benches>
+    <durability>Wear</durability>
+    <wearPerWork>0.1</wearPerWork>
+    <workToInstall>0</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.QualityBonus">
+        <amount>0.2</amount>
+        <products>MeleeWeapons</products>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+  <ThingDef ParentName="Ordo_UpgradeItemBase">
+    <defName>Ordo_Crucible</defName>
+    <label>crucible</label>
+    <description>A clay and graphite crucible that holds molten metal. A smelter recovers more metal; it cracks after a number of melts.</description>
+    <techLevel>Industrial</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Unfinished/UnfinishedComponent</texPath>
+    </graphicData>
+    <statBases>
+      <Mass>5</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <Steel>20</Steel>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Smith</soundWorking>
+      <workAmount>1200</workAmount>
+      <recipeUsers>
+        <li>FueledSmithy</li>
+        <li>ElectricSmithy</li>
+      </recipeUsers>
+      <researchPrerequisite>Smithing</researchPrerequisite>
+      <displayPriority>2015</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_Crucible</defName>
+    <label>crucible</label>
+    <description>A clay and graphite crucible that holds molten metal. A smelter recovers more metal; it cracks after a number of melts.</description>
+    <kind>Tool</kind>
+    <thing>Ordo_Crucible</thing>
+    <benches>
+      <li>ElectricSmelter</li>
+    </benches>
+    <durability>Charges</durability>
+    <baseCharges>20</baseCharges>
+    <workToInstall>0</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.YieldFactor">
+        <factor>0.1</factor>
+        <recipes>Smelted</recipes>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+  <ThingDef ParentName="Ordo_UpgradeItemBase">
+    <defName>Ordo_Anvil</defName>
+    <label>anvil</label>
+    <description>A heavy steel anvil. What&apos;s made at a smithy comes out better. Never wears out.</description>
+    <techLevel>Medieval</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Unfinished/UnfinishedComponent</texPath>
+    </graphicData>
+    <statBases>
+      <Mass>40</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <Steel>150</Steel>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Smith</soundWorking>
+      <workAmount>6000</workAmount>
+      <recipeUsers>
+        <li>FueledSmithy</li>
+        <li>ElectricSmithy</li>
+      </recipeUsers>
+      <researchPrerequisite>Smithing</researchPrerequisite>
+      <displayPriority>2016</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_Anvil</defName>
+    <label>anvil</label>
+    <description>A heavy steel anvil. What&apos;s made at a smithy comes out better. Never wears out.</description>
+    <kind>Attachment</kind>
+    <thing>Ordo_Anvil</thing>
+    <benches>
+      <li>FueledSmithy</li>
+      <li>ElectricSmithy</li>
+    </benches>
+    <workToInstall>800</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.QualityBonus">
+        <amount>0.3</amount>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+  <ThingDef ParentName="Ordo_UpgradeItemBase">
+    <defName>Ordo_QuenchTank</defName>
+    <label>quench tank</label>
+    <description>A tank of oil for quenching hot blades. Melee weapons made at a smithy come out better. Never wears out.</description>
+    <techLevel>Medieval</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Unfinished/UnfinishedComponent</texPath>
+    </graphicData>
+    <statBases>
+      <Mass>20</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <Steel>50</Steel>
+      <WoodLog>20</WoodLog>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Smith</soundWorking>
+      <workAmount>2500</workAmount>
+      <recipeUsers>
+        <li>FueledSmithy</li>
+        <li>ElectricSmithy</li>
+      </recipeUsers>
+      <researchPrerequisite>Smithing</researchPrerequisite>
+      <displayPriority>2017</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_QuenchTank</defName>
+    <label>quench tank</label>
+    <description>A tank of oil for quenching hot blades. Melee weapons made at a smithy come out better. Never wears out.</description>
+    <kind>Attachment</kind>
+    <thing>Ordo_QuenchTank</thing>
+    <benches>
+      <li>FueledSmithy</li>
+      <li>ElectricSmithy</li>
+    </benches>
+    <workToInstall>500</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.QualityBonus">
+        <amount>0.2</amount>
+        <products>MeleeWeapons</products>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+  <ThingDef ParentName="Ordo_UpgradeItemBase">
+    <defName>Ordo_Bellows</defName>
+    <label>bellows</label>
+    <description>A big pair of bellows for the forge. Smithing goes faster, but the forge burns more fuel. Never wears out.</description>
+    <techLevel>Medieval</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Equipment/WeaponMelee/Club</texPath>
+    </graphicData>
+    <statBases>
+      <Mass>10</Mass>
+      <Flammability>1</Flammability>
+    </statBases>
+    <costList>
+      <Cloth>20</Cloth>
+      <WoodLog>40</WoodLog>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <workAmount>2000</workAmount>
+      <recipeUsers>
+        <li>CraftingSpot</li>
+      </recipeUsers>
+      <displayPriority>2018</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_Bellows</defName>
+    <label>bellows</label>
+    <description>A big pair of bellows for the forge. Smithing goes faster, but the forge burns more fuel. Never wears out.</description>
+    <kind>Attachment</kind>
+    <thing>Ordo_Bellows</thing>
+    <benches>
+      <li>FueledSmithy</li>
+    </benches>
+    <workToInstall>400</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.StatOffset">
+        <stat>WorkTableWorkSpeedFactor</stat>
+        <value>0.25</value>
+      </li>
+      <li Class="Ordo.WorkbenchUpgrades.FuelFactor">
+        <factor>1.25</factor>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+  <ThingDef ParentName="Ordo_UpgradeItemBase">
+    <defName>Ordo_PowerHammer</defName>
+    <label>power hammer</label>
+    <description>A motor-driven trip hammer. Smithing at an electric smithy goes much faster. Breaks down now and then; a constructor repairs it with a component.</description>
+    <techLevel>Industrial</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Unfinished/UnfinishedComponent</texPath>
+    </graphicData>
+    <statBases>
+      <Mass>60</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <ComponentIndustrial>3</ComponentIndustrial>
+      <Steel>120</Steel>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Machining</soundWorking>
+      <workAmount>8000</workAmount>
+      <recipeUsers>
+        <li>TableMachining</li>
+      </recipeUsers>
+      <researchPrerequisite>Machining</researchPrerequisite>
+      <skillRequirements>
+        <Crafting>5</Crafting>
+      </skillRequirements>
+      <displayPriority>2019</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_PowerHammer</defName>
+    <label>power hammer</label>
+    <description>A motor-driven trip hammer. Smithing at an electric smithy goes much faster. Breaks down now and then; a constructor repairs it with a component.</description>
+    <kind>Attachment</kind>
+    <thing>Ordo_PowerHammer</thing>
+    <benches>
+      <li>ElectricSmithy</li>
+    </benches>
+    <durability>Breakdown</durability>
+    <workToInstall>1500</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.StatOffset">
+        <stat>WorkTableWorkSpeedFactor</stat>
+        <value>0.3</value>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+  <ThingDef ParentName="Ordo_UpgradeItemBase">
+    <defName>Ordo_GrindingWheel</defName>
+    <label>grinding wheel</label>
+    <description>A powered grinding wheel. Smithing goes faster and melee weapons come out better. Its discs wear down with use, and it breaks down now and then.</description>
+    <techLevel>Industrial</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Unfinished/UnfinishedComponent</texPath>
+    </graphicData>
+    <statBases>
+      <Mass>25</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <ComponentIndustrial>2</ComponentIndustrial>
+      <Steel>60</Steel>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Machining</soundWorking>
+      <workAmount>4000</workAmount>
+      <recipeUsers>
+        <li>TableMachining</li>
+      </recipeUsers>
+      <researchPrerequisite>Machining</researchPrerequisite>
+      <skillRequirements>
+        <Crafting>5</Crafting>
+      </skillRequirements>
+      <displayPriority>2020</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_GrindingWheel</defName>
+    <label>grinding wheel</label>
+    <description>A powered grinding wheel. Smithing goes faster and melee weapons come out better. Its discs wear down with use, and it breaks down now and then.</description>
+    <kind>Attachment</kind>
+    <thing>Ordo_GrindingWheel</thing>
+    <benches>
+      <li>ElectricSmithy</li>
+    </benches>
+    <durability>Breakdown,Charges</durability>
+    <baseCharges>30</baseCharges>
+    <workToInstall>800</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.StatOffset">
+        <stat>WorkTableWorkSpeedFactor</stat>
+        <value>0.1</value>
+      </li>
+      <li Class="Ordo.WorkbenchUpgrades.QualityBonus">
+        <amount>0.2</amount>
+        <products>MeleeWeapons</products>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_RefractoryLining</defName>
+    <label>refractory lining</label>
+    <description>Firebrick lining that holds the heat in. The forge or furnace burns less fuel, or draws less power.</description>
+    <kind>Modification</kind>
+    <benches>
+      <li>FueledSmithy</li>
+      <li>ElectricSmithy</li>
+      <li>ElectricSmelter</li>
+    </benches>
+    <costList>
+      <Steel>40</Steel>
+    </costList>
+    <workToInstall>1500</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.FuelFactor">
+        <factor>0.7</factor>
+      </li>
+      <li Class="Ordo.WorkbenchUpgrades.PowerFactor">
+        <factor>0.7</factor>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_SlagRecovery</defName>
+    <label>slag recovery system</label>
+    <description>A system that sifts metal out of the slag. Smelting recovers more metal.</description>
+    <kind>Modification</kind>
+    <benches>
+      <li>ElectricSmelter</li>
+    </benches>
+    <costList>
+      <ComponentIndustrial>2</ComponentIndustrial>
+      <Steel>80</Steel>
+    </costList>
+    <workToInstall>2000</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.YieldFactor">
+        <factor>0.15</factor>
+        <recipes>Smelted</recipes>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+</Defs>

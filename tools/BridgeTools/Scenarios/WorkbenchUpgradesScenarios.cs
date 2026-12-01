@@ -58,7 +58,10 @@ public static class WorkbenchUpgradesScenarios
         new("mod_deconstruct_refunds", "mod", DeconstructRefunds),
         new("mod_fuel_factor", "mod", FuelFactorScenario),
         new("mod_power_factor", "mod", PowerFactorScenario),
-        new("mod_no_butchery_blood", "mod", NoButcheryBlood)
+        new("mod_no_butchery_blood", "mod", NoButcheryBlood),
+        new("catalogue_complete", "catalogue", CatalogueComplete),
+        new("catalogue_tool_rack_adds_slot", "catalogue", ToolRackAddsSlot),
+        new("catalogue_reinforced_frame", "catalogue", ReinforcedFrame)
     };
 
     private static WorkbenchUpgradeDef ExtraBurner => Upgrade("Ordo_ExtraBurner");
@@ -449,8 +452,8 @@ public static class WorkbenchUpgradesScenarios
         context.Check("a tool slot can't want an attachment", !slots.CanWant(tools[1], Anvil, out _));
         context.Check("a smithy can't want a chalkboard", !slots.CanWant(slots.SlotsOf(UpgradeKind.Attachment).First(), Chalkboard, out _));
         context.Check("the attachment slot can want an anvil", slots.CanWant(slots.SlotsOf(UpgradeKind.Attachment).First(), Anvil, out _));
-        context.Check("the smithy's tool candidates are the hammer set alone",
-            slots.Candidates(UpgradeKind.Tool).SequenceEqual(new[] { HammerSet }));
+        context.Check("the smithy's tool candidates are all tools that list it",
+            slots.Candidates(UpgradeKind.Tool).Contains(HammerSet) && slots.Candidates(UpgradeKind.Tool).All(upgrade => upgrade.kind == UpgradeKind.Tool && upgrade.Fits(smithy.def, 1)));
         return Task.CompletedTask;
     }
 
@@ -836,10 +839,13 @@ public static class WorkbenchUpgradesScenarios
         context.Check($"the stove's reduction is 30%: {Slots(stove).FoodPoisonReduction:P0}", Near(Slots(stove).FoodPoisonReduction, 0.3f));
 
         var cleared = 0;
+        var control = 0;
         AsIfWorking(cook, bill, () =>
         {
             for (var i = 0; i < Meals; i++)
             {
+                // The same draw with no mod code in it, to tell a skewed random stream from a bug
+                control += Rand.Chance(0.3f) ? 1 : 0;
                 var meal = ThingMaker.MakeThing(bill.recipe.ProducedThingDef);
                 var poison = meal.TryGetComp<CompFoodPoisonable>();
                 poison.SetPoisoned(FoodPoisonCause.FilthyKitchen);
@@ -847,7 +853,7 @@ public static class WorkbenchUpgradesScenarios
                 cleared += poison.PoisonPercent <= 0f ? 1 : 0;
             }
         });
-        context.Check($"{cleared} of {Meals} poisoned meals were made safe, expected about 300", cleared is > 240 and < 360);
+        context.Check($"{cleared} of {Meals} poisoned meals were made safe, expected about 300 (a plain 30% draw in the same loop gave {control})", cleared is > 240 and < 360);
         return Task.CompletedTask;
     }
 
@@ -1051,6 +1057,63 @@ public static class WorkbenchUpgradesScenarios
 
         context.Check("butchering at a plain table leaves blood", BloodAfterButchering(-5));
         context.Check("at a table with a drainage channel it doesn't", !BloodAfterButchering(5));
+        return Task.CompletedTask;
+    }
+
+    // Every upgrade in UPGRADES.md that step 8 brings in: each item can be made somewhere, fits at least one bench, and has
+    // an effect
+    private static Task CatalogueComplete(
+        ScenarioContext context
+    )
+    {
+        var upgrades = DefDatabase<WorkbenchUpgradeDef>.AllDefsListForReading.Where(upgrade => upgrade.modContentPack?.PackageId == ModId.ToLowerInvariant()).ToList();
+        context.Check($"at least 60 upgrades load: {upgrades.Count}", upgrades.Count >= 60);
+        var benches = DefDatabase<ThingDef>.AllDefsListForReading.Where(def => def.HasComp(typeof(CompUpgradeSlots))).ToList();
+        foreach (var upgrade in upgrades)
+        {
+            context.Check($"{upgrade.defName} fits a bench", benches.Any(bench => upgrade.Fits(bench, bench.GetCompProperties<CompProperties_UpgradeSlots>().tier)));
+            context.Check($"{upgrade.defName} has an effect", upgrade.effects.Count > 0);
+            if (upgrade.IsItem)
+            {
+                context.Check($"{upgrade.defName} can be made",
+                    DefDatabase<RecipeDef>.AllDefsListForReading.Any(recipe => recipe.ProducedThingDef == upgrade.thing && recipe.AllRecipeUsers.Any()));
+                context.Check($"{upgrade.defName}'s item knows its upgrade", upgrade.thing.GetCompProperties<CompProperties_UpgradeItem>()?.upgrade == upgrade);
+            }
+        }
+
+        return Task.CompletedTask;
+    }
+
+    // A tool rack gives a smithy a third tool slot; taken out, the slot goes and gives back what it held
+    private static Task ToolRackAddsSlot(
+        ScenarioContext context
+    )
+    {
+        var smithy = context.Build(Def("FueledSmithy"), 0, 0);
+        var slots = Slots(smithy);
+        var rack = Fit(context, smithy, Upgrade("Ordo_ToolRack"));
+        context.Check($"with a tool rack the smithy has 3 tool slots: {slots.SlotsOf(UpgradeKind.Tool).Count()}", slots.SlotsOf(UpgradeKind.Tool).Count() == 3);
+        context.Check($"its tools wear at 75%: {slots.ToolWearFactor:P0}", Near(slots.ToolWearFactor, 0.75f));
+        Fit(context, smithy, HammerSet);
+        Fit(context, smithy, Upgrade("Ordo_Tongs"));
+        var files = Fit(context, smithy, Upgrade("Ordo_FilesWhetstone"));
+        slots.TryRemove(rack);
+        context.Check($"without it, 2 tool slots: {slots.SlotsOf(UpgradeKind.Tool).Count()}", slots.SlotsOf(UpgradeKind.Tool).Count() == 2);
+        context.Check("the third tool was dropped, not lost", !slots.FittedItems.Contains(files) && files.Spawned);
+        return Task.CompletedTask;
+    }
+
+    private static Task ReinforcedFrame(
+        ScenarioContext context
+    )
+    {
+        var smithy = context.Build(Def("FueledSmithy"), 0, 0);
+        var hp = smithy.MaxHitPoints;
+        var flammability = smithy.GetStatValue(StatDefOf.Flammability);
+        Slots(smithy).TryAddModification(Upgrade("Ordo_ReinforcedFrame"));
+        context.Check($"reinforced, the smithy has 1.5× the HP: {hp} to {smithy.MaxHitPoints}", Mathf.Abs(smithy.MaxHitPoints - hp * 1.5f) <= 1f);
+        context.Check($"and half the flammability: {flammability:F2} to {smithy.GetStatValue(StatDefOf.Flammability):F2}",
+            Near(smithy.GetStatValue(StatDefOf.Flammability), flammability * 0.5f));
         return Task.CompletedTask;
     }
 

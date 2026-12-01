@@ -1,0 +1,328 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Workbench Upgrades catalogue. UPGRADES.md lists the same upgrades; keep the two in step. -->
+<Defs>
+
+  <ThingDef ParentName="Ordo_UpgradeItemBase">
+    <defName>Ordo_KnifeSet</defName>
+    <label>knife set</label>
+    <description>A roll of sharp kitchen knives. Cooking goes faster. Wears out with use.</description>
+    <techLevel>Medieval</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Equipment/WeaponMelee/Knife</texPath>
+    </graphicData>
+    <statBases>
+      <Mass>1</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <Steel>25</Steel>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Smith</soundWorking>
+      <workAmount>1500</workAmount>
+      <recipeUsers>
+        <li>FueledSmithy</li>
+        <li>ElectricSmithy</li>
+      </recipeUsers>
+      <researchPrerequisite>Smithing</researchPrerequisite>
+      <displayPriority>2003</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_KnifeSet</defName>
+    <label>knife set</label>
+    <description>A roll of sharp kitchen knives. Cooking goes faster. Wears out with use.</description>
+    <kind>Tool</kind>
+    <thing>Ordo_KnifeSet</thing>
+    <benches>
+      <li>Campfire</li>
+      <li>FueledStove</li>
+      <li>ElectricStove</li>
+    </benches>
+    <durability>Wear</durability>
+    <wearPerWork>0.1</wearPerWork>
+    <workToInstall>0</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.StatOffset">
+        <stat>WorkTableWorkSpeedFactor</stat>
+        <value>0.08</value>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+  <ThingDef ParentName="Ordo_UpgradeItemBase">
+    <defName>Ordo_Cookware</defName>
+    <label>cookware</label>
+    <description>Pots and pans that heat evenly. Cooking goes a little faster and meals are less likely to be poisoned. Wears out with use.</description>
+    <techLevel>Medieval</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Equipment/WeaponMelee/Mace</texPath>
+    </graphicData>
+    <statBases>
+      <Mass>4</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <Steel>40</Steel>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Smith</soundWorking>
+      <workAmount>2000</workAmount>
+      <recipeUsers>
+        <li>FueledSmithy</li>
+        <li>ElectricSmithy</li>
+      </recipeUsers>
+      <researchPrerequisite>Smithing</researchPrerequisite>
+      <displayPriority>2004</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_Cookware</defName>
+    <label>cookware</label>
+    <description>Pots and pans that heat evenly. Cooking goes a little faster and meals are less likely to be poisoned. Wears out with use.</description>
+    <kind>Tool</kind>
+    <thing>Ordo_Cookware</thing>
+    <benches>
+      <li>Campfire</li>
+      <li>FueledStove</li>
+      <li>ElectricStove</li>
+    </benches>
+    <durability>Wear</durability>
+    <wearPerWork>0.06</wearPerWork>
+    <workToInstall>0</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.StatOffset">
+        <stat>WorkTableWorkSpeedFactor</stat>
+        <value>0.05</value>
+      </li>
+      <li Class="Ordo.WorkbenchUpgrades.FoodPoisonReduction">
+        <reduction>0.15</reduction>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+  <ThingDef ParentName="Ordo_UpgradeItemBase">
+    <defName>Ordo_RoastingSpit</defName>
+    <label>roasting spit</label>
+    <description>A turning spit over the campfire. Cooking goes faster. Never wears out.</description>
+    <techLevel>Neolithic</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Equipment/WeaponMelee/Club</texPath>
+    </graphicData>
+    <statBases>
+      <Mass>4</Mass>
+      <Flammability>1</Flammability>
+    </statBases>
+    <costList>
+      <Steel>15</Steel>
+      <WoodLog>10</WoodLog>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <workAmount>1000</workAmount>
+      <recipeUsers>
+        <li>CraftingSpot</li>
+      </recipeUsers>
+      <displayPriority>2005</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_RoastingSpit</defName>
+    <label>roasting spit</label>
+    <description>A turning spit over the campfire. Cooking goes faster. Never wears out.</description>
+    <kind>Attachment</kind>
+    <thing>Ordo_RoastingSpit</thing>
+    <benches>
+      <li>Campfire</li>
+    </benches>
+    <workToInstall>200</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.StatOffset">
+        <stat>WorkTableWorkSpeedFactor</stat>
+        <value>0.1</value>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+  <ThingDef ParentName="Ordo_UpgradeItemBase">
+    <defName>Ordo_RangeHood</defName>
+    <label>range hood</label>
+    <description>A steel hood that draws smoke and grease away from a stove. Meals cooked there are less likely to be poisoned. Never wears out.</description>
+    <techLevel>Medieval</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Unfinished/UnfinishedComponent</texPath>
+    </graphicData>
+    <statBases>
+      <Mass>12</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <Steel>60</Steel>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Smith</soundWorking>
+      <workAmount>2500</workAmount>
+      <recipeUsers>
+        <li>FueledSmithy</li>
+        <li>ElectricSmithy</li>
+      </recipeUsers>
+      <researchPrerequisite>Smithing</researchPrerequisite>
+      <displayPriority>2006</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_RangeHood</defName>
+    <label>range hood</label>
+    <description>A steel hood that draws smoke and grease away from a stove. Meals cooked there are less likely to be poisoned. Never wears out.</description>
+    <kind>Attachment</kind>
+    <thing>Ordo_RangeHood</thing>
+    <benches>
+      <li>FueledStove</li>
+      <li>ElectricStove</li>
+    </benches>
+    <workToInstall>600</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.FoodPoisonReduction">
+        <reduction>0.3</reduction>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+  <ThingDef ParentName="Ordo_UpgradeItemBase">
+    <defName>Ordo_RefrigeratedDrawer</defName>
+    <label>refrigerated prep drawer</label>
+    <description>A chilled drawer that keeps ingredients cold and at hand. Meals are less likely to be poisoned, and cooking goes a little faster. Breaks down now and then.</description>
+    <techLevel>Industrial</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Unfinished/UnfinishedComponent</texPath>
+    </graphicData>
+    <statBases>
+      <Mass>15</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <ComponentIndustrial>2</ComponentIndustrial>
+      <Steel>50</Steel>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Machining</soundWorking>
+      <workAmount>3000</workAmount>
+      <recipeUsers>
+        <li>TableMachining</li>
+      </recipeUsers>
+      <researchPrerequisite>Machining</researchPrerequisite>
+      <skillRequirements>
+        <Crafting>5</Crafting>
+      </skillRequirements>
+      <displayPriority>2007</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_RefrigeratedDrawer</defName>
+    <label>refrigerated prep drawer</label>
+    <description>A chilled drawer that keeps ingredients cold and at hand. Meals are less likely to be poisoned, and cooking goes a little faster. Breaks down now and then.</description>
+    <kind>Attachment</kind>
+    <thing>Ordo_RefrigeratedDrawer</thing>
+    <benches>
+      <li>ElectricStove</li>
+    </benches>
+    <durability>Breakdown</durability>
+    <workToInstall>600</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.FoodPoisonReduction">
+        <reduction>0.25</reduction>
+      </li>
+      <li Class="Ordo.WorkbenchUpgrades.StatOffset">
+        <stat>WorkTableWorkSpeedFactor</stat>
+        <value>0.05</value>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_ExtraBurner</defName>
+    <label>extra burner</label>
+    <description>A second firebox under the stove. Cooking goes faster, but the stove burns more fuel.</description>
+    <kind>Modification</kind>
+    <benches>
+      <li>FueledStove</li>
+    </benches>
+    <costList>
+      <Steel>50</Steel>
+    </costList>
+    <workToInstall>1200</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.StatOffset">
+        <stat>WorkTableWorkSpeedFactor</stat>
+        <value>0.2</value>
+      </li>
+      <li Class="Ordo.WorkbenchUpgrades.FuelFactor">
+        <factor>1.3</factor>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_InductionCooktop</defName>
+    <label>induction cooktop</label>
+    <description>An induction surface that heats pans directly. Cooking goes much faster, but the stove draws more power.</description>
+    <kind>Modification</kind>
+    <benches>
+      <li>ElectricStove</li>
+    </benches>
+    <costList>
+      <ComponentIndustrial>3</ComponentIndustrial>
+      <Steel>60</Steel>
+    </costList>
+    <workToInstall>2000</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.StatOffset">
+        <stat>WorkTableWorkSpeedFactor</stat>
+        <value>0.35</value>
+      </li>
+      <li Class="Ordo.WorkbenchUpgrades.PowerFactor">
+        <factor>1.5</factor>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_SterilePrepSurface</defName>
+    <label>sterile prep surface</label>
+    <description>A seamless, easily cleaned work surface. Meals cooked at the stove are much less likely to be poisoned.</description>
+    <kind>Modification</kind>
+    <benches>
+      <li>FueledStove</li>
+      <li>ElectricStove</li>
+    </benches>
+    <costList>
+      <Silver>30</Silver>
+      <Steel>40</Steel>
+    </costList>
+    <workToInstall>1500</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.FoodPoisonReduction">
+        <reduction>0.5</reduction>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+</Defs>

@@ -1,8 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The bench stats upgrades raise. Both already have parts in vanilla. -->
+<!-- The stats upgrades raise. Work and research speed already have parts in vanilla; a bench's HP and flammability may
+     not, so a parts list is added where there's none. -->
 <Patch>
   <Operation Class="PatchOperationAdd">
-    <xpath>Defs/StatDef[defName="WorkTableWorkSpeedFactor" or defName="ResearchSpeedFactor"]/parts</xpath>
+    <success>Always</success>
+    <xpath>Defs/StatDef[(defName="MaxHitPoints" or defName="Flammability") and not(parts)]</xpath>
+    <value>
+      <parts />
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/StatDef[defName="WorkTableWorkSpeedFactor" or defName="ResearchSpeedFactor" or defName="MaxHitPoints" or defName="Flammability"]/parts</xpath>
     <value>
       <li Class="Ordo.WorkbenchUpgrades.StatPart_Upgrades" />
     </value>

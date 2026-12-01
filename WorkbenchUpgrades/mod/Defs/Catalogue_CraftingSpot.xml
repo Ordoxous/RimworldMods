@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Workbench Upgrades catalogue. UPGRADES.md lists the same upgrades; keep the two in step. -->
+<Defs>
+
+  <ThingDef ParentName="Ordo_UpgradeItemBase">
+    <defName>Ordo_HandToolRoll</defName>
+    <label>hand tool roll</label>
+    <description>A roll of simple hand tools. Work at a crafting spot goes faster. Wears out with use.</description>
+    <techLevel>Neolithic</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Equipment/WeaponMelee/Club</texPath>
+    </graphicData>
+    <statBases>
+      <Mass>2</Mass>
+      <Flammability>1</Flammability>
+    </statBases>
+    <costList>
+      <WoodLog>30</WoodLog>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <workAmount>1000</workAmount>
+      <recipeUsers>
+        <li>CraftingSpot</li>
+      </recipeUsers>
+      <displayPriority>2011</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_HandToolRoll</defName>
+    <label>hand tool roll</label>
+    <description>A roll of simple hand tools. Work at a crafting spot goes faster. Wears out with use.</description>
+    <kind>Tool</kind>
+    <thing>Ordo_HandToolRoll</thing>
+    <benches>
+      <li>CraftingSpot</li>
+    </benches>
+    <durability>Wear</durability>
+    <wearPerWork>0.1</wearPerWork>
+    <workToInstall>0</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.StatOffset">
+        <stat>WorkTableWorkSpeedFactor</stat>
+        <value>0.1</value>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+</Defs>

@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Workbench Upgrades catalogue. UPGRADES.md lists the same upgrades; keep the two in step. -->
+<Defs>
+
+  <ThingDef ParentName="Ordo_UpgradeItemBase">
+    <defName>Ordo_ChiselSet</defName>
+    <label>chisel set</label>
+    <description>A set of stone and wood chisels. Sculpting and stonecutting go faster, and art comes out a little better. Wears out with use.</description>
+    <techLevel>Medieval</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Equipment/WeaponMelee/Knife</texPath>
+    </graphicData>
+    <statBases>
+      <Mass>2</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <Steel>20</Steel>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Smith</soundWorking>
+      <workAmount>1500</workAmount>
+      <recipeUsers>
+        <li>FueledSmithy</li>
+        <li>ElectricSmithy</li>
+      </recipeUsers>
+      <researchPrerequisite>Smithing</researchPrerequisite>
+      <displayPriority>2027</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_ChiselSet</defName>
+    <label>chisel set</label>
+    <description>A set of stone and wood chisels. Sculpting and stonecutting go faster, and art comes out a little better. Wears out with use.</description>
+    <kind>Tool</kind>
+    <thing>Ordo_ChiselSet</thing>
+    <benches>
+      <li>TableSculpting</li>
+      <li>TableStonecutter</li>
+    </benches>
+    <durability>Wear</durability>
+    <wearPerWork>0.08</wearPerWork>
+    <workToInstall>0</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.StatOffset">
+        <stat>WorkTableWorkSpeedFactor</stat>
+        <value>0.06</value>
+      </li>
+      <li Class="Ordo.WorkbenchUpgrades.QualityBonus">
+        <amount>0.1</amount>
+        <products>Art</products>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+  <ThingDef ParentName="Ordo_UpgradeItemBase">
+    <defName>Ordo_Mallet</defName>
+    <label>mallet</label>
+    <description>A heavy wooden mallet. Sculpting and stonecutting go faster. Wears out with use.</description>
+    <techLevel>Neolithic</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Equipment/WeaponMelee/Club</texPath>
+    </graphicData>
+    <statBases>
+      <Mass>2</Mass>
+      <Flammability>1</Flammability>
+    </statBases>
+    <costList>
+      <WoodLog>20</WoodLog>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <workAmount>800</workAmount>
+      <recipeUsers>
+        <li>CraftingSpot</li>
+      </recipeUsers>
+      <displayPriority>2028</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_Mallet</defName>
+    <label>mallet</label>
+    <description>A heavy wooden mallet. Sculpting and stonecutting go faster. Wears out with use.</description>
+    <kind>Tool</kind>
+    <thing>Ordo_Mallet</thing>
+    <benches>
+      <li>TableSculpting</li>
+      <li>TableStonecutter</li>
+    </benches>
+    <durability>Wear</durability>
+    <wearPerWork>0.05</wearPerWork>
+    <workToInstall>0</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.StatOffset">
+        <stat>WorkTableWorkSpeedFactor</stat>
+        <value>0.06</value>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+  <ThingDef ParentName="Ordo_UpgradeItemBase">
+    <defName>Ordo_MaquetteStand</defName>
+    <label>maquette stand</label>
+    <description>A stand for small study models. Art made at the bench comes out better. Never wears out.</description>
+    <techLevel>Neolithic</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Equipment/WeaponMelee/Club</texPath>
+    </graphicData>
+    <statBases>
+      <Mass>8</Mass>
+      <Flammability>1</Flammability>
+    </statBases>
+    <costList>
+      <WoodLog>40</WoodLog>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <workAmount>1500</workAmount>
+      <recipeUsers>
+        <li>CraftingSpot</li>
+      </recipeUsers>
+      <displayPriority>2029</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_MaquetteStand</defName>
+    <label>maquette stand</label>
+    <description>A stand for small study models. Art made at the bench comes out better. Never wears out.</description>
+    <kind>Attachment</kind>
+    <thing>Ordo_MaquetteStand</thing>
+    <benches>
+      <li>TableSculpting</li>
+    </benches>
+    <workToInstall>300</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.QualityBonus">
+        <amount>0.3</amount>
+        <products>Art</products>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+  <ThingDef ParentName="Ordo_UpgradeItemBase">
+    <defName>Ordo_FrameSaw</defName>
+    <label>frame saw</label>
+    <description>A big frame saw for cutting stone. Stonecutting goes much faster; its blade wears out after a number of blocks.</description>
+    <techLevel>Medieval</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Equipment/WeaponMelee/Club</texPath>
+    </graphicData>
+    <statBases>
+      <Mass>10</Mass>
+      <Flammability>1</Flammability>
+    </statBases>
+    <costList>
+      <Steel>30</Steel>
+      <WoodLog>20</WoodLog>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Smith</soundWorking>
+      <workAmount>2000</workAmount>
+      <recipeUsers>
+        <li>FueledSmithy</li>
+        <li>ElectricSmithy</li>
+      </recipeUsers>
+      <researchPrerequisite>Smithing</researchPrerequisite>
+      <displayPriority>2030</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_FrameSaw</defName>
+    <label>frame saw</label>
+    <description>A big frame saw for cutting stone. Stonecutting goes much faster; its blade wears out after a number of blocks.</description>
+    <kind>Attachment</kind>
+    <thing>Ordo_FrameSaw</thing>
+    <benches>
+      <li>TableStonecutter</li>
+    </benches>
+    <durability>Charges</durability>
+    <baseCharges>40</baseCharges>
+    <workToInstall>400</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.StatOffset">
+        <stat>WorkTableWorkSpeedFactor</stat>
+        <value>0.3</value>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_BlockMoulds</defName>
+    <label>block moulds</label>
+    <description>Guides and moulds that waste less stone. Stonecutting makes more blocks per chunk.</description>
+    <kind>Modification</kind>
+    <benches>
+      <li>TableStonecutter</li>
+    </benches>
+    <costList>
+      <Steel>40</Steel>
+      <WoodLog>40</WoodLog>
+    </costList>
+    <workToInstall>1200</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.YieldFactor">
+        <factor>0.15</factor>
+        <recipes>StoneBlocks</recipes>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+</Defs>
