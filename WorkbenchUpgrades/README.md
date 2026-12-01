@@ -1,6 +1,6 @@
 # Workbench Upgrades
 
-Workbenches get slots for tools, attachments and modifications, and each fitted upgrade gives that one bench a bonus. Upgrades are physical things colonists make, haul, install, wear out and repair. Pawns never equip them.
+Workbenches get slots for tools, attachments and modifications, and each fitted upgrade gives that one bench a bonus. Upgrades are physical things colonists make, haul, install and wear out. Pawns never equip them.
 
 - **Package ID:** `Ordo.WorkbenchUpgrades`
 - **Needs:** Harmony (Biotech optional)
@@ -13,7 +13,7 @@ The project is set up (About.xml, an empty Harmony bootstrap in `src/Patches.cs`
 
 - Give every vanilla workbench a reason to invest in it beyond building a second one.
 - Make quality matter for production gear, not just weapons and apparel.
-- Create a steady, low-key demand for crafting and repair through durability.
+- Create a steady, low-key demand for crafting replacements through durability.
 - Keep upgrades sensible across bench tiers: hand tools carry over, machinery does not.
 
 **Not in scope:** pawn-equipped tools (Survival Tools style), new workbenches, surgery and the human bill giver.
@@ -36,7 +36,7 @@ Each upgrade has one durability type, chosen to match what the item physically i
 
 | Type | Used by | How it drops | At zero | Fix |
 |---|---|---|---|---|
-| Wear | Most tools | HP lost per unit of work done at the bench. Higher quality wears slower. | Destroyed | Repair bill at a smithy or machining table, costing part of the materials |
+| Wear | Most tools | HP lost per unit of work done at the bench. Higher quality wears slower. | Destroyed | None: haulers fit a replacement from storage |
 | Breakdown | Powered attachments | Random breakdowns, like vanilla powered buildings | No bonus until repaired | A colonist repairs it with one component |
 | Charges | Consumables (blades, crucibles, glassware, catalysts) | One charge used per bill completed. Quality sets the starting number. | Used up | Haulers restock from storage |
 | None | Unpowered attachments, all modifications | Never | | |
@@ -87,7 +87,6 @@ An upgrade's bonus is its base value × a quality multiplier × a condition mult
 | Quality | Products made at the bench | About +0.15 to +0.35 of a quality level per source, under a shared cap per bench |
 | Yield | Product count or ingredient cost | +5% to +15%, or a fixed amount (for example +3 blocks per chunk) |
 | Research speed | The research bench's research speed | +5% to +15% |
-| Product HP | Max HP of products made | +15% |
 | Side effects | Food poisoning, filth, darkness, skill requirements, fuel or power use | Fixed values per item, as listed in UPGRADES.md |
 
 Speed bonuses from upgrades add together, then multiply with the vanilla tool cabinet and other facilities. All numbers are starting points for balancing.
@@ -111,7 +110,7 @@ The player sets which upgrade goes in each slot, and colonists do the hauling, b
 
 **Upkeep**
 
-- **Worn tools:** below the slot's minimum condition, haulers swap in a better spare if one exists. A worn tool in storage can be repaired with a repair bill.
+- **Worn tools:** below the slot's minimum condition, haulers swap in a better spare if one exists. Worn tools can't be repaired; they're replaced. A worn tool taken out goes back to storage, where it can be fitted to a bench with a lower minimum condition, sold or smelted.
 - **Broken attachments:** an alert appears and a colonist repairs it with a component, like any broken-down building.
 - **Used-up charges:** haulers restock from storage. If none are left, an alert names the bench and the missing item.
 - **Destroyed tools:** an alert names the bench and the empty slot.
@@ -122,11 +121,42 @@ The player sets which upgrade goes in each slot, and colonists do the hauling, b
 - Deconstructing drops tools and attachments as items and refunds part of each modification.
 - If the bench is destroyed, each fitted tool and attachment has a 50% chance to drop, damaged.
 
-## Data model
+## Code design
 
-There are three pieces: a `WorkbenchUpgradeDef` per upgrade, a `BenchTier` extension on each bench, and a `CompUpgradeSlots` comp that holds what's fitted. Tools and attachments also need a ThingDef so they exist as items; modifications don't.
+Hooks marked "checked" were read in RimWorld 1.7's `Assembly-CSharp` on 2026-12-01. The rest still need a look in the decompiler before they're built.
 
-**`WorkbenchUpgradeDef`**
+### Types
+
+| Type | What it is |
+|---|---|
+| `WorkbenchUpgradeDef : Def` | One per upgrade: kind, item, benches it fits, durability, effects (fields below) |
+| `UpgradeEffect` | Abstract; each effect is a subclass picked by `Class=` in XML and overrides only the hooks it uses |
+| `CompProperties_UpgradeSlots`, `CompUpgradeSlots` | On every bench that takes upgrades. The props hold the bench's tier and optional slot-count overrides; the comp holds what's fitted |
+| `UpgradeContainer` | Holds the fitted tool and attachment items for one bench (see "Why the container isn't a comp") |
+| `CompProperties_UpgradeItem`, `CompUpgradeItem` | On every tool and attachment item: its upgrade def, charges left, and whether it's broken down |
+| `UpgradeTracker : MapComponent` | Lists each map's benches with slots, runs breakdown checks, and gives work givers their candidates |
+| `StatPart_Upgrades` | Added by XML patch to `WorkTableWorkSpeedFactor` and `ResearchSpeedFactor` |
+| `UpgradeRegistry` | Built at startup: item ThingDef → upgrade def, and bench ThingDef → upgrades that fit it |
+| `ITab_Upgrades` | The bench's Upgrades tab |
+| Work givers and job drivers | Fitting, installing, building, uninstalling and repairing (table below) |
+| `Alert_UpgradeBroken`, `Alert_UpgradeMissing` | A broken attachment; a slot whose wanted upgrade is gone and has no replacement in storage |
+
+Patches add the comp and the tab to each vanilla bench, with its tier in the comp props, so another mod's bench needs only the same patch:
+
+```xml
+<Operation Class="PatchOperationAdd">
+  <xpath>Defs/ThingDef[defName="FueledSmithy"]/comps</xpath>
+  <value>
+    <li Class="Ordo.WorkbenchUpgrades.CompProperties_UpgradeSlots">
+      <tier>1</tier>
+    </li>
+  </value>
+</Operation>
+```
+
+This replaces the separate `BenchTier` extension planned earlier: one entry per bench says both that it takes upgrades and which tier it is.
+
+**`WorkbenchUpgradeDef` fields**
 
 | Field | Type | Notes |
 |---|---|---|
@@ -134,75 +164,97 @@ There are three pieces: a `WorkbenchUpgradeDef` per upgrade, a `BenchTier` exten
 | `thing` | ThingDef | The item for tools and attachments; empty for modifications |
 | `benches` | list of ThingDef | Exact benches it fits |
 | `tiers` | IntRange | Generic upgrades only; used when `benches` is empty |
-| `durability` | enum flags | Wear, Breakdown, Charges, None (Breakdown and Charges can combine) |
+| `durability` | flags | Wear, Breakdown, Charges, or none (Breakdown and Charges can combine) |
 | `wearPerWork` | float | HP lost per 1,000 work, before quality |
 | `baseCharges` | int | Charges at Normal quality |
 | `exclusionGroup` | string | Optional |
 | `costList`, `workToInstall` | list, float | Install or build cost |
-| `effects` | list of `UpgradeEffect` | See below |
+| `effects` | list of `UpgradeEffect` | |
 
-**`UpgradeEffect` subclasses**
+**`UpgradeEffect` hooks.** Each takes the effect's scale (quality × condition, or 1 for a modification) and returns its share; the comp adds them up.
 
-| Class | Parameters | Used for |
+| Hook | Effects that use it |
+|---|---|
+| `StatOffset(StatDef)` | Work speed, research speed |
+| `QualityLevels(RecipeDef, ThingDef product)` | Hammer set, anvil, quench tank, dress form, lathe, CNC mill |
+| `YieldFactor(RecipeDef, Thing product)` | Bone saw, crucible, block moulds, distillation column |
+| `FoodPoisonFactor` | Cookware, range hood, sterile prep surface |
+| `FuelFactor`, `PowerFactor` | Bellows, extra burner, refractory lining, induction gear |
+| `SuppressFilth` | Hoods, drainage channel |
+| `ExtraToolSlots`, `ToolWearFactor` | Tool rack |
+| `IngredientCostFactor(RecipeDef)` | Cutting table extension, precision jig |
+| `GestationFactor` | Mechanitor upgrades |
+| `RoomRequirement` | Cleanroom enclosure |
+
+### Fitted state and saving
+
+`CompUpgradeSlots` holds:
+
+- an `UpgradeContainer` with the fitted tool and attachment items
+- the built modifications, as a list of defs
+- one setting per slot: the wanted upgrade (or "best available"), the minimum quality, and the minimum condition
+- the cached active effects: each fitted upgrade's effects with their current scale
+
+All of these are saved in the comp's `PostExposeData`. The cache isn't saved; it's rebuilt on load and whenever something is fitted, removed, worn, broken, repaired or runs out of charges. Wear only happens in code this mod runs, so the cache never goes stale.
+
+**Why the container isn't a comp.** `ThingOwnerUtility.TryGetInnerInteractableThingOwner` (checked) returns the first `IThingHolder` comp's contents. That's how vanilla's bill jobs and Ingredient Staging find ingredients a bench holds. If the upgrades container were a holder comp and came first, the bench would expose its tools as its inner container and staging would break.
+
+So `UpgradeContainer` is an `IThingHolder` that isn't in the bench's comp list. It still derives from `ThingComp` with `parent` set to the bench, because `ThingOwnerUtility.GetRootPosition` (checked) only finds a position through a holder that's a `Thing` or a `ThingComp`. Without that, `PositionHeld` of a fitted tool would be invalid. Its `ParentHolder` is the bench's `ParentHolder`, so `MapHeld` works.
+
+The map's holder tree doesn't reach the container, so haulers and item searches never see fitted items. Colony wealth doesn't see them either, so a postfix on `WealthWatcher.CalculateWealthItems` (checked) adds the market value of every fitted item on the map's upgrade benches, skipping benches in fog, as vanilla does. Vanilla gathers its items with `ThingOwnerUtility.GetAllThingsRecursively(map, …)`, which can't reach the container. Modifications aren't items, so they aren't counted.
+
+### Bonuses
+
+An upgrade's scale is its quality multiplier × its condition multiplier, or 0 while it's broken down or out of charges. Modifications always have a scale of 1.
+
+| Effect | Hook | Notes |
 |---|---|---|
-| `StatOffset` | stat, value | Work speed, research speed |
-| `QualityBonus` | amount, optional product filter | Quality, e.g. melee weapons only |
-| `YieldFactor` | factor or flat amount, optional recipe filter | Meat, metal, blocks, drugs |
-| `IngredientCostFactor` | factor, optional filter | Cloth and leather cost, plasteel cost |
-| `ProductHPFactor` | factor, optional filter | Quench tank |
-| `FuelFactor`, `PowerFactor` | factor | Bellows, refractory lining, induction cooktop |
-| `FoodPoisonFactor` | factor | Kitchen items |
-| `SuppressFilth` | | Hoods, drainage channel |
-| `SkillRequirementOffset` | levels | Assistant intelligence link |
-| `ExtraToolSlots` | count, wear factor | Tool rack |
-| `GestationFactor` | factor | Mechanitor items |
-| `RoomRequirement` | room stat, minimum | Cleanroom enclosure |
+| Work speed | StatPart on `WorkTableWorkSpeedFactor` | Checked. `Toils_Recipe.DoRecipeWork` multiplies work by the bench's `recipe.workTableSpeedStat`, which `RecipeDef.ResolveReferences` defaults to this stat. Applies only when the bill giver is a `Building_WorkTable`. |
+| Research speed | StatPart on `ResearchSpeedFactor` | Checked. `JobDriver_Research` and `WorkGiver_Researcher` read it from the bench. |
+| Quality | Postfix on `QualityUtility.GenerateQualityCreatedByPawn(Pawn, SkillDef, bool)` | Checked. `GenRecipe.PostProcessProduct` calls it without the bench, so the bench comes from `pawn.CurJob.bill.billStack.billGiver`. Construction calls it too, but with no bill, so buildings are unaffected. Whole levels are added with `QualityUtility.AddLevels`, and the fraction left over as a chance of one more, up to the bench's cap. |
+| Yield | Postfix on `GenRecipe.MakeRecipeProducts` that wraps the returned enumerable | Checked. It receives the bill giver. It doesn't use the recipe's `workTableEfficiencyStat`: products use `Mathf.CeilToInt(count × efficiency)`, so +5% on a one-item product would double it. The wrapper scales `stackCount` with `GenMath.RoundRandom` and skips products with quality or a minified form. Butchery, smelting and stone blocks come through the same enumerable. |
+| Food poisoning | Postfix on `CompFoodPoisonable.Notify_RecipeProduced(Pawn)` | Checked. It rolls the room's food poisoning chance, then the cook's. If the meal was poisoned, the postfix clears it with a chance of 1 − factor. The bench comes from the cook's bill. |
+| Wear and charges (bills) | Postfix on `Bill_Production.Notify_IterationCompleted` | Checked. `Bill_ProductionWithUft` calls the base, and `Bill.Notify_IterationCompleted` itself is empty. Wear is scaled by the recipe's work amount. |
+| Wear (research) | Postfix on `ResearchManager.ResearchPerformed(float, Pawn)` | The bench is the researcher's job target A. Wear is applied in batches of research done. |
+| Fuel | `CompRefuelable` | Bills call `IBillGiverWithTickAction.UsedThisTick` every work tick (checked); how that reaches the fuel rate isn't. |
+| Power | Set `CompPowerTrader.PowerOutput` from the comp when the cache is rebuilt | No patch. Not checked against `CompPowerTrader`'s own resets. |
+| Filth | Where bill work makes filth | Not checked. Butchery blood and stonecutting dust come from different places. |
+| Skill requirements | The bill's skill check | `Bill.PawnAllowedToStartAnew` (checked) only checks the bill's allowed skill range, and `RecipeDef.PawnSatisfiesSkillRequirements` is only called by the bills tab and surgery. Where `WorkGiver_DoBill` enforces `recipe.skillRequirements` isn't checked. |
+| Ingredient cost | Where bill ingredient counts are worked out | Not checked. It must agree with Ingredient Staging and Better Workbench Management. |
+| Gestation | Mech gestator cycles | Not checked. Biotech only. |
 
-**`BenchTier`** (a `DefModExtension` on the bench ThingDef) holds `tier` plus optional per-bench slot overrides, such as the campfire's one attachment slot. Patches add it to vanilla benches, and other mods can add it to theirs.
+### Breakdown
 
-**`CompUpgradeSlots`** is added to every bench with a `BenchTier`. It holds a `ThingOwner` for fitted tools and attachments, the list of built modifications, remaining charges, per-slot player settings, and a cached total of each bonus. The cache is rebuilt when anything is fitted, removed, worn past a threshold, broken or repaired.
+Attachments aren't buildings, so they can't use `CompBreakdownable`. `UpgradeTracker` checks each powered bench's powered attachments every 250 ticks with vanilla's breakdown rate, and only while the bench has power. A broken attachment sets the flag on its `CompUpgradeItem`, which drops its scale to 0, and raises the alert. A colonist repairs it with one component, like a broken building.
 
-```xml
-<Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
-  <defName>Upgrade_Anvil</defName>
-  <kind>Attachment</kind>
-  <thing>WU_Anvil</thing>
-  <benches>
-    <li>FueledSmithy</li>
-    <li>ElectricSmithy</li>
-  </benches>
-  <durability>None</durability>
-  <workToInstall>800</workToInstall>
-  <effects>
-    <li Class="Ordo.WorkbenchUpgrades.QualityBonus">
-      <amount>0.3</amount>
-    </li>
-  </effects>
-</Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
-```
+### Jobs
 
-## Implementation notes
-
-Work speed and research speed only need StatParts, so they can ship first. Everything else needs a Harmony patch, and each target below still needs confirming in the decompiler against RimWorld 1.7.
-
-| Effect | Hook (to verify) | Notes |
+| Work | Work type | Job |
 |---|---|---|
-| Work speed | StatPart on `WorkTableWorkSpeedFactor` | The same stat the vanilla tool cabinet feeds; no patch |
-| Research speed | StatPart on `ResearchSpeedFactor` | Read from the bench by the research job; no patch |
-| Quality | Prefix on `GenRecipe.MakeRecipeProducts` to note the bench (it receives the bill giver), then a postfix on `QualityUtility.GenerateQualityCreatedByPawn` | Keep the bench in a thread-static field and clear it in a finalizer |
-| Yield | Postfix on `GenRecipe.MakeRecipeProducts` to raise stack counts | Covers butchery and smelting products too; filter by recipe |
-| Ingredient cost | Patch where bill ingredient counts are worked out | Hardest effect; must agree with Ingredient Staging's and Better Workbench Management's count checks |
-| Product HP | Postfix on `GenRecipe.PostProcessProduct` | Uses the same noted bench |
-| Food poisoning | Patch the poison chance set on meals in `PostProcessProduct` | Check where 1.7 rolls it |
-| Filth | Patch filth made during bill work | Butchery blood and stonecutting dust come from different places |
-| Fuel and power | `CompRefuelable` consumption; `CompPowerTrader` power output set from the comp | Power can be set directly, no patch |
-| Skill requirements | Patch the bill's skill check, with the bench in context | The recipe check has no bench argument, so it needs a wrapper |
-| Gestation | Mech gestator cycle progress | Biotech only; load the patch conditionally |
+| Fit a tool, or replace a used-up consumable | Hauling | Carry the item from storage to the bench, swap it into the slot, and carry the old one back to storage |
+| Install an attachment | Construction | Carry the item to the bench, work for `workToInstall` ticks, and put it in the container |
+| Build a modification | Construction | Collect the `costList` the way a bill collects ingredients, then work for `workToInstall` ticks |
+| Uninstall an attachment or a modification | Construction | Work, then drop the attachment, or a part refund for a modification |
+| Repair a broken attachment | Construction | As vanilla's broken-building repair, using one component |
 
-- **Wear and charges** are applied when a bill finishes, scaled by the recipe's work amount, instead of every tick. Research benches apply wear in batches of research progress.
-- **Breakdown:** attachments aren't buildings, so `CompBreakdownable` can't be used directly. The comp runs its own breakdown timer per powered attachment, using vanilla's breakdown rate, and posts the repair job and alert the same way.
-- **Performance:** bonuses are cached on the comp and only rebuilt on change, so StatParts and patches read one number. Nothing ticks per item.
-- **Other mods here:** Ingredient Staging can stage tools and charges with the same hauling code. the bridge's `ordo/why_not` tool could list a bench's fitted upgrades and broken attachments beside its bills.
+The work givers scan `UpgradeTracker`'s benches whose wanted state differs from their fitted state, not every building on the map.
+
+Fitting, restocking and replacing are the same job. A used-up consumable or a worn-out tool is destroyed, its slot is left empty, and a hauler fills it. A tool below the slot's minimum condition is swapped for a better spare. Tools are never repaired.
+
+### Build order
+
+1. **Core:** defs, the comp, the container, saving, StatParts for speed and research, a dev-mode gizmo that fits upgrades directly, and three defs to test with: hammer set, anvil and chalkboard.
+2. **Upgrades tab:** slots, bonuses and per-slot settings.
+3. **Fitting jobs:** fitting tools, installing and uninstalling attachments, and alerts.
+4. **Durability:** wear, charges, the condition multiplier, destroyed tools.
+5. **Product effects:** quality, yield and food poisoning patches.
+6. **Breakdown and repair.**
+7. **Modifications:** build and remove jobs, refunds, and the fuel, power and filth effects.
+8. **The full catalogue:** every def and texture, then balancing.
+9. **The rest:** gestation, skill requirements, ingredient cost.
+10. **Compatibility:** Ingredient Staging, Better Workbench Management, and a run in the user's whole mod list.
+
+Each step gets its scenarios in `WorkbenchUpgradesScenarios.cs` before moving on.
 
 ## Open questions
 

@@ -73,7 +73,7 @@ The v1 catalogue has 65 upgrades: 24 tools, 28 attachments and 13 modifications.
 | Files & whetstone | Tool | Both smithies | Wear | Quality for melee weapons |
 | Crucible | Tool | Smelter | Charges | Smelting yield |
 | Anvil | Attachment | Both smithies | None | Quality |
-| Quench tank | Attachment | Both smithies | None | Melee weapons +15% HP |
+| Quench tank | Attachment | Both smithies | None | Chance of +1 quality on melee weapons |
 | Bellows | Attachment | Fueled smithy | None | +25% speed, +25% fuel use |
 | Power hammer | Attachment | Electric smithy | Breakdown | Large speed bonus |
 | Grinding wheel | Attachment | Electric smithy | Breakdown + Charges (discs) | Melee quality, speed |
