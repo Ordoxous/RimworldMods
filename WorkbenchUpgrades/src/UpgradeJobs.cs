@@ -16,6 +16,12 @@ public static class UpgradeDefOf
 
     public static JobDef Ordo_RepairAttachment;
 
+    public static JobDef Ordo_DeliverModificationMaterial;
+
+    public static JobDef Ordo_BuildModification;
+
+    public static JobDef Ordo_RemoveModification;
+
     public static ReservationLayerDef Ordo_UpgradeWork;
 
     static UpgradeDefOf()
@@ -73,7 +79,7 @@ public abstract class WorkGiver_FitUpgrades : WorkGiver_Scanner
             return null;
         }
 
-        return UpgradeFitting.JobFor(pawn, comp, Kind, forced);
+        return Kind == UpgradeKind.Modification ? ModificationWork.JobFor(pawn, comp, forced) : UpgradeFitting.JobFor(pawn, comp, Kind, forced);
     }
 }
 

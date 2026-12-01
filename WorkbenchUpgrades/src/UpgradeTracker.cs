@@ -21,6 +21,23 @@ public class UpgradeTracker : MapComponent
         if ((Find.TickManager.TicksGame + map.uniqueID) % UpgradeBreakdown.CheckInterval == 0)
         {
             UpgradeBreakdown.Tick(this);
+            ReturnStaleDeliveries();
+        }
+    }
+
+    // Materials delivered toward a modification the player no longer wants come back. This can't wait for a work giver:
+    // a slot that now wants nothing, and holds nothing, is satisfied, so no work giver looks at it.
+    private void ReturnStaleDeliveries()
+    {
+        foreach (var comp in benches)
+        {
+            foreach (var slot in comp.Slots)
+            {
+                if (slot.kind == UpgradeKind.Modification && slot.delivered.Count > 0 && slot.deliveredFor != slot.wanted)
+                {
+                    ModificationWork.RefundDeliveries(comp, slot);
+                }
+            }
         }
     }
 

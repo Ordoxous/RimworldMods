@@ -51,8 +51,30 @@ public static class WorkbenchUpgradesScenarios
         new("product_food_poisoning_reduced", "product", FoodPoisoningReduced),
         new("breakdown_only_powered_attachments", "breakdown", OnlyPoweredAttachments),
         new("breakdown_no_bonus_and_alert", "breakdown", NoBonusAndAlert),
-        new("breakdown_constructor_repairs", "breakdown", ConstructorRepairs)
+        new("breakdown_constructor_repairs", "breakdown", ConstructorRepairs),
+        new("mod_constructor_delivers_and_builds", "mod", DeliversAndBuilds),
+        new("mod_removed_refunds_half", "mod", RemovedRefundsHalf),
+        new("mod_changed_wish_returns_deliveries", "mod", ChangedWishReturnsDeliveries),
+        new("mod_deconstruct_refunds", "mod", DeconstructRefunds),
+        new("mod_fuel_factor", "mod", FuelFactorScenario),
+        new("mod_power_factor", "mod", PowerFactorScenario),
+        new("mod_no_butchery_blood", "mod", NoButcheryBlood)
     };
+
+    private static WorkbenchUpgradeDef ExtraBurner => Upgrade("Ordo_ExtraBurner");
+
+    private static WorkbenchUpgradeDef RefractoryLining => Upgrade("Ordo_RefractoryLining");
+
+    private static WorkbenchUpgradeDef DrainageChannel => Upgrade("Ordo_DrainageChannel");
+
+    private static int SteelOnSite(
+        ScenarioContext context
+    ) => context.Map.listerThings.ThingsOfDef(ThingDefOf.Steel)
+        .Where(thing => thing.Position.InHorDistOf(context.Cell(0, 0), StageSites.Radius)).Sum(thing => thing.stackCount);
+
+    private static UpgradeSlot ModSlot(
+        Thing bench
+    ) => Slots(bench).SlotsOf(UpgradeKind.Modification).First();
 
     private static WorkbenchUpgradeDef PowerHammer => Upgrade("Ordo_PowerHammer");
 
@@ -889,6 +911,147 @@ public static class WorkbenchUpgradesScenarios
         var left = context.Map.listerThings.ThingsOfDef(ThingDefOf.ComponentIndustrial).Where(t => t.Position.InHorDistOf(context.Cell(0, 0), StageSites.Radius)).Sum(t => t.stackCount);
         context.Check($"it used components: {5 - left} of 5", left < 5);
         context.Check("the bonus is back", Near(slots.OffsetFor(StatDefOf.WorkTableWorkSpeedFactor), 0.3f));
+    }
+
+    // An extra burner costs 50 steel: a constructor delivers it from an 80 stack, then builds; 30 are left
+    private static async Task DeliversAndBuilds(
+        ScenarioContext context
+    )
+    {
+        var stove = context.Build(Def("FueledStove"), 0, 0);
+        var slot = ModSlot(stove);
+        slot.wanted = ExtraBurner;
+        context.Place(ThingDefOf.Steel, 8, 8, stackCount: 75);
+        context.Place(ThingDefOf.Steel, 9, 8, stackCount: 5);
+        context.Worker(0, -6, WorkTypeDefOf.Construction);
+        await context.Until("a constructor builds the extra burner", () => slot.built == ExtraBurner, 6000);
+        context.Check($"it used 50 steel: {SteelOnSite(context)} of 80 left", SteelOnSite(context) == 30);
+        context.Check("the slot is satisfied and holds nothing delivered", slot.Satisfied && slot.delivered.Count == 0);
+        context.Check($"the stove is 20% faster: {Slots(stove).OffsetFor(StatDefOf.WorkTableWorkSpeedFactor):P0}",
+            Near(Slots(stove).OffsetFor(StatDefOf.WorkTableWorkSpeedFactor), 0.2f));
+    }
+
+    private static async Task RemovedRefundsHalf(
+        ScenarioContext context
+    )
+    {
+        var stove = context.Build(Def("FueledStove"), 0, 0);
+        var slot = ModSlot(stove);
+        context.Check("the burner is built", Slots(stove).TryAddModification(ExtraBurner, slot));
+        slot.wanted = null;
+        context.Worker(0, -6, WorkTypeDefOf.Construction);
+        await context.Until("a constructor takes the burner off", () => slot.built == null, 4000);
+        context.Check($"half its 50 steel came back: {SteelOnSite(context)}", SteelOnSite(context) == 25);
+    }
+
+    // 20 steel delivered toward a burner, then the player wants nothing: the 20 come back
+    private static async Task ChangedWishReturnsDeliveries(
+        ScenarioContext context
+    )
+    {
+        var stove = context.Build(Def("FueledStove"), 0, 0);
+        var slot = ModSlot(stove);
+        slot.wanted = ExtraBurner;
+        var steel = context.Place(ThingDefOf.Steel, 8, 8, stackCount: 20);
+        ModificationWork.Deliver(Slots(stove), slot, steel);
+        context.Check($"20 steel delivered: {slot.delivered.Values.Sum()}", slot.delivered.Values.Sum() == 20 && SteelOnSite(context) == 0);
+        context.Check($"the tab shows the materials: {string.Join(" | ", Slots(stove).Slots.Select(s => s.delivered.Count))}", slot.deliveredFor == ExtraBurner);
+
+        slot.wanted = null;
+        context.Worker(0, -6, WorkTypeDefOf.Construction);
+        await context.Until("the delivered steel comes back, with no colonist needed", () => SteelOnSite(context) == 20, 600);
+        context.Check("nothing is left delivered", slot.delivered.Count == 0);
+    }
+
+    private static Task DeconstructRefunds(
+        ScenarioContext context
+    )
+    {
+        // The smithy refunds its own steel when deconstructed, so a plain one is the baseline
+        var plain = context.Build(Def("FueledSmithy"), 0, 0);
+        plain.Destroy(DestroyMode.Deconstruct);
+        var baseline = SteelOnSite(context);
+        var smithy = context.Build(Def("FueledSmithy"), 0, 6);
+        Slots(smithy).TryAddModification(RefractoryLining);
+        smithy.Destroy(DestroyMode.Deconstruct);
+        var refund = SteelOnSite(context) - 2 * baseline;
+        context.Check($"deconstructed, the lining refunds half its 40 steel: {refund} over the smithy's own {baseline}", refund == 20);
+        return Task.CompletedTask;
+    }
+
+    // The extra burner burns 30% more fuel; the refractory lining 30% less
+    private static Task FuelFactorScenario(
+        ScenarioContext context
+    )
+    {
+        foreach (var (bench, upgrade, expected) in new[] { ("FueledStove", ExtraBurner, 1.3f), ("FueledSmithy", RefractoryLining, 0.7f) })
+        {
+            var building = context.Build(Def(bench), 0, 0);
+            var fuel = building.TryGetComp<CompRefuelable>();
+            fuel.Refuel(fuel.Props.fuelCapacity);
+            var before = fuel.Fuel;
+            fuel.ConsumeFuel(1f);
+            var bare = before - fuel.Fuel;
+            Slots(building).TryAddModification(upgrade);
+            before = fuel.Fuel;
+            fuel.ConsumeFuel(1f);
+            var used = before - fuel.Fuel;
+            context.Check($"{bench} with {upgrade.defName} burns {used / bare:F2}× the fuel, expected {expected}", Near(used / bare, expected));
+            building.Destroy();
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private static Task PowerFactorScenario(
+        ScenarioContext context
+    )
+    {
+        var smithy = context.Build(Def("ElectricSmithy"), 0, 0, powered: true);
+        var power = smithy.TryGetComp<CompPowerTrader>();
+        var bare = power.PowerOutput;
+        Slots(smithy).TryAddModification(RefractoryLining);
+        context.Check($"with the lining the smithy draws {power.PowerOutput / bare:F2}× the power ({bare:F0} to {power.PowerOutput:F0} W), expected 0.7",
+            Near(power.PowerOutput / bare, 0.7f));
+        Slots(smithy).RemoveModification(RefractoryLining);
+        context.Check($"without it, back to {bare:F0} W: {power.PowerOutput:F0}", Near(power.PowerOutput, bare));
+        return Task.CompletedTask;
+    }
+
+    // Butchering at a table with a drainage channel leaves no blood where the butcher stands; without one, it does
+    private static Task NoButcheryBlood(
+        ScenarioContext context
+    )
+    {
+        bool BloodAfterButchering(
+            int x
+        )
+        {
+            var table = (Building_WorkTable)context.Build(Def("TableButcher"), x, 0);
+            if (x > 0)
+            {
+                Slots(table).TryAddModification(DrainageChannel);
+            }
+
+            var bill = BillFor(table, recipe => recipe.specialProducts?.Contains(SpecialProductType.Butchery) == true);
+            var butcher = context.Colonist(x, -3);
+            var animal = context.Spawn("Muffalo", x + 2, -3, PawnMode.Tamed);
+            animal.Kill(null);
+            var corpse = animal.Corpse;
+            var blood = animal.RaceProps.BloodDef;
+            AsIfWorking(butcher, bill, () =>
+            {
+                foreach (var product in GenRecipe.MakeRecipeProducts(bill.recipe, butcher, new List<Thing> { corpse }, corpse, table))
+                {
+                    product.Destroy();
+                }
+            });
+            return butcher.Position.GetThingList(context.Map).Any(thing => thing.def == blood);
+        }
+
+        context.Check("butchering at a plain table leaves blood", BloodAfterButchering(-5));
+        context.Check("at a table with a drainage channel it doesn't", !BloodAfterButchering(5));
+        return Task.CompletedTask;
     }
 
     // A fitted item counts in colony wealth the same as it did lying in a stockpile

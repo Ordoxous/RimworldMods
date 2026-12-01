@@ -182,6 +182,12 @@ public class ITab_Upgrades : ITab
         {
             parts.AddRange(slot.built.effects.Select(effect => effect.Describe(1f)));
         }
+        else if (slot.wanted is { kind: UpgradeKind.Modification } wanted && slot.deliveredFor == wanted)
+        {
+            var progress = wanted.costList.Select(entry =>
+                $"{(slot.delivered.TryGetValue(entry.thingDef, out var have) ? have : 0)}/{entry.count} {entry.thingDef.label}");
+            parts.Add("Ordo_WorkbenchUpgrades_Materials".Translate(string.Join(", ", progress)));
+        }
 
         return string.Join(", ", parts);
     }

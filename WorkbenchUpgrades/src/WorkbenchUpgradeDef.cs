@@ -127,6 +127,16 @@ public class WorkbenchUpgradeDef : Def
             yield return $"fits {bench.defName}, which has no upgrade slots";
         }
 
+        if (costList.Any(entry => entry?.thingDef == null || entry.count <= 0))
+        {
+            yield return "costList has an entry with no thing or count; write it as <Steel>50</Steel>";
+        }
+
+        if (kind == UpgradeKind.Modification && costList.NullOrEmpty())
+        {
+            yield return "a modification needs a costList";
+        }
+
         foreach (var error in effects.SelectMany(effect => effect.ConfigErrors()))
         {
             yield return error;

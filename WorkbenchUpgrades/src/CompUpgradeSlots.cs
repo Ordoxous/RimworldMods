@@ -357,6 +357,11 @@ public class CompUpgradeSlots : ThingComp
     public void Notify_Changed()
     {
         active = null;
+        // The power draw is set when power vars are set up; redo it so a changed PowerFactor applies now
+        if (parent.Spawned)
+        {
+            parent.TryGetComp<CompPowerTrader>()?.SetUpPowerVars();
+        }
     }
 
     public List<(WorkbenchUpgradeDef upgrade, UpgradeEffect effect, float scale)> ActiveEffects
@@ -411,6 +416,36 @@ public class CompUpgradeSlots : ThingComp
 
         return total;
     }
+
+    public float FuelFactor
+    {
+        get
+        {
+            var factor = 1f;
+            foreach (var (_, effect, _) in ActiveEffects)
+            {
+                factor *= effect.FuelFactorValue;
+            }
+
+            return factor;
+        }
+    }
+
+    public float PowerFactor
+    {
+        get
+        {
+            var factor = 1f;
+            foreach (var (_, effect, _) in ActiveEffects)
+            {
+                factor *= effect.PowerFactorValue;
+            }
+
+            return factor;
+        }
+    }
+
+    public bool SuppressFilth => ActiveEffects.Any(entry => entry.effect.SuppressesFilth);
 
     // Reductions combine as chances: two 30% reductions make 51%
     public float FoodPoisonReduction
@@ -642,6 +677,16 @@ public class CompUpgradeSlots : ThingComp
         foreach (var slot in slots)
         {
             slot.item = null;
+        }
+
+        // Deconstructed or cancelled: modifications refund half their cost, and undelivered materials come back whole
+        if (previousMap != null && mode is not (DestroyMode.Vanish or DestroyMode.QuestLogic or DestroyMode.KillFinalize or DestroyMode.KillFinalizeLeavingsOnly))
+        {
+            foreach (var slot in slots.Where(slot => slot.kind == UpgradeKind.Modification))
+            {
+                ModificationWork.Remove(this, slot, previousMap, parent.Position);
+                ModificationWork.RefundDeliveries(this, slot, previousMap, parent.Position);
+            }
         }
 
         var things = Container.things;

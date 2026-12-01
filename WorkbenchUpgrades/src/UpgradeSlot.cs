@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using RimWorld;
 using Verse;
 
@@ -27,6 +28,11 @@ public class UpgradeSlot : IExposable
 
     // Tools only: below this fraction of HP a tool is swapped for a better spare
     public float minCondition = 0.25f;
+
+    // Modifications only: materials delivered toward building wanted, and which modification they were for
+    public Dictionary<ThingDef, int> delivered = new();
+
+    public WorkbenchUpgradeDef deliveredFor;
 
     public UpgradeSlot()
     {
@@ -91,5 +97,11 @@ public class UpgradeSlot : IExposable
         Scribe_Values.Look(ref wantBest, "wantBest");
         Scribe_Values.Look(ref minQuality, "minQuality", QualityCategory.Awful);
         Scribe_Values.Look(ref minCondition, "minCondition", 0.25f);
+        Scribe_Collections.Look(ref delivered, "delivered", LookMode.Def, LookMode.Value);
+        Scribe_Defs.Look(ref deliveredFor, "deliveredFor");
+        if (Scribe.mode == LoadSaveMode.PostLoadInit)
+        {
+            delivered ??= new Dictionary<ThingDef, int>();
+        }
     }
 }

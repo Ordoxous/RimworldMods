@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using HarmonyLib;
 using RimWorld;
 using Verse;
@@ -55,6 +56,24 @@ public static class Patches
             "kitchen upgrades don't lower food poisoning",
             postfix: new HarmonyMethod(typeof(ProductEffectPatches), nameof(ProductEffectPatches.FoodPoison_Postfix))
         );
+        Harmony.TryPatch(
+            AccessTools.Method(typeof(CompRefuelable), nameof(CompRefuelable.ConsumeFuel)),
+            "CompRefuelable.ConsumeFuel",
+            "upgrades don't change how much fuel a bench burns",
+            prefix: new HarmonyMethod(typeof(RunningEffectPatches), nameof(RunningEffectPatches.ConsumeFuel_Prefix))
+        );
+        Harmony.TryPatch(
+            AccessTools.PropertySetter(typeof(CompPowerTrader), nameof(CompPowerTrader.PowerOutput)),
+            "CompPowerTrader.PowerOutput",
+            "upgrades don't change how much power a bench draws",
+            prefix: new HarmonyMethod(typeof(RunningEffectPatches), nameof(RunningEffectPatches.SetPowerOutput_Prefix))
+        );
+        foreach (var method in AccessTools.GetDeclaredMethods(typeof(FilthMaker)).Where(m => m.Name == nameof(FilthMaker.TryMakeFilth)))
+        {
+            Harmony.TryPatch(method, "FilthMaker.TryMakeFilth", "upgrades don't stop bills making filth",
+                prefix: new HarmonyMethod(typeof(RunningEffectPatches), nameof(RunningEffectPatches.TryMakeFilth_Prefix)));
+        }
+
         Harmony.TryPatch(
             AccessTools.Method(typeof(ResearchManager), nameof(ResearchManager.ResearchPerformed)),
             "ResearchManager.ResearchPerformed",

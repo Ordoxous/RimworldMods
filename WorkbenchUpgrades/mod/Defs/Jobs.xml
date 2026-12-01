@@ -49,6 +49,41 @@
     <suspendable>false</suspendable>
   </JobDef>
 
+  <!-- Modifications: constructors deliver the cost, then build them on, or take them off -->
+  <WorkGiverDef>
+    <defName>Ordo_BuildModifications</defName>
+    <label>build workbench modifications</label>
+    <giverClass>Ordo.WorkbenchUpgrades.WorkGiver_BuildModifications</giverClass>
+    <workType>Construction</workType>
+    <verb>modify</verb>
+    <gerund>modifying</gerund>
+    <priorityInType>34</priorityInType>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+  </WorkGiverDef>
+
+  <JobDef>
+    <defName>Ordo_DeliverModificationMaterial</defName>
+    <driverClass>Ordo.WorkbenchUpgrades.JobDriver_DeliverModificationMaterial</driverClass>
+    <reportString>delivering TargetB to TargetA.</reportString>
+    <suspendable>false</suspendable>
+  </JobDef>
+
+  <JobDef>
+    <defName>Ordo_BuildModification</defName>
+    <driverClass>Ordo.WorkbenchUpgrades.JobDriver_BuildModification</driverClass>
+    <reportString>modifying TargetA.</reportString>
+    <suspendable>false</suspendable>
+  </JobDef>
+
+  <JobDef>
+    <defName>Ordo_RemoveModification</defName>
+    <driverClass>Ordo.WorkbenchUpgrades.JobDriver_RemoveModification</driverClass>
+    <reportString>taking a modification off TargetA.</reportString>
+    <suspendable>false</suspendable>
+  </JobDef>
+
   <JobDef>
     <defName>Ordo_FitUpgrade</defName>
     <driverClass>Ordo.WorkbenchUpgrades.JobDriver_FitUpgrade</driverClass>

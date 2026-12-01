@@ -51,6 +51,12 @@
   <Ordo_WorkbenchUpgrades_Yield_StoneBlocks>Stone blocks</Ordo_WorkbenchUpgrades_Yield_StoneBlocks>
   <Ordo_WorkbenchUpgrades_FoodPoison>Food poisoning chance: {0}</Ordo_WorkbenchUpgrades_FoodPoison>
 
+  <Ordo_WorkbenchUpgrades_FuelUse>Fuel use: {0}</Ordo_WorkbenchUpgrades_FuelUse>
+  <Ordo_WorkbenchUpgrades_PowerUse>Power use: {0}</Ordo_WorkbenchUpgrades_PowerUse>
+  <Ordo_WorkbenchUpgrades_NoFilth>No filth from bills</Ordo_WorkbenchUpgrades_NoFilth>
+  <Ordo_WorkbenchUpgrades_Materials>materials {0}</Ordo_WorkbenchUpgrades_Materials>
+  <Ordo_WorkbenchUpgrades_NoMaterials>No {0} to build with</Ordo_WorkbenchUpgrades_NoMaterials>
+
   <Ordo_WorkbenchUpgrades_WornOut>The {0} at the {1} has worn out.</Ordo_WorkbenchUpgrades_WornOut>
   <Ordo_WorkbenchUpgrades_UsedUp>The {0} at the {1} is used up.</Ordo_WorkbenchUpgrades_UsedUp>
   <Ordo_WorkbenchUpgrades_BrokeDown>The {0} on the {1} has broken down.</Ordo_WorkbenchUpgrades_BrokeDown>

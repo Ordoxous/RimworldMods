@@ -28,6 +28,14 @@ public abstract class UpgradeEffect
     // How much less likely a meal made at the bench is to be poisoned, as a fraction
     public virtual float FoodPoisonReductionValue => 0f;
 
+    // Multiplies the fuel the bench burns and the power it draws
+    public virtual float FuelFactorValue => 1f;
+
+    public virtual float PowerFactorValue => 1f;
+
+    // Whether bills at the bench make no filth
+    public virtual bool SuppressesFilth => false;
+
     // Multiplies how fast the bench's tools wear (a tool rack: below 1)
     public virtual float ToolWearFactor => 1f;
 

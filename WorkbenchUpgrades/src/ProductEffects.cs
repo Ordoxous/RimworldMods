@@ -169,9 +169,31 @@ public static class ProductEffectPatches
         IBillGiver billGiver
     )
     {
-        var factor = (billGiver as Thing)?.TryGetComp<CompUpgradeSlots>()?.YieldFor(recipeDef) ?? 0f;
-        foreach (var product in __result)
+        var comp = (billGiver as Thing)?.TryGetComp<CompUpgradeSlots>();
+        var factor = comp?.YieldFor(recipeDef) ?? 0f;
+        var noFilth = comp?.SuppressFilth == true;
+        // Vanilla makes butchery's blood while the products are enumerated (Corpse.ButcherProducts), so filth is held off
+        // only around each step of the enumeration
+        using var products = __result.GetEnumerator();
+        while (true)
         {
+            bool more;
+            RunningEffectPatches.suppressFilth = noFilth;
+            try
+            {
+                more = products.MoveNext();
+            }
+            finally
+            {
+                RunningEffectPatches.suppressFilth = false;
+            }
+
+            if (!more)
+            {
+                break;
+            }
+
+            var product = products.Current;
             if (factor <= 0f || product is MinifiedThing || product.TryGetComp<CompQuality>() != null || product.def.stackLimit <= 1)
             {
                 yield return product;
