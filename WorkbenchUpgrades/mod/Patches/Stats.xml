@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The bench stats upgrades raise. Both already have parts in vanilla. -->
+<Patch>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/StatDef[defName="WorkTableWorkSpeedFactor" or defName="ResearchSpeedFactor"]/parts</xpath>
+    <value>
+      <li Class="Ordo.WorkbenchUpgrades.StatPart_Upgrades" />
+    </value>
+  </Operation>
+</Patch>

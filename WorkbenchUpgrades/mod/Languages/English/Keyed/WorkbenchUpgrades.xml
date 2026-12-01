@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <Ordo_WorkbenchUpgrades_Fitted>Upgrades: {0}</Ordo_WorkbenchUpgrades_Fitted>
+  <Ordo_WorkbenchUpgrades_Charges>Charges: {0} / {1}</Ordo_WorkbenchUpgrades_Charges>
+  <Ordo_WorkbenchUpgrades_StatExplanation>Workbench upgrades:</Ordo_WorkbenchUpgrades_StatExplanation>
+  <Ordo_WorkbenchUpgrades_DoesntFit>A {0} doesn't fit a {1}.</Ordo_WorkbenchUpgrades_DoesntFit>
+  <Ordo_WorkbenchUpgrades_NoFreeSlot>No free {0} slot.</Ordo_WorkbenchUpgrades_NoFreeSlot>
+  <Ordo_WorkbenchUpgrades_AlreadyFitted>A {0} is already fitted.</Ordo_WorkbenchUpgrades_AlreadyFitted>
+  <Ordo_WorkbenchUpgrades_Excludes>Can't be fitted alongside the {0}.</Ordo_WorkbenchUpgrades_Excludes>
+  <Ordo_WorkbenchUpgrades_Kind_Tool>tool</Ordo_WorkbenchUpgrades_Kind_Tool>
+  <Ordo_WorkbenchUpgrades_Kind_Attachment>attachment</Ordo_WorkbenchUpgrades_Kind_Attachment>
+  <Ordo_WorkbenchUpgrades_Kind_Modification>modification</Ordo_WorkbenchUpgrades_Kind_Modification>
+</LanguageData>

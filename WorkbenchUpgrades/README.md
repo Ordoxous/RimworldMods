@@ -7,7 +7,17 @@ Workbenches get slots for tools, attachments and modifications, and each fitted 
 
 ## Status
 
-The project is set up (About.xml, an empty Harmony bootstrap in `src/Patches.cs`, and an empty scenario set in `tools/BridgeTools/Scenarios/WorkbenchUpgradesScenarios.cs`), but there are no features or defs yet. It has no GABS profile yet; make one when there's something to test in game. The full list of upgrades is in [UPGRADES.md](UPGRADES.md); this README holds the rules they follow.
+Step 1 of the build order (core) is done. The full list of upgrades is in [UPGRADES.md](UPGRADES.md); this README holds the rules they follow.
+
+- **Done:** `WorkbenchUpgradeDef` and the `StatOffset` effect; `CompUpgradeSlots` on all 23 vanilla benches by patch, with slot counts by tier, fit rules, the effect cache and saving; `UpgradeContainer`; `CompUpgradeItem`; quality × condition scaling; `StatPart_Upgrades` on work and research speed; fitted items in colony wealth; dev gizmos to fit any upgrade at any quality and to remove them; three test upgrades (hammer set, anvil, chalkboard) with recipes and borrowed vanilla textures.
+- **Fitted items when the bench goes:** deconstructed or cancelled, they drop; destroyed, each has an even chance to drop damaged; vanished, they go with it; minified and reinstalled, they stay fitted.
+- **Not yet:** the anvil fits but does nothing until the quality effect (step 5). Nothing can be fitted in play without the dev gizmo until the fitting jobs (step 3).
+
+## Testing
+
+- **Profiles:** `workbenchupgrades` and `workbenchupgrades-headless` (Harmony, Core, RimBridgeServer and this mod). Biotech's benches are patched when it's loaded, but no profile loads it yet.
+- **Suites** in `tools/BridgeTools/Scenarios/WorkbenchUpgradesScenarios.cs`: `setup` (benches, tiers, stat parts, the wealth patch), `fit` (slot rules), `bonus` (speed by quality and condition, research), `container` (position held, not the bench's interactable container, saved, deconstruct, minify), `wealth`.
+- **Results, 2026-12-01:** 10 of 10 pass on `workbenchupgrades-headless`, no errors in the log. The save check reads the saved XML; it doesn't load a save back.
 
 ## Goals
 

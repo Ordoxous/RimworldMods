@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <ThingDef ParentName="Ordo_UpgradeItemBase">
+    <defName>Ordo_HammerSet</defName>
+    <label>hammer set</label>
+    <description>A set of smithing hammers, from a heavy sledge to a fine planishing hammer. Fitted to a smithy, it speeds up work there. It wears out with use.</description>
+    <techLevel>Medieval</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Equipment/WeaponMelee/Mace</texPath>
+    </graphicData>
+    <costList>
+      <Steel>40</Steel>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Smith</soundWorking>
+      <workAmount>3000</workAmount>
+      <recipeUsers>
+        <li>FueledSmithy</li>
+        <li>ElectricSmithy</li>
+      </recipeUsers>
+      <researchPrerequisite>Smithing</researchPrerequisite>
+      <displayPriority>2000</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_HammerSet</defName>
+    <label>hammer set</label>
+    <description>Speeds up work at a smithy. Wears out with use.</description>
+    <kind>Tool</kind>
+    <thing>Ordo_HammerSet</thing>
+    <benches>
+      <li>FueledSmithy</li>
+      <li>ElectricSmithy</li>
+    </benches>
+    <durability>Wear</durability>
+    <wearPerWork>1</wearPerWork>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.StatOffset">
+        <stat>WorkTableWorkSpeedFactor</stat>
+        <value>0.08</value>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+  <ThingDef ParentName="Ordo_UpgradeItemBase">
+    <defName>Ordo_Anvil</defName>
+    <label>anvil</label>
+    <description>A heavy steel anvil. Mounted on a smithy, it improves the quality of what's made there. It never wears out.</description>
+    <techLevel>Medieval</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Unfinished/UnfinishedComponent</texPath>
+    </graphicData>
+    <statBases>
+      <MaxHitPoints>250</MaxHitPoints>
+      <Mass>40</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <Steel>150</Steel>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Smith</soundWorking>
+      <workAmount>6000</workAmount>
+      <recipeUsers>
+        <li>FueledSmithy</li>
+        <li>ElectricSmithy</li>
+      </recipeUsers>
+      <researchPrerequisite>Smithing</researchPrerequisite>
+      <displayPriority>2001</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+
+  <!-- Its quality bonus comes with the product effects (build step 5) -->
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_Anvil</defName>
+    <label>anvil</label>
+    <description>Improves the quality of what's made at a smithy. Never wears out.</description>
+    <kind>Attachment</kind>
+    <thing>Ordo_Anvil</thing>
+    <benches>
+      <li>FueledSmithy</li>
+      <li>ElectricSmithy</li>
+    </benches>
+    <workToInstall>800</workToInstall>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+</Defs>

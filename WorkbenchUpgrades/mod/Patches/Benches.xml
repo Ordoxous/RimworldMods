@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gives each vanilla bench its upgrade slots and tier (README, "Bench tiers and slots"). Another mod's bench needs only
+     the same comp. Benches whose comps come from an abstract parent have no comps node of their own, since patches run
+     before inheritance, so one is added first. Success is Always because the Biotech benches are missing without it. -->
+<Patch>
+  <Operation Class="PatchOperationAdd">
+    <success>Always</success>
+    <xpath>Defs/ThingDef[(defName="CraftingSpot" or defName="ButcherSpot" or defName="Campfire" or defName="FueledStove" or defName="FueledSmithy" or defName="HandTailoringBench" or defName="TableButcher" or defName="Brewery" or defName="TableStonecutter" or defName="TableSculpting" or defName="SimpleResearchBench" or defName="ElectricStove" or defName="ElectricSmithy" or defName="ElectricSmelter" or defName="ElectricTailoringBench" or defName="TableMachining" or defName="DrugLab" or defName="BiofuelRefinery" or defName="FabricationBench" or defName="HiTechResearchBench" or defName="MechGestator" or defName="LargeMechGestator" or defName="SubcoreEncoder") and not(comps)]</xpath>
+    <value>
+      <comps />
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <success>Always</success>
+    <xpath>Defs/ThingDef[defName="CraftingSpot" or defName="ButcherSpot"]/comps</xpath>
+    <value>
+      <li Class="Ordo.WorkbenchUpgrades.CompProperties_UpgradeSlots">
+        <tier>0</tier>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <success>Always</success>
+    <xpath>Defs/ThingDef[defName="Campfire"]/comps</xpath>
+    <value>
+      <li Class="Ordo.WorkbenchUpgrades.CompProperties_UpgradeSlots">
+        <tier>0</tier>
+        <attachmentSlots>1</attachmentSlots>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <success>Always</success>
+    <xpath>Defs/ThingDef[defName="FueledStove" or defName="FueledSmithy" or defName="HandTailoringBench" or defName="TableButcher" or defName="Brewery" or defName="TableStonecutter" or defName="TableSculpting" or defName="SimpleResearchBench"]/comps</xpath>
+    <value>
+      <li Class="Ordo.WorkbenchUpgrades.CompProperties_UpgradeSlots">
+        <tier>1</tier>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <success>Always</success>
+    <xpath>Defs/ThingDef[defName="ElectricStove" or defName="ElectricSmithy" or defName="ElectricSmelter" or defName="ElectricTailoringBench" or defName="TableMachining" or defName="DrugLab" or defName="BiofuelRefinery"]/comps</xpath>
+    <value>
+      <li Class="Ordo.WorkbenchUpgrades.CompProperties_UpgradeSlots">
+        <tier>2</tier>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <success>Always</success>
+    <xpath>Defs/ThingDef[defName="FabricationBench" or defName="HiTechResearchBench" or defName="MechGestator" or defName="LargeMechGestator" or defName="SubcoreEncoder"]/comps</xpath>
+    <value>
+      <li Class="Ordo.WorkbenchUpgrades.CompProperties_UpgradeSlots">
+        <tier>3</tier>
+      </li>
+    </value>
+  </Operation>
+</Patch>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <ThingCategoryDef>
+    <defName>Ordo_WorkbenchUpgrades</defName>
+    <label>workbench upgrades</label>
+    <parent>Manufactured</parent>
+  </ThingCategoryDef>
+
+  <!-- Tools and attachments: single items with quality, fitted to a bench's slots -->
+  <ThingDef Name="Ordo_UpgradeItemBase" Abstract="True">
+    <thingClass>ThingWithComps</thingClass>
+    <category>Item</category>
+    <drawerType>MapMeshOnly</drawerType>
+    <altitudeLayer>Item</altitudeLayer>
+    <selectable>true</selectable>
+    <useHitPoints>true</useHitPoints>
+    <alwaysHaulable>true</alwaysHaulable>
+    <rotatable>false</rotatable>
+    <pathCost>14</pathCost>
+    <stackLimit>1</stackLimit>
+    <healthAffectsPrice>true</healthAffectsPrice>
+    <resourceReadoutPriority>Middle</resourceReadoutPriority>
+    <tradeability>All</tradeability>
+    <thingCategories>
+      <li>Ordo_WorkbenchUpgrades</li>
+    </thingCategories>
+    <graphicData>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <statBases>
+      <MaxHitPoints>100</MaxHitPoints>
+      <Flammability>0.5</Flammability>
+      <DeteriorationRate>2</DeteriorationRate>
+      <Beauty>-4</Beauty>
+      <Mass>2</Mass>
+    </statBases>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li>
+        <compClass>CompQuality</compClass>
+      </li>
+      <li Class="Ordo.WorkbenchUpgrades.CompProperties_UpgradeItem" />
+    </comps>
+  </ThingDef>
+
+</Defs>
