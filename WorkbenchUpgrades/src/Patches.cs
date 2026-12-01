@@ -1,3 +1,4 @@
+using System;
 using HarmonyLib;
 using RimWorld;
 using Verse;
@@ -16,6 +17,20 @@ public static class Patches
             "WealthWatcher.CalculateWealthItems",
             "fitted tools and attachments aren't counted in colony wealth",
             postfix: new HarmonyMethod(typeof(Patches), nameof(CalculateWealthItems_Postfix))
+        );
+
+        // Bill_Production overrides the empty Bill.Notify_IterationCompleted, and Bill_ProductionWithUft calls it
+        Harmony.TryPatch(
+            AccessTools.Method(typeof(Bill_Production), nameof(Bill_Production.Notify_IterationCompleted)),
+            "Bill_Production.Notify_IterationCompleted",
+            "tools don't wear and consumables don't run out at benches",
+            postfix: new HarmonyMethod(typeof(Patches), nameof(IterationCompleted_Postfix))
+        );
+        Harmony.TryPatch(
+            AccessTools.Method(typeof(ResearchManager), nameof(ResearchManager.ResearchPerformed)),
+            "ResearchManager.ResearchPerformed",
+            "research benches' tools don't wear",
+            postfix: new HarmonyMethod(typeof(Patches), nameof(ResearchPerformed_Postfix))
         );
     }
 
@@ -38,6 +53,42 @@ public static class Patches
             {
                 __result += item.MarketValue * item.stackCount;
             }
+        }
+    }
+
+    // A finished bill wears the bench's tools by its work amount and uses a charge from each consumable
+    private static void IterationCompleted_Postfix(
+        Bill_Production __instance
+    )
+    {
+        if ((__instance.billStack?.billGiver as Thing)?.TryGetComp<CompUpgradeSlots>() is not { } comp)
+        {
+            return;
+        }
+
+        float work;
+        try
+        {
+            work = __instance.recipe.WorkAmountTotal(null);
+        }
+        catch (Exception)
+        {
+            work = __instance.recipe.workAmount;
+        }
+
+        UpgradeWear.Notify_WorkDone(comp, work, 1);
+    }
+
+    // Called each tick of research with the work done, which already includes the bench's speed; the bench is the
+    // researcher's job target
+    private static void ResearchPerformed_Postfix(
+        float amount,
+        Pawn researcher
+    )
+    {
+        if (researcher?.CurJob?.targetA.Thing?.TryGetComp<CompUpgradeSlots>() is { } comp)
+        {
+            comp.Notify_ResearchWork(amount);
         }
     }
 }

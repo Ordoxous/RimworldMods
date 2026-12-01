@@ -23,6 +23,9 @@ public class CompUpgradeItem : ThingComp
 
     public bool broken;
 
+    // Wear not yet taken as whole HP
+    public float wearDebt;
+
     public WorkbenchUpgradeDef Upgrade => ((CompProperties_UpgradeItem)props).upgrade;
 
     public int MaxCharges
@@ -37,6 +40,13 @@ public class CompUpgradeItem : ThingComp
     public int Charges => charges < 0 ? MaxCharges : charges;
 
     public bool OutOfCharges => Upgrade.durability.HasFlag(UpgradeDurability.Charges) && Charges <= 0;
+
+    public void UseCharges(
+        int count
+    )
+    {
+        charges = Mathf.Max(0, Charges - count);
+    }
 
     public override string CompInspectStringExtra()
     {
@@ -62,5 +72,6 @@ public class CompUpgradeItem : ThingComp
         base.PostExposeData();
         Scribe_Values.Look(ref charges, "charges", -1);
         Scribe_Values.Look(ref broken, "broken");
+        Scribe_Values.Look(ref wearDebt, "wearDebt");
     }
 }

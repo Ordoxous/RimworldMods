@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <ThingDef ParentName="Ordo_UpgradeItemBase">
+    <defName>Ordo_Crucible</defName>
+    <label>crucible</label>
+    <description>A clay and graphite crucible that holds molten metal. Used in a smelter, it recovers more metal; it cracks after a number of melts.</description>
+    <techLevel>Industrial</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Unfinished/UnfinishedComponent</texPath>
+    </graphicData>
+    <statBases>
+      <Mass>5</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <Steel>20</Steel>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Smith</soundWorking>
+      <workAmount>1200</workAmount>
+      <recipeUsers>
+        <li>FueledSmithy</li>
+        <li>ElectricSmithy</li>
+      </recipeUsers>
+      <researchPrerequisite>Smithing</researchPrerequisite>
+      <displayPriority>2003</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+
+  <!-- Its yield bonus comes with the product effects (build step 5) -->
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_Crucible</defName>
+    <label>crucible</label>
+    <description>Recovers more metal at a smelter. Cracks after a number of melts.</description>
+    <kind>Tool</kind>
+    <thing>Ordo_Crucible</thing>
+    <benches>
+      <li>ElectricSmelter</li>
+    </benches>
+    <durability>Charges</durability>
+    <baseCharges>20</baseCharges>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+</Defs>

@@ -386,6 +386,43 @@ public class CompUpgradeSlots : ThingComp
         }
     }
 
+    // How fast the bench's tools wear, from effects such as a tool rack's
+    public float ToolWearFactor
+    {
+        get
+        {
+            var factor = 1f;
+            foreach (var (_, effect, _) in ActiveEffects)
+            {
+                factor *= effect.ToolWearFactor;
+            }
+
+            return factor;
+        }
+    }
+
+    // Research work not yet applied as wear: research comes a little every tick, so it's applied in batches
+    private float pendingResearchWork;
+
+    private float researchChargeWork;
+
+    public void Notify_ResearchWork(
+        float work
+    )
+    {
+        pendingResearchWork += work;
+        if (pendingResearchWork < 250f)
+        {
+            return;
+        }
+
+        researchChargeWork += pendingResearchWork;
+        var bills = Mathf.FloorToInt(researchChargeWork / UpgradeWear.ResearchWorkPerCharge);
+        researchChargeWork -= bills * UpgradeWear.ResearchWorkPerCharge;
+        UpgradeWear.Notify_WorkDone(this, pendingResearchWork, bills);
+        pendingResearchWork = 0f;
+    }
+
     public float OffsetFor(
         StatDef stat
     )
@@ -619,6 +656,8 @@ public class CompUpgradeSlots : ThingComp
         // The items first, so the slots' references to them resolve
         Scribe_Deep.Look(ref Container.things, "fitted", Container);
         Scribe_Collections.Look(ref slots, "slots", LookMode.Deep);
+        Scribe_Values.Look(ref pendingResearchWork, "pendingResearchWork");
+        Scribe_Values.Look(ref researchChargeWork, "researchChargeWork");
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
         {
             Container.things ??= new ThingOwner<Thing>(Container);

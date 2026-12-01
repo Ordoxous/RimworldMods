@@ -36,6 +36,8 @@
   <Ordo_WorkbenchUpgrades_WaitingBetterCondition>Worn: to swap for a spare</Ordo_WorkbenchUpgrades_WaitingBetterCondition>
   <Ordo_WorkbenchUpgrades_WaitingRemove>To take out</Ordo_WorkbenchUpgrades_WaitingRemove>
 
+  <Ordo_WorkbenchUpgrades_WornOut>The {0} at the {1} has worn out.</Ordo_WorkbenchUpgrades_WornOut>
+  <Ordo_WorkbenchUpgrades_UsedUp>The {0} at the {1} is used up.</Ordo_WorkbenchUpgrades_UsedUp>
   <Ordo_WorkbenchUpgrades_AlertUnavailable>Workbench upgrade unavailable</Ordo_WorkbenchUpgrades_AlertUnavailable>
   <Ordo_WorkbenchUpgrades_AlertUnavailableDesc>These workbenches want an upgrade that isn't anywhere colonists can fetch it from. Make one, buy one, or change what the slot wants on the workbench's Upgrades tab.\n\n{0}</Ordo_WorkbenchUpgrades_AlertUnavailableDesc>
 </LanguageData>

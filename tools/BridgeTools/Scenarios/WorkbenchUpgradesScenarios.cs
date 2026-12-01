@@ -39,8 +39,15 @@ public static class WorkbenchUpgradesScenarios
         new("jobs_worn_tool_swapped_for_spare", "jobs", WornToolSwappedForSpare),
         new("jobs_unwanted_taken_out", "jobs", UnwantedTakenOut),
         new("jobs_forbidden_items_ignored", "jobs", ForbiddenItemsIgnored),
-        new("jobs_alert_when_unavailable", "jobs", AlertWhenUnavailable)
+        new("jobs_alert_when_unavailable", "jobs", AlertWhenUnavailable),
+        new("wear_by_work_and_quality", "wear", WearByWorkAndQuality),
+        new("wear_from_finished_bills", "wear", WearFromFinishedBills),
+        new("wear_research_in_batches", "wear", ResearchInBatches),
+        new("wear_out_destroys_and_refits", "wear", WearOutDestroysAndRefits),
+        new("wear_charges_used_up", "wear", ChargesUsedUp)
     };
+
+    private static WorkbenchUpgradeDef Crucible => Upgrade("Ordo_Crucible");
 
     // An upgrade item lying on the stage, as made at the given quality and condition. The stage's cleanup destroys every
     // item on its site.
@@ -543,6 +550,106 @@ public static class WorkbenchUpgradesScenarios
         context.Check("with an anvil on the map, it clears", !alert.GetReport().AllCulprits.Contains(smithy));
         anvil.SetForbidden(true, false);
         context.Check("forbidden, the anvil doesn't count", alert.GetReport().AllCulprits.Contains(smithy));
+        return Task.CompletedTask;
+    }
+
+    // The hammer set wears 0.08 HP per 1,000 work at Normal quality, half that at Legendary
+    private static Task WearByWorkAndQuality(
+        ScenarioContext context
+    )
+    {
+        foreach (var (quality, expected) in new[] { (QualityCategory.Normal, 10), (QualityCategory.Legendary, 5), (QualityCategory.Awful, 15) })
+        {
+            var smithy = context.Build(Def("FueledSmithy"), 0, 0);
+            var item = Fit(context, smithy, HammerSet, quality);
+            var before = item.HitPoints;
+            UpgradeWear.Notify_WorkDone(Slots(smithy), 125000f, 0);
+            context.Check($"125,000 work wears a {quality} hammer set {before - item.HitPoints} HP, expected {expected}", before - item.HitPoints == expected);
+            smithy.Destroy();
+        }
+
+        var anvilBench = context.Build(Def("FueledSmithy"), 0, 0);
+        var anvil = Fit(context, anvilBench, Anvil);
+        var anvilHp = anvil.HitPoints;
+        UpgradeWear.Notify_WorkDone(Slots(anvilBench), 1000000f, 10);
+        context.Check("an anvil never wears", anvil.HitPoints == anvilHp);
+        return Task.CompletedTask;
+    }
+
+    // A finished bill at the bench wears its tools by the recipe's work, through the mod's patch
+    private static Task WearFromFinishedBills(
+        ScenarioContext context
+    )
+    {
+        var smithy = (Building_WorkTable)context.Build(Def("FueledSmithy"), 0, 0);
+        var item = Fit(context, smithy, HammerSet);
+        var recipe = smithy.def.AllRecipes.First(r => r.workAmount > 0 || r.ProducedThingDef != null);
+        var bill = (Bill_Production)recipe.MakeNewBill();
+        smithy.BillStack.AddBill(bill);
+        var itemComp = item.TryGetComp<CompUpgradeItem>();
+        var debt = itemComp.wearDebt;
+        var hp = item.HitPoints;
+        bill.Notify_IterationCompleted(context.Colonist(4, 4), new List<Thing>());
+        context.Check($"finishing a {recipe.defName} bill wore the hammer set: debt {debt:F3} -> {itemComp.wearDebt:F3}, HP {hp} -> {item.HitPoints}",
+            itemComp.wearDebt > debt || item.HitPoints < hp);
+        return Task.CompletedTask;
+    }
+
+    // Research work arrives every tick, so it's applied once 250 has built up
+    private static Task ResearchInBatches(
+        ScenarioContext context
+    )
+    {
+        var smithy = context.Build(Def("FueledSmithy"), 0, 0);
+        var item = Fit(context, smithy, HammerSet);
+        var itemComp = item.TryGetComp<CompUpgradeItem>();
+        Slots(smithy).Notify_ResearchWork(200f);
+        context.Check("200 research work isn't applied yet", itemComp.wearDebt == 0f);
+        Slots(smithy).Notify_ResearchWork(100f);
+        context.Check($"at 300 it is: debt {itemComp.wearDebt:F4}", Near(itemComp.wearDebt, 0.08f * 0.3f));
+
+        var patched = HarmonyLib.Harmony.GetPatchInfo(AccessTools.Method(typeof(ResearchManager), nameof(ResearchManager.ResearchPerformed)));
+        context.Check("research has the mod's postfix", patched?.Postfixes.Any(patch => patch.owner == ModId) == true);
+        return Task.CompletedTask;
+    }
+
+    // Worn to nothing, the hammer set is destroyed; its slot still wants one, so a hauler fits the spare
+    private static async Task WearOutDestroysAndRefits(
+        ScenarioContext context
+    )
+    {
+        var smithy = context.Build(Def("FueledSmithy"), 0, 0);
+        var slot = ToolSlot(smithy);
+        var item = CompUpgradeSlots.MakeItem(HammerSet, QualityCategory.Normal);
+        item.HitPoints = 1;
+        Slots(smithy).TryFit(item, slot);
+        UpgradeWear.Notify_WorkDone(Slots(smithy), 20000f, 0);
+        context.Check("the worn-out hammer set is destroyed", item.Destroyed);
+        context.Check("its slot is empty but still wants a hammer set", slot.item == null && slot.wanted == HammerSet && !slot.Satisfied);
+        context.Check("and the bonus is gone", Near(Slots(smithy).OffsetFor(StatDefOf.WorkTableWorkSpeedFactor), 0f));
+
+        var spare = PlaceItem(context, HammerSet, QualityCategory.Normal, 8, 8);
+        context.Worker(0, -6, WorkTypeDefOf.Hauling);
+        await context.Until("a hauler fits the spare", () => slot.item == spare, 3000);
+    }
+
+    // A Normal crucible has 20 charges, one per bill; used up, it's destroyed and its slot still wants one
+    private static Task ChargesUsedUp(
+        ScenarioContext context
+    )
+    {
+        var smelter = context.Build(Def("ElectricSmelter"), 0, 0);
+        var item = Fit(context, smelter, Crucible);
+        var itemComp = item.TryGetComp<CompUpgradeItem>();
+        context.Check($"a Normal crucible starts with 20 charges: {itemComp.Charges}", itemComp.Charges == 20);
+        UpgradeWear.Notify_WorkDone(Slots(smelter), 1000f, 5);
+        context.Check($"5 bills use 5: {itemComp.Charges}", itemComp.Charges == 15);
+        context.Check("work alone uses none", item.HitPoints == item.MaxHitPoints);
+        UpgradeWear.Notify_WorkDone(Slots(smelter), 1000f, 15);
+        context.Check("15 more use it up and destroy it", item.Destroyed);
+        var slot = Slots(smelter).SlotsOf(UpgradeKind.Tool).First();
+        context.Check("its slot still wants a crucible", slot.item == null && slot.wanted == Crucible);
+        context.Check("a Legendary crucible has 40", CompUpgradeSlots.MakeItem(Crucible, QualityCategory.Legendary).TryGetComp<CompUpgradeItem>().Charges == 40);
         return Task.CompletedTask;
     }
 

@@ -15,6 +15,9 @@ public abstract class UpgradeEffect
         StatDef stat
     ) => 0f;
 
+    // Multiplies how fast the bench's tools wear (a tool rack: below 1)
+    public virtual float ToolWearFactor => 1f;
+
     // One line for the bench's inspect pane and stat explanations, at the given scale
     public abstract string Describe(
         float scale

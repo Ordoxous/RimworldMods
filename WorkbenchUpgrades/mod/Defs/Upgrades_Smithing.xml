@@ -38,7 +38,8 @@
       <li>ElectricSmithy</li>
     </benches>
     <durability>Wear</durability>
-    <wearPerWork>1</wearPerWork>
+    <!-- About 1.5 to 3 years of steady use at Normal quality (README, "Durability") -->
+    <wearPerWork>0.08</wearPerWork>
     <effects>
       <li Class="Ordo.WorkbenchUpgrades.StatOffset">
         <stat>WorkTableWorkSpeedFactor</stat>
