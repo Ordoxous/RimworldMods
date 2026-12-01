@@ -65,7 +65,9 @@ public static class WorkbenchUpgradesScenarios
         new("bill_skill_requirement_offset", "bill", SkillRequirementOffsetScenario),
         new("bill_ingredient_cost", "bill", IngredientCostScenario),
         new("bill_cleanroom_needs_clean_room", "bill", CleanroomNeedsCleanRoom),
-        new("bill_gestation_speed", "bill", GestationSpeedScenario, requiresMod: "ludeon.rimworld.biotech")
+        new("bill_gestation_speed", "bill", GestationSpeedScenario, requiresMod: "ludeon.rimworld.biotech"),
+        new("compat_staging_keeps_its_container", "compat", StagingKeepsItsContainer, requiresMod: "ordo.ingredientstaging"),
+        new("compat_staging_stages_lowered_count", "compat", StagingStagesLoweredCount, requiresMod: "ordo.ingredientstaging")
     };
 
     private static WorkbenchUpgradeDef ExtraBurner => Upgrade("Ordo_ExtraBurner");
@@ -1231,6 +1233,42 @@ public static class WorkbenchUpgradesScenarios
         Slots(gestator).TryAddModification(Upgrade("Ordo_GestationAccelerator"));
         context.Check($"with the accelerator too, {bill.WorkSpeedMultiplier / bare:F2}×, expected 1.61", Near(bill.WorkSpeedMultiplier / bare, 1.61f));
         return Task.CompletedTask;
+    }
+
+    // Ingredient Staging finds a bench's staged ingredients as its inner container, the first IThingHolder comp; with tools
+    // and attachments fitted, that's still staging's, and staged cloth is still used
+    private static Task StagingKeepsItsContainer(
+        ScenarioContext context
+    )
+    {
+        var bench = context.Build(Def("HandTailoringBench"), 0, 0);
+        var staging = Ordo.IngredientStaging.CompIngredientStaging.For(bench);
+        Fit(context, bench, Upgrade("Ordo_Shears"));
+        Fit(context, bench, Upgrade("Ordo_DressForm"));
+        context.Check("the bench's inner container is staging's", bench.TryGetInnerInteractableThingOwner() == staging.Staged);
+        context.Check("not the upgrades", bench.TryGetInnerInteractableThingOwner() != Slots(bench).Container.things);
+        return Task.CompletedTask;
+    }
+
+    // With a cutting table extension, tribalwear's pre-staged batch is the lowered cloth count, since staging counts through
+    // the same method the extension patches
+    private static async Task StagingStagesLoweredCount(
+        ScenarioContext context
+    )
+    {
+        var bench = (Building_WorkTable)context.Build(Def("HandTailoringBench"), 0, 0);
+        Slots(bench).TryAddModification(Upgrade("Ordo_CuttingTableExtension"));
+        var bill = BillFor(bench, recipe => recipe.ProducedThingDef?.defName == "Apparel_TribalA");
+        var full = bill.recipe.ingredients[0].GetBaseCount();
+        var wanted = bill.recipe.ingredients[0].CountRequiredOfFor(ThingDefOf.Cloth, bill.recipe, bill);
+        Ordo.IngredientStaging.BillStaging.SetFlagged(bill, true);
+        context.Place(ThingDefOf.Cloth, -8, 8, stackCount: 75);
+        context.Worker(0, -6, WorkTypeDefOf.Hauling);
+        var staging = Ordo.IngredientStaging.CompIngredientStaging.For(bench);
+        await context.Until($"a hauler stages {wanted} cloth", () => staging.Staged.TotalStackCountOfDef(ThingDefOf.Cloth) >= wanted, 4000);
+        await context.Step(600);
+        context.Check($"the bench holds {staging.Staged.TotalStackCountOfDef(ThingDefOf.Cloth)} cloth, the lowered {wanted} of {full}",
+            staging.Staged.TotalStackCountOfDef(ThingDefOf.Cloth) == wanted && wanted < full);
     }
 
     // A fitted item counts in colony wealth the same as it did lying in a stockpile

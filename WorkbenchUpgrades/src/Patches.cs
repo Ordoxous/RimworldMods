@@ -47,8 +47,10 @@ public static class Patches
         Harmony.TryPatch(
             AccessTools.Method(typeof(GenRecipe), nameof(GenRecipe.MakeRecipeProducts)),
             "GenRecipe.MakeRecipeProducts",
-            "upgrades don't raise yields",
-            postfix: new HarmonyMethod(typeof(ProductEffectPatches), nameof(ProductEffectPatches.MakeRecipeProducts_Postfix))
+            "upgrades don't raise yields or hold off butchery's filth",
+            // First, so it wraps vanilla's own enumeration: other mods' postfixes may turn the products into a list, which runs
+            // the butchery (and makes its blood) inside their postfix, before a later wrapper could hold the filth off
+            postfix: new HarmonyMethod(typeof(ProductEffectPatches), nameof(ProductEffectPatches.MakeRecipeProducts_Postfix)) { priority = Priority.First }
         );
         Harmony.TryPatch(
             AccessTools.Method(typeof(CompFoodPoisonable), nameof(CompFoodPoisonable.Notify_RecipeProduced)),
