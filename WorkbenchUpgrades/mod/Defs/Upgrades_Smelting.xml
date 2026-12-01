@@ -31,7 +31,6 @@
     </recipeMaker>
   </ThingDef>
 
-  <!-- Its yield bonus comes with the product effects (build step 5) -->
   <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
     <defName>Ordo_Crucible</defName>
     <label>crucible</label>
@@ -43,6 +42,12 @@
     </benches>
     <durability>Charges</durability>
     <baseCharges>20</baseCharges>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.YieldFactor">
+        <factor>0.1</factor>
+        <recipes>Smelted</recipes>
+      </li>
+    </effects>
   </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
 
 </Defs>

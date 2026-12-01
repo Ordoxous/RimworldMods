@@ -15,6 +15,19 @@ public abstract class UpgradeEffect
         StatDef stat
     ) => 0f;
 
+    // A fraction of a quality level for a product made at the bench
+    public virtual float QualityFor(
+        ThingDef product
+    ) => 0f;
+
+    // Extra yield, as a fraction, for a recipe done at the bench
+    public virtual float YieldFor(
+        RecipeDef recipe
+    ) => 0f;
+
+    // How much less likely a meal made at the bench is to be poisoned, as a fraction
+    public virtual float FoodPoisonReductionValue => 0f;
+
     // Multiplies how fast the bench's tools wear (a tool rack: below 1)
     public virtual float ToolWearFactor => 1f;
 

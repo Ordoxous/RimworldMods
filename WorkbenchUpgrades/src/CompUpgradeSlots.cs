@@ -386,6 +386,47 @@ public class CompUpgradeSlots : ThingComp
         }
     }
 
+    public float QualityBonusFor(
+        ThingDef product
+    )
+    {
+        var total = 0f;
+        foreach (var (_, effect, scale) in ActiveEffects)
+        {
+            total += effect.QualityFor(product) * scale;
+        }
+
+        return total;
+    }
+
+    public float YieldFor(
+        RecipeDef recipe
+    )
+    {
+        var total = 0f;
+        foreach (var (_, effect, scale) in ActiveEffects)
+        {
+            total += effect.YieldFor(recipe) * scale;
+        }
+
+        return total;
+    }
+
+    // Reductions combine as chances: two 30% reductions make 51%
+    public float FoodPoisonReduction
+    {
+        get
+        {
+            var kept = 1f;
+            foreach (var (_, effect, scale) in ActiveEffects)
+            {
+                kept *= 1f - Mathf.Clamp01(effect.FoodPoisonReductionValue * scale);
+            }
+
+            return 1f - kept;
+        }
+    }
+
     // How fast the bench's tools wear, from effects such as a tool rack's
     public float ToolWearFactor
     {

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <ThingDef ParentName="Ordo_UpgradeItemBase">
+    <defName>Ordo_RangeHood</defName>
+    <label>range hood</label>
+    <description>A steel hood that draws smoke and grease away from a stove. Mounted over a stove, it makes meals cooked there less likely to be poisoned. It never wears out.</description>
+    <techLevel>Medieval</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Unfinished/UnfinishedComponent</texPath>
+    </graphicData>
+    <statBases>
+      <Mass>12</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <Steel>60</Steel>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Smith</soundWorking>
+      <workAmount>2500</workAmount>
+      <recipeUsers>
+        <li>FueledSmithy</li>
+        <li>ElectricSmithy</li>
+      </recipeUsers>
+      <researchPrerequisite>Smithing</researchPrerequisite>
+      <displayPriority>2004</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_RangeHood</defName>
+    <label>range hood</label>
+    <description>Makes meals cooked at a stove less likely to be poisoned. Never wears out.</description>
+    <kind>Attachment</kind>
+    <thing>Ordo_RangeHood</thing>
+    <benches>
+      <li>FueledStove</li>
+      <li>ElectricStove</li>
+    </benches>
+    <workToInstall>600</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.FoodPoisonReduction">
+        <reduction>0.3</reduction>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+</Defs>

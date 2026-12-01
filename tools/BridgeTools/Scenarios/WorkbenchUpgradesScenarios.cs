@@ -44,8 +44,45 @@ public static class WorkbenchUpgradesScenarios
         new("wear_from_finished_bills", "wear", WearFromFinishedBills),
         new("wear_research_in_batches", "wear", ResearchInBatches),
         new("wear_out_destroys_and_refits", "wear", WearOutDestroysAndRefits),
-        new("wear_charges_used_up", "wear", ChargesUsedUp)
+        new("wear_charges_used_up", "wear", ChargesUsedUp),
+        new("product_patches", "product", ProductPatches),
+        new("product_quality_raised_and_capped", "product", QualityRaisedAndCapped),
+        new("product_smelting_yield", "product", SmeltingYield),
+        new("product_food_poisoning_reduced", "product", FoodPoisoningReduced)
     };
+
+    private static WorkbenchUpgradeDef RangeHood => Upgrade("Ordo_RangeHood");
+
+    // Runs action as if pawn were working the bill: product effects find the bench through the crafter's current bill
+    private static void AsIfWorking(
+        Pawn pawn,
+        Bill bill,
+        System.Action action
+    )
+    {
+        var job = JobMaker.MakeJob(JobDefOf.DoBill, (Thing)bill.billStack.billGiver);
+        job.bill = bill;
+        var previous = pawn.jobs.curJob;
+        pawn.jobs.curJob = job;
+        try
+        {
+            action();
+        }
+        finally
+        {
+            pawn.jobs.curJob = previous;
+        }
+    }
+
+    private static Bill_Production BillFor(
+        Building_WorkTable bench,
+        System.Func<RecipeDef, bool> which
+    )
+    {
+        var bill = (Bill_Production)bench.def.AllRecipes.First(which).MakeNewBill();
+        bench.BillStack.AddBill(bill);
+        return bill;
+    }
 
     private static WorkbenchUpgradeDef Crucible => Upgrade("Ordo_Crucible");
 
@@ -650,6 +687,140 @@ public static class WorkbenchUpgradesScenarios
         var slot = Slots(smelter).SlotsOf(UpgradeKind.Tool).First();
         context.Check("its slot still wants a crucible", slot.item == null && slot.wanted == Crucible);
         context.Check("a Legendary crucible has 40", CompUpgradeSlots.MakeItem(Crucible, QualityCategory.Legendary).TryGetComp<CompUpgradeItem>().Charges == 40);
+        return Task.CompletedTask;
+    }
+
+    private static Task ProductPatches(
+        ScenarioContext context
+    )
+    {
+        bool Has(
+            System.Reflection.MethodBase method,
+            System.Func<HarmonyLib.Patches, IEnumerable<Patch>> kind
+        ) => method != null && HarmonyLib.Harmony.GetPatchInfo(method) is { } info && kind(info).Any(patch => patch.owner == ModId);
+
+        context.Check("PostProcessProduct has the prefix and finalizer",
+            Has(AccessTools.Method(typeof(GenRecipe), "PostProcessProduct"), info => info.Prefixes)
+            && Has(AccessTools.Method(typeof(GenRecipe), "PostProcessProduct"), info => info.Finalizers));
+        context.Check("quality generation has the postfix",
+            Has(AccessTools.Method(typeof(QualityUtility), nameof(QualityUtility.GenerateQualityCreatedByPawn), new[] { typeof(Pawn), typeof(SkillDef), typeof(bool) }),
+                info => info.Postfixes));
+        context.Check("MakeRecipeProducts has the postfix", Has(AccessTools.Method(typeof(GenRecipe), nameof(GenRecipe.MakeRecipeProducts)), info => info.Postfixes));
+        context.Check("food poisoning has the postfix",
+            Has(AccessTools.Method(typeof(CompFoodPoisonable), nameof(CompFoodPoisonable.Notify_RecipeProduced)), info => info.Postfixes));
+        return Task.CompletedTask;
+    }
+
+    // A Legendary hammer set (+0.3) and Legendary anvil (+0.6) raise a smith's weapons by about 0.9 of a level on average,
+    // through the real product path; never to Legendary
+    private static Task QualityRaisedAndCapped(
+        ScenarioContext context
+    )
+    {
+        const int Crafts = 400;
+        var smithy = (Building_WorkTable)context.Build(Def("FueledSmithy"), 0, 0);
+        var bill = BillFor(smithy, recipe => recipe.ProducedThingDef?.HasComp(typeof(CompQuality)) == true && recipe.ProducedThingDef.MadeFromStuff);
+        var smith = context.Colonist(4, 4);
+        smith.skills.GetSkill(SkillDefOf.Crafting).Level = 8;
+        var steel = ThingMaker.MakeThing(ThingDefOf.Steel);
+        steel.stackCount = 100;
+
+        float AverageQuality(
+            out int legendary
+        )
+        {
+            var total = 0;
+            var top = 0;
+            AsIfWorking(smith, bill, () =>
+            {
+                for (var i = 0; i < Crafts; i++)
+                {
+                    foreach (var product in GenRecipe.MakeRecipeProducts(bill.recipe, smith, new List<Thing> { steel }, steel, smithy))
+                    {
+                        var thing = product.GetInnerIfMinified();
+                        if (thing.TryGetQuality(out var quality))
+                        {
+                            total += (int)quality;
+                            top += quality == QualityCategory.Legendary ? 1 : 0;
+                        }
+                    }
+                }
+            });
+            legendary = top;
+            return total / (float)Crafts;
+        }
+
+        var bare = AverageQuality(out _);
+        Fit(context, smithy, HammerSet, QualityCategory.Legendary);
+        Fit(context, smithy, Anvil, QualityCategory.Legendary);
+        context.Check($"the bench's quality bonus is 0.9: {Slots(smithy).QualityBonusFor(bill.recipe.ProducedThingDef):F2}",
+            Near(Slots(smithy).QualityBonusFor(bill.recipe.ProducedThingDef), 0.9f));
+        var upgraded = AverageQuality(out var legendary);
+        context.Check($"{bill.recipe.ProducedThingDef.defName} averages {upgraded - bare:+0.00} levels: {bare:F2} bare, {upgraded:F2} upgraded",
+            upgraded - bare is > 0.65f and < 1.05f);
+        context.Check($"none came out Legendary: {legendary}", legendary == 0);
+        return Task.CompletedTask;
+    }
+
+    // A Legendary crucible (+20%) raises what smelting a weapon gives back; other recipes at the smelter are unchanged
+    private static Task SmeltingYield(
+        ScenarioContext context
+    )
+    {
+        const int Smelts = 200;
+        var smelter = (Building_WorkTable)context.Build(Def("ElectricSmelter"), 0, 0);
+        var bill = BillFor(smelter, recipe => recipe.specialProducts?.Contains(SpecialProductType.Smelted) == true);
+        var smith = context.Colonist(4, 4);
+        var knifeDef = DefDatabase<ThingDef>.GetNamed("MeleeWeapon_Knife");
+
+        int Recovered()
+        {
+            var total = 0;
+            AsIfWorking(smith, bill, () =>
+            {
+                for (var i = 0; i < Smelts; i++)
+                {
+                    var knife = ThingMaker.MakeThing(knifeDef, ThingDefOf.Steel);
+                    total += GenRecipe.MakeRecipeProducts(bill.recipe, smith, new List<Thing> { knife }, knife, smelter).Sum(product => product.stackCount);
+                }
+            });
+            return total;
+        }
+
+        var bare = Recovered();
+        Fit(context, smelter, Crucible, QualityCategory.Legendary);
+        var upgraded = Recovered();
+        var ratio = upgraded / (float)bare;
+        context.Check($"smelting {Smelts} knives gives {ratio:F3}× the steel ({bare} to {upgraded}), expected about 1.2", ratio is > 1.15f and < 1.25f);
+        context.Check("the crucible only affects smelting", Near(Slots(smelter).YieldFor(DefDatabase<RecipeDef>.AllDefs.First(r => r.specialProducts.NullOrEmpty())), 0f));
+        return Task.CompletedTask;
+    }
+
+    // A Normal range hood makes a poisoned meal safe 30% of the time
+    private static Task FoodPoisoningReduced(
+        ScenarioContext context
+    )
+    {
+        const int Meals = 1000;
+        var stove = (Building_WorkTable)context.Build(Def("FueledStove"), 0, 0);
+        var bill = BillFor(stove, recipe => recipe.ProducedThingDef?.HasComp(typeof(CompFoodPoisonable)) == true);
+        var cook = context.Colonist(4, 4);
+        Fit(context, stove, RangeHood);
+        context.Check($"the stove's reduction is 30%: {Slots(stove).FoodPoisonReduction:P0}", Near(Slots(stove).FoodPoisonReduction, 0.3f));
+
+        var cleared = 0;
+        AsIfWorking(cook, bill, () =>
+        {
+            for (var i = 0; i < Meals; i++)
+            {
+                var meal = ThingMaker.MakeThing(bill.recipe.ProducedThingDef);
+                var poison = meal.TryGetComp<CompFoodPoisonable>();
+                poison.SetPoisoned(FoodPoisonCause.FilthyKitchen);
+                ProductEffectPatches.FoodPoison_Postfix(poison, cook);
+                cleared += poison.PoisonPercent <= 0f ? 1 : 0;
+            }
+        });
+        context.Check($"{cleared} of {Meals} poisoned meals were made safe, expected about 300", cleared is > 240 and < 360);
         return Task.CompletedTask;
     }
 

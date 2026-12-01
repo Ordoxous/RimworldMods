@@ -36,6 +36,21 @@
   <Ordo_WorkbenchUpgrades_WaitingBetterCondition>Worn: to swap for a spare</Ordo_WorkbenchUpgrades_WaitingBetterCondition>
   <Ordo_WorkbenchUpgrades_WaitingRemove>To take out</Ordo_WorkbenchUpgrades_WaitingRemove>
 
+  <!-- Effects -->
+  <Ordo_WorkbenchUpgrades_QualityBonus>Quality: +{0} level</Ordo_WorkbenchUpgrades_QualityBonus>
+  <Ordo_WorkbenchUpgrades_QualityBonusFor>Quality of {1}: +{0} level</Ordo_WorkbenchUpgrades_QualityBonusFor>
+  <Ordo_WorkbenchUpgrades_Products_MeleeWeapons>melee weapons</Ordo_WorkbenchUpgrades_Products_MeleeWeapons>
+  <Ordo_WorkbenchUpgrades_Products_RangedWeapons>guns</Ordo_WorkbenchUpgrades_Products_RangedWeapons>
+  <Ordo_WorkbenchUpgrades_Products_Apparel>apparel</Ordo_WorkbenchUpgrades_Products_Apparel>
+  <Ordo_WorkbenchUpgrades_Products_Art>art</Ordo_WorkbenchUpgrades_Products_Art>
+  <Ordo_WorkbenchUpgrades_Yield>{1}: {0}</Ordo_WorkbenchUpgrades_Yield>
+  <Ordo_WorkbenchUpgrades_Yield_Any>Yield</Ordo_WorkbenchUpgrades_Yield_Any>
+  <Ordo_WorkbenchUpgrades_Yield_Made>Yield</Ordo_WorkbenchUpgrades_Yield_Made>
+  <Ordo_WorkbenchUpgrades_Yield_Butchery>Butchery yield</Ordo_WorkbenchUpgrades_Yield_Butchery>
+  <Ordo_WorkbenchUpgrades_Yield_Smelted>Smelting yield</Ordo_WorkbenchUpgrades_Yield_Smelted>
+  <Ordo_WorkbenchUpgrades_Yield_StoneBlocks>Stone blocks</Ordo_WorkbenchUpgrades_Yield_StoneBlocks>
+  <Ordo_WorkbenchUpgrades_FoodPoison>Food poisoning chance: {0}</Ordo_WorkbenchUpgrades_FoodPoison>
+
   <Ordo_WorkbenchUpgrades_WornOut>The {0} at the {1} has worn out.</Ordo_WorkbenchUpgrades_WornOut>
   <Ordo_WorkbenchUpgrades_UsedUp>The {0} at the {1} is used up.</Ordo_WorkbenchUpgrades_UsedUp>
   <Ordo_WorkbenchUpgrades_AlertUnavailable>Workbench upgrade unavailable</Ordo_WorkbenchUpgrades_AlertUnavailable>

@@ -26,6 +26,35 @@ public static class Patches
             "tools don't wear and consumables don't run out at benches",
             postfix: new HarmonyMethod(typeof(Patches), nameof(IterationCompleted_Postfix))
         );
+        if (Harmony.TryPatch(
+                AccessTools.Method(typeof(GenRecipe), "PostProcessProduct"),
+                "GenRecipe.PostProcessProduct",
+                "upgrades don't raise the quality of what's made",
+                prefix: new HarmonyMethod(typeof(ProductEffectPatches), nameof(ProductEffectPatches.PostProcessProduct_Prefix)),
+                finalizer: new HarmonyMethod(typeof(ProductEffectPatches), nameof(ProductEffectPatches.PostProcessProduct_Finalizer))
+            ))
+        {
+            Harmony.TryPatch(
+                AccessTools.Method(typeof(QualityUtility), nameof(QualityUtility.GenerateQualityCreatedByPawn),
+                    new[] { typeof(Pawn), typeof(SkillDef), typeof(bool) }),
+                "QualityUtility.GenerateQualityCreatedByPawn",
+                "upgrades don't raise the quality of what's made",
+                postfix: new HarmonyMethod(typeof(ProductEffectPatches), nameof(ProductEffectPatches.GenerateQuality_Postfix))
+            );
+        }
+
+        Harmony.TryPatch(
+            AccessTools.Method(typeof(GenRecipe), nameof(GenRecipe.MakeRecipeProducts)),
+            "GenRecipe.MakeRecipeProducts",
+            "upgrades don't raise yields",
+            postfix: new HarmonyMethod(typeof(ProductEffectPatches), nameof(ProductEffectPatches.MakeRecipeProducts_Postfix))
+        );
+        Harmony.TryPatch(
+            AccessTools.Method(typeof(CompFoodPoisonable), nameof(CompFoodPoisonable.Notify_RecipeProduced)),
+            "CompFoodPoisonable.Notify_RecipeProduced",
+            "kitchen upgrades don't lower food poisoning",
+            postfix: new HarmonyMethod(typeof(ProductEffectPatches), nameof(ProductEffectPatches.FoodPoison_Postfix))
+        );
         Harmony.TryPatch(
             AccessTools.Method(typeof(ResearchManager), nameof(ResearchManager.ResearchPerformed)),
             "ResearchManager.ResearchPerformed",
