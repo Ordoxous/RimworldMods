@@ -153,10 +153,10 @@ public sealed class IngredientStagingTools
                             reason,
                             suspended = bill.suspended,
                             shouldDoNow = bill.ShouldDoNow()
-                        }),
-                        stacks = comp.Staged.Select(thing => new { thing = thing.ThingID, label = thing.LabelCap.ToString(), count = thing.stackCount })
+                        }).ToList(),
+                        stacks = comp.Staged.Select(thing => new { thing = thing.ThingID, label = thing.LabelCap.ToString(), count = thing.stackCount }).ToList()
                     };
-                })
+                }).ToList()
         };
     }
 }
