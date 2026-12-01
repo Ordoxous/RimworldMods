@@ -28,6 +28,27 @@
     </requiredCapacities>
   </WorkGiverDef>
 
+  <!-- Broken-down attachments: constructors repair them with a component, as broken-down buildings -->
+  <WorkGiverDef>
+    <defName>Ordo_RepairAttachments</defName>
+    <label>repair broken-down workbench attachments</label>
+    <giverClass>Ordo.WorkbenchUpgrades.WorkGiver_RepairAttachments</giverClass>
+    <workType>Construction</workType>
+    <verb>repair</verb>
+    <gerund>repairing</gerund>
+    <priorityInType>36</priorityInType>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+  </WorkGiverDef>
+
+  <JobDef>
+    <defName>Ordo_RepairAttachment</defName>
+    <driverClass>Ordo.WorkbenchUpgrades.JobDriver_RepairAttachment</driverClass>
+    <reportString>repairing an attachment on TargetA.</reportString>
+    <suspendable>false</suspendable>
+  </JobDef>
+
   <JobDef>
     <defName>Ordo_FitUpgrade</defName>
     <driverClass>Ordo.WorkbenchUpgrades.JobDriver_FitUpgrade</driverClass>

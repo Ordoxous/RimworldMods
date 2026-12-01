@@ -53,6 +53,9 @@
 
   <Ordo_WorkbenchUpgrades_WornOut>The {0} at the {1} has worn out.</Ordo_WorkbenchUpgrades_WornOut>
   <Ordo_WorkbenchUpgrades_UsedUp>The {0} at the {1} is used up.</Ordo_WorkbenchUpgrades_UsedUp>
+  <Ordo_WorkbenchUpgrades_BrokeDown>The {0} on the {1} has broken down.</Ordo_WorkbenchUpgrades_BrokeDown>
+  <Ordo_WorkbenchUpgrades_AlertBroken>Workbench attachment broken down</Ordo_WorkbenchUpgrades_AlertBroken>
+  <Ordo_WorkbenchUpgrades_AlertBrokenDesc>A powered attachment on these workbenches has broken down and gives no bonus until a constructor repairs it with a component.</Ordo_WorkbenchUpgrades_AlertBrokenDesc>
   <Ordo_WorkbenchUpgrades_AlertUnavailable>Workbench upgrade unavailable</Ordo_WorkbenchUpgrades_AlertUnavailable>
   <Ordo_WorkbenchUpgrades_AlertUnavailableDesc>These workbenches want an upgrade that isn't anywhere colonists can fetch it from. Make one, buy one, or change what the slot wants on the workbench's Upgrades tab.\n\n{0}</Ordo_WorkbenchUpgrades_AlertUnavailableDesc>
 </LanguageData>

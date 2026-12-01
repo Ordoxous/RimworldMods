@@ -16,6 +16,14 @@ public class UpgradeTracker : MapComponent
 
     public IReadOnlyList<CompUpgradeSlots> Benches => benches;
 
+    public override void MapComponentTick()
+    {
+        if ((Find.TickManager.TicksGame + map.uniqueID) % UpgradeBreakdown.CheckInterval == 0)
+        {
+            UpgradeBreakdown.Tick(this);
+        }
+    }
+
     public static UpgradeTracker For(
         Map map
     ) => map?.GetComponent<UpgradeTracker>();

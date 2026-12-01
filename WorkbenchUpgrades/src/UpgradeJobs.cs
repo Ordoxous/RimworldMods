@@ -14,6 +14,8 @@ public static class UpgradeDefOf
 
     public static JobDef Ordo_RemoveUpgrade;
 
+    public static JobDef Ordo_RepairAttachment;
+
     public static ReservationLayerDef Ordo_UpgradeWork;
 
     static UpgradeDefOf()

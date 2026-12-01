@@ -48,8 +48,13 @@ public static class WorkbenchUpgradesScenarios
         new("product_patches", "product", ProductPatches),
         new("product_quality_raised_and_capped", "product", QualityRaisedAndCapped),
         new("product_smelting_yield", "product", SmeltingYield),
-        new("product_food_poisoning_reduced", "product", FoodPoisoningReduced)
+        new("product_food_poisoning_reduced", "product", FoodPoisoningReduced),
+        new("breakdown_only_powered_attachments", "breakdown", OnlyPoweredAttachments),
+        new("breakdown_no_bonus_and_alert", "breakdown", NoBonusAndAlert),
+        new("breakdown_constructor_repairs", "breakdown", ConstructorRepairs)
     };
+
+    private static WorkbenchUpgradeDef PowerHammer => Upgrade("Ordo_PowerHammer");
 
     private static WorkbenchUpgradeDef RangeHood => Upgrade("Ordo_RangeHood");
 
@@ -822,6 +827,68 @@ public static class WorkbenchUpgradesScenarios
         });
         context.Check($"{cleared} of {Meals} poisoned meals were made safe, expected about 300", cleared is > 240 and < 360);
         return Task.CompletedTask;
+    }
+
+    // 400,000 checks of 250 ticks is about 7 mean times between breakdowns: the powered bench's power hammer breaks down
+    // (missing that has odds under 0.1%); an unpowered one's, and an anvil, never do
+    private static Task OnlyPoweredAttachments(
+        ScenarioContext context
+    )
+    {
+        var powered = context.Build(Def("ElectricSmithy"), -4, 0, powered: true);
+        var unpowered = context.Build(Def("ElectricSmithy"), 4, 0);
+        Stage.Power(unpowered, false);
+        var anvilBench = context.Build(Def("FueledSmithy"), 0, 5);
+        var hammer = Fit(context, powered, PowerHammer);
+        var idle = Fit(context, unpowered, PowerHammer);
+        var anvil = Fit(context, anvilBench, Anvil);
+        var tracker = UpgradeTracker.For(context.Map);
+        for (var i = 0; i < 400000 && !hammer.TryGetComp<CompUpgradeItem>().broken; i++)
+        {
+            UpgradeBreakdown.Tick(tracker);
+        }
+
+        context.Check("the powered bench's power hammer broke down", hammer.TryGetComp<CompUpgradeItem>().broken);
+        context.Check("the unpowered bench's didn't", !idle.TryGetComp<CompUpgradeItem>().broken);
+        context.Check("the anvil, which doesn't break down, didn't", !anvil.TryGetComp<CompUpgradeItem>().broken);
+        return Task.CompletedTask;
+    }
+
+    private static Task NoBonusAndAlert(
+        ScenarioContext context
+    )
+    {
+        var smithy = context.Build(Def("ElectricSmithy"), 0, 0, powered: true);
+        var hammer = Fit(context, smithy, PowerHammer);
+        var slots = Slots(smithy);
+        var stat = StatDefOf.WorkTableWorkSpeedFactor;
+        context.Check($"working, the power hammer gives +30%: {slots.OffsetFor(stat):P0}", Near(slots.OffsetFor(stat), 0.3f));
+        var alert = new Alert_UpgradeBrokenDown();
+        context.Check("no alert while it works", !alert.GetReport().AllCulprits.Contains(smithy));
+
+        UpgradeBreakdown.BreakDown(slots, slots.Slots.First(slot => slot.item == hammer));
+        context.Check($"broken down, it gives nothing: {slots.OffsetFor(stat):P0}", Near(slots.OffsetFor(stat), 0f));
+        context.Check("the alert names the bench", alert.GetReport().AllCulprits.Contains(smithy));
+        context.Check("the slot still counts as holding what's wanted", slots.Slots.First(slot => slot.item == hammer).Satisfied);
+        return Task.CompletedTask;
+    }
+
+    // A constructor brings a component and repairs it; a failed attempt (by skill) is tried again
+    private static async Task ConstructorRepairs(
+        ScenarioContext context
+    )
+    {
+        var smithy = context.Build(Def("ElectricSmithy"), 0, 0, powered: true);
+        var hammer = Fit(context, smithy, PowerHammer);
+        var slots = Slots(smithy);
+        UpgradeBreakdown.BreakDown(slots, slots.Slots.First(slot => slot.item == hammer));
+        context.Place(ThingDefOf.ComponentIndustrial, 8, 8, stackCount: 5);
+        var constructor = context.Worker(0, -6, WorkTypeDefOf.Construction);
+        constructor.skills.GetSkill(SkillDefOf.Construction).Level = 10;
+        await context.Until("a constructor repairs the power hammer", () => !hammer.TryGetComp<CompUpgradeItem>().broken, 8000);
+        var left = context.Map.listerThings.ThingsOfDef(ThingDefOf.ComponentIndustrial).Where(t => t.Position.InHorDistOf(context.Cell(0, 0), StageSites.Radius)).Sum(t => t.stackCount);
+        context.Check($"it used components: {5 - left} of 5", left < 5);
+        context.Check("the bonus is back", Near(slots.OffsetFor(StatDefOf.WorkTableWorkSpeedFactor), 0.3f));
     }
 
     // A fitted item counts in colony wealth the same as it did lying in a stockpile
