@@ -4,7 +4,7 @@ Every planned upgrade, with the benches it fits. The rules these follow (kinds, 
 
 The v1 catalogue has 65 upgrades: 24 tools, 28 attachments and 13 modifications. An item shared between families is listed once, in the family it fits first.
 
-**In the game:** the defs are in `mod/Defs/Catalogue_*.xml`, one file per family below, with the numbers (bonus, wear, charges, cost) this table leaves out. 60 of the 65 are in. Five wait on effects from build step 9: cutting table extension and precision jig (ingredient cost), cleanroom enclosure (a room requirement), mechlink tuning array and gestation accelerator (gestation speed); the assistant intelligence link has its speed bonus but not yet its skill requirement offset. Where the built upgrade differs from the table:
+**In the game:** the defs are in `mod/Defs/Catalogue_*.xml`, one file per family below, with the numbers (bonus, wear, charges, cost) this table leaves out. All 65 are in; the mechanitor ones (`Catalogue_Mechanitor.xml`) load only with Biotech. Where the built upgrade differs from the table:
 
 - **Work light:** +5% speed. Vanilla has no darkness penalty on a bench's own stats to remove.
 - **Dust extraction hood:** no filth from the bench's bills, and +3% speed.
@@ -12,6 +12,9 @@ The v1 catalogue has 65 upgrades: 24 tools, 28 attachments and 13 modifications.
 - **Sterile prep surface:** 50% less food poisoning, rather than counting as a sterile tile.
 - **Copper kettle:** named brewing kettle, made of steel (vanilla has no copper).
 - **Parts sorting bins and mech disassembly rig:** raise what shredding mechanoids gives, which is the machining table's butchery recipe.
+- **Precision jig:** 10% less of every ingredient at the fabrication bench, in place of one less plasteel per advanced component.
+- **Cleanroom enclosure:** its quality bonus works while the bench is in a roofed room with cleanliness of at least 0.5 (a room floored with sterile tiles).
+- **Mechlink tuning array and gestation accelerator:** gestation goes 18% and 43% faster, which takes about 15% and 30% off its time.
 - **Lab glassware:** at research benches it gives research speed, and uses a charge per 2,500 research work.
 
 **Bench names used below**

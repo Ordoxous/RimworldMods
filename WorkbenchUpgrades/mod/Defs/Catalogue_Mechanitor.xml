@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Workbench Upgrades catalogue: mechanitor benches, loaded only with Biotech. UPGRADES.md lists the same upgrades. -->
+<Defs>
+
+  <ThingDef ParentName="Ordo_UpgradeItemBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>Ordo_MechlinkTuningArray</defName>
+    <label>mechlink tuning array</label>
+    <description>An array that tunes the gestator's growth fields to the mechlink signal. Mechs gestate faster. Breaks down now and then.</description>
+    <techLevel>Spacer</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Unfinished/UnfinishedComponent</texPath>
+    </graphicData>
+    <statBases>
+      <Mass>15</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <ComponentSpacer>2</ComponentSpacer>
+      <Plasteel>30</Plasteel>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Machining</soundWorking>
+      <workAmount>6000</workAmount>
+      <recipeUsers>
+        <li>FabricationBench</li>
+      </recipeUsers>
+      <researchPrerequisite>Fabrication</researchPrerequisite>
+      <skillRequirements>
+        <Crafting>8</Crafting>
+      </skillRequirements>
+      <displayPriority>2101</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>Ordo_MechlinkTuningArray</defName>
+    <label>mechlink tuning array</label>
+    <description>An array that tunes the gestator's growth fields to the mechlink signal. Mechs gestate faster. Breaks down now and then.</description>
+    <kind>Attachment</kind>
+    <thing>Ordo_MechlinkTuningArray</thing>
+    <benches>
+      <li>MechGestator</li>
+      <li>LargeMechGestator</li>
+    </benches>
+    <durability>Breakdown</durability>
+    <workToInstall>1500</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.GestationSpeed">
+        <value>0.18</value>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>Ordo_GestationAccelerator</defName>
+    <label>gestation accelerator</label>
+    <description>An overdriven nutrient pump and field coil. Mechs gestate much faster, but the gestator draws twice the power.</description>
+    <kind>Modification</kind>
+    <benches>
+      <li>MechGestator</li>
+      <li>LargeMechGestator</li>
+    </benches>
+    <costList>
+      <ComponentIndustrial>6</ComponentIndustrial>
+      <Steel>120</Steel>
+    </costList>
+    <workToInstall>3000</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.GestationSpeed">
+        <value>0.43</value>
+      </li>
+      <li Class="Ordo.WorkbenchUpgrades.PowerFactor">
+        <factor>2</factor>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+</Defs>

@@ -61,7 +61,11 @@ public static class WorkbenchUpgradesScenarios
         new("mod_no_butchery_blood", "mod", NoButcheryBlood),
         new("catalogue_complete", "catalogue", CatalogueComplete),
         new("catalogue_tool_rack_adds_slot", "catalogue", ToolRackAddsSlot),
-        new("catalogue_reinforced_frame", "catalogue", ReinforcedFrame)
+        new("catalogue_reinforced_frame", "catalogue", ReinforcedFrame),
+        new("bill_skill_requirement_offset", "bill", SkillRequirementOffsetScenario),
+        new("bill_ingredient_cost", "bill", IngredientCostScenario),
+        new("bill_cleanroom_needs_clean_room", "bill", CleanroomNeedsCleanRoom),
+        new("bill_gestation_speed", "bill", GestationSpeedScenario, requiresMod: "ludeon.rimworld.biotech")
     };
 
     private static WorkbenchUpgradeDef ExtraBurner => Upgrade("Ordo_ExtraBurner");
@@ -1114,6 +1118,118 @@ public static class WorkbenchUpgradesScenarios
         context.Check($"reinforced, the smithy has 1.5× the HP: {hp} to {smithy.MaxHitPoints}", Mathf.Abs(smithy.MaxHitPoints - hp * 1.5f) <= 1f);
         context.Check($"and half the flammability: {flammability:F2} to {smithy.GetStatValue(StatDefOf.Flammability):F2}",
             Near(smithy.GetStatValue(StatDefOf.Flammability), flammability * 0.5f));
+        return Task.CompletedTask;
+    }
+
+    // With an assistant intelligence link (2 levels), a crafter 2 below a recipe's requirement may do it at that bench, 3
+    // below may not, and at another bench neither may
+    private static Task SkillRequirementOffsetScenario(
+        ScenarioContext context
+    )
+    {
+        var fab = context.Build(Def("FabricationBench"), 0, 0);
+        var plain = context.Build(Def("FabricationBench"), 0, 5);
+        Slots(fab).TryAddModification(Upgrade("Ordo_AssistantLink"));
+        var recipe = fab.def.AllRecipes.First(r => r.skillRequirements?.Any(req => req.skill == SkillDefOf.Crafting && req.minLevel >= 4) == true);
+        var needed = recipe.skillRequirements.First(req => req.skill == SkillDefOf.Crafting).minLevel;
+        var crafter = context.Colonist(4, -4);
+        foreach (var skill in crafter.skills.skills)
+        {
+            skill.Level = 20;
+        }
+
+        bool Allowed(
+            Thing bench,
+            int level
+        )
+        {
+            crafter.skills.GetSkill(SkillDefOf.Crafting).Level = level;
+            return BillEffectPatches.At(bench, () => recipe.FirstSkillRequirementPawnDoesntSatisfy(crafter)) == null;
+        }
+
+        context.Check($"{recipe.defName} needs Crafting {needed}; at {needed - 2} the linked bench allows it", Allowed(fab, needed - 2));
+        context.Check($"at {needed - 3} it doesn't", !Allowed(fab, needed - 3));
+        context.Check($"at {needed - 2} a bench with no link doesn't", !Allowed(plain, needed - 2));
+        context.Check("outside a bill check nothing changes", recipe.FirstSkillRequirementPawnDoesntSatisfy(crafter) != null);
+        return Task.CompletedTask;
+    }
+
+    // A cutting table extension makes apparel need 10% less: tribalwear's cloth goes from its count to 90% of it, rounded up
+    private static Task IngredientCostScenario(
+        ScenarioContext context
+    )
+    {
+        var bench = (Building_WorkTable)context.Build(Def("HandTailoringBench"), 0, 0);
+        var bill = BillFor(bench, recipe => recipe.ProducedThingDef?.IsApparel == true && recipe.ingredients.Count > 0);
+        var ingredient = bill.recipe.ingredients[0];
+        var before = ingredient.CountRequiredOfFor(ThingDefOf.Cloth, bill.recipe, bill);
+        Slots(bench).TryAddModification(Upgrade("Ordo_CuttingTableExtension"));
+        var after = ingredient.CountRequiredOfFor(ThingDefOf.Cloth, bill.recipe, bill);
+        context.Check($"{bill.recipe.defName} needs {after} cloth instead of {before}", after == Mathf.CeilToInt(before * 0.9f - 0.001f));
+        return Task.CompletedTask;
+    }
+
+    // The cleanroom enclosure's quality bonus only works in a roofed room of sterile tiles
+    private static Task CleanroomNeedsCleanRoom(
+        ScenarioContext context
+    )
+    {
+        var fab = context.Build(Def("FabricationBench"), 0, 0);
+        Slots(fab).TryAddModification(Upgrade("Ordo_CleanroomEnclosure"));
+        var product = fab.def.AllRecipes.First(r => r.ProducedThingDef?.HasComp(typeof(CompQuality)) == true).ProducedThingDef;
+        context.Check($"outdoors it gives nothing: {Slots(fab).QualityBonusFor(product):F2}", Near(Slots(fab).QualityBonusFor(product), 0f));
+
+        var interior = fab.OccupiedRect().ExpandedBy(2);
+        var walls = interior.ExpandedBy(1);
+        var roofed = new List<IntVec3>();
+        try
+        {
+            foreach (var cell in walls.EdgeCells)
+            {
+                context.Build(ThingDefOf.Wall, cell.x - context.Cell(0, 0).x, cell.z - context.Cell(0, 0).z);
+            }
+
+            foreach (var cell in walls.Cells)
+            {
+                context.Map.roofGrid.SetRoof(cell, RoofDefOf.RoofConstructed);
+                roofed.Add(cell);
+            }
+
+            foreach (var cell in interior.Cells)
+            {
+                context.Map.terrainGrid.SetTerrain(cell, DefDatabase<TerrainDef>.GetNamed("SterileTile"));
+            }
+
+            var room = fab.GetRoom();
+            context.Check($"the bench is in a roofed room: {room?.CellCount} cells", room != null && !room.PsychologicallyOutdoors);
+            context.Check($"the room is clean: {room?.GetStat(RoomStatDefOf.Cleanliness):F2}", room?.GetStat(RoomStatDefOf.Cleanliness) >= 0.5f);
+            context.Check($"in it the enclosure gives +0.3 quality: {Slots(fab).QualityBonusFor(product):F2}", Near(Slots(fab).QualityBonusFor(product), 0.3f));
+        }
+        finally
+        {
+            foreach (var cell in roofed)
+            {
+                context.Map.roofGrid.SetRoof(cell, null);
+            }
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private static Task GestationSpeedScenario(
+        ScenarioContext context
+    )
+    {
+        var gestator = (Building_WorkTable)context.Build(Def("MechGestator"), 0, 0, powered: true);
+        var bill = (Bill_Mech)gestator.def.AllRecipes.First(r => r.gestationCycles > 0).MakeNewBill();
+        gestator.BillStack.AddBill(bill);
+        // The gestation speed is the bound mechanitor's stat
+        bill.boundPawn = context.Mechanitor(4, -4);
+        var bare = bill.WorkSpeedMultiplier;
+        Fit(context, gestator, Upgrade("Ordo_MechlinkTuningArray"));
+        context.Check($"a tuning array makes gestation {bill.WorkSpeedMultiplier / bare:F2}× as fast, expected 1.18", Near(bill.WorkSpeedMultiplier / bare, 1.18f));
+        Slots(gestator).TryAddModification(Upgrade("Ordo_GestationAccelerator"));
+        context.Check($"with the accelerator too, {bill.WorkSpeedMultiplier / bare:F2}×, expected 1.61", Near(bill.WorkSpeedMultiplier / bare, 1.61f));
         return Task.CompletedTask;
     }
 

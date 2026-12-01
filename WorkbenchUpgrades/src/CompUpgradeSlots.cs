@@ -411,12 +411,44 @@ public class CompUpgradeSlots : ThingComp
         }
     }
 
+    // The fitted effects working now: those with a room requirement only while it's met
+    private IEnumerable<(WorkbenchUpgradeDef upgrade, UpgradeEffect effect, float scale)> Live
+    {
+        get
+        {
+            foreach (var entry in ActiveEffects)
+            {
+                if (entry.effect.ActiveAt(parent))
+                {
+                    yield return entry;
+                }
+            }
+        }
+    }
+
+    public int SkillLevelsOffset => Live.Sum(entry => entry.effect.SkillLevelsValue);
+
+    public float IngredientFactorFor(
+        RecipeDef recipe
+    )
+    {
+        var factor = 1f;
+        foreach (var (_, effect, _) in Live)
+        {
+            factor *= effect.IngredientFactorFor(recipe);
+        }
+
+        return factor;
+    }
+
+    public float GestationSpeed => Live.Sum(entry => entry.effect.GestationSpeedValue * entry.scale);
+
     public float QualityBonusFor(
         ThingDef product
     )
     {
         var total = 0f;
-        foreach (var (_, effect, scale) in ActiveEffects)
+        foreach (var (_, effect, scale) in Live)
         {
             total += effect.QualityFor(product) * scale;
         }
@@ -429,7 +461,7 @@ public class CompUpgradeSlots : ThingComp
     )
     {
         var total = 0f;
-        foreach (var (_, effect, scale) in ActiveEffects)
+        foreach (var (_, effect, scale) in Live)
         {
             total += effect.YieldFor(recipe) * scale;
         }
@@ -442,7 +474,7 @@ public class CompUpgradeSlots : ThingComp
         get
         {
             var factor = 1f;
-            foreach (var (_, effect, _) in ActiveEffects)
+            foreach (var (_, effect, _) in Live)
             {
                 factor *= effect.FuelFactorValue;
             }
@@ -456,7 +488,7 @@ public class CompUpgradeSlots : ThingComp
         get
         {
             var factor = 1f;
-            foreach (var (_, effect, _) in ActiveEffects)
+            foreach (var (_, effect, _) in Live)
             {
                 factor *= effect.PowerFactorValue;
             }
@@ -465,7 +497,7 @@ public class CompUpgradeSlots : ThingComp
         }
     }
 
-    public bool SuppressFilth => ActiveEffects.Any(entry => entry.effect.SuppressesFilth);
+    public bool SuppressFilth => Live.Any(entry => entry.effect.SuppressesFilth);
 
     // Reductions combine as chances: two 30% reductions make 51%
     public float FoodPoisonReduction
@@ -473,7 +505,7 @@ public class CompUpgradeSlots : ThingComp
         get
         {
             var kept = 1f;
-            foreach (var (_, effect, scale) in ActiveEffects)
+            foreach (var (_, effect, scale) in Live)
             {
                 kept *= 1f - Mathf.Clamp01(effect.FoodPoisonReductionValue * scale);
             }
@@ -488,7 +520,7 @@ public class CompUpgradeSlots : ThingComp
         get
         {
             var factor = 1f;
-            foreach (var (_, effect, _) in ActiveEffects)
+            foreach (var (_, effect, _) in Live)
             {
                 factor *= effect.ToolWearFactor;
             }
@@ -524,7 +556,7 @@ public class CompUpgradeSlots : ThingComp
     )
     {
         var total = 0f;
-        foreach (var (_, effect, scale) in ActiveEffects)
+        foreach (var (_, effect, scale) in Live)
         {
             total += effect.OffsetFor(stat) * scale;
         }

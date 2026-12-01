@@ -294,4 +294,26 @@
     </effects>
   </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
 
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_CuttingTableExtension</defName>
+    <label>cutting table extension</label>
+    <description>A wide cutting table along the tailor bench, so patterns can be laid out without waste. Apparel needs less cloth or leather.</description>
+    <kind>Modification</kind>
+    <benches>
+      <li>HandTailoringBench</li>
+      <li>ElectricTailoringBench</li>
+    </benches>
+    <costList>
+      <Steel>30</Steel>
+      <WoodLog>40</WoodLog>
+    </costList>
+    <workToInstall>1200</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.IngredientCost">
+        <factor>0.9</factor>
+        <products>Apparel</products>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
 </Defs>

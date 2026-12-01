@@ -454,4 +454,79 @@
     </effects>
   </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
 
+  <ThingDef ParentName="Ordo_UpgradeItemBase">
+    <defName>Ordo_PrecisionJig</defName>
+    <label>precision jig</label>
+    <description>A set of machined jigs that hold parts exactly in place. Fabrication wastes less material; the jigs wear out of true after a number of uses.</description>
+    <techLevel>Spacer</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Unfinished/UnfinishedComponent</texPath>
+    </graphicData>
+    <statBases>
+      <Mass>10</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <ComponentSpacer>1</ComponentSpacer>
+      <Plasteel>20</Plasteel>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Machining</soundWorking>
+      <workAmount>5000</workAmount>
+      <recipeUsers>
+        <li>FabricationBench</li>
+      </recipeUsers>
+      <researchPrerequisite>Fabrication</researchPrerequisite>
+      <skillRequirements>
+        <Crafting>8</Crafting>
+      </skillRequirements>
+      <displayPriority>2100</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_PrecisionJig</defName>
+    <label>precision jig</label>
+    <description>A set of machined jigs that hold parts exactly in place. Fabrication wastes less material; the jigs wear out of true after a number of uses.</description>
+    <kind>Attachment</kind>
+    <thing>Ordo_PrecisionJig</thing>
+    <benches>
+      <li>FabricationBench</li>
+    </benches>
+    <durability>Charges</durability>
+    <baseCharges>10</baseCharges>
+    <workToInstall>800</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.IngredientCost">
+        <factor>0.9</factor>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
+  <Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+    <defName>Ordo_CleanroomEnclosure</defName>
+    <label>cleanroom enclosure</label>
+    <description>Seals and filtered air around the fabrication bench. What's made there comes out better, but only while the bench stands in a room at least as clean as a hospital with sterile tiles.</description>
+    <kind>Modification</kind>
+    <benches>
+      <li>FabricationBench</li>
+    </benches>
+    <costList>
+      <ComponentIndustrial>4</ComponentIndustrial>
+      <Plasteel>20</Plasteel>
+      <Steel>100</Steel>
+    </costList>
+    <workToInstall>3000</workToInstall>
+    <effects>
+      <li Class="Ordo.WorkbenchUpgrades.QualityBonus">
+        <amount>0.3</amount>
+        <requiredRoomStat>Cleanliness</requiredRoomStat>
+        <requiredRoomValue>0.5</requiredRoomValue>
+      </li>
+    </effects>
+  </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
+
 </Defs>

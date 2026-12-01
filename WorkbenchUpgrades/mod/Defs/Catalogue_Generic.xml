@@ -183,6 +183,9 @@
         <stat>WorkTableWorkSpeedFactor</stat>
         <value>0.1</value>
       </li>
+      <li Class="Ordo.WorkbenchUpgrades.SkillRequirementOffset">
+        <levels>2</levels>
+      </li>
     </effects>
   </Ordo.WorkbenchUpgrades.WorkbenchUpgradeDef>
 

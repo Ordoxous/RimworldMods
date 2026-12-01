@@ -10,6 +10,36 @@ namespace Ordo.WorkbenchUpgrades;
 /// </summary>
 public abstract class UpgradeEffect
 {
+    // Optional: the effect only works while the bench's room has at least this much of a room stat, such as a
+    // cleanroom's cleanliness
+    public RoomStatDef requiredRoomStat;
+
+    public float requiredRoomValue;
+
+    public bool ActiveAt(
+        Thing bench
+    )
+    {
+        if (requiredRoomStat == null)
+        {
+            return true;
+        }
+
+        var room = bench.Spawned ? bench.GetRoom() : null;
+        return room != null && !room.PsychologicallyOutdoors && room.GetStat(requiredRoomStat) >= requiredRoomValue;
+    }
+
+    // Levels taken off the skills bills at the bench require
+    public virtual int SkillLevelsValue => 0;
+
+    // Multiplies the ingredients a recipe at the bench needs
+    public virtual float IngredientFactorFor(
+        RecipeDef recipe
+    ) => 1f;
+
+    // Faster mech gestation, as a fraction
+    public virtual float GestationSpeedValue => 0f;
+
     // Added to the bench's value of stat, as a fraction of it (0.1 = +10%)
     public virtual float OffsetFor(
         StatDef stat

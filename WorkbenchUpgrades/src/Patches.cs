@@ -74,6 +74,34 @@ public static class Patches
                 prefix: new HarmonyMethod(typeof(RunningEffectPatches), nameof(RunningEffectPatches.TryMakeFilth_Prefix)));
         }
 
+        if (Harmony.TryPatch(
+                AccessTools.Method(typeof(WorkGiver_DoBill), "StartOrResumeBillJob"),
+                "WorkGiver_DoBill.StartOrResumeBillJob",
+                "upgrades don't lower skill requirements",
+                prefix: new HarmonyMethod(typeof(BillEffectPatches), nameof(BillEffectPatches.StartOrResumeBillJob_Prefix)),
+                finalizer: new HarmonyMethod(typeof(BillEffectPatches), nameof(BillEffectPatches.StartOrResumeBillJob_Finalizer))
+            ))
+        {
+            Harmony.TryPatch(
+                AccessTools.Method(typeof(RecipeDef), nameof(RecipeDef.FirstSkillRequirementPawnDoesntSatisfy)),
+                "RecipeDef.FirstSkillRequirementPawnDoesntSatisfy",
+                "upgrades don't lower skill requirements",
+                postfix: new HarmonyMethod(typeof(BillEffectPatches), nameof(BillEffectPatches.FirstSkillRequirement_Postfix))
+            );
+        }
+
+        Harmony.TryPatch(
+            AccessTools.Method(typeof(RecipeWorker), nameof(RecipeWorker.GetIngredientCount)),
+            "RecipeWorker.GetIngredientCount",
+            "upgrades don't lower ingredient costs",
+            postfix: new HarmonyMethod(typeof(BillEffectPatches), nameof(BillEffectPatches.GetIngredientCount_Postfix))
+        );
+        Harmony.TryPatch(
+            AccessTools.PropertyGetter(typeof(Bill_Mech), nameof(Bill_Mech.WorkSpeedMultiplier)),
+            "Bill_Mech.WorkSpeedMultiplier",
+            "upgrades don't speed up mech gestation",
+            postfix: new HarmonyMethod(typeof(BillEffectPatches), nameof(BillEffectPatches.WorkSpeedMultiplier_Postfix))
+        );
         Harmony.TryPatch(
             AccessTools.Method(typeof(ResearchManager), nameof(ResearchManager.ResearchPerformed)),
             "ResearchManager.ResearchPerformed",

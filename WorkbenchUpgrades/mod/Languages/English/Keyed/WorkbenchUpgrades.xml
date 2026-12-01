@@ -51,6 +51,9 @@
   <Ordo_WorkbenchUpgrades_Yield_StoneBlocks>Stone blocks</Ordo_WorkbenchUpgrades_Yield_StoneBlocks>
   <Ordo_WorkbenchUpgrades_FoodPoison>Food poisoning chance: {0}</Ordo_WorkbenchUpgrades_FoodPoison>
 
+  <Ordo_WorkbenchUpgrades_SkillOffset>Skill requirements: -{0}</Ordo_WorkbenchUpgrades_SkillOffset>
+  <Ordo_WorkbenchUpgrades_IngredientCost>Ingredients: {0}</Ordo_WorkbenchUpgrades_IngredientCost>
+  <Ordo_WorkbenchUpgrades_GestationSpeed>Gestation speed: {0}</Ordo_WorkbenchUpgrades_GestationSpeed>
   <Ordo_WorkbenchUpgrades_ToolRack>+{0} tool slot, tool wear {1}</Ordo_WorkbenchUpgrades_ToolRack>
   <Ordo_WorkbenchUpgrades_FuelUse>Fuel use: {0}</Ordo_WorkbenchUpgrades_FuelUse>
   <Ordo_WorkbenchUpgrades_PowerUse>Power use: {0}</Ordo_WorkbenchUpgrades_PowerUse>
