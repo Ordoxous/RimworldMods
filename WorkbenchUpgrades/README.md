@@ -7,17 +7,19 @@ Workbenches get slots for tools, attachments and modifications, and each fitted 
 
 ## Status
 
-Step 1 of the build order (core) is done. The full list of upgrades is in [UPGRADES.md](UPGRADES.md); this README holds the rules they follow.
+Steps 1 (core) and 2 (the Upgrades tab) of the build order are done. The full list of upgrades is in [UPGRADES.md](UPGRADES.md); this README holds the rules they follow.
 
-- **Done:** `WorkbenchUpgradeDef` and the `StatOffset` effect; `CompUpgradeSlots` on all 23 vanilla benches by patch, with slot counts by tier, fit rules, the effect cache and saving; `UpgradeContainer`; `CompUpgradeItem`; quality × condition scaling; `StatPart_Upgrades` on work and research speed; fitted items in colony wealth; dev gizmos to fit any upgrade at any quality and to remove them; three test upgrades (hammer set, anvil, chalkboard) with recipes and borrowed vanilla textures.
+- **Step 2:** each bench has a list of `UpgradeSlot`s, one per slot its tier gives it. A slot holds its fitted item or built modification and what the player wants there: a named upgrade, "best available" (tools only) or nothing, with a minimum quality and, for tools, a minimum condition (default 25%). A slot is satisfied when it holds what's wanted at or above those minimums; the fitting jobs in step 3 will act on the slots that aren't. Fitting into a slot that wanted nothing makes it want what it got, so dev fitting and old saves stay satisfied. No two slots on a bench can want or hold the same upgrade. The **Upgrades** tab (`ITab_Upgrades`, added by patch beside each bench's own tabs) shows the bench's total bonuses, then a row per slot: icon, name with quality, condition, charges, the bonus it gives now, and a yellow line when it's waiting on a colonist; and buttons for the wanted upgrade, minimum quality and minimum condition. A dev gizmo, "Fit wanted upgrades", does what the jobs will.
+- **Step 1:** `WorkbenchUpgradeDef` and the `StatOffset` effect; `CompUpgradeSlots` on all 23 vanilla benches by patch, with slot counts by tier, fit rules, the effect cache and saving; `UpgradeContainer`; `CompUpgradeItem`; quality × condition scaling; `StatPart_Upgrades` on work and research speed; fitted items in colony wealth; dev gizmos to fit any upgrade at any quality and to remove them; three test upgrades (hammer set, anvil, chalkboard) with recipes and borrowed vanilla textures.
 - **Fitted items when the bench goes:** deconstructed or cancelled, they drop; destroyed, each has an even chance to drop damaged; vanished, they go with it; minified and reinstalled, they stay fitted.
 - **Not yet:** the anvil fits but does nothing until the quality effect (step 5). Nothing can be fitted in play without the dev gizmo until the fitting jobs (step 3).
 
 ## Testing
 
 - **Profiles:** `workbenchupgrades` and `workbenchupgrades-headless` (Harmony, Core, RimBridgeServer and this mod). Biotech's benches are patched when it's loaded, but no profile loads it yet.
-- **Suites** in `tools/BridgeTools/Scenarios/WorkbenchUpgradesScenarios.cs`: `setup` (benches, tiers, stat parts, the wealth patch), `fit` (slot rules), `bonus` (speed by quality and condition, research), `container` (position held, not the bench's interactable container, saved, deconstruct, minify), `wealth`.
-- **Results, 2026-12-01:** 10 of 10 pass on `workbenchupgrades-headless`, no errors in the log. The save check reads the saved XML; it doesn't load a save back.
+- **Suites** in `tools/BridgeTools/Scenarios/WorkbenchUpgradesScenarios.cs`: `setup` (benches, tiers, stat parts, the wealth patch), `fit` (slot rules), `bonus` (speed by quality and condition, research), `container` (position held, not the bench's interactable container, saved, deconstruct, minify), `wealth`, `slots` (slot counts, the tab on each bench beside its bills tab, wanted and satisfied, one upgrade per bench, minimum quality and condition, the dev fill swapping items, saving).
+- **Looking at the tab:** `ordo/stage_workbenchupgrades` builds a smithy with a worn Good hammer set below its minimum condition, a slot wanting the best tool and an Excellent anvil, a research bench with a chalkboard and a bare crafting spot, then opens the smithy's (or `select`'s) Upgrades tab for a screenshot.
+- **Results, 2026-12-01:** 16 of 16 pass on `workbenchupgrades`, no errors in the log; the tab checked by screenshot. The save checks read the saved XML; nothing loads a save back yet.
 
 ## Goals
 

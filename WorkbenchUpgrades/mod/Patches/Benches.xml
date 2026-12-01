@@ -56,4 +56,19 @@
       </li>
     </value>
   </Operation>
+  <!-- The Upgrades tab, on every bench given slots above. A bench whose tabs come from an abstract parent gets a list
+       of its own, which inheritance adds to the parent's. -->
+  <Operation Class="PatchOperationAdd">
+    <success>Always</success>
+    <xpath>Defs/ThingDef[comps/li[@Class="Ordo.WorkbenchUpgrades.CompProperties_UpgradeSlots"] and not(inspectorTabs)]</xpath>
+    <value>
+      <inspectorTabs />
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[comps/li[@Class="Ordo.WorkbenchUpgrades.CompProperties_UpgradeSlots"]]/inspectorTabs</xpath>
+    <value>
+      <li>Ordo.WorkbenchUpgrades.ITab_Upgrades</li>
+    </value>
+  </Operation>
 </Patch>

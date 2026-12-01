@@ -27,7 +27,13 @@ public static class WorkbenchUpgradesScenarios
         new("container_saved", "container", Saved),
         new("container_deconstruct_drops", "container", DeconstructDrops),
         new("container_minify_keeps", "container", MinifyKeeps),
-        new("wealth_counts_fitted_items", "wealth", CountsFittedItems)
+        new("wealth_counts_fitted_items", "wealth", CountsFittedItems),
+        new("slots_match_tier_and_tab", "slots", SlotsMatchTierAndTab),
+        new("slots_wanted_and_satisfied", "slots", WantedAndSatisfied),
+        new("slots_one_upgrade_per_bench", "slots", OneUpgradePerBench),
+        new("slots_min_quality_and_condition", "slots", MinQualityAndCondition),
+        new("slots_dev_satisfy_swaps", "slots", DevSatisfySwaps),
+        new("slots_saved", "slots", SlotsSaved)
     };
 
     private static ThingDef Def(
@@ -276,6 +282,135 @@ public static class WorkbenchUpgradesScenarios
             Slots(bench).FittedItems[0].PositionHeld == bench.Position);
         context.Check($"and it still has the bonus: {Slots(bench).OffsetFor(stat):P0}", Near(Slots(bench).OffsetFor(stat), 0.08f));
 
+        return Task.CompletedTask;
+    }
+
+    private static Task SlotsMatchTierAndTab(
+        ScenarioContext context
+    )
+    {
+        var smithy = context.Build(Def("FueledSmithy"), 0, 0);
+        var slots = Slots(smithy);
+        context.Check($"a fueled smithy has 2 tool, 1 attachment and 1 modification slots: {slots.Slots.Count}",
+            slots.SlotsOf(UpgradeKind.Tool).Count() == 2 && slots.SlotsOf(UpgradeKind.Attachment).Count() == 1
+                                                          && slots.SlotsOf(UpgradeKind.Modification).Count() == 1);
+        context.Check("a new bench's slots want nothing and are all satisfied", slots.Slots.All(slot => slot.WantsEmpty) && slots.AllSatisfied);
+
+        foreach (var defName in new[] { "FueledSmithy", "SimpleResearchBench", "Campfire", "CraftingSpot", "HiTechResearchBench" })
+        {
+            var tabs = Def(defName).inspectorTabsResolved ?? new List<InspectTabBase>();
+            context.Check($"{defName} has the Upgrades tab", tabs.Any(tab => tab is ITab_Upgrades));
+        }
+
+        foreach (var defName in new[] { "FueledSmithy", "Campfire", "CraftingSpot" })
+        {
+            context.Check($"{defName} keeps its bills tab", Def(defName).inspectorTabsResolved.Any(tab => tab is ITab_Bills));
+        }
+
+        return Task.CompletedTask;
+    }
+
+    // Fitting into an empty slot makes it want what it got; asking for something else leaves it unsatisfied
+    private static Task WantedAndSatisfied(
+        ScenarioContext context
+    )
+    {
+        var smithy = context.Build(Def("FueledSmithy"), 0, 0);
+        var slots = Slots(smithy);
+        var item = Fit(context, smithy, HammerSet);
+        var slot = slots.Slots.First(s => s.item == item);
+        context.Check("the hammer set's slot now wants a hammer set", slot.wanted == HammerSet && slot.Satisfied);
+
+        slot.wanted = null;
+        context.Check("wanting it empty, the slot isn't satisfied", !slot.Satisfied && !slots.AllSatisfied);
+        slot.wantBest = true;
+        context.Check("wanting the best tool, any acceptable tool satisfies it", slot.Satisfied);
+
+        var attachment = slots.SlotsOf(UpgradeKind.Attachment).First();
+        attachment.wanted = Anvil;
+        context.Check("an attachment slot wanting an anvil isn't satisfied while empty", !attachment.Satisfied);
+
+        var modification = slots.SlotsOf(UpgradeKind.Modification).First();
+        context.Check("the empty modification slot is satisfied", modification.Satisfied);
+
+        slots.TryRemove(item);
+        context.Check("removed, the hammer set's slot wants nothing again", slot.WantsEmpty && slot.Satisfied);
+        return Task.CompletedTask;
+    }
+
+    private static Task OneUpgradePerBench(
+        ScenarioContext context
+    )
+    {
+        var smithy = context.Build(Def("FueledSmithy"), 0, 0);
+        var slots = Slots(smithy);
+        var tools = slots.SlotsOf(UpgradeKind.Tool).ToList();
+        tools[0].wanted = HammerSet;
+        context.Check("with a hammer set wanted in one slot, the other can't want one too",
+            !slots.CanWant(tools[1], HammerSet, out var reason) && reason != null);
+        context.Check("a tool slot can't want an attachment", !slots.CanWant(tools[1], Anvil, out _));
+        context.Check("a smithy can't want a chalkboard", !slots.CanWant(slots.SlotsOf(UpgradeKind.Attachment).First(), Chalkboard, out _));
+        context.Check("the attachment slot can want an anvil", slots.CanWant(slots.SlotsOf(UpgradeKind.Attachment).First(), Anvil, out _));
+        context.Check("the smithy's tool candidates are the hammer set alone",
+            slots.Candidates(UpgradeKind.Tool).SequenceEqual(new[] { HammerSet }));
+        return Task.CompletedTask;
+    }
+
+    private static Task MinQualityAndCondition(
+        ScenarioContext context
+    )
+    {
+        var smithy = context.Build(Def("FueledSmithy"), 0, 0);
+        var slots = Slots(smithy);
+        var item = Fit(context, smithy, HammerSet);
+        var slot = slots.Slots.First(s => s.item == item);
+        slot.minQuality = QualityCategory.Good;
+        context.Check("a Normal hammer set doesn't satisfy a slot wanting Good or better", !slot.Satisfied);
+        slot.minQuality = QualityCategory.Normal;
+        context.Check("it does when Normal is enough", slot.Satisfied);
+
+        item.HitPoints = Mathf.RoundToInt(item.MaxHitPoints * 0.2f);
+        context.Check("at 20% HP it doesn't satisfy the default 25% minimum", !slot.Satisfied);
+        slot.minCondition = 0f;
+        context.Check("with no minimum condition it does", slot.Satisfied);
+        return Task.CompletedTask;
+    }
+
+    // As the fitting jobs will: an unwanted item comes out, a wanted one is made and fitted at the minimum quality
+    private static Task DevSatisfySwaps(
+        ScenarioContext context
+    )
+    {
+        var smithy = context.Build(Def("FueledSmithy"), 0, 0);
+        var slots = Slots(smithy);
+        var item = Fit(context, smithy, HammerSet);
+        var slot = slots.Slots.First(s => s.item == item);
+        slot.minQuality = QualityCategory.Excellent;
+        slots.SlotsOf(UpgradeKind.Attachment).First().wanted = Anvil;
+        slots.DevSatisfyAll();
+
+        context.Check("every slot is satisfied", slots.AllSatisfied);
+        context.Check("the Normal hammer set was swapped out onto the map", item.Spawned && OnMap(context, HammerSet.thing) == 1);
+        context.Check($"for an Excellent one: {slot.item?.LabelCap}",
+            slot.item != null && slot.item.TryGetQuality(out var quality) && quality == QualityCategory.Excellent);
+        context.Check("and an anvil is fitted", slots.SlotsOf(UpgradeKind.Attachment).First().Fitted == Anvil);
+        return Task.CompletedTask;
+    }
+
+    private static Task SlotsSaved(
+        ScenarioContext context
+    )
+    {
+        var smithy = context.Build(Def("FueledSmithy"), 0, 0);
+        var slots = Slots(smithy);
+        Fit(context, smithy, HammerSet);
+        var attachment = slots.SlotsOf(UpgradeKind.Attachment).First();
+        attachment.wanted = Anvil;
+        attachment.minQuality = QualityCategory.Masterwork;
+        var saved = Scribe.saver.DebugOutputFor(smithy);
+        context.Check($"the bench saves its slots: {saved.Length} characters", saved.Contains("<slots>") && saved.Contains("<wanted>Ordo_Anvil</wanted>"));
+        context.Check("with their minimum quality", saved.Contains("<minQuality>Masterwork</minQuality>"));
+        context.Check("and a reference from the tool slot to its fitted item", saved.Contains("<item>Thing_Ordo_HammerSet"));
         return Task.CompletedTask;
     }
 

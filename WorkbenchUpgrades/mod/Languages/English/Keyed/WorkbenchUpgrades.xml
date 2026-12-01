@@ -10,4 +10,29 @@
   <Ordo_WorkbenchUpgrades_Kind_Tool>tool</Ordo_WorkbenchUpgrades_Kind_Tool>
   <Ordo_WorkbenchUpgrades_Kind_Attachment>attachment</Ordo_WorkbenchUpgrades_Kind_Attachment>
   <Ordo_WorkbenchUpgrades_Kind_Modification>modification</Ordo_WorkbenchUpgrades_Kind_Modification>
+  <Ordo_WorkbenchUpgrades_WrongSlot>Only a {0} goes in this slot.</Ordo_WorkbenchUpgrades_WrongSlot>
+  <Ordo_WorkbenchUpgrades_InAnotherSlot>a {0} is in or wanted for another slot</Ordo_WorkbenchUpgrades_InAnotherSlot>
+
+  <!-- The Upgrades tab -->
+  <Ordo_WorkbenchUpgrades_Tab>Upgrades</Ordo_WorkbenchUpgrades_Tab>
+  <Ordo_WorkbenchUpgrades_TabTitle>{0} upgrades</Ordo_WorkbenchUpgrades_TabTitle>
+  <Ordo_WorkbenchUpgrades_NoBonuses>No bonuses: nothing that works is fitted.</Ordo_WorkbenchUpgrades_NoBonuses>
+  <Ordo_WorkbenchUpgrades_Kinds_Tool>Tools</Ordo_WorkbenchUpgrades_Kinds_Tool>
+  <Ordo_WorkbenchUpgrades_Kinds_Attachment>Attachments</Ordo_WorkbenchUpgrades_Kinds_Attachment>
+  <Ordo_WorkbenchUpgrades_Kinds_Modification>Modifications</Ordo_WorkbenchUpgrades_Kinds_Modification>
+  <Ordo_WorkbenchUpgrades_SlotHeader>{0} ({1} of {2} fitted)</Ordo_WorkbenchUpgrades_SlotHeader>
+  <Ordo_WorkbenchUpgrades_Empty>Empty</Ordo_WorkbenchUpgrades_Empty>
+  <Ordo_WorkbenchUpgrades_Condition>condition {0}</Ordo_WorkbenchUpgrades_Condition>
+  <Ordo_WorkbenchUpgrades_KeepEmpty>Keep empty</Ordo_WorkbenchUpgrades_KeepEmpty>
+  <Ordo_WorkbenchUpgrades_BestTool>Best available</Ordo_WorkbenchUpgrades_BestTool>
+  <Ordo_WorkbenchUpgrades_WantedTip>What this slot should hold. Colonists fit it, swap it or take it out to match.</Ordo_WorkbenchUpgrades_WantedTip>
+  <Ordo_WorkbenchUpgrades_MinQuality>≥ {0}</Ordo_WorkbenchUpgrades_MinQuality>
+  <Ordo_WorkbenchUpgrades_MinQualityTip>The lowest quality to fit here. A fitted item below it is swapped for a better one when there is one.</Ordo_WorkbenchUpgrades_MinQualityTip>
+  <Ordo_WorkbenchUpgrades_MinCondition>≥ {0} HP</Ordo_WorkbenchUpgrades_MinCondition>
+  <Ordo_WorkbenchUpgrades_MinConditionTip>A tool below this condition is swapped for a spare in better condition, when there is one.</Ordo_WorkbenchUpgrades_MinConditionTip>
+  <Ordo_WorkbenchUpgrades_WaitingFit>To fit: {0}</Ordo_WorkbenchUpgrades_WaitingFit>
+  <Ordo_WorkbenchUpgrades_WaitingBuild>To build: {0}</Ordo_WorkbenchUpgrades_WaitingBuild>
+  <Ordo_WorkbenchUpgrades_WaitingBetterQuality>Below minimum quality: to swap</Ordo_WorkbenchUpgrades_WaitingBetterQuality>
+  <Ordo_WorkbenchUpgrades_WaitingBetterCondition>Worn: to swap for a spare</Ordo_WorkbenchUpgrades_WaitingBetterCondition>
+  <Ordo_WorkbenchUpgrades_WaitingRemove>To take out</Ordo_WorkbenchUpgrades_WaitingRemove>
 </LanguageData>

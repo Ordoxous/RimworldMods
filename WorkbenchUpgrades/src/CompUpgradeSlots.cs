@@ -60,14 +60,16 @@ public class CompProperties_UpgradeSlots : CompProperties
 }
 
 /// <summary>
-/// A bench's upgrade slots: the fitted tools and attachments (in an <see cref="UpgradeContainer"/>), the built
-/// modifications, and the cached effects of all of them.
+/// A bench's upgrade slots (<see cref="UpgradeSlot"/>): what's fitted in each and what the player wants there. Fitted
+/// tools and attachments are held in an <see cref="UpgradeContainer"/>; the effects of everything fitted are cached.
 /// </summary>
 public class CompUpgradeSlots : ThingComp
 {
+    public static readonly UpgradeKind[] Kinds = { UpgradeKind.Tool, UpgradeKind.Attachment, UpgradeKind.Modification };
+
     private UpgradeContainer container;
 
-    private List<WorkbenchUpgradeDef> modifications = new();
+    private List<UpgradeSlot> slots = new();
 
     // Each fitted upgrade's effects with its current scale; null when something changed since it was worked out
     private List<(WorkbenchUpgradeDef upgrade, UpgradeEffect effect, float scale)> active;
@@ -80,10 +82,22 @@ public class CompUpgradeSlots : ThingComp
 
     public IReadOnlyList<Thing> FittedItems => Container.things.InnerListForReading;
 
-    public IReadOnlyList<WorkbenchUpgradeDef> Modifications => modifications;
+    public List<UpgradeSlot> Slots
+    {
+        get
+        {
+            EnsureSlots();
+            return slots;
+        }
+    }
 
-    public IEnumerable<WorkbenchUpgradeDef> AllFitted =>
-        FittedItems.Select(item => item.TryGetComp<CompUpgradeItem>()?.Upgrade).Where(upgrade => upgrade != null).Concat(modifications);
+    public IEnumerable<UpgradeSlot> SlotsOf(
+        UpgradeKind kind
+    ) => Slots.Where(slot => slot.kind == kind);
+
+    public IEnumerable<WorkbenchUpgradeDef> Modifications => SlotsOf(UpgradeKind.Modification).Where(slot => slot.built != null).Select(slot => slot.built);
+
+    public IEnumerable<WorkbenchUpgradeDef> AllFitted => Slots.Select(slot => slot.Fitted).Where(upgrade => upgrade != null);
 
     public int SlotsFor(
         UpgradeKind kind
@@ -91,16 +105,53 @@ public class CompUpgradeSlots : ThingComp
 
     public int UsedSlots(
         UpgradeKind kind
-    ) => AllFitted.Count(upgrade => upgrade.kind == kind);
+    ) => SlotsOf(kind).Count(slot => !slot.IsEmpty);
 
     public bool Fits(
         WorkbenchUpgradeDef upgrade
     ) => upgrade.Fits(parent.def, Tier);
 
-    /// <summary>Whether upgrade can be fitted now; if not, reason says why, for the player.</summary>
+    public bool AllSatisfied => Slots.All(slot => slot.Satisfied);
+
+    // Matches the slot list to the bench's slot counts. A slot that's gone gives back what it held.
+    private void EnsureSlots()
+    {
+        foreach (var kind in Kinds)
+        {
+            var have = slots.Count(slot => slot.kind == kind);
+            var want = SlotsFor(kind);
+            for (; have < want; have++)
+            {
+                slots.Add(new UpgradeSlot(kind));
+            }
+
+            for (; have > want; have--)
+            {
+                var extra = slots.Last(slot => slot.kind == kind);
+                if (extra.item != null && parent.Spawned)
+                {
+                    Container.things.TryDrop(extra.item, parent.InteractionCell, parent.Map, ThingPlaceMode.Near, out _);
+                }
+
+                slots.Remove(extra);
+                active = null;
+            }
+        }
+    }
+
+    // Upgrades in the bench's other slots, fitted or wanted
+    private IEnumerable<WorkbenchUpgradeDef> InOtherSlots(
+        UpgradeSlot except
+    ) => Slots.Where(slot => slot != except).SelectMany(slot => new[] { slot.Fitted, slot.wanted }).Where(upgrade => upgrade != null);
+
+    /// <summary>
+    /// Whether upgrade can be fitted now, into the given slot or any free one; if not, reason says why, for the player.
+    /// Fitting into a slot that holds something else swaps it.
+    /// </summary>
     public bool CanFit(
         WorkbenchUpgradeDef upgrade,
-        out string reason
+        out string reason,
+        UpgradeSlot into = null
     )
     {
         reason = null;
@@ -110,19 +161,26 @@ public class CompUpgradeSlots : ThingComp
             return false;
         }
 
-        if (UsedSlots(upgrade.kind) >= SlotsFor(upgrade.kind))
+        if (into != null && into.kind != upgrade.kind)
+        {
+            reason = "Ordo_WorkbenchUpgrades_WrongSlot".Translate(KindLabel(upgrade.kind));
+            return false;
+        }
+
+        if (into == null && UsedSlots(upgrade.kind) >= SlotsFor(upgrade.kind))
         {
             reason = "Ordo_WorkbenchUpgrades_NoFreeSlot".Translate(KindLabel(upgrade.kind));
             return false;
         }
 
-        if (AllFitted.Contains(upgrade))
+        var others = Slots.Where(slot => slot != into).Select(slot => slot.Fitted).Where(fitted => fitted != null).ToList();
+        if (others.Contains(upgrade))
         {
             reason = "Ordo_WorkbenchUpgrades_AlreadyFitted".Translate(upgrade.label);
             return false;
         }
 
-        if (upgrade.exclusionGroup != null && AllFitted.FirstOrDefault(other => other.exclusionGroup == upgrade.exclusionGroup) is { } clash)
+        if (upgrade.exclusionGroup != null && others.FirstOrDefault(other => other.exclusionGroup == upgrade.exclusionGroup) is { } clash)
         {
             reason = "Ordo_WorkbenchUpgrades_Excludes".Translate(clash.label);
             return false;
@@ -131,17 +189,67 @@ public class CompUpgradeSlots : ThingComp
         return true;
     }
 
+    /// <summary>Whether the player can ask for upgrade in slot: it fits, and no other slot has it or clashes with it.</summary>
+    public bool CanWant(
+        UpgradeSlot slot,
+        WorkbenchUpgradeDef upgrade,
+        out string reason
+    )
+    {
+        reason = null;
+        if (!Fits(upgrade) || upgrade.kind != slot.kind)
+        {
+            reason = "Ordo_WorkbenchUpgrades_DoesntFit".Translate(upgrade.label, parent.LabelShort);
+            return false;
+        }
+
+        var others = InOtherSlots(slot).ToList();
+        if (others.Contains(upgrade))
+        {
+            reason = "Ordo_WorkbenchUpgrades_InAnotherSlot".Translate(upgrade.label);
+            return false;
+        }
+
+        if (upgrade.exclusionGroup != null && others.FirstOrDefault(other => other.exclusionGroup == upgrade.exclusionGroup) is { } clash)
+        {
+            reason = "Ordo_WorkbenchUpgrades_Excludes".Translate(clash.label);
+            return false;
+        }
+
+        return true;
+    }
+
+    // What fits this bench in a slot of this kind
+    public IEnumerable<WorkbenchUpgradeDef> Candidates(
+        UpgradeKind kind
+    ) => DefDatabase<WorkbenchUpgradeDef>.AllDefsListForReading.Where(upgrade => upgrade.kind == kind && Fits(upgrade));
+
     public static string KindLabel(
         UpgradeKind kind
     ) => ("Ordo_WorkbenchUpgrades_Kind_" + kind).Translate();
 
-    /// <summary>Puts a tool or attachment item into its slot, taking it off the map or out of whatever holds it.</summary>
+    /// <summary>
+    /// Puts a tool or attachment item into a slot, taking it off the map or out of whatever holds it. With no slot given,
+    /// the first empty one of its kind. A slot that wanted nothing now wants what it got.
+    /// </summary>
     public bool TryFit(
-        Thing item
+        Thing item,
+        UpgradeSlot into = null
     )
     {
         var upgrade = item.TryGetComp<CompUpgradeItem>()?.Upgrade;
-        if (upgrade == null || !CanFit(upgrade, out _))
+        if (upgrade == null || !CanFit(upgrade, out _, into))
+        {
+            return false;
+        }
+
+        into ??= SlotsOf(upgrade.kind).FirstOrDefault(slot => slot.IsEmpty);
+        if (into == null)
+        {
+            return false;
+        }
+
+        if (into.item != null && !TryTakeOut(into))
         {
             return false;
         }
@@ -157,35 +265,74 @@ public class CompUpgradeSlots : ThingComp
             return false;
         }
 
+        into.item = item;
+        if (into.WantsEmpty)
+        {
+            into.wanted = upgrade;
+        }
+
         Notify_Changed();
         return true;
     }
 
-    /// <summary>Takes a fitted item out and drops it beside the bench.</summary>
+    /// <summary>Takes a fitted item out and drops it beside the bench. Unless keepWanted, its slot then wants nothing.</summary>
     public bool TryRemove(
-        Thing item
+        Thing item,
+        bool keepWanted = false
     )
     {
-        if (!parent.Spawned || !Container.things.Contains(item))
+        var slot = Slots.FirstOrDefault(s => s.item == item);
+        if (slot == null || !TryTakeOut(slot))
         {
             return false;
         }
 
-        var dropped = Container.things.TryDrop(item, parent.InteractionCell, parent.Map, ThingPlaceMode.Near, out _);
+        if (!keepWanted)
+        {
+            slot.wanted = null;
+            slot.wantBest = false;
+        }
+
+        return true;
+    }
+
+    private bool TryTakeOut(
+        UpgradeSlot slot
+    )
+    {
+        if (!parent.Spawned || slot.item == null || !Container.things.Contains(slot.item))
+        {
+            return false;
+        }
+
+        var dropped = Container.things.TryDrop(slot.item, parent.InteractionCell, parent.Map, ThingPlaceMode.Near, out _);
+        slot.item = null;
         Notify_Changed();
         return dropped;
     }
 
     public bool TryAddModification(
-        WorkbenchUpgradeDef upgrade
+        WorkbenchUpgradeDef upgrade,
+        UpgradeSlot into = null
     )
     {
-        if (upgrade.IsItem || !CanFit(upgrade, out _))
+        if (upgrade.IsItem || !CanFit(upgrade, out _, into))
         {
             return false;
         }
 
-        modifications.Add(upgrade);
+        into ??= SlotsOf(UpgradeKind.Modification).FirstOrDefault(slot => slot.IsEmpty);
+        if (into == null)
+        {
+            return false;
+        }
+
+        into.built = upgrade;
+        if (into.WantsEmpty)
+        {
+            into.wanted = upgrade;
+        }
+
         Notify_Changed();
         return true;
     }
@@ -194,9 +341,16 @@ public class CompUpgradeSlots : ThingComp
         WorkbenchUpgradeDef upgrade
     )
     {
-        var removed = modifications.Remove(upgrade);
+        var slot = SlotsOf(UpgradeKind.Modification).FirstOrDefault(s => s.built == upgrade);
+        if (slot == null)
+        {
+            return false;
+        }
+
+        slot.built = null;
+        slot.wanted = null;
         Notify_Changed();
-        return removed;
+        return true;
     }
 
     // Anything that changes a fitted upgrade's scale calls this: fitting, removing, wear, charges, breaking, repairing
@@ -215,21 +369,17 @@ public class CompUpgradeSlots : ThingComp
             }
 
             active = new List<(WorkbenchUpgradeDef, UpgradeEffect, float)>();
-            foreach (var item in FittedItems)
+            foreach (var slot in Slots)
             {
-                var upgrade = item.TryGetComp<CompUpgradeItem>()?.Upgrade;
-                if (upgrade == null)
+                if (slot.item != null && slot.Fitted is { } upgrade)
                 {
-                    continue;
+                    var scale = UpgradeScale.For(slot.item, upgrade);
+                    active.AddRange(upgrade.effects.Select(effect => (upgrade, effect, scale)));
                 }
-
-                var scale = UpgradeScale.For(item, upgrade);
-                active.AddRange(upgrade.effects.Select(effect => (upgrade, effect, scale)));
-            }
-
-            foreach (var upgrade in modifications)
-            {
-                active.AddRange(upgrade.effects.Select(effect => (upgrade, effect, 1f)));
+                else if (slot.built != null)
+                {
+                    active.AddRange(slot.built.effects.Select(effect => (slot.built, effect, 1f)));
+                }
             }
 
             return active;
@@ -249,9 +399,22 @@ public class CompUpgradeSlots : ThingComp
         return total;
     }
 
+    // The bench's total bonuses, one line each: stat offsets added up by stat, other effects as they describe themselves
+    public List<string> SummaryLines()
+    {
+        var lines = new List<string>();
+        foreach (var stat in ActiveEffects.Select(entry => entry.effect).OfType<StatOffset>().Select(effect => effect.stat).Distinct())
+        {
+            lines.Add($"{stat.LabelCap}: {OffsetFor(stat).ToStringByStyle(ToStringStyle.PercentZero, ToStringNumberSense.Offset)}");
+        }
+
+        lines.AddRange(ActiveEffects.Where(entry => entry.effect is not StatOffset).Select(entry => entry.effect.Describe(entry.scale)));
+        return lines;
+    }
+
     public override string CompInspectStringExtra()
     {
-        var fitted = FittedItems.Select(item => item.LabelNoCount).Concat(modifications.Select(upgrade => upgrade.label)).ToList();
+        var fitted = Slots.Where(slot => !slot.IsEmpty).Select(slot => slot.item?.LabelNoCount ?? slot.built.label).ToList();
         return fitted.Count == 0 ? null : "Ordo_WorkbenchUpgrades_Fitted".Translate(fitted.ToCommaList()).Resolve();
     }
 
@@ -267,20 +430,33 @@ public class CompUpgradeSlots : ThingComp
             defaultLabel = "DEV: Fit upgrade",
             action = () => Find.WindowStack.Add(new FloatMenu(DevFitOptions()))
         };
-        if (FittedItems.Count > 0 || modifications.Count > 0)
+        if (!AllSatisfied)
+        {
+            yield return new Command_Action
+            {
+                defaultLabel = "DEV: Fit wanted upgrades",
+                action = DevSatisfyAll
+            };
+        }
+
+        if (Slots.Any(slot => !slot.IsEmpty))
         {
             yield return new Command_Action
             {
                 defaultLabel = "DEV: Remove upgrades",
                 action = () =>
                 {
-                    foreach (var item in FittedItems.ToList())
+                    foreach (var slot in Slots)
                     {
-                        TryRemove(item);
+                        if (slot.item != null)
+                        {
+                            TryRemove(slot.item);
+                        }
+                        else if (slot.built != null)
+                        {
+                            RemoveModification(slot.built);
+                        }
                     }
-
-                    modifications.Clear();
-                    Notify_Changed();
                 }
             };
         }
@@ -313,6 +489,44 @@ public class CompUpgradeSlots : ThingComp
         return options;
     }
 
+    /// <summary>
+    /// Dev mode: makes every slot hold what's wanted, as the fitting jobs will. New items are made at the slot's minimum
+    /// quality, or Normal if that's lower; a slot wanting the best gets the first upgrade that fits.
+    /// </summary>
+    public void DevSatisfyAll()
+    {
+        foreach (var slot in Slots.Where(slot => !slot.Satisfied))
+        {
+            if (slot.WantsEmpty)
+            {
+                if (slot.item != null)
+                {
+                    TryRemove(slot.item);
+                }
+                else if (slot.built != null)
+                {
+                    RemoveModification(slot.built);
+                }
+
+                continue;
+            }
+
+            if (slot.kind == UpgradeKind.Modification)
+            {
+                slot.built = slot.wanted;
+                Notify_Changed();
+                continue;
+            }
+
+            var upgrade = slot.wanted ?? Candidates(slot.kind).FirstOrDefault(candidate => CanWant(slot, candidate, out _));
+            if (upgrade != null)
+            {
+                var quality = slot.minQuality > QualityCategory.Normal ? slot.minQuality : QualityCategory.Normal;
+                TryFit(MakeItem(upgrade, quality), slot);
+            }
+        }
+    }
+
     public static Thing MakeItem(
         WorkbenchUpgradeDef upgrade,
         QualityCategory quality
@@ -323,12 +537,25 @@ public class CompUpgradeSlots : ThingComp
         return item;
     }
 
+    public override void PostSpawnSetup(
+        bool respawningAfterLoad
+    )
+    {
+        base.PostSpawnSetup(respawningAfterLoad);
+        EnsureSlots();
+    }
+
     public override void PostDestroy(
         DestroyMode mode,
         Map previousMap
     )
     {
         base.PostDestroy(mode, previousMap);
+        foreach (var slot in slots)
+        {
+            slot.item = null;
+        }
+
         var things = Container.things;
         if (things.Count == 0)
         {
@@ -379,13 +606,23 @@ public class CompUpgradeSlots : ThingComp
     public override void PostExposeData()
     {
         base.PostExposeData();
+        // The items first, so the slots' references to them resolve
         Scribe_Deep.Look(ref Container.things, "fitted", Container);
-        Scribe_Collections.Look(ref modifications, "modifications", LookMode.Def);
+        Scribe_Collections.Look(ref slots, "slots", LookMode.Deep);
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
         {
             Container.things ??= new ThingOwner<Thing>(Container);
-            modifications ??= new List<WorkbenchUpgradeDef>();
-            modifications.RemoveAll(upgrade => upgrade == null);
+            slots ??= new List<UpgradeSlot>();
+            foreach (var slot in slots)
+            {
+                // A fitted item that didn't load leaves its slot empty; a removed def leaves nothing wanted
+                if (slot.item != null && !Container.things.Contains(slot.item))
+                {
+                    slot.item = null;
+                }
+            }
+
+            EnsureSlots();
             Notify_Changed();
         }
     }
