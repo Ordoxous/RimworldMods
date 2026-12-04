@@ -80,6 +80,7 @@ public static partial class TweaksScenarios
         new("bills_count_cache", "bills settings", BillsCountCache),
         new("substructure_replace_transparent", "substructure", context => ReplaceSubstructureScenario(context, on: true), requiresMod: TransparentSubstructureId),
         new("substructure_replace_off", "substructure settings", context => ReplaceSubstructureScenario(context, on: false), requiresMod: TransparentSubstructureId),
+        new("storage_memory_bookcase_saves", "storage_memory", StorageMemoryBookcaseSaves, requiresMod: StorageMemoryId),
         new("tools_category", "tools", context => ToolsCategory(context, requireTools: false)),
         new("tools_category_power_tools", "tools", context => ToolsCategory(context, requireTools: true), requiresMod: "setosa.power.tools"),
         new("tools_work_jackhammer_away_for_walks", "tools tools_work", context => ToolsWalkWithoutJackhammer(context, on: true), requiresMod: PowerTools),
