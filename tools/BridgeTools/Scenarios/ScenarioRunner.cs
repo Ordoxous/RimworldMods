@@ -145,7 +145,9 @@ public sealed class ScenarioRunner
                 continue;
             }
 
-            if (scenario.RequiresMod?.Split(',').Select(id => id.Trim()).FirstOrDefault(id => !ModsConfig.IsActive(id)) is { } missingMod)
+            // Mods separated by commas are all needed; "a|b" needs either
+            if (scenario.RequiresMod?.Split(',').Select(id => id.Trim())
+                    .FirstOrDefault(id => !id.Split('|').Any(alternative => ModsConfig.IsActive(alternative.Trim()))) is { } missingMod)
             {
                 skipped++;
                 results.Add(new { scenario.Name, status = "skip", reason = $"{missingMod} isn't active" });
