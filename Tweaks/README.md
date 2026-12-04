@@ -77,7 +77,7 @@ All are on by default.
 | `SmallMechsInLargeGestator` | The large mech gestator can also make what the small one makes | Always | `Patches/CraftSmallMechsInTheBigGestator.xml` |
 | `SmallUpgradesAtAdvancedAssembler` | Mechanoid Upgrades: the advanced assembler can make what the basic one makes | Mechanoid Upgrades | `Patches/CraftSmallMechUpgradesInTheAdvancedTable.xml` |
 | `MechExtraWorkTypes` | Lifters get Complex Jobs' deliver work type, and its merge work type when that's enabled in Complex Jobs; constructoids get Simple Improve's improving work type. Fantasy Biotech's `VR_Construct_Lifter` and `VR_Construct_Constructoid` get the same | Complex Jobs, Simple Improve | `Patches/MechsAreCapable.xml` |
-| `LimitHemogenFarming`, `HemogenPackCap` | BiotechPatch's "hemogen farm anyone" only queues extractions while the map has fewer packs than the cap (default 30) | BiotechPatch | `src/HemogenTilSet.cs`, a prefix on `Comp_HemogenFarm.CompTick` |
+| `LimitHemogenFarming`, `HemogenPackCap` | BiotechPatch's "hemogen farm anyone" only queues extractions while the base has fewer packs than the cap (default 30), counting every MultiFloors level | BiotechPatch | `src/HemogenTilSet.cs`, a prefix on `Comp_HemogenFarm.CompTick` |
 | `ToolsCategory` | A "tools" stockpile category under Weapons, holding weapons whose equipped stat offsets help work | Always (useful with a mod that adds tools, such as Setosa's Power Tools) | `src/ToolsCategory.cs`, `Defs/ToolsCategoryDef.xml` |
 | `ToolsSwitchForWork` | Takes over Simple Sidearms' tool autoswitch: the tool is picked by the stats each work uses (`ToolWorkDef`, or the recipe), by the sum of its bonuses, with any penalty ruling it out; work with no skill switches too; a tool that slows walking is put away for walks | Simple Sidearms (with its "Tool use autoswitch" on) | `src/ToolsForWork.cs`, a prefix on `ToilMaker_MakeToil_Patches.CheckForTools`; `src/ToolWork.cs`, `Defs/ToolWork.xml` |
 | `ToolsFetch`, `ToolsPerPawn`, `ToolsMainWorkPriority` | Colonists fetch tools from storage for their main work (priority 1-2 by default, or passions without manual priorities), best tools to the most skilled, at most 2 each, and hand them back a day after the work stops being main. With Auto Arm, fetched tools are forced sidearms and outfit policies apply | Simple Sidearms | `src/ToolsFetch.cs`, `Patches/ToolsFetch.xml` |
@@ -219,13 +219,13 @@ The jackhammer is the only one that slows walking. Not tools for this feature: t
 
 **4. Fetching (`ToolsFetch`).**
 
-- **Who:** free adult colonists that Simple Sidearms carries for (`IsValidSidearmsCarrierRightNow`). Not drafted, downed or in a mental state, and on a player home map.
+- **Who:** free adult colonists that Simple Sidearms carries for (`IsValidSidearmsCarrierRightNow`). Not drafted, downed or in a mental state, and on a player home map or a MultiFloors level of one.
 - **Main work:**
   - With manual priorities on: the work types at priority 1 to `ToolsMainWorkPriority` (default 2; Work Tab allows up to 9).
   - Without manual priorities: the enabled work types where the pawn has a passion in a relevant skill.
 - **The assignment, `MapComponent_ToolAssignments`.** Recomputed every 2500 ticks:
   - The tools a colonist already carries go to them first.
-  - The rest of the tool supply is unforbidden tools in valid storage on the map.
+  - The rest of the tool supply is unforbidden tools in valid storage on the map (with MultiFloors, on every level of it; see Open questions).
   - For each work type, colonists are taken in order of their skill in it. Each gets the best-scoring free tool that passes three checks:
     - their outfit filter (Auto Arm's check)
     - `CanPickupSidearmInstance`
@@ -279,7 +279,7 @@ The jackhammer is the only one that slows walking. Not tools for this feature: t
 - **Think-tree slot.** Where the non-emergency `JobGiver_Work` sits in 1.7's colonist branch, and whether Auto Arm's think-tree node competes there, is unchecked.
 - **Unknown names.** The mech repair work type and the exact plant and smoothing job names need checking against 1.7's defs.
 - **Children.** Whether children (who do limited work) should fetch tools is undecided; they are left out to start.
-- **MultiFloors.** Tools on another level aren't seen.
+- **MultiFloors (2026-12-04).** Each level is its own map, and a level's own `IsPlayerHome` is false, so colonists upstairs never fetched and tools on other levels weren't seen. Now (`src/ToolsLevels.cs`) one level of each stack, the one with the lowest map ID, assigns for every colonist on every level from every level's storage; a tool on the pawn's own level wins a tie. A tool on another level is reached through the stairs (`CanReachAcrossLevel`, at most 8 checks per pawn and work type), and the pickup is queued for the arrival (`NextJobThinkResult`); the tool isn't reserved on the way. A tool with no storage on the pawn's level is carried to the nearest level with storage and handed back there, once per refresh. Only what the Workshop MultiFloors has is used. Scenarios `levels_tools_*` (suites `tools levels`), which need Simple Sidearms and Dark Ages: Medieval Tools added to `tweaks-multifloors` for the run: 28/28 `tools` and 12/12 `levels` passed that way, the list restored afterwards.
 - **Dwarven Armory** only declares 1.6.
 - **Effort:** about L. Build it in this order, each step testable on its own:
   1. sections 1-3, with tools handed to pawns by the scenario

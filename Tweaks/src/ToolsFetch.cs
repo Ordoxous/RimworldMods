@@ -58,6 +58,7 @@ public static class ToolsFetch
     }
 
     // Who fetches: free adult colonists Simple Sidearms carries for, not drafted, downed or in a mental state, on a home map
+    // or a MultiFloors level of one
     [MethodImpl(MethodImplOptions.NoInlining)]
     internal static bool CanFetch(Pawn pawn) =>
         pawn.Spawned
@@ -66,8 +67,12 @@ public static class ToolsFetch
         && !pawn.Drafted
         && !pawn.Downed
         && !pawn.InMentalState
-        && pawn.Map.IsPlayerHome
+        && ToolsLevels.IsHome(pawn.Map)
         && pawn.IsValidSidearmsCarrierRightNow();
+
+    // The assignments for the pawn's map: with MultiFloors, those of its whole stack of levels
+    public static MapComponent_ToolAssignments AssignmentsFor(Map map) =>
+        map == null ? null : ToolsLevels.Assigner(map).GetComponent<MapComponent_ToolAssignments>();
 
     [MethodImpl(MethodImplOptions.NoInlining)]
     internal static List<ThingWithComps> CarriedTools(Pawn pawn) =>
@@ -81,16 +86,15 @@ public static class ToolsFetch
     [MethodImpl(MethodImplOptions.NoInlining)]
     internal static Job FetchJob(ThingWithComps tool) => JobMaker.MakeJob(SidearmsDefOf.EquipSecondary, tool);
 
-    // Dropped and carried to storage. Intentional, so Simple Sidearms forgets it and doesn't fetch it again. Only when some
-    // storage takes it: otherwise the pawn keeps it rather than leave it on the floor.
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    internal static Job HandBack(Pawn pawn, ThingWithComps tool)
-    {
-        if (!StoreUtility.TryFindBestBetterStoreCellFor(tool, pawn, pawn.Map, StoragePriority.Unstored, pawn.Faction, out var cell))
-        {
-            return null;
-        }
+    // Storage on the pawn's level that takes the tool. Without any, the pawn keeps it rather than leave it on the floor (or,
+    // with MultiFloors, takes it to another level's storage).
+    internal static bool TryFindStoreCell(Pawn pawn, ThingWithComps tool, out IntVec3 cell) =>
+        StoreUtility.TryFindBestBetterStoreCellFor(tool, pawn, pawn.Map, StoragePriority.Unstored, pawn.Faction, out cell);
 
+    // Dropped and carried to the storage cell. Intentional, so Simple Sidearms forgets it and doesn't fetch it again.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    internal static Job HandBack(Pawn pawn, ThingWithComps tool, IntVec3 cell)
+    {
         AutoArmForced.Remove(pawn, tool);
         GameComponent_FetchedTools.Forget(tool);
         WeaponAssingment.DropSidearm(pawn, tool, intentionalDrop: true, unmemorise: true);
@@ -212,6 +216,10 @@ public class MapComponent_ToolAssignments : MapComponent
     // When each work type was last in the pawn's main band
     private readonly Dictionary<Pawn, Dictionary<WorkTypeDef, int>> _lastMain = new();
 
+    // Tools a pawn has set off up or down the stairs to hand back, since the last refresh: once there, the hand-back is
+    // on that level, and a pawn that arrives without storage for it doesn't set off again
+    private readonly HashSet<(Pawn, ThingWithComps)> _trips = new();
+
     public MapComponent_ToolAssignments(Map map) : base(map)
     {
     }
@@ -222,19 +230,24 @@ public class MapComponent_ToolAssignments : MapComponent
 
     public bool HasWork(Pawn pawn) => (_toFetch.TryGetValue(pawn, out var fetch) && fetch.Count > 0) || (_toHandBack.TryGetValue(pawn, out var back) && back.Count > 0);
 
-    // Each map refreshes on its own tick within the interval, so several maps don't all refresh on the same one
+    // Each map refreshes on its own tick within the interval, so several maps don't all refresh on the same one. With
+    // MultiFloors, only one level of a stack assigns, for all of them.
     public override void MapComponentTick()
     {
-        if ((Find.TickManager.TicksGame + map.uniqueID * 613) % ToolsFetch.RefreshInterval == 0)
+        if ((Find.TickManager.TicksGame + map.uniqueID * 613) % ToolsFetch.RefreshInterval == 0 && ToolsLevels.Assigner(map) == map)
         {
             Refresh();
         }
     }
 
+    // A pawn's first trip with this tool since the last refresh
+    internal bool StartTrip(Pawn pawn, ThingWithComps tool) => _trips.Add((pawn, tool));
+
     public void Refresh()
     {
         _toFetch.Clear();
         _toHandBack.Clear();
+        _trips.Clear();
         if (!TweaksSettings.ToolsFetch)
         {
             return;
@@ -305,15 +318,18 @@ public class MapComponent_ToolAssignments : MapComponent
         var now = Find.TickManager.TicksGame;
         var cap = TweaksSettings.ToolsPerPawn;
         _lastMain.RemoveAll(entry => entry.Key.Destroyed);
-        var pawns = map.mapPawns.FreeColonistsSpawned.Where(ToolsFetch.CanFetch).ToList();
+
+        // With MultiFloors, the colonists and storage of every level of the stack
+        var maps = ToolsLevels.Stack(map);
+        var pawns = maps.SelectMany(level => level.mapPawns.FreeColonistsSpawned).Where(ToolsFetch.CanFetch).ToList();
 
         // The tools a colonist carries are theirs first; the rest of the supply is what's in storage
         var held = pawns.ToDictionary(pawn => pawn, ToolsFetch.CarriedTools);
-        var supply = map.listerThings.ThingsInGroup(ThingRequestGroup.Weapon)
+        var supply = maps.SelectMany(level => level.listerThings.ThingsInGroup(ThingRequestGroup.Weapon))
             .OfType<ThingWithComps>()
             .Where(tool => ToolsCategory.IsTool(tool.def) && tool.Spawned && !tool.IsForbidden(Faction.OfPlayer) && tool.IsInValidStorage())
             // One reserved is on its way to someone: a pawn walking to fetch it, who must still find it marked fetched
-            .Where(tool => !map.reservationManager.IsReservedByAnyoneOf(tool, Faction.OfPlayer))
+            .Where(tool => !tool.Map.reservationManager.IsReservedByAnyoneOf(tool, Faction.OfPlayer))
             .ToList();
 
         // A stored, unreserved tool is nobody's, whatever happened to it before: a pickup that failed, or one handed back and stored
@@ -367,16 +383,38 @@ public class MapComponent_ToolAssignments : MapComponent
                 }
             }
 
-            var best = supply
+            var candidates = supply
                 .Where(tool => !taken.Contains(tool) && ToolStats.Score(tool.def, stats) > 0f)
                 .OrderByDescending(tool => ToolStats.Score(tool.def, stats))
                 .ThenBy(tool => tool.GetStatValue(StatDefOf.Mass))
-                .ThenBy(tool => tool.Position.DistanceToSquared(pawn.Position))
+                // The pawn's own level before the others
+                .ThenBy(tool => tool.Map == pawn.Map ? 0 : 1)
+                .ThenBy(tool => tool.Position.DistanceToSquared(pawn.Position));
+            ThingWithComps best = null;
+            var reachChecks = 0;
+            foreach (var tool in candidates)
+            {
                 // The pawn may go there (allowed area, forbidden, reachable) and carry it
-                .FirstOrDefault(tool => !tool.IsForbidden(pawn)
-                                        && AutoArmForced.OutfitAllows(pawn, tool)
-                                        && ToolsFetch.CanPickUp(pawn, tool)
-                                        && pawn.CanReach(tool, PathEndMode.ClosestTouch, Danger.Some));
+                if (!AutoArmForced.OutfitAllows(pawn, tool) || !ToolsFetch.CanPickUp(pawn, tool))
+                {
+                    continue;
+                }
+
+                if (tool.Map == pawn.Map)
+                {
+                    if (!tool.IsForbidden(pawn) && pawn.CanReach(tool, PathEndMode.ClosestTouch, Danger.Some))
+                    {
+                        best = tool;
+                        break;
+                    }
+                }
+                else if (!ToolsLevels.IsForbiddenOnOtherLevel(tool, pawn) && reachChecks++ < ToolsLevels.MaxReachChecks
+                         && ToolsLevels.CanReachOnOtherLevel(pawn, tool))
+                {
+                    best = tool;
+                    break;
+                }
+            }
             if (best != null && (have <= 0f || ToolStats.Score(best.def, stats) > have * ToolsFetch.BetterBy))
             {
                 wanted[pawn].Add(best);
@@ -432,7 +470,7 @@ public class JobGiver_FetchTool : ThinkNode_JobGiver
 
     public override float GetPriority(Pawn pawn)
     {
-        if (!TweaksSettings.ToolsFetch || pawn.Map?.GetComponent<MapComponent_ToolAssignments>()?.HasWork(pawn) != true)
+        if (!TweaksSettings.ToolsFetch || ToolsFetch.AssignmentsFor(pawn.Map)?.HasWork(pawn) != true)
         {
             return 0f;
         }
@@ -455,7 +493,7 @@ public class JobGiver_FetchTool : ThinkNode_JobGiver
             return null;
         }
 
-        var assignments = pawn.Map.GetComponent<MapComponent_ToolAssignments>();
+        var assignments = ToolsFetch.AssignmentsFor(pawn.Map);
         if (assignments == null)
         {
             return null;
@@ -464,25 +502,60 @@ public class JobGiver_FetchTool : ThinkNode_JobGiver
         var carried = ToolsFetch.CarriedTools(pawn);
         foreach (var tool in assignments.ToHandBack(pawn).ToList())
         {
-            assignments.Done(pawn, tool);
             if (carried.Contains(tool))
             {
-                var haul = ToolsFetch.HandBack(pawn, tool);
-                if (haul != null)
+                if (ToolsFetch.TryFindStoreCell(pawn, tool, out var cell))
                 {
-                    return haul;
+                    assignments.Done(pawn, tool);
+                    if (ToolsFetch.HandBack(pawn, tool, cell) is { } haul)
+                    {
+                        return haul;
+                    }
+
+                    continue;
+                }
+
+                // No storage on this level takes it: carried to a level whose storage does, and handed back there (still
+                // assigned, so the job giver finds it on arrival)
+                if (ToolsLevels.Active && assignments.StartTrip(pawn, tool) && ToolsLevels.TryMakeHandBackTrip(pawn, tool) is { } trip)
+                {
+                    return trip;
                 }
             }
+
+            assignments.Done(pawn, tool);
         }
 
         foreach (var tool in assignments.ToFetch(pawn).ToList())
         {
             assignments.Done(pawn, tool);
-            if (tool.Spawned && !tool.IsForbidden(pawn) && pawn.CanReserveAndReach(tool, PathEndMode.ClosestTouch, Danger.Some) && ToolsFetch.CanPickUp(pawn, tool))
+            if (!tool.Spawned || !ToolsFetch.CanPickUp(pawn, tool))
+            {
+                continue;
+            }
+
+            if (tool.Map == pawn.Map)
+            {
+                if (!tool.IsForbidden(pawn) && pawn.CanReserveAndReach(tool, PathEndMode.ClosestTouch, Danger.Some))
+                {
+                    GameComponent_FetchedTools.Remember(tool);
+                    GameComponent_FetchedTools.SetPending(pawn, tool);
+                    return ToolsFetch.FetchJob(tool);
+                }
+
+                continue;
+            }
+
+            // On another MultiFloors level: up or down the stairs, with the pickup queued for the arrival. The tool isn't
+            // reserved on the way, so someone else may take it first, and the pickup then fails as it would here.
+            if (ToolsLevels.Active
+                && !ToolsLevels.IsForbiddenOnOtherLevel(tool, pawn)
+                && !tool.Map.reservationManager.IsReservedByAnyoneOf(tool, Faction.OfPlayer)
+                && ToolsLevels.TryMakeFetchTrip(pawn, tool, ToolsFetch.FetchJob(tool)) is { } trip)
             {
                 GameComponent_FetchedTools.Remember(tool);
                 GameComponent_FetchedTools.SetPending(pawn, tool);
-                return ToolsFetch.FetchJob(tool);
+                return trip;
             }
         }
 

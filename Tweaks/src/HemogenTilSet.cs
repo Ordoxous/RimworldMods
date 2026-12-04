@@ -1,8 +1,10 @@
-﻿using System.Linq;
+﻿using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using BiotechPatch;
 using BiotechPatch.HemogenFarmAnyone;
 using HarmonyLib;
+using MultiFloors;
 using RimWorld;
 using Verse;
 
@@ -58,7 +60,13 @@ public class HemogenTilSet
             return false;
         }
 
-        var packCount = __instance.Pawn.Map.listerThings.ThingsOfDef(ThingDefOf.HemogenPack).Sum(t => t.stackCount);
+        var map = __instance.Pawn.Map;
+        var packCount = PackCount(map);
+        if (MultiFloorsActive)
+        {
+            packCount += OtherLevels(map).Sum(PackCount);
+        }
+
         if (packCount >= TweaksSettings.HemogenPackCap)
         {
             return false;
@@ -67,4 +75,14 @@ public class HemogenTilSet
         HealthCardUtility.CreateSurgeryBill(__instance.Pawn, RecipeDefOf.ExtractHemogenPack, null, sendMessages: false);
         return false;
     }
+
+    private static int PackCount(Map map) => map.listerThings.ThingsOfDef(ThingDefOf.HemogenPack).Sum(t => t.stackCount);
+
+    private static readonly bool MultiFloorsActive = ModsConfig.IsActive("telardo.MultiFloors");
+
+    // MultiFloors makes each level of a base its own map, so packs stored on another level aren't on the colonist's.
+    // Its types are only touched here, which runs only when it's active.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static List<Map> OtherLevels(Map map) =>
+        map.TryGetLevelControllerOnCurrentTile(out var controller) ? controller.GetAllLevelMaps(except: map).ToList() : [];
 }
