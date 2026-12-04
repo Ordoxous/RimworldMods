@@ -122,6 +122,12 @@
         <label>Build substructure over other substructure</label>
         <tooltip>Gravship substructure can be built over a different kind of substructure, such as Transparent Substructure's over the normal one, or back. It's swapped in place, so the ship stays whole and what stands on it stays put, and the old substructure's materials are dropped.</tooltip>
       </li>
+      <li MayRequire="Ludeon.RimWorld.Odyssey" Class="XmlExtensions.Setting.Checkbox">
+        <key>SubstructureUnderLowWalls</key>
+        <defaultValue>true</defaultValue>
+        <label>Build substructure under low walls</label>
+        <tooltip>Gravship substructure can be placed under low walls, such as Vanilla Factions Expanded - Medieval 2's low castle wall, the way it can under walls. The wall stays where it is.</tooltip>
+      </li>
       <li Class="XmlExtensions.Setting.Checkbox">
         <key>ToolsCategory</key>
         <defaultValue>true</defaultValue>

@@ -20,6 +20,7 @@ internal static class TweaksSettings
     public static bool ToolsCategory => GetBool("ToolsCategory", true);
     public static bool CacheBillCounts => GetBool("CacheBillCounts", true);
     public static bool ReplaceSubstructure => GetBool("ReplaceSubstructure", true);
+    public static bool SubstructureUnderLowWalls => GetBool("SubstructureUnderLowWalls", true);
 
     // Off without MultiFloors, so nothing reaches its types
     public static bool ShutdownZonesAcrossLevels => MultiFloorsActive && GetBool("ShutdownZonesAcrossLevels", true);
