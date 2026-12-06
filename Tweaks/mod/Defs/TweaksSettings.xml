@@ -129,6 +129,12 @@
         <tooltip>Gravship substructure can be placed under low walls, such as Vanilla Factions Expanded - Medieval 2's low castle wall, the way it can under walls. The wall stays where it is.</tooltip>
       </li>
       <li Class="XmlExtensions.Setting.Checkbox">
+        <key>SkilledConstruction</key>
+        <defaultValue>true</defaultValue>
+        <label>Split construction into construct and furnish *</label>
+        <tooltip>A "furnish" work type, next to construct, for building things that have a quality, such as furniture, beds and art, since the builder's skill sets their quality. Construct keeps walls, doors, floors, roofs and the rest. Mechs that can construct can furnish too. With Simple Improve, improving quality is furnishing work. An existing colony's pawns get their construct priority for furnishing on the first load.</tooltip>
+      </li>
+      <li Class="XmlExtensions.Setting.Checkbox">
         <key>ToolsCategory</key>
         <defaultValue>true</defaultValue>
         <label>Tools category for stockpiles *</label>

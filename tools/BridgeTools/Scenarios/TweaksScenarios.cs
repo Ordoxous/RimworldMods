@@ -25,7 +25,7 @@ public static partial class TweaksScenarios
     // Every def a tweak adds or patches, and the mod's own names, for finding the load errors a tweak caused
     private static readonly string[] Touched =
     {
-        "Ordo.Tweaks", "Ordo_Tools", "Ordo_HaulMechForRepair", "HaulMechForRepair", "Ordo_HaulMechToShutdownZone", "StandardRecharger", "TableMachining", "SubcoreEncoder",
+        "Ordo.Tweaks", "Ordo_Tools", "Ordo_Furnish", "Ordo_FurnishFinishFrames", "Ordo_HaulMechForRepair", "HaulMechForRepair", "Ordo_HaulMechToShutdownZone", "StandardRecharger", "TableMachining", "SubcoreEncoder",
         "LargeMechGestator", "MU_BasicUpgradesAssembler", "MU_AdvancedUpgradesAssembler", "MU_MechUpgrader", "Mech_Lifter",
         "VR_Construct_Lifter", "Mech_Constructoid", "VR_Construct_Constructoid", "FSFMerge", "FSFDeliver", "WorkType_Improving",
         "VSE_Critical", "AMT_Handwear_BlacksmithGloves", "VFE_PortableWoodFiredGenerator", "VFE_PortableChemfuelPoweredGenerator",
@@ -56,6 +56,10 @@ public static partial class TweaksScenarios
         new("patch_vfe_fabrication_bench", "patches", VfeFabricationBench, requiresMod: "VanillaExpanded.VFEProduction"),
         new("patch_vte_wall_units_minifiable", "patches", context => Minifiable(context, "BuildingsTemperature", "VTE_WallMountedHeater", "VTE_WallMountedCooler", "VTE_WallMountedVent"), requiresMod: "VanillaExpanded.Temperature"),
         new("patch_dubs_wells_on_gravships", "patches", DubsWellsOnGravships, requiresMod: "dubwise.dubsbadhygiene"),
+        new("furnish_defs", "furnish patches", SkilledConstructionDefs),
+        new("furnish_simple_improve", "furnish patches", SkilledConstructionSimpleImprove, requiresMod: "Zei33.SimpleImprove"),
+        new("furnish_splits_frames", "furnish", SkilledConstructionSplit),
+        new("furnish_priorities_copied", "furnish", SkilledConstructionPriorities),
 
         new("armor_numbers", "armor", ArmorNumbers),
         new("armor_numbers_killing_blow", "armor", ArmorNumbersKillingBlow),
@@ -221,7 +225,8 @@ public static partial class TweaksScenarios
             ["ToolsSwitchForWork"] = "true",
             ["ToolsFetch"] = "true",
             ["ToolsPerPawn"] = "2",
-            ["ToolsMainWorkPriority"] = "2"
+            ["ToolsMainWorkPriority"] = "2",
+            ["SkilledConstruction"] = "true"
         };
         foreach (var (key, value) in expected)
         {

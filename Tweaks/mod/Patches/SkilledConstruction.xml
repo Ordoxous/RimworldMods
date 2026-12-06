@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<!-- SkilledConstruction: a "furnish" work type for finishing frames of things that have a quality (furniture, beds, art),
+     whose quality the builder's skill sets. Vanilla's Construction keeps everything else, and its def, so backstories, genes,
+     Complex Jobs and mech patches that name it keep working. src/SkilledConstruction.cs splits the frames between the two
+     work givers, copies priorities into existing saves, and points Simple Improve at furnishing. -->
+<Patch>
+
+  <Operation Class="XmlExtensions.OptionalPatch">
+    <modId>Ordo.Tweaks</modId>
+    <key>SkilledConstruction</key>
+    <defaultValue>true</defaultValue>
+    <caseTrue>
+
+      <Operation Class="PatchOperationAdd">
+        <xpath>Defs</xpath>
+        <value>
+          <!-- Just left of Construction (900), so at equal priority furnishing comes first. Complex Jobs' deconstruct (905)
+               and repair (910) stay further left. Same tags as Construction, so whoever can't construct can't furnish -->
+          <WorkTypeDef>
+            <defName>Ordo_Furnish</defName>
+            <labelShort>furnish</labelShort>
+            <pawnLabel>Furnisher</pawnLabel>
+            <gerundLabel>furnishing</gerundLabel>
+            <description>Build designated things that have a quality, such as furniture, beds and art. The builder's Construction skill sets the quality.</description>
+            <verb>Furnish</verb>
+            <naturalPriority>901</naturalPriority>
+            <requireCapableColonist>true</requireCapableColonist>
+            <relevantSkills>
+              <li>Construction</li>
+            </relevantSkills>
+            <workTags>
+              <li>ManualSkilled</li>
+              <li>Commoner</li>
+              <li>Constructing</li>
+              <li>AllWork</li>
+            </workTags>
+          </WorkTypeDef>
+
+          <!-- A copy of vanilla's ConstructFinishFrames, with the same class, so other mods' patches on that class apply -->
+          <WorkGiverDef>
+            <defName>Ordo_FurnishFinishFrames</defName>
+            <label>construct placed frames with quality</label>
+            <giverClass>WorkGiver_ConstructFinishFrames</giverClass>
+            <workType>Ordo_Furnish</workType>
+            <priorityInType>80</priorityInType>
+            <verb>construct</verb>
+            <gerund>constructing</gerund>
+            <requiredCapacities>
+              <li>Manipulation</li>
+            </requiredCapacities>
+            <nonColonistsCanDo>true</nonColonistsCanDo>
+            <prioritizeSustains>true</prioritizeSustains>
+            <equivalenceGroup>AssistInConstruction</equivalenceGroup>
+          </WorkGiverDef>
+        </value>
+      </Operation>
+
+      <!-- Complex Jobs replaces this too; Tweaks loads after it -->
+      <Operation Class="PatchOperationReplace">
+        <xpath>Defs/WorkTypeDef[defName="Construction"]/description</xpath>
+        <value>
+          <description>Build designated things that have no quality, such as walls, doors, floors and roofs, and do the other construction work. Things with a quality, such as furniture, are furnishing work.</description>
+        </value>
+      </Operation>
+
+      <!-- Every mech that can construct can furnish, at its fixed skill level -->
+      <Operation Class="XmlExtensions.Conditional">
+        <xpath>Defs/ThingDef/race/mechEnabledWorkTypes[li="Construction"]</xpath>
+        <caseTrue>
+          <Operation Class="XmlExtensions.HybridPatch">
+            <xpath>Defs/ThingDef/race/mechEnabledWorkTypes[li="Construction"]</xpath>
+            <value>
+              <li Operation="SafeAdd" Compare="InnerText">Ordo_Furnish</li>
+            </value>
+          </Operation>
+        </caseTrue>
+      </Operation>
+
+      <!-- Simple Improve's improving raises a building's quality, so it's furnishing work. Its own work type stays, hidden:
+           its code names it (SimpleImproveDefOf), and src/SkilledConstruction.cs points that at furnishing -->
+      <Operation Class="XmlExtensions.FindMod">
+        <mods>
+          <li>Zei33.SimpleImprove</li>
+        </mods>
+        <packageId>true</packageId>
+        <caseTrue>
+          <Operation Class="PatchOperationReplace">
+            <xpath>Defs/WorkGiverDef[defName="WorkGiver_Improve"]/workType</xpath>
+            <value>
+              <workType>Ordo_Furnish</workType>
+            </value>
+          </Operation>
+          <Operation Class="XmlExtensions.HybridPatch">
+            <xpath>Defs/WorkTypeDef[defName="WorkType_Improving"]</xpath>
+            <value>
+              <visible Operation="SafeAdd">false</visible>
+            </value>
+          </Operation>
+        </caseTrue>
+      </Operation>
+
+    </caseTrue>
+  </Operation>
+
+</Patch>
