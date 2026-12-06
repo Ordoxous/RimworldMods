@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Improve Tab</name>
+  <author>Ordoxous</author>
+  <url>https://github.com/Ordoxous/RimworldMods/tree/master/ImproveTab</url>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <packageId>Ordo.ImproveTab</packageId>
+  <description>Adds an Improve tab listing your colony's furniture, buildings and art by kind and material: how many there are, their qualities from awful to legendary, their beauty and value, and how many are marked for improvement. Open a kind to see each piece, its quality and room. Mark a whole kind, a single piece, or everything listed to be improved to a target quality with Simple Improve, from one screen. Art can't be improved by Simple Improve, so it's listed to look at only.</description>
+  <modDependencies>
+    <li>
+      <packageId>Zei33.SimpleImprove</packageId>
+      <displayName>Simple Improve</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=3538863870</steamWorkshopUrl>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>Zei33.SimpleImprove</li>
+  </loadAfter>
+</ModMetaData>

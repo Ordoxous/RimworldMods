@@ -13,6 +13,7 @@ Ordoxous' RimWorld 1.7 mods, plus the tooling used to test them in a running gam
 | [BlueprintMaterials](BlueprintMaterials/README.md) | BlueprintMaterials | `Ordo.BlueprintMaterials` | A Select Material gizmo on blueprints: change a placed blueprint's material, or a floor to another in its group, without cancelling it | Harmony (MultiFloors optional) | 12 scenarios, 2 showcase clips |
 | [ColonistBarJobs](ColonistBarJobs/README.md) | Colonist Bar Job Icons | `Ordo.ColonistBarJobs` | An icon on each colonist bar portrait for what the colonist is doing now: the bench, item or building they work on, or the kind of work. Its tooltip gives the bill and progress, a click jumps to the job, and with Biotech mechs get icons in their control groups | Harmony (MultiFloors and Complex Jobs optional) | 15 scenarios |
 | [NatureTab](NatureTab/README.md) | Nature Tab | `Ordo.NatureTab` | A Nature main tab, in place of Animals and Wildlife, with four pages: harvestable wild plants by kind (counts, days until ready, yields, plants at risk, one-click harvest), visible ore by kind (cells, veins, yield, value, overhead mountain, one-click mining), and the Animals and Wildlife tabs moved in, hosting Animal Tab's window when it's loaded | none | 27 scenarios |
+| [ImproveTab](ImproveTab/README.md) | Improve Tab | `Ordo.ImproveTab` | An Improve main tab listing the colony's furniture, buildings and art by kind and material, with quality counts, beauty and value. Each kind opens to show its pieces. Mark a piece, a kind or everything listed for Simple Improve to improve, to a target quality; art is listed view only | Simple Improve | 6 scenarios |
 | [DisallowedZone](DisallowedZone/README.md) | Disallowed Zone | `Ordo.DisallowedZone` | A zone you switch on in danger: while on, it's taken out of every colonist's and animal's allowed area, Unrestricted included, so pawns leave it, skip work in it and route around it | Harmony | 8 scenarios |
 | [Saddlebound](Saddlebound/README.md) | Saddlebound | `Ordo.Saddlebound` | Ideology memes and precepts for Giddy-Up riders: riding as a cultural need, preferred mount species, mourning fallen mounts, glory for kills from the saddle, and Horde Riders factions that raid mounted | Harmony, Ideology, Giddy-Up 2 - Continued (MultiFloors optional) | 19 scenarios |
 | [TabGroups](TabGroups/README.md) | Tab Groups | `Ordo.TabGroups` | Folds the bottom bar's main buttons into group buttons (Colonists, Knowledge, World, Other, Tools): clicking a group lists its tabs, hotkeys still work, and any button can be moved between groups in the settings | Harmony | 8 scenarios |
@@ -82,7 +83,7 @@ Rules marked **(checked)** fail the build when broken.
       <WorkshopReference Include="MechanoidUpgrades" WorkshopId="3365118555" />
   </ItemGroup>
   ```
-  It resolves to the mod's 1.7 `Assemblies` folder, or its 1.6 one, and stays out of the output. A missing mod fails the build with a message saying which one.
+  It resolves to the mod's 1.7 `Assemblies` folder, or its 1.6 one, and stays out of the output. A missing mod fails the build with a message saying which one. For a mod that keeps its DLL in a folder under `Assemblies`, add `Subfolder="net472"` (as ImproveTab does for Simple Improve).
 
 ### About.xml
 

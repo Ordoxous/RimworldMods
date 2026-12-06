@@ -26,7 +26,8 @@
         Workshop mods to compile against, by assembly name:
             <WorkshopReference Include="MechanoidUpgrades" WorkshopId="3365118555" />
         Resolves to the mod's $(RimworldVersion) Assemblies folder, or its $(RimworldFallbackVersion) one when it has no
-        folder for this version yet. The game loads the mod itself, so the DLL stays out of the output.
+        folder for this version yet. The game loads the mod itself, so the DLL stays out of the output. A mod that keeps
+        its DLL in a folder under Assemblies, as Simple Improve does in net472, names it with Subfolder="net472".
     -->
     <!--
         A local fork replaces a Workshop mod: with MultiFloors/MultiFloors.csproj checked out (a separate, private repo;
@@ -45,8 +46,14 @@
     <Target Name="ResolveWorkshopReferences" BeforeTargets="ResolveAssemblyReferences" Condition="'@(WorkshopReference)' != ''">
         <ItemGroup>
             <_WorkshopReference Include="@(WorkshopReference)">
-                <HintPath>$(WorkshopDirectory)\%(WorkshopReference.WorkshopId)\$(RimworldVersion)\Assemblies\%(WorkshopReference.Identity).dll</HintPath>
-                <FallbackHintPath>$(WorkshopDirectory)\%(WorkshopReference.WorkshopId)\$(RimworldFallbackVersion)\Assemblies\%(WorkshopReference.Identity).dll</FallbackHintPath>
+                <AssemblyFolder>Assemblies</AssemblyFolder>
+            </_WorkshopReference>
+            <_WorkshopReference Condition="'%(_WorkshopReference.Subfolder)' != ''">
+                <AssemblyFolder>Assemblies\%(_WorkshopReference.Subfolder)</AssemblyFolder>
+            </_WorkshopReference>
+            <_WorkshopReference>
+                <HintPath>$(WorkshopDirectory)\%(WorkshopId)\$(RimworldVersion)\%(AssemblyFolder)\%(Identity).dll</HintPath>
+                <FallbackHintPath>$(WorkshopDirectory)\%(WorkshopId)\$(RimworldFallbackVersion)\%(AssemblyFolder)\%(Identity).dll</FallbackHintPath>
             </_WorkshopReference>
             <_WorkshopReference Condition="!Exists('%(HintPath)')">
                 <HintPath>%(FallbackHintPath)</HintPath>

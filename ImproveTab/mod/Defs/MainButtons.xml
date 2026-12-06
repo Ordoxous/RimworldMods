@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <MainButtonDef>
+    <defName>Ordo_Improve</defName>
+    <label>improve</label>
+    <description>Your colony's furniture, buildings and art by kind, with their qualities, and marking them for improvement with Simple Improve in one click.</description>
+    <tabWindowClass>Ordo.ImproveTab.MainTabWindow_Improve</tabWindowClass>
+    <order>48</order>
+    <closesWorldView>true</closesWorldView>
+  </MainButtonDef>
+
+</Defs>

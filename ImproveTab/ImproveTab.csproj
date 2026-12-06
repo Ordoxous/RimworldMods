@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <ItemGroup>
+        <WorkshopReference Include="SimpleImprove" WorkshopId="3538863870" Subfolder="net472" />
+    </ItemGroup>
+
+</Project>

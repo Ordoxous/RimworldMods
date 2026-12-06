@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+
+  <!-- Toolbar -->
+  <Ordo_ImproveTab_IncludeArt>Art</Ordo_ImproveTab_IncludeArt>
+  <Ordo_ImproveTab_IncludeArtTip>Also list what Simple Improve can't improve: sculptures and other art, and anything else with quality that isn't built from the Architect menu. These are listed to look at only.</Ordo_ImproveTab_IncludeArtTip>
+  <Ordo_ImproveTab_AnyQuality>Any quality</Ordo_ImproveTab_AnyQuality>
+  <Ordo_ImproveTab_Below>Below {0}</Ordo_ImproveTab_Below>
+  <Ordo_ImproveTab_BelowTip>Only list kinds with at least one piece below this quality.</Ordo_ImproveTab_BelowTip>
+  <Ordo_ImproveTab_ImproveAll>Improve all...</Ordo_ImproveTab_ImproveAll>
+  <Ordo_ImproveTab_ImproveAllTip>Mark everything listed to be improved, to a quality you choose. Only what the search shows is marked. Pieces already at or above that quality are left alone.</Ordo_ImproveTab_ImproveAllTip>
+  <Ordo_ImproveTab_Everything>everything listed</Ordo_ImproveTab_Everything>
+  <Ordo_ImproveTab_CancelAll>Cancel all</Ordo_ImproveTab_CancelAll>
+  <Ordo_ImproveTab_CancelAllTip>Cancel improving everything listed. Only what the search shows is cancelled. Materials already delivered are dropped.</Ordo_ImproveTab_CancelAllTip>
+  <Ordo_ImproveTab_OpenAll>Open every kind, to see each piece.</Ordo_ImproveTab_OpenAll>
+  <Ordo_ImproveTab_CloseAll>Close every kind.</Ordo_ImproveTab_CloseAll>
+  <Ordo_ImproveTab_OpenGroup>Show each piece</Ordo_ImproveTab_OpenGroup>
+  <Ordo_ImproveTab_CloseGroup>Hide the pieces</Ordo_ImproveTab_CloseGroup>
+  <Ordo_ImproveTab_None>Nothing with quality is listed.</Ordo_ImproveTab_None>
+
+  <!-- Columns -->
+  <Ordo_ImproveTab_Kind>Kind</Ordo_ImproveTab_Kind>
+  <Ordo_ImproveTab_JumpTip>Click to jump to the next one, worst quality first.</Ordo_ImproveTab_JumpTip>
+  <Ordo_ImproveTab_SelectTip>Click to jump to it and select it.</Ordo_ImproveTab_SelectTip>
+  <Ordo_ImproveTab_Count>Count</Ordo_ImproveTab_Count>
+  <Ordo_ImproveTab_CountTip>How many of this kind, in this material, the colony has built or installed.</Ordo_ImproveTab_CountTip>
+  <Ordo_ImproveTab_Quality>Quality</Ordo_ImproveTab_Quality>
+  <Ordo_ImproveTab_QualityTip>How many have each quality, from awful on the left to legendary on the right. Sorting by it puts the worst first.</Ordo_ImproveTab_QualityTip>
+  <Ordo_ImproveTab_QualityShort_Awful>Aw</Ordo_ImproveTab_QualityShort_Awful>
+  <Ordo_ImproveTab_QualityShort_Poor>Po</Ordo_ImproveTab_QualityShort_Poor>
+  <Ordo_ImproveTab_QualityShort_Normal>No</Ordo_ImproveTab_QualityShort_Normal>
+  <Ordo_ImproveTab_QualityShort_Good>Go</Ordo_ImproveTab_QualityShort_Good>
+  <Ordo_ImproveTab_QualityShort_Excellent>Ex</Ordo_ImproveTab_QualityShort_Excellent>
+  <Ordo_ImproveTab_QualityShort_Masterwork>Ma</Ordo_ImproveTab_QualityShort_Masterwork>
+  <Ordo_ImproveTab_QualityShort_Legendary>Le</Ordo_ImproveTab_QualityShort_Legendary>
+  <Ordo_ImproveTab_Room>Room</Ordo_ImproveTab_Room>
+  <Ordo_ImproveTab_RoomTip>The room each piece is in. The search also finds kinds by room.</Ordo_ImproveTab_RoomTip>
+  <Ordo_ImproveTab_Rooms>{0} rooms</Ordo_ImproveTab_Rooms>
+  <Ordo_ImproveTab_Outdoors>outdoors</Ordo_ImproveTab_Outdoors>
+  <Ordo_ImproveTab_Beauty>Beauty</Ordo_ImproveTab_Beauty>
+  <Ordo_ImproveTab_BeautyTip>Beauty, which rises with quality: each piece's own, and the kind's total.</Ordo_ImproveTab_BeautyTip>
+  <Ordo_ImproveTab_Value>Value</Ordo_ImproveTab_Value>
+  <Ordo_ImproveTab_ValueTip>Market value, which rises with quality: each piece's own, and the kind's total.</Ordo_ImproveTab_ValueTip>
+  <Ordo_ImproveTab_Marked>Marked</Ordo_ImproveTab_Marked>
+  <Ordo_ImproveTab_MarkedTip>How many are marked for Simple Improve to improve, and to what quality.</Ordo_ImproveTab_MarkedTip>
+  <Ordo_ImproveTab_To>to {0}</Ordo_ImproveTab_To>
+  <Ordo_ImproveTab_ViewOnly>view only</Ordo_ImproveTab_ViewOnly>
+  <Ordo_ImproveTab_ArtTip>{0} is art. It's made at a workbench, not built, so Simple Improve can't improve it.</Ordo_ImproveTab_ArtTip>
+  <Ordo_ImproveTab_NotBuiltTip>{0} isn't built from the Architect menu, so Simple Improve can't improve it.</Ordo_ImproveTab_NotBuiltTip>
+
+  <!-- Row actions -->
+  <Ordo_ImproveTab_Improve>Improve...</Ordo_ImproveTab_Improve>
+  <Ordo_ImproveTab_ImproveTip>Mark every {0} to be improved, to a quality you choose. Pieces already at or above it are left alone.</Ordo_ImproveTab_ImproveTip>
+  <Ordo_ImproveTab_ImproveOneTip>Mark this {0} to be improved, to a quality you choose.</Ordo_ImproveTab_ImproveOneTip>
+  <Ordo_ImproveTab_NothingToImprove>Nothing here can be improved further</Ordo_ImproveTab_NothingToImprove>
+  <Ordo_ImproveTab_MarkedMessage>{1}: marked {0} for improvement ({2})</Ordo_ImproveTab_MarkedMessage>
+  <Ordo_ImproveTab_Cancel>Cancel</Ordo_ImproveTab_Cancel>
+  <Ordo_ImproveTab_CancelTip>Cancel improving every {0}. Materials already delivered are dropped.</Ordo_ImproveTab_CancelTip>
+  <Ordo_ImproveTab_CancelOneTip>Cancel improving this {0}. Materials already delivered are dropped.</Ordo_ImproveTab_CancelOneTip>
+
+</LanguageData>
