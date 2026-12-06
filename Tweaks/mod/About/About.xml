@@ -55,6 +55,8 @@
     <li>PeteTimesSix.SimpleSidearms</li>
     <li>Snues.AutoArm</li>
     <li>Karshou.StorageMemory</li>
+    <li>falconne.BWM</li>
+    <li>Memegoddess.EverybodyGetsOne</li>
   </loadAfter>
   <packageId>Ordo.Tweaks</packageId>
   <description>Various configurable tweaks</description>
