@@ -57,6 +57,8 @@
     <li>Karshou.StorageMemory</li>
     <li>falconne.BWM</li>
     <li>Memegoddess.EverybodyGetsOne</li>
+    <li>Mlie.RealFactionGuest</li>
+    <li>rim.job.world</li>
   </loadAfter>
   <packageId>Ordo.Tweaks</packageId>
   <description>Various configurable tweaks</description>

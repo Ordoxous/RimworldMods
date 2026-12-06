@@ -266,6 +266,12 @@
         <label>ReGrowth: no duplicate extinct animals *</label>
         <tooltip>With ReGrowth 2 and ReGrowth: Extinct Animals both active, the dodo, thrinaxodon and synthetion are each added to the same biomes twice, which breaks the wild animal list (Giddy-Up reports it). This removes the second copy. Spawn rates stay the same.</tooltip>
       </li>
+      <li MayRequire="Mlie.RealFactionGuest,rim.job.world" Class="XmlExtensions.Setting.Checkbox">
+        <key>RealFactionGuestKeepsNymphs</key>
+        <defaultValue>true</defaultValue>
+        <label>Real Faction Guest leaves RJW's nymphs alone</label>
+        <tooltip>Real Faction Guest swaps most pawns generated without a faction for a modded faction's pawn, and RJW's nymph events make theirs without one, so most nymphs arrived as ordinary pawns. With this on, nymphs stay nymphs. Real Faction Guest still changes every other pawn.</tooltip>
+      </li>
 
     </settings>
   </XmlExtensions.SettingsMenuDef>

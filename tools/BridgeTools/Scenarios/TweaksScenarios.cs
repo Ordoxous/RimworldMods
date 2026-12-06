@@ -122,7 +122,9 @@ public static partial class TweaksScenarios
         new("deterioration_alert_only_tainted_inactive", "deterioration", context => DeteriorationAlert(context, skip: true, withClean: false), requiresMod: "MemeGoddess.TDPack"),
         new("deterioration_alert_off_counts_tainted", "deterioration settings", context => DeteriorationAlert(context, skip: false, withClean: true), requiresMod: "MemeGoddess.TDPack"),
         new("tattered_apparel_alert_lists_items", "tattered", context => TatteredApparelAlert(context, on: true)),
-        new("tattered_apparel_alert_off_names_only", "tattered settings", context => TatteredApparelAlert(context, on: false))
+        new("tattered_apparel_alert_off_names_only", "tattered settings", context => TatteredApparelAlert(context, on: false)),
+        new("real_faction_guest_keeps_nymphs", "nymphs", context => RealFactionGuestNymphs(context, on: true), requiresMod: RealFactionGuestNymphMods),
+        new("real_faction_guest_nymphs_off", "nymphs settings", context => RealFactionGuestNymphs(context, on: false), requiresMod: RealFactionGuestNymphMods)
     };
 
     private static Type SettingsManager => AccessTools.TypeByName("XmlExtensions.SettingsManager");
