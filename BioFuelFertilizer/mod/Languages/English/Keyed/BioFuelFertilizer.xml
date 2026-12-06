@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <Ordo_BioFuelFertilizer_FertilityMultiplier>Fertility while a grower has biopacks: {0}</Ordo_BioFuelFertilizer_FertilityMultiplier>
+  <Ordo_BioFuelFertilizer_FuelCapacityPerCell>Biopacks a grower holds, per cell: {0}</Ordo_BioFuelFertilizer_FuelCapacityPerCell>
+  <Ordo_BioFuelFertilizer_FuelConsumptionRatePerCell>Biopacks used per day, per cell: {0}</Ordo_BioFuelFertilizer_FuelConsumptionRatePerCell>
+</LanguageData>

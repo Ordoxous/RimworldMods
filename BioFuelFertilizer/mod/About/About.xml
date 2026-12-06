@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>BioFuelFertilizer</name>
+  <author>Ordoxous</author>
+  <url>https://github.com/Ordoxous/RimworldMods/tree/master/BioFuelFertilizer</url>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <modDependencies>
+    <li>
+      <packageId>brrainz.harmony</packageId>
+      <displayName>Harmony</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+      <downloadUrl>https://github.com/pardeike/HarmonyRimWorld/releases/latest</downloadUrl>
+    </li>
+    <li>
+      <packageId>VanillaExpanded.Recycling</packageId>
+      <displayName>Vanilla Recycling Expanded</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/3155781848</steamWorkshopUrl>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>brrainz.harmony</li>
+    <li>VanillaExpanded.Recycling</li>
+  </loadAfter>
+  <packageId>Ordo.BioFuelFertilizer</packageId>
+  <description>Hydroponics basins, plant pots and other plant growers take reclaimed biopacks from Vanilla Recycling Expanded as fertilizer. Colonists deliver them like fuel, and while a grower has biopacks its plants get a fertility bonus (x1.5 by default). The packs are used up over time, and a powered grower uses none while its power is off. The bonus, capacity and rate of use can be changed in the mod settings.
+
+Works with growers from other mods. With Dubs Bad Hygiene's hydroponics setting on, powered growers keep their water tank and take no biopacks.</description>
+</ModMetaData>

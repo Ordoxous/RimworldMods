@@ -1,4 +1,5 @@
 ﻿<Solution>
+  <Project Path="BioFuelFertilizer/BioFuelFertilizer.csproj" />
   <Project Path="BlueprintMaterials/BlueprintMaterials.csproj" />
   <Project Path="ColonistBarJobs/ColonistBarJobs.csproj" />
   <Project Path="DisallowedZone/DisallowedZone.csproj" />
