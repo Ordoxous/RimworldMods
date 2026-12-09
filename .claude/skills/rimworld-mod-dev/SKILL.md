@@ -47,7 +47,7 @@ Load what the task needs:
 
 - Follow the repo README's Conventions. The build enforces the About.xml rules (`ORDO001` errors); the rest, such as one Harmony ID per mod, patching through `TryPatch` and `WorkshopReference` for other mods' DLLs, are up to you.
 - Stop the game before deploying a DLL or the bridge tools; companions and mod DLLs load only at startup.
-- Have the Steam client running before starting the game. Without it, Harmony failed to load and the bridge never came up. When `games_connect` times out, read `~/.gabs/rimworld/launch.log` before anything else. The project's `.claude/settings.json` has a PreToolUse hook that blocks `games_start` while `steam.exe` isn't running.
+- Test profiles launch a test copy of the game, `D:\RimWorldTest`, made by `tools/test_install.ps1`. Its own Mods folder links the profiles' Workshop mods (Harmony and RimBridgeServer among them), so test games run without the Steam client, and the player's game never sees those mods twice. The project's `.claude/settings.json` has a PreToolUse hook that syncs it before every `games_start`. While Steam isn't running, the hook blocks `main` and the whole-mod-list profiles, which still need Steam. When `games_connect` times out, read `~/.gabs/rimworld/launch.log` before anything else.
 - A failed bridge call leaves a blocking "attention" item: clear it with `games_ack_attention` before carrying on.
 - Read errors with `list_logs` at `minimumLevel: error`. Warnings are flooded by the bridge's own startup timing.
 - Never record the user's microphone, which is ffmpeg's only audio input on this machine.
