@@ -59,6 +59,10 @@
     <li>Memegoddess.EverybodyGetsOne</li>
     <li>Mlie.RealFactionGuest</li>
     <li>rim.job.world</li>
+    <li>Cyber.Miniaturization</li>
+    <li>sbz.MiniMechRecharger</li>
+    <li>sbz.MiniWastepackAtomizer</li>
+    <li>MemeGoddess.GiddyUp</li>
   </loadAfter>
   <packageId>Ordo.Tweaks</packageId>
   <description>Various configurable tweaks</description>

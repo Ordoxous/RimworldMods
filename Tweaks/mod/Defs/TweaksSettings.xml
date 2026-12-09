@@ -1,7 +1,17 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <Defs>
 
-  <!-- Defaults here must match TweaksSettings.cs and the matching defaultValue in Patches -->
+  <!--
+    Defaults here must match TweaksSettings.cs and the matching defaultValue in Patches.
+
+    Layout:
+    - Each category is a Medium heading, its settings, then a gap line.
+    - A setting that only matters with another one on (a cap, an amount) sits in a ToggleableSettings on that key,
+      indented, and is hidden while it's off. The ToggleableSettings needs the same MayRequire as the checkbox, or
+      it reads a key that was never registered.
+    - "Mod compatibility" has a category toggle, ModCompatibility. Its patches and C# check it as well as their own key,
+      so turning it off turns them all off and keeps their own values for when it's back on.
+  -->
   <XmlExtensions.SettingsMenuDef>
     <defName>Ordo_TweaksSettings</defName>
     <modId>Ordo.Tweaks</modId>
@@ -10,8 +20,9 @@
     <settings>
 
       <li Class="XmlExtensions.Setting.Text">
-        <text>Settings marked * need a game restart. Settings for mods you don't have active are hidden.</text>
+        <text>Settings marked * need a game restart. Settings for mods you don't have active are hidden. Hover a setting for details.</text>
       </li>
+      <li Class="XmlExtensions.Setting.Searchbox" />
       <li Class="XmlExtensions.Setting.GapLine"><spacing>12</spacing></li>
 
       <!-- Interface -->
@@ -36,6 +47,12 @@
         <defaultValue>true</defaultValue>
         <label>Deterioration alert ignores tainted apparel</label>
         <tooltip>TD Enhancement Pack's "deteriorating things" alert stops counting apparel taken from corpses. The apparel still deteriorates as normal.</tooltip>
+      </li>
+      <li Class="XmlExtensions.Setting.Checkbox">
+        <key>CacheBillCounts</key>
+        <defaultValue>true</defaultValue>
+        <label>Faster bill tab</label>
+        <tooltip>The bill tab redraws each bill's "54/60" count every frame, and mods such as Better Workbench Management make each count slow. This reuses a bill's count for a quarter of a second while it's only being drawn. Colonists deciding whether to work a bill always get a fresh count.</tooltip>
       </li>
       <li Class="XmlExtensions.Setting.GapLine"><spacing>12</spacing></li>
 
@@ -91,30 +108,16 @@
       </li>
       <li Class="XmlExtensions.Setting.GapLine"><spacing>12</spacing></li>
 
-      <!-- Colony -->
+      <!-- Building -->
       <li Class="XmlExtensions.Setting.Text">
-        <text>Colony</text>
+        <text>Building</text>
         <font>Medium</font>
       </li>
-      <li MayRequire="biotechpatch.1trickPwnyta" Class="XmlExtensions.Setting.Checkbox">
-        <key>LimitHemogenFarming</key>
-        <defaultValue>true</defaultValue>
-        <label>Limit hemogen farming to a pack cap</label>
-        <tooltip>Stops queueing extractions from colonists once the map holds this many hemogen packs. When off, farming follows Biotech Patch's own behavior.</tooltip>
-      </li>
-      <li MayRequire="biotechpatch.1trickPwnyta" Class="XmlExtensions.Setting.Slider">
-        <key>HemogenPackCap</key>
-        <defaultValue>30</defaultValue>
-        <label>Hemogen pack cap: {key}</label>
-        <min>5</min>
-        <max>200</max>
-        <decimals>0</decimals>
-      </li>
       <li Class="XmlExtensions.Setting.Checkbox">
-        <key>CacheBillCounts</key>
+        <key>SkilledConstruction</key>
         <defaultValue>true</defaultValue>
-        <label>Faster bill tab</label>
-        <tooltip>The bill tab redraws each bill's "54/60" count every frame, and mods such as Better Workbench Management make each count slow. This reuses a bill's count for a quarter of a second while it's only being drawn. Colonists deciding whether to work a bill always get a fresh count.</tooltip>
+        <label>Split construction into construct and furnish *</label>
+        <tooltip>A "furnish" work type, next to construct, for building things that have a quality, such as furniture, beds and art, since the builder's skill sets their quality. Construct keeps walls, doors, floors, roofs and the rest. Mechs that can construct can furnish too. With Simple Improve, improving quality is furnishing work. An existing colony's pawns get their construct priority for furnishing on the first load.</tooltip>
       </li>
       <li MayRequire="Ludeon.RimWorld.Odyssey" Class="XmlExtensions.Setting.Checkbox">
         <key>ReplaceSubstructure</key>
@@ -128,11 +131,12 @@
         <label>Build substructure under low walls</label>
         <tooltip>Gravship substructure can be placed under low walls, such as Vanilla Factions Expanded - Medieval 2's low castle wall, the way it can under walls. The wall stays where it is.</tooltip>
       </li>
-      <li Class="XmlExtensions.Setting.Checkbox">
-        <key>SkilledConstruction</key>
-        <defaultValue>true</defaultValue>
-        <label>Split construction into construct and furnish *</label>
-        <tooltip>A "furnish" work type, next to construct, for building things that have a quality, such as furniture, beds and art, since the builder's skill sets their quality. Construct keeps walls, doors, floors, roofs and the rest. Mechs that can construct can furnish too. With Simple Improve, improving quality is furnishing work. An existing colony's pawns get their construct priority for furnishing on the first load.</tooltip>
+      <li Class="XmlExtensions.Setting.GapLine"><spacing>12</spacing></li>
+
+      <!-- Tools -->
+      <li Class="XmlExtensions.Setting.Text">
+        <text>Tools</text>
+        <font>Medium</font>
       </li>
       <li Class="XmlExtensions.Setting.Checkbox">
         <key>ToolsCategory</key>
@@ -152,22 +156,28 @@
         <label>Colonists fetch tools for their main work</label>
         <tooltip>Colonists pick up a tool from storage for the work they mainly do, best tools to the most skilled, within Simple Sidearms' weight and slot limits (its default limits are too low for heavy tools such as the jackhammer). They carry it back to storage when the work is no longer theirs for a day, or they get a better one. Tools you gave them yourself are never put back. Needs Simple Sidearms' "Tool use autoswitch". With Auto Arm, fetched tools are marked forced so it doesn't swap them for weapons, and outfit policies apply.</tooltip>
       </li>
-      <li MayRequire="PeteTimesSix.SimpleSidearms" Class="XmlExtensions.Setting.Slider">
-        <key>ToolsPerPawn</key>
-        <defaultValue>2</defaultValue>
-        <label>Tools fetched per colonist: {key}</label>
-        <min>1</min>
-        <max>4</max>
-        <decimals>0</decimals>
-      </li>
-      <li MayRequire="PeteTimesSix.SimpleSidearms" Class="XmlExtensions.Setting.Slider">
-        <key>ToolsMainWorkPriority</key>
-        <defaultValue>2</defaultValue>
-        <label>Main work is work priority 1 to {key}</label>
-        <tooltip>With manual work priorities. Without them, main work is any enabled work the colonist has a passion for.</tooltip>
-        <min>1</min>
-        <max>9</max>
-        <decimals>0</decimals>
+      <li MayRequire="PeteTimesSix.SimpleSidearms" Class="XmlExtensions.Setting.ToggleableSettings">
+        <key>ToolsFetch</key>
+        <padLeft>24</padLeft>
+        <caseTrue>
+          <li Class="XmlExtensions.Setting.Slider">
+            <key>ToolsPerPawn</key>
+            <defaultValue>2</defaultValue>
+            <label>Tools fetched per colonist: {key}</label>
+            <min>1</min>
+            <max>4</max>
+            <decimals>0</decimals>
+          </li>
+          <li Class="XmlExtensions.Setting.Slider">
+            <key>ToolsMainWorkPriority</key>
+            <defaultValue>2</defaultValue>
+            <label>Main work is work priority 1 to {key}</label>
+            <tooltip>With manual work priorities. Without them, main work is any enabled work the colonist has a passion for.</tooltip>
+            <min>1</min>
+            <max>9</max>
+            <decimals>0</decimals>
+          </li>
+        </caseTrue>
       </li>
       <li Class="XmlExtensions.Setting.GapLine"><spacing>12</spacing></li>
 
@@ -176,10 +186,30 @@
         <text>Mod balance</text>
         <font>Medium</font>
       </li>
+      <li MayRequire="biotechpatch.1trickPwnyta" Class="XmlExtensions.Setting.Checkbox">
+        <key>LimitHemogenFarming</key>
+        <defaultValue>true</defaultValue>
+        <label>Biotech Patch: limit hemogen farming to a pack cap</label>
+        <tooltip>Stops queueing extractions from colonists once the map holds this many hemogen packs. When off, farming follows Biotech Patch's own behavior.</tooltip>
+      </li>
+      <li MayRequire="biotechpatch.1trickPwnyta" Class="XmlExtensions.Setting.ToggleableSettings">
+        <key>LimitHemogenFarming</key>
+        <padLeft>24</padLeft>
+        <caseTrue>
+          <li Class="XmlExtensions.Setting.Slider">
+            <key>HemogenPackCap</key>
+            <defaultValue>30</defaultValue>
+            <label>Hemogen pack cap: {key}</label>
+            <min>5</min>
+            <max>200</max>
+            <decimals>0</decimals>
+          </li>
+        </caseTrue>
+      </li>
       <li MayRequire="vanillaexpanded.skills" Class="XmlExtensions.Setting.Slider">
         <key>VseCriticalLearnRateOther</key>
         <defaultValue>0.75</defaultValue>
-        <label>VSE Critical passion, learning rate in other skills *: {key}</label>
+        <label>Vanilla Skills Expanded: Critical passion, learning rate in other skills *: {key}</label>
         <tooltip>Vanilla Skills Expanded's own value is 0.25.</tooltip>
         <min>0.25</min>
         <max>1</max>
@@ -188,7 +218,7 @@
       <li MayRequire="Tinda.Medieval.Tailor.Continued" Class="XmlExtensions.Setting.Slider">
         <key>BlacksmithGlovesWorkSpeed</key>
         <defaultValue>0.25</defaultValue>
-        <label>Blacksmith gloves global work speed *: {key}</label>
+        <label>Medieval Tailor: blacksmith gloves global work speed *: {key}</label>
         <tooltip>Medieval Tailor's own value is 0.2.</tooltip>
         <min>0</min>
         <max>0.5</max>
@@ -197,80 +227,119 @@
       <li MayRequire="VanillaExpanded.VFEPower" Class="XmlExtensions.Setting.Checkbox">
         <key>VfeGeneratorRebalance</key>
         <defaultValue>true</defaultValue>
-        <label>Rebalance VFE generators *</label>
+        <label>VFE Power: rebalance generators *</label>
         <tooltip>Applies the outputs below and makes the industrial generators minifiable.</tooltip>
       </li>
-      <li MayRequire="VanillaExpanded.VFEPower" Class="XmlExtensions.Setting.Slider">
-        <key>VfePortableGeneratorWatts</key>
-        <defaultValue>200</defaultValue>
-        <label>Portable generator output *: {key} W</label>
-        <tooltip>VFE's own value is 500 W.</tooltip>
-        <min>100</min>
-        <max>1000</max>
-        <decimals>0</decimals>
-      </li>
-      <li MayRequire="VanillaExpanded.VFEPower" Class="XmlExtensions.Setting.Slider">
-        <key>VfeIndustrialGeneratorWatts</key>
-        <defaultValue>3000</defaultValue>
-        <label>Industrial generator output *: {key} W</label>
-        <tooltip>VFE's own value is 2400 W.</tooltip>
-        <min>1000</min>
-        <max>6000</max>
-        <decimals>0</decimals>
+      <li MayRequire="VanillaExpanded.VFEPower" Class="XmlExtensions.Setting.ToggleableSettings">
+        <key>VfeGeneratorRebalance</key>
+        <padLeft>24</padLeft>
+        <caseTrue>
+          <li Class="XmlExtensions.Setting.Slider">
+            <key>VfePortableGeneratorWatts</key>
+            <defaultValue>200</defaultValue>
+            <label>Portable generator output *: {key} W</label>
+            <tooltip>VFE's own value is 500 W.</tooltip>
+            <min>100</min>
+            <max>1000</max>
+            <decimals>0</decimals>
+          </li>
+          <li Class="XmlExtensions.Setting.Slider">
+            <key>VfeIndustrialGeneratorWatts</key>
+            <defaultValue>3000</defaultValue>
+            <label>Industrial generator output *: {key} W</label>
+            <tooltip>VFE's own value is 2400 W.</tooltip>
+            <min>1000</min>
+            <max>6000</max>
+            <decimals>0</decimals>
+          </li>
+        </caseTrue>
       </li>
       <li Class="XmlExtensions.Setting.GapLine"><spacing>12</spacing></li>
 
-      <!-- Mod compatibility -->
+      <!-- Mod compatibility: a category toggle over its own settings -->
       <li Class="XmlExtensions.Setting.Text">
         <text>Mod compatibility</text>
         <font>Medium</font>
       </li>
-      <li MayRequire="drilledhead.MechaWeaponChanger" Class="XmlExtensions.Setting.Checkbox">
-        <key>MinifiableMechaWeaponChanger</key>
+      <li Class="XmlExtensions.Setting.Checkbox">
+        <key>ModCompatibility</key>
         <defaultValue>true</defaultValue>
-        <label>Minifiable: Mecha Weapon Changer *</label>
+        <label>Apply compatibility fixes *</label>
+        <tooltip>Fixes for how other mods work together, or with the game. Turn this off to rule them all out at once, for example when tracking down a problem. Each fix keeps its own setting for when this is back on. Most need a restart; Real Faction Guest's doesn't.</tooltip>
       </li>
-      <li MayRequire="GoGaTio.MechanoidUpgrades" Class="XmlExtensions.Setting.Checkbox">
-        <key>MinifiableMechUpgrader</key>
-        <defaultValue>true</defaultValue>
-        <label>Minifiable: mech upgrader *</label>
-      </li>
-      <li MayRequire="ReSplice.XOTR.Core" Class="XmlExtensions.Setting.Checkbox">
-        <key>MinifiableResplice</key>
-        <defaultValue>true</defaultValue>
-        <label>Minifiable: ReSplice gene buildings *</label>
-      </li>
-      <li MayRequire="VanillaExpanded.VFEProduction" Class="XmlExtensions.Setting.Checkbox">
-        <key>MinifiableVfeFabricationBench</key>
-        <defaultValue>true</defaultValue>
-        <label>Minifiable: VFE component fabrication bench *</label>
-      </li>
-      <li MayRequire="VanillaExpanded.Temperature" Class="XmlExtensions.Setting.Checkbox">
-        <key>MinifiableVteWallUnits</key>
-        <defaultValue>true</defaultValue>
-        <label>Minifiable: Vanilla Temperature wall units *</label>
-      </li>
-      <li MayRequire="VanillaExpanded.VFEProduction" Class="XmlExtensions.Setting.Checkbox">
-        <key>VfeBenchLinksFabricationCabinet</key>
-        <defaultValue>true</defaultValue>
-        <label>VFE fabrication bench links to the fabrication cabinet *</label>
-      </li>
-      <li MayRequire="dubwise.dubsbadhygiene" Class="XmlExtensions.Setting.Checkbox">
-        <key>DubsWellsOnGravships</key>
-        <defaultValue>true</defaultValue>
-        <label>Dubs water wells can be placed on gravships *</label>
-      </li>
-      <li MayRequire="ReGrowth.BOTR.Core,Mlie.ReGrowthExtinctAnimals" Class="XmlExtensions.Setting.Checkbox">
-        <key>ReGrowthExtinctNoDuplicateAnimals</key>
-        <defaultValue>true</defaultValue>
-        <label>ReGrowth: no duplicate extinct animals *</label>
-        <tooltip>With ReGrowth 2 and ReGrowth: Extinct Animals both active, the dodo, thrinaxodon and synthetion are each added to the same biomes twice, which breaks the wild animal list (Giddy-Up reports it). This removes the second copy. Spawn rates stay the same.</tooltip>
-      </li>
-      <li MayRequire="Mlie.RealFactionGuest,rim.job.world" Class="XmlExtensions.Setting.Checkbox">
-        <key>RealFactionGuestKeepsNymphs</key>
-        <defaultValue>true</defaultValue>
-        <label>Real Faction Guest leaves RJW's nymphs alone</label>
-        <tooltip>Real Faction Guest swaps most pawns generated without a faction for a modded faction's pawn, and RJW's nymph events make theirs without one, so most nymphs arrived as ordinary pawns. With this on, nymphs stay nymphs. Real Faction Guest still changes every other pawn.</tooltip>
+      <li Class="XmlExtensions.Setting.ToggleableSettings">
+        <key>ModCompatibility</key>
+        <padLeft>24</padLeft>
+        <caseTrue>
+          <li MayRequire="dubwise.dubsbadhygiene" Class="XmlExtensions.Setting.Checkbox">
+            <key>DubsWellsOnGravships</key>
+            <defaultValue>true</defaultValue>
+            <label>Dubs Bad Hygiene: water wells can be placed on gravships *</label>
+          </li>
+          <li MayRequire="drilledhead.MechaWeaponChanger" Class="XmlExtensions.Setting.Checkbox">
+            <key>MinifiableMechaWeaponChanger</key>
+            <defaultValue>true</defaultValue>
+            <label>Mecha Weapon Changer: minifiable *</label>
+          </li>
+          <li MayRequire="GoGaTio.MechanoidUpgrades" Class="XmlExtensions.Setting.Checkbox">
+            <key>MinifiableMechUpgrader</key>
+            <defaultValue>true</defaultValue>
+            <label>Mechanoid Upgrades: minifiable mech upgrader *</label>
+          </li>
+          <li Class="XmlExtensions.Setting.Checkbox">
+            <key>NoDuplicateThingCategories</key>
+            <defaultValue>true</defaultValue>
+            <label>Minify mods: no duplicate storage categories *</label>
+            <tooltip>Minify mods each add a storage category to the buildings they make minifiable, so two of them can add the same one twice (Miniaturization with the [sbz] mini recharger and atomizer mods), which logs "has duplicate thingCategory" at startup. This removes the second copy.</tooltip>
+          </li>
+          <li MayRequire="MemeGoddess.GiddyUp" Class="XmlExtensions.Setting.Checkbox">
+            <key>GiddyUpRidersFetchMounts</key>
+            <defaultValue>true</defaultValue>
+            <label>Giddy-Up: riders don't leave their mounts behind</label>
+            <tooltip>Giddy-Up ties a mount near the far job its rider rode to, and it waits there. The rider only took it back if they were within 15 cells of it when they left, so mounts were often left tied out there. With this on, a rider whose next job is away from their waiting mount mounts it first, the mount keeps waiting while its rider is still near, and a mount that stops waiting is led back to a pen by its rider, as Giddy-Up meant.</tooltip>
+          </li>
+          <li MayRequire="Mlie.RealFactionGuest,rim.job.world" Class="XmlExtensions.Setting.Checkbox">
+            <key>RealFactionGuestKeepsNymphs</key>
+            <defaultValue>true</defaultValue>
+            <label>Real Faction Guest: leaves RJW's nymphs alone</label>
+            <tooltip>Real Faction Guest swaps most pawns generated without a faction for a modded faction's pawn, and RJW's nymph events make theirs without one, so most nymphs arrived as ordinary pawns. With this on, nymphs stay nymphs. Real Faction Guest still changes every other pawn.</tooltip>
+          </li>
+          <li MayRequire="ReGrowth.BOTR.Core,Mlie.ReGrowthExtinctAnimals" Class="XmlExtensions.Setting.Checkbox">
+            <key>ReGrowthExtinctNoDuplicateAnimals</key>
+            <defaultValue>true</defaultValue>
+            <label>ReGrowth: no duplicate extinct animals *</label>
+            <tooltip>With ReGrowth 2 and ReGrowth: Extinct Animals both active, the dodo, thrinaxodon and synthetion are each added to the same biomes twice, which breaks the wild animal list (Giddy-Up reports it). This removes the second copy. Spawn rates stay the same.</tooltip>
+          </li>
+          <li MayRequire="ReSplice.XOTR.Core" Class="XmlExtensions.Setting.Checkbox">
+            <key>MinifiableResplice</key>
+            <defaultValue>true</defaultValue>
+            <label>ReSplice: minifiable gene buildings *</label>
+          </li>
+          <li MayRequire="VanillaExpanded.VFEProduction" Class="XmlExtensions.Setting.Checkbox">
+            <key>MinifiableVfeFabricationBench</key>
+            <defaultValue>true</defaultValue>
+            <label>VFE Production: minifiable component fabrication bench *</label>
+          </li>
+          <li MayRequire="VanillaExpanded.VFEProduction" Class="XmlExtensions.Setting.Checkbox">
+            <key>VfeBenchLinksFabricationCabinet</key>
+            <defaultValue>true</defaultValue>
+            <label>VFE Production: fabrication bench links to the fabrication cabinet *</label>
+          </li>
+          <li MayRequire="VanillaExpanded.Temperature" Class="XmlExtensions.Setting.Checkbox">
+            <key>MinifiableVteWallUnits</key>
+            <defaultValue>true</defaultValue>
+            <label>Vanilla Temperature Expanded: minifiable wall units *</label>
+          </li>
+        </caseTrue>
+        <caseFalse>
+          <li Class="XmlExtensions.Setting.SetColor">
+            <color>(163,177,188)</color>
+          </li>
+          <li Class="XmlExtensions.Setting.Text">
+            <text>All compatibility fixes are off. Their own settings are kept.</text>
+          </li>
+          <li Class="XmlExtensions.Setting.SetColor" />
+        </caseFalse>
       </li>
 
     </settings>

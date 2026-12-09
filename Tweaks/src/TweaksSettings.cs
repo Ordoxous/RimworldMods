@@ -21,7 +21,11 @@ internal static class TweaksSettings
     public static bool CacheBillCounts => GetBool("CacheBillCounts", true);
     public static bool ReplaceSubstructure => GetBool("ReplaceSubstructure", true);
     public static bool SubstructureUnderLowWalls => GetBool("SubstructureUnderLowWalls", true);
-    public static bool RealFactionGuestKeepsNymphs => GetBool("RealFactionGuestKeepsNymphs", true);
+    // The "Mod compatibility" category toggle; each compatibility setting is on only with it on too
+    public static bool ModCompatibility => GetBool("ModCompatibility", true);
+    public static bool RealFactionGuestKeepsNymphs => ModCompatibility && GetBool("RealFactionGuestKeepsNymphs", true);
+    public static bool GiddyUpRidersFetchMounts =>
+        GiddyUpMounts.Active && ModCompatibility && GetBool("GiddyUpRidersFetchMounts", true);
 
     // Off without MultiFloors, so nothing reaches its types
     public static bool ShutdownZonesAcrossLevels => MultiFloorsActive && GetBool("ShutdownZonesAcrossLevels", true);

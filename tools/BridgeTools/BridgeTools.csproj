@@ -31,6 +31,11 @@
         <WorkshopReference Include="MechanoidUpgrades" WorkshopId="3365118555" />
     </ItemGroup>
 
+    <!-- Tweaks' Giddy-Up scenarios ride through Giddy-Up's own GoMount and Dismount -->
+    <ItemGroup>
+        <WorkshopReference Include="GiddyUpCore" WorkshopId="3674332861" />
+    </ItemGroup>
+
     <!-- Companions load from the game's BridgeTools folder, not Mods -->
     <Target Name="DeployCompanion">
         <Copy SourceFiles="$(TargetPath)" DestinationFolder="$([MSBuild]::NormalizeDirectory('$(DeployGameDirectory)', 'BridgeTools', 'Ordo'))" />

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+
+  <!--
+    Minify mods each add BuildingsMisc to the buildings they make minifiable, checking only whether a thingCategories
+    node exists, so two of them can list it twice ("Config error in X: has duplicate thingCategory BuildingsMisc").
+    In the author's mod list:
+    - [sbz] Mini Wastepack Atomizer (loads first) adds the node to WastepackAtomizer, then Miniaturization appends a
+      second BuildingsMisc to it.
+    - Miniaturization adds BuildingsMisc to the abstract BaseMechCharger, then [sbz] Mini Mech Rechargers finds no node on
+      BasicRecharger and StandardRecharger themselves (the parent's isn't in their XML) and adds its own, which
+      inheritance merges onto the parent's list.
+    Tweaks loads after all three. The defs stay minifiable and in BuildingsMisc.
+  -->
+
+  <!-- Off with the "Mod compatibility" category toggle -->
+  <Operation Class="XmlExtensions.OptionalPatch">
+    <modId>Ordo.Tweaks</modId>
+    <key>ModCompatibility</key>
+    <defaultValue>true</defaultValue>
+    <caseTrue>
+
+      <Operation Class="XmlExtensions.OptionalPatch">
+        <modId>Ordo.Tweaks</modId>
+        <key>NoDuplicateThingCategories</key>
+        <defaultValue>true</defaultValue>
+        <caseTrue>
+
+          <!-- A category listed again in the same def -->
+          <Operation Class="XmlExtensions.PatchOperationSafeRemove">
+            <xpath>Defs/ThingDef/thingCategories/li[. = preceding-sibling::li]</xpath>
+          </Operation>
+
+          <!-- A mech charger's own copy of a category its parent already lists -->
+          <Operation Class="XmlExtensions.PatchOperationSafeRemove">
+            <xpath>Defs/ThingDef[@ParentName = "BaseMechCharger"]/thingCategories/li[. = ../../../ThingDef[@Name = "BaseMechCharger"]/thingCategories/li]</xpath>
+          </Operation>
+
+        </caseTrue>
+      </Operation>
+
+    </caseTrue>
+  </Operation>
+
+</Patch>

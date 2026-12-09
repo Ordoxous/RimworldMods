@@ -8,7 +8,8 @@ namespace Ordo.BridgeTools.Scenarios;
 
 // RealFactionGuestNymphs: pawns generated as RJW's nymph events make them (its Nymph kind, no faction) stay nymphs with
 // Real Faction Guest loaded. With the setting off, Real Faction Guest swaps most of them for a modded faction's pawn kind,
-// which is how the bug showed. The pawns are generated, never spawned, and discarded.
+// which is how the bug showed, and the same with the "Mod compatibility" category toggle off (its own setting left on).
+// The pawns are generated, never spawned, and discarded.
 public static partial class TweaksScenarios
 {
     private const string RealFactionGuestNymphMods = "Mlie.RealFactionGuest,rim.job.world";
@@ -19,9 +20,10 @@ public static partial class TweaksScenarios
 
     private static Task RealFactionGuestNymphs(
         ScenarioContext context,
-        bool on
+        bool on,
+        string key = "RealFactionGuestKeepsNymphs"
     ) =>
-        WithSetting("RealFactionGuestKeepsNymphs", on ? "true" : "false", () =>
+        WithSetting(key, on ? "true" : "false", () =>
         {
             var kind = DefDatabase<PawnKindDef>.GetNamedSilentFail("Nymph");
             var trait = DefDatabase<TraitDef>.GetNamedSilentFail("Nymphomaniac");

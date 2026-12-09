@@ -7,6 +7,8 @@
         <WorkshopReference Include="BiotechPatch" WorkshopId="3461060466" />
         <!-- Optional, as above: MultiFloors (1.6 only), for shutdown zones on other levels -->
         <WorkshopReference Include="MultiFloors" WorkshopId="3384660931" />
+        <!-- Optional, as above: Giddy-Up 2 - Continued, for riders taking their mounts back -->
+        <WorkshopReference Include="GiddyUpCore" WorkshopId="3674332861" />
     </ItemGroup>
 
     <!-- Optional, as above: Simple Sidearms carries the tools for work. Its folders are named v1.6, not 1.6, so it can't be a

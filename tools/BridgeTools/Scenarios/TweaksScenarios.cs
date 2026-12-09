@@ -56,6 +56,7 @@ public static partial class TweaksScenarios
         new("patch_vfe_fabrication_bench", "patches", VfeFabricationBench, requiresMod: "VanillaExpanded.VFEProduction"),
         new("patch_vte_wall_units_minifiable", "patches", context => Minifiable(context, "BuildingsTemperature", "VTE_WallMountedHeater", "VTE_WallMountedCooler", "VTE_WallMountedVent"), requiresMod: "VanillaExpanded.Temperature"),
         new("patch_dubs_wells_on_gravships", "patches", DubsWellsOnGravships, requiresMod: "dubwise.dubsbadhygiene"),
+        new("patch_no_duplicate_thing_categories", "patches", NoDuplicateThingCategories, requiresMod: "Cyber.Miniaturization,sbz.MiniMechRecharger,sbz.MiniWastepackAtomizer"),
         new("furnish_defs", "furnish patches", SkilledConstructionDefs),
         new("furnish_simple_improve", "furnish patches", SkilledConstructionSimpleImprove, requiresMod: "Zei33.SimpleImprove"),
         new("furnish_splits_frames", "furnish", SkilledConstructionSplit),
@@ -124,7 +125,16 @@ public static partial class TweaksScenarios
         new("tattered_apparel_alert_lists_items", "tattered", context => TatteredApparelAlert(context, on: true)),
         new("tattered_apparel_alert_off_names_only", "tattered settings", context => TatteredApparelAlert(context, on: false)),
         new("real_faction_guest_keeps_nymphs", "nymphs", context => RealFactionGuestNymphs(context, on: true), requiresMod: RealFactionGuestNymphMods),
-        new("real_faction_guest_nymphs_off", "nymphs settings", context => RealFactionGuestNymphs(context, on: false), requiresMod: RealFactionGuestNymphMods)
+        new("real_faction_guest_nymphs_off", "nymphs settings", context => RealFactionGuestNymphs(context, on: false), requiresMod: RealFactionGuestNymphMods),
+        new("real_faction_guest_nymphs_compatibility_off", "nymphs settings", context => RealFactionGuestNymphs(context, on: false, key: "ModCompatibility"), requiresMod: RealFactionGuestNymphMods),
+        new("giddyup_patched", "giddyup setup", GiddyUpPatched, requiresMod: GiddyUpId),
+        new("giddyup_rider_fetches_waiting_mount", "giddyup", context => GiddyUpFetch(context, on: true), requiresMod: GiddyUpId),
+        new("giddyup_fetch_off", "giddyup settings", context => GiddyUpFetch(context, on: false), requiresMod: GiddyUpId),
+        new("giddyup_no_fetch_near_mount", "giddyup", GiddyUpNoFetchNearMount, requiresMod: GiddyUpId),
+        new("giddyup_mount_keeps_waiting", "giddyup", context => GiddyUpKeepsWaiting(context, on: true), requiresMod: GiddyUpId),
+        new("giddyup_keeps_waiting_off", "giddyup settings", context => GiddyUpKeepsWaiting(context, on: false), requiresMod: GiddyUpId),
+        new("giddyup_wait_end_leads_to_pen", "giddyup", context => GiddyUpLedToPen(context, on: true), requiresMod: GiddyUpId),
+        new("giddyup_led_to_pen_off", "giddyup settings", context => GiddyUpLedToPen(context, on: false), requiresMod: GiddyUpId)
     };
 
     private static Type SettingsManager => AccessTools.TypeByName("XmlExtensions.SettingsManager");
@@ -228,7 +238,8 @@ public static partial class TweaksScenarios
             ["ToolsFetch"] = "true",
             ["ToolsPerPawn"] = "2",
             ["ToolsMainWorkPriority"] = "2",
-            ["SkilledConstruction"] = "true"
+            ["SkilledConstruction"] = "true",
+            ["ModCompatibility"] = "true"
         };
         foreach (var (key, value) in expected)
         {
@@ -481,6 +492,39 @@ public static partial class TweaksScenarios
         {
             var workers = Thing(context, defName)?.placeWorkers?.Select(worker => worker.Name).ToList() ?? new List<string>();
             context.Check($"{defName} can go on substructure: [{string.Join(", ", workers)}]", !workers.Contains("PlaceWorker_InvalidOverSubstructure"));
+        }
+
+        return Task.CompletedTask;
+    }
+
+    // NoDuplicateThingCategories: no def lists a category twice, and the buildings the minify mods fight over stay
+    // minifiable in BuildingsMisc. The patch applies at load, so there's no "off" scenario.
+    private static Task NoDuplicateThingCategories(
+        ScenarioContext context
+    )
+    {
+        var duplicated = DefDatabase<ThingDef>.AllDefs
+            .Where(def => def.thingCategories != null && def.thingCategories.Count != def.thingCategories.Distinct().Count())
+            .Select(def => def.defName)
+            .ToList();
+        context.Check($"no def lists a category twice: [{string.Join(", ", duplicated.Take(10))}]", duplicated.Count == 0);
+
+        var errors = Log.Messages
+            .Where(message => message.type == LogMessageType.Error && message.text.Contains("has duplicate thingCategory"))
+            .Select(message => message.text.Split('\n')[0])
+            .Distinct()
+            .ToList();
+        context.Check($"no duplicate category load errors: [{string.Join(" | ", errors.Take(6))}]", errors.Count == 0);
+
+        foreach (var defName in new[] { "WastepackAtomizer", "BasicRecharger", "StandardRecharger" })
+        {
+            var def = Thing(context, defName);
+            if (def == null)
+                continue;
+
+            var categories = string.Join(", ", def.thingCategories?.Select(c => c.defName) ?? Enumerable.Empty<string>());
+            context.Check($"{defName} is minifiable in BuildingsMisc once: [{categories}]",
+                def.Minifiable && def.thingCategories?.Count(c => c.defName == "BuildingsMisc") == 1);
         }
 
         return Task.CompletedTask;
