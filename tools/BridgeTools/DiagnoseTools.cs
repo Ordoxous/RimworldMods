@@ -142,17 +142,18 @@ public sealed class DiagnoseTools
             var withLevels = counter.CountProducts(bill);
             int? withoutLevels = null;
             var settings = AccessTools.Field(AccessTools.TypeByName("MultiFloors.MultiFloorsModHandler"), "Settings")?.GetValue(null);
-            var setting = settings == null ? null : AccessTools.Field(settings.GetType(), "BillsAcrossLevels");
-            if (setting != null && (bool)setting.GetValue(settings))
+            // A property since the fork grouped its settings (setting it sets the feature's own switch); a field before
+            MemberInfo setting = settings == null ? null : (MemberInfo)AccessTools.Property(settings.GetType(), "BillsAcrossLevels") ?? AccessTools.Field(settings.GetType(), "BillsAcrossLevels");
+            if (setting != null && (bool)GetMember(setting, settings))
             {
-                setting.SetValue(settings, false);
+                SetMember(setting, settings, false);
                 try
                 {
                     withoutLevels = counter.CountProducts(bill);
                 }
                 finally
                 {
-                    setting.SetValue(settings, true);
+                    SetMember(setting, settings, true);
                 }
             }
 
@@ -545,5 +546,27 @@ public sealed class DiagnoseTools
 
         var regex = new System.Text.RegularExpressions.Regex(query, System.Text.RegularExpressions.RegexOptions.IgnoreCase);
         return all.FirstOrDefault(t => regex.IsMatch(t.def.defName));
+    }
+
+    // A setting read or written whether it's a property or a field
+    private static object GetMember(
+        MemberInfo member,
+        object target
+    ) => member is PropertyInfo property ? property.GetValue(target) : ((FieldInfo)member).GetValue(target);
+
+    private static void SetMember(
+        MemberInfo member,
+        object target,
+        object value
+    )
+    {
+        if (member is PropertyInfo property)
+        {
+            property.SetValue(target, value);
+        }
+        else
+        {
+            ((FieldInfo)member).SetValue(target, value);
+        }
     }
 }

@@ -91,13 +91,15 @@ public static class BillCountCache
     private static Func<bool> LevelsBillsSetting()
     {
         var settings = AccessTools.Field(GenTypes.GetTypeInAnyAssembly("MultiFloors.MultiFloorsModHandler"), "Settings");
-        var field = settings == null ? null : AccessTools.Field(settings.FieldType, "BillsAcrossLevels");
-        if (field == null)
+        // A property since the fork grouped its settings (its group and its own switch); a field before
+        var getter = settings == null ? null : AccessTools.PropertyGetter(settings.FieldType, "BillsAcrossLevels");
+        var field = settings == null || getter != null ? null : AccessTools.Field(settings.FieldType, "BillsAcrossLevels");
+        if (getter == null && field == null)
         {
             return () => false;
         }
 
-        return () => settings.GetValue(null) is { } value && (bool)field.GetValue(value);
+        return () => settings.GetValue(null) is { } value && (bool)(getter != null ? getter.Invoke(value, null) : field.GetValue(value));
     }
 
     /// <summary>True while a count is being answered from the cache, for postfixes that would otherwise add to it.</summary>
