@@ -6,6 +6,7 @@ using Ordo.BioFuelFertilizer;
 using RimWorld;
 using UnityEngine;
 using Verse;
+using Verse.AI;
 
 namespace Ordo.BridgeTools.Scenarios;
 
@@ -50,6 +51,9 @@ public static class BioFuelFertilizerScenarios
         var basin = Def("HydroponicsBasin").GetCompProperties<CompProperties_BiopackFertilizer>();
         context.Check($"a 1x4 basin holds 10 biopacks and uses 0.4 a day; holds {basin?.fuelCapacity}, uses {basin?.fuelConsumptionRate}",
             basin != null && Mathf.Approximately(basin.fuelCapacity, 10f) && Mathf.Approximately(basin.fuelConsumptionRate, 0.4f));
+
+        context.Check($"the stain under fueled plants loaded its pools; {BiopackStain.Graphic.SubGraphicsCount} of them",
+            BiopackStain.Graphic.SubGraphicsCount > 0 && BiopackStain.Graphic.SubGraphicAtIndex(0).MatSingle.mainTexture != BaseContent.BadTex);
 
         var original = AccessTools.Method(typeof(FertilityGrid), nameof(FertilityGrid.CalculateFertilityAt));
         context.Check("FertilityGrid.CalculateFertilityAt has the mod's postfix",
@@ -142,9 +146,19 @@ public static class BioFuelFertilizerScenarios
         context.Place(Def("VRecyclingE_ReclaimedBiopack"), 6, 0, stackCount: 5);
         context.Place(Def("VRecyclingE_ReclaimedBiopack"), 6, 2, stackCount: 5);
         var hauler = context.Worker(8, 0, WorkTypeDefOf.Hauling);
+        await context.Step(60);
 
-        await context.Until($"a hauler fills the basin; fuel {FuelOf(basin).Fuel}, {Stage.Describe(hauler)}",
-            () => FuelOf(basin).IsFull, GenDate.TicksPerHour * 6);
+        var fuel = FuelOf(basin);
+        var inGroup = context.Map.listerThings.ThingsInGroup(ThingRequestGroup.Refuelable).Contains(basin);
+        JobFailReason.Clear();
+        var canRefuel = RefuelWorkGiverUtility.CanRefuel(hauler, basin);
+        var reason = JobFailReason.Reason;
+        var bestFuel = RefuelWorkGiverUtility.FindBestFuel(hauler, basin);
+        var diagnosis = $"inGroup={inGroup} shouldAuto={fuel.ShouldAutoRefuelNow} allowAuto={fuel.allowAutoRefuel} canRefuel={canRefuel} "
+                        + $"reason={reason} bestFuel={bestFuel} {Stage.Describe(hauler)}";
+
+        // Biopacks stack to 5, so one trip brings 5 of the basin's 10, and the game refuels again only below 30%
+        await context.Until($"a hauler brings a stack of biopacks; {diagnosis}", () => fuel.Fuel >= 5f, GenDate.TicksPerHour * 6);
         context.Check($"the fueled basin gives the bonus; {context.Map.fertilityGrid.FertilityAt(basin.Position)}",
             context.Map.fertilityGrid.FertilityAt(basin.Position) > 2.8f);
     }

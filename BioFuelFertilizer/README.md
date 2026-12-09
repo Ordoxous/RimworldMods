@@ -24,7 +24,10 @@ Profiles `biofuelfertilizer` and `biofuelfertilizer-headless` load Harmony, Core
 
 - `ordo/hot_reload_defs` drops the comps added in code, so restart after a def reload.
 
-Results: not run yet.
+Results: 2026-12-06, `biofuelfertilizer-headless`: 6 of 6 pass, no leaks, no load errors.
+
+- Biopacks stack to 5, so one refuel trip brings 5, half a 1x4 basin's 10. The game refuels again only below 30% (`autoRefuelPercent`), so a basin is rarely full. The `ai` scenario waits for a stack, not a full basin.
+- The test save is past tick 75,000, so an autosave falls in the first run and every 60,000 ticks after; headless, it hangs the clock (see live-testing.md). Clear it with `ordo/long_events markDisplayed: true` and rerun.
 
 ## History
 
