@@ -42,6 +42,12 @@
         <label>Tattered apparel alert lists the items</label>
         <tooltip>The "tattered apparel" alert lists, under each colonist, the worn items below half their hit points, with their quality and hit points. Items below a fifth, which upset colonists more, are in red.</tooltip>
       </li>
+      <li Class="XmlExtensions.Setting.Checkbox">
+        <key>KeepInspectTabAcrossMaps</key>
+        <defaultValue>true</defaultValue>
+        <label>Keep the open tab when selecting on another map</label>
+        <tooltip>Selecting a pawn on another map, such as from the colonist bar, keeps the tab that was open (Gear, Needs and so on), as selecting one on the same map does. Without this, switching maps closes it.</tooltip>
+      </li>
       <li MayRequire="MemeGoddess.TDPack" Class="XmlExtensions.Setting.Checkbox">
         <key>DeteriorationAlertSkipTainted</key>
         <defaultValue>true</defaultValue>
