@@ -684,7 +684,7 @@ public static partial class TweaksScenarios
 
     // A WVC shutdown zone, made by reflection since BridgeTools has no reference to WVC. Delete it afterwards: stage cleanup
     // doesn't remove zones.
-    private static Zone ShutdownZone(
+    internal static Zone ShutdownZone(
         ScenarioContext context,
         IEnumerable<IntVec3> cells,
         Map map = null
@@ -703,7 +703,7 @@ public static partial class TweaksScenarios
     }
 
     // Downed by losing what it moves with, as a fight would leave it
-    private static Pawn DownedMech(
+    internal static Pawn DownedMech(
         ScenarioContext context,
         int x,
         int z

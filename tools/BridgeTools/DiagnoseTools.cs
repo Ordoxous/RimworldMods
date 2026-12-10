@@ -494,7 +494,7 @@ public sealed class DiagnoseTools
     }
 
     // Colonists first, then every other pawn on the maps and in the world. Names are compared without accents or case
-    private static (Pawn Pawn, string Error) FindPawn(
+    internal static (Pawn Pawn, string Error) FindPawn(
         string name
     )
     {
@@ -527,7 +527,7 @@ public sealed class DiagnoseTools
         return plain.ToString();
     }
 
-    private static Thing FindThing(
+    internal static Thing FindThing(
         string query
     )
     {

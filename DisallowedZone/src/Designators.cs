@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections.Generic;
 using RimWorld;
 using UnityEngine;
@@ -11,6 +12,9 @@ public static class Textures
     public static readonly Texture2D Expand = ContentFinder<Texture2D>.Get("UI/Designators/AreaAllowedExpand");
     public static readonly Texture2D Clear = ContentFinder<Texture2D>.Get("UI/Designators/AreaAllowedClear");
     public static readonly Texture2D Toggle = ContentFinder<Texture2D>.Get("UI/Designators/ForbidOn");
+
+    // Not the toggle's icon: the play-settings button only shows or hides the overlay, and mustn't look like the switch
+    public static readonly Texture2D Visibility = ContentFinder<Texture2D>.Get("UI/Designators/AreaAllowedExpand");
 }
 
 public abstract class Designator_DisallowedZone : Designator_Cells
@@ -20,6 +24,9 @@ public abstract class Designator_DisallowedZone : Designator_Cells
     public override DrawStyleCategoryDef DrawStyleCategory => DrawStyleCategoryDefOf.Areas;
 
     protected DisallowedZone Zone => DisallowedZone.For(Map);
+
+    // The tools draw the zone whether it's on or not, so their labels say when it's off
+    public override string Label => Zone is { Active: false } ? base.Label + " " + "Ordo_DisallowedZone_OffSuffix".Translate() : base.Label;
 
     protected Designator_DisallowedZone()
     {
@@ -99,6 +106,45 @@ public class Designator_DisallowedZoneToggle : Designator
     }
 
     public override AcceptanceReport CanDesignateCell(IntVec3 c) => false;
+}
+
+/// <summary>
+/// A painted zone that's off while hostiles are on its map: one that may be taken for on, at the moment it matters.
+/// </summary>
+public class Alert_DisallowedZoneOffWithHostiles : Alert
+{
+    private readonly List<Map> maps = new();
+
+    public Alert_DisallowedZoneOffWithHostiles()
+    {
+        defaultLabel = "Ordo_DisallowedZone_OffAlert".Translate();
+        defaultPriority = AlertPriority.Medium;
+    }
+
+    /// <summary>The maps with a painted zone that's off and hostiles about.</summary>
+    public static List<Map> MapsWithZoneOff(List<Map> into)
+    {
+        into.Clear();
+        foreach (var map in Find.Maps)
+        {
+            var zone = DisallowedZone.For(map);
+            if (zone is { Active: false, CellCount: > 0 } && GenHostility.AnyHostileActiveThreatToPlayer(map))
+                into.Add(map);
+        }
+        return into;
+    }
+
+    public override TaggedString GetExplanation() =>
+        "Ordo_DisallowedZone_OffAlertDesc".Translate(MapsWithZoneOff(maps).Select(map => map.Parent?.LabelCap ?? map.ToString()).ToCommaList());
+
+    public override AlertReport GetReport() => MapsWithZoneOff(maps).Count > 0;
+
+    public override void OnClick()
+    {
+        var map = MapsWithZoneOff(maps).FirstOrDefault();
+        if (map != null && Find.CurrentMap != map)
+            CameraJumper.TryJump(map.Center, map);
+    }
 }
 
 public class Alert_DisallowedZoneActive : Alert

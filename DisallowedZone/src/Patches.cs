@@ -80,7 +80,12 @@ public static class Patches
         // A null result is either an unrestricted pawn or one that ignores allowed areas.
         if (__result == null && !__instance.RespectsAllowedArea)
             return;
-        __result = zone.EffectiveAreaFor(__result);
+        var effective = zone.EffectiveAreaFor(__result);
+        // Vanilla takes an area with no cells for no restriction at all. A pawn whose area is empty, or lies wholly in the
+        // zone, would then be free to go anywhere, the zone included, so it gets everywhere but the zone instead.
+        if (effective.TrueCount == 0 && __result != null)
+            effective = zone.EffectiveAreaFor(null);
+        __result = effective;
     }
 
     /// <summary>The path finder's bit grids cover only the area manager's areas.</summary>
@@ -118,7 +123,7 @@ public static class Patches
         DisallowedZone.For(__instance.map)?.Notify_BaseAreaRemoved(area);
     }
 
-    /// <summary>A show/hide icon for the zone among the bottom-right toggles, once the map has a zone.</summary>
+    /// <summary>A show/hide icon for the zone's overlay among the bottom-right toggles, while the zone is on.</summary>
     private static void PlaySettings_Postfix(
         WidgetRow row,
         bool worldView
@@ -127,10 +132,18 @@ public static class Patches
         if (worldView || Find.CurrentMap == null)
             return;
         var zone = DisallowedZone.For(Find.CurrentMap);
-        if (zone == null || (zone.CellCount == 0 && !zone.Active))
+        // Only while it's on: a ticked icon beside a zone that's off read as "on"
+        if (!ShowsVisibilityIcon(zone))
             return;
         var value = zone.Visible;
-        row.ToggleableIcon(ref value, Textures.Toggle, "Ordo_DisallowedZone_VisibilityTip".Translate(), SoundDefOf.Mouseover_ButtonToggle);
+        row.ToggleableIcon(ref value, Textures.Visibility, VisibilityTip(zone), SoundDefOf.Mouseover_ButtonToggle);
         zone.Visible = value;
     }
+
+    /// <summary>Whether the play-settings icon is shown for the zone: only while it's on.</summary>
+    public static bool ShowsVisibilityIcon(DisallowedZone zone) => zone is { Active: true };
+
+    /// <summary>The play-settings icon's tooltip, naming the zone's state and what the icon does.</summary>
+    public static string VisibilityTip(DisallowedZone zone) =>
+        "Ordo_DisallowedZone_VisibilityTip".Translate((zone.Visible ? "Ordo_DisallowedZone_Shown" : "Ordo_DisallowedZone_Hidden").Translate());
 }

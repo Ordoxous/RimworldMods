@@ -14,13 +14,21 @@ public class DisallowedZone : MapComponent, ICellBoolGiver
 {
     public static readonly Color ZoneColor = new(0.9f, 0.15f, 0.1f);
 
+    /// <summary>A switched-off zone, drawn only while a zone tool is selected: grey, so it can't pass for one that's on.</summary>
+    public static readonly Color OffColor = new(0.55f, 0.55f, 0.55f);
+
     /// <summary>The zones switched on, on any map. Usually empty, so the area patch exits at once.</summary>
     public static readonly List<DisallowedZone> ActiveZones = new();
 
     private BoolGrid grid;
     private bool active;
     private bool visible = true;
-    private CellBoolDrawer drawer;
+
+    // Set when clearing the last cell switched the zone off, so that painting it again switches it back on
+    private bool resumeWhenPainted;
+    // One drawer per colour: a CellBoolDrawer reads its colour once, when it first builds its material
+    private CellBoolDrawer drawerOn;
+    private CellBoolDrawer drawerOff;
 
     // Effective areas by the pawn's own allowed area; the unrestricted one is kept separately.
     private readonly Dictionary<Area, EffectiveArea> effectiveAreas = new();
@@ -47,9 +55,14 @@ public class DisallowedZone : MapComponent, ICellBoolGiver
 
     public bool this[IntVec3 c] => grid[map.cellIndices.CellToIndex(c)];
 
-    public Color Color => ZoneColor;
+    /// <summary>Whether clearing the zone's last cell switched it off, so painting it again switches it back on.</summary>
+    public bool ResumesWhenPainted => resumeWhenPainted;
 
-    private CellBoolDrawer Drawer => drawer ??= new CellBoolDrawer(this, map.Size.x, map.Size.z, 3650, 0.4f);
+    public Color Color => active ? ZoneColor : OffColor;
+
+    private CellBoolDrawer Drawer => active
+        ? drawerOn ??= new CellBoolDrawer(GetCellBool, () => ZoneColor, GetCellExtraColor, map.Size.x, map.Size.z, 3650, 0.4f)
+        : drawerOff ??= new CellBoolDrawer(GetCellBool, () => OffColor, GetCellExtraColor, map.Size.x, map.Size.z, 3650, 0.4f);
 
     public static DisallowedZone For(Map map) => map?.GetComponent<DisallowedZone>();
 
@@ -76,14 +89,24 @@ public class DisallowedZone : MapComponent, ICellBoolGiver
         if (grid[index] == value)
             return;
         grid[index] = value;
-        Drawer.SetDirty();
+        drawerOn?.SetDirty();
+        drawerOff?.SetDirty();
         foreach (var area in effectiveAreas.Values)
             area.UpdateCell(index);
         unrestricted?.UpdateCell(index);
         if (active && grid.TrueCount == 0)
-            SetActive(false);
+        {
+            // Cleared out, not switched off: it comes back on with the first cell painted, so a redrawn zone isn't left off
+            SwitchTo(false, "Ordo_DisallowedZone_DeactivatedEmpty", MessageTypeDefOf.CautionInput);
+            resumeWhenPainted = true;
+        }
+        else if (value && resumeWhenPainted && !active)
+        {
+            SwitchTo(true, "Ordo_DisallowedZone_Resumed", MessageTypeDefOf.CautionInput);
+        }
     }
 
+    /// <summary>Switches the zone on or off, as the player does.</summary>
     public void SetActive(bool value)
     {
         if (value && grid.TrueCount == 0)
@@ -91,17 +114,24 @@ public class DisallowedZone : MapComponent, ICellBoolGiver
             Messages.Message("Ordo_DisallowedZone_Empty".Translate(), MessageTypeDefOf.RejectInput, historical: false);
             return;
         }
+        resumeWhenPainted = false;
         if (active == value)
             return;
+        SwitchTo(value, value ? "Ordo_DisallowedZone_Activated" : "Ordo_DisallowedZone_Deactivated", MessageTypeDefOf.SilentInput);
+    }
+
+    private void SwitchTo(
+        bool value,
+        string messageKey,
+        MessageTypeDef messageType
+    )
+    {
         active = value;
+        resumeWhenPainted = false;
         Register();
         if (active)
             InterruptJobsInside();
-        Messages.Message(
-            (active ? "Ordo_DisallowedZone_Activated" : "Ordo_DisallowedZone_Deactivated").Translate(),
-            MessageTypeDefOf.SilentInput,
-            historical: false
-        );
+        Messages.Message(messageKey.Translate(), messageType, historical: messageType != MessageTypeDefOf.SilentInput);
     }
 
     public void Toggle() => SetActive(!active);
@@ -177,7 +207,8 @@ public class DisallowedZone : MapComponent, ICellBoolGiver
     {
         if (active && visible)
             MarkForDraw();
-        drawer?.CellBoolDrawerUpdate();
+        drawerOn?.CellBoolDrawerUpdate();
+        drawerOff?.CellBoolDrawerUpdate();
     }
 
     public override void MapComponentOnGUI()
@@ -210,6 +241,7 @@ public class DisallowedZone : MapComponent, ICellBoolGiver
         Scribe_Deep.Look(ref grid, "grid");
         Scribe_Values.Look(ref active, "active");
         Scribe_Values.Look(ref visible, "visible", true);
+        Scribe_Values.Look(ref resumeWhenPainted, "resumeWhenPainted");
         if (Scribe.mode == LoadSaveMode.PostLoadInit && grid == null)
             grid = new BoolGrid(map);
     }

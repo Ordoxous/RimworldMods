@@ -7,12 +7,19 @@
   <Ordo_DisallowedZone_TurnOn>Disallowed zone: off</Ordo_DisallowedZone_TurnOn>
   <Ordo_DisallowedZone_TurnOff>Disallowed zone: ON</Ordo_DisallowedZone_TurnOff>
   <Ordo_DisallowedZone_ToggleDesc>Switch the disallowed zone on or off. While it's on, colonists and animals treat it as outside their allowed area.</Ordo_DisallowedZone_ToggleDesc>
-  <Ordo_DisallowedZone_VisibilityTip>Show the disallowed zone while it's on. It's always shown while a disallowed zone tool is selected.</Ordo_DisallowedZone_VisibilityTip>
+  <Ordo_DisallowedZone_VisibilityTip>The disallowed zone is on. This only shows or hides its red overlay (now {0}); pawns keep out of it either way. Switch the zone off with the button in the Zone tab.</Ordo_DisallowedZone_VisibilityTip>
+  <Ordo_DisallowedZone_Shown>shown</Ordo_DisallowedZone_Shown>
+  <Ordo_DisallowedZone_Hidden>hidden</Ordo_DisallowedZone_Hidden>
+  <Ordo_DisallowedZone_OffSuffix>(zone off)</Ordo_DisallowedZone_OffSuffix>
   <Ordo_DisallowedZone_Empty>Paint a disallowed zone first.</Ordo_DisallowedZone_Empty>
   <Ordo_DisallowedZone_Activated>Disallowed zone switched on.</Ordo_DisallowedZone_Activated>
   <Ordo_DisallowedZone_Deactivated>Disallowed zone switched off.</Ordo_DisallowedZone_Deactivated>
+  <Ordo_DisallowedZone_DeactivatedEmpty>Disallowed zone switched off: it has no cells left. It switches back on when you paint it again.</Ordo_DisallowedZone_DeactivatedEmpty>
+  <Ordo_DisallowedZone_Resumed>Disallowed zone switched back on.</Ordo_DisallowedZone_Resumed>
   <Ordo_DisallowedZone_Alert>Disallowed zone on</Ordo_DisallowedZone_Alert>
   <Ordo_DisallowedZone_AlertDesc>A disallowed zone is switched on. Colonists and animals treat it as outside their allowed area until you switch it off.\n\nMaps: {0}</Ordo_DisallowedZone_AlertDesc>
+  <Ordo_DisallowedZone_OffAlert>Disallowed zone off</Ordo_DisallowedZone_OffAlert>
+  <Ordo_DisallowedZone_OffAlertDesc>There are hostiles about, and a painted disallowed zone is switched off, so colonists and animals may go into it. Switch it on with the button in the Zone tab if you meant to keep them out.\n\nMaps: {0}</Ordo_DisallowedZone_OffAlertDesc>
   <Ordo_DisallowedZone_Unrestricted>Unrestricted</Ordo_DisallowedZone_Unrestricted>
   <Ordo_DisallowedZone_Label>disallowed zone</Ordo_DisallowedZone_Label>
 </LanguageData>
