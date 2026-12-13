@@ -23,6 +23,7 @@ internal static class TweaksSettings
     public static bool ReplaceSubstructure => GetBool("ReplaceSubstructure", true);
     public static bool SubstructureUnderLowWalls => GetBool("SubstructureUnderLowWalls", true);
     public static bool UnreachableConstructionAlert => GetBool("UnreachableConstructionAlert", true);
+    public static bool MergeReachableTargets => GetBool("MergeReachableTargets", true);
     // The "Mod compatibility" category toggle; each compatibility setting is on only with it on too
     public static bool ModCompatibility => GetBool("ModCompatibility", true);
     public static bool RealFactionGuestKeepsNymphs => ModCompatibility && GetBool("RealFactionGuestKeepsNymphs", true);

@@ -184,6 +184,19 @@
       </li>
       <li Class="XmlExtensions.Setting.GapLine"><spacing>12</spacing></li>
 
+      <!-- Hauling -->
+      <li Class="XmlExtensions.Setting.Text">
+        <text>Hauling</text>
+        <font>Medium</font>
+      </li>
+      <li Class="XmlExtensions.Setting.Checkbox">
+        <key>MergeReachableTargets</key>
+        <defaultValue>true</defaultValue>
+        <label>Merge stacks only into ones a hauler can reach</label>
+        <tooltip>When topping up a part stack from another in the same linked storage, haulers pick the nearest stack they can walk to. Without this, they pick the first in the group, which may be across the base or somewhere they can't get to at all, such as storage linked across a MultiFloors level, and they then pick the stack up, give up and do it again.</tooltip>
+      </li>
+      <li Class="XmlExtensions.Setting.GapLine"><spacing>12</spacing></li>
+
       <!-- Tools -->
       <li Class="XmlExtensions.Setting.Text">
         <text>Tools</text>

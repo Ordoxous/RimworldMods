@@ -132,6 +132,8 @@ public static partial class TweaksScenarios
         new("unreachable_construction_alert", "unreachable", context => UnreachableConstructionScenario(context, on: true)),
         new("unreachable_construction_alert_off", "unreachable settings", context => UnreachableConstructionScenario(context, on: false)),
         new("levels_unreachable_construction", "unreachable levels", LevelsUnreachableConstruction, requiresMod: MultiFloorsId),
+        new("merge_reachable_nearest_target", "merge", context => MergeReachableTargetsScenario(context, on: true)),
+        new("merge_off_vanilla_first_target", "merge settings", context => MergeReachableTargetsScenario(context, on: false)),
         new("real_faction_guest_keeps_nymphs", "nymphs", context => RealFactionGuestNymphs(context, on: true), requiresMod: RealFactionGuestNymphMods),
         new("real_faction_guest_nymphs_off", "nymphs settings", context => RealFactionGuestNymphs(context, on: false), requiresMod: RealFactionGuestNymphMods),
         new("real_faction_guest_nymphs_compatibility_off", "nymphs settings", context => RealFactionGuestNymphs(context, on: false, key: "ModCompatibility"), requiresMod: RealFactionGuestNymphMods),
