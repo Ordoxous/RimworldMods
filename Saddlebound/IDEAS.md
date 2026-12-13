@@ -9,6 +9,7 @@ Ideas not yet planned or built. The README holds the design, the plan and the op
 - **On-foot penalty** (S, README). Mounted Glory's "fought on foot with a mount available" thought.
 - **VME exclusion** (S, README, VME). Horde Riders excludes VME's city-builder meme when VME is loaded.
 - **Mount Ownership stacking** (S, README, Mount Ownership). Lower Essential's +3, or add a profile with Mount Ownership to judge how it stacks with that mod's +1/+4.
+- **Mounted Archery** (M). A precept that raises ranged accuracy while mounted and lowers it on foot, so horse archers fight from the saddle. Giddy-Up may already change accuracy while mounted, so check how the two stack.
 - **Mount funeral** (M–L). A ritual for a fallen mount that eases "our mount died" when it goes well, as vanilla's funeral does for a colonist. It belongs with Mount Death: Mourned. It needs an obligation started by `Ordo_MountDied`, a grave holding an animal corpse as its target, and its own outcome defs. The README left out the Naming of the Steed ritual for its effort, so weigh this the same way.
 - **Version 2** (L, README). The Saddle Lord role, Eating Mounts, the Steed Kinship meme, Mount Training: Revered and Stabling: Desired.
 

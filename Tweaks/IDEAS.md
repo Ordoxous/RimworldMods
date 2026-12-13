@@ -16,6 +16,7 @@ Ideas not yet planned or built. The README holds the design, the plan and the op
 
 ### Upkeep
 
+- **Status page** (S). A settings section listing each tweak's parent mods, whether they're loaded, and whether the tweak is active, inactive for a missing mod, or switched off. It also gives the upstream recheck a place to start.
 - **Recheck upstream** (S). See which parent mods have fixed what a tweak works around.
 - **A "still needed" suite** (M). Scenarios that confirm each upstream problem still exists with its tweak off, so the next recheck is a run rather than reading every mod.
 

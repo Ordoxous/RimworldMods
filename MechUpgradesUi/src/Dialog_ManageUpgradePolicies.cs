@@ -224,18 +224,37 @@ public class Dialog_ManageUpgradePolicies(
         );
         TooltipHandler.TipRegionByKey(selectorRect, "MU_Upgrades_Ui_Policy_Mech_Selector");
 
-        if (Widgets.ButtonText(loadRect, "MU_Upgrades_Ui_Policy_LoadSet".Translate()))
-        {
-            var policy = SelectedPolicy;
-            Find.WindowStack.Add(new Dialog_UpgradeSetList_Load(set => Find.WindowStack.Add(
-                Dialog_MessageBox.CreateConfirmation(
-                    "MU_Upgrades_Ui_Policy_LoadSet_Confirm".Translate(policy.label, set.name, set.upgrades.Count),
-                    () => policy.LoadFrom(set)
-                )
-            )));
-        }
+        // Loading an upgrade set and sharing policies share one menu: the selector needs the rest of the row
+        if (Widgets.ButtonText(loadRect, "MU_Upgrades_Ui_Policy_LoadAndShare".Translate()))
+            Find.WindowStack.Add(new FloatMenu(LoadAndShareOptions()));
 
-        TooltipHandler.TipRegionByKey(loadRect, "MU_Upgrades_Ui_Policy_LoadSet_Tip");
+        TooltipHandler.TipRegionByKey(loadRect, "MU_Upgrades_Ui_Policy_LoadAndShare_Tip");
+    }
+
+    public List<FloatMenuOption> LoadAndShareOptions()
+    {
+        var policy = SelectedPolicy;
+        return
+        [
+            new FloatMenuOption("MU_Upgrades_Ui_Policy_LoadSet".Translate(), () =>
+                Find.WindowStack.Add(new Dialog_UpgradeSetList_Load(set => Find.WindowStack.Add(
+                    Dialog_MessageBox.CreateConfirmation(
+                        "MU_Upgrades_Ui_Policy_LoadSet_Confirm".Translate(policy.label, set.name, set.upgrades.Count),
+                        () => policy.LoadFrom(set)
+                    )
+                )))
+            )
+            {
+                tooltip = "MU_Upgrades_Ui_Policy_LoadSet_Tip".Translate(),
+            },
+            new FloatMenuOption("MU_Upgrades_Ui_Share_CopyOne".Translate(policy.label), () => PolicySharing.CopyToClipboard([policy])),
+            new FloatMenuOption("MU_Upgrades_Ui_Share_CopyAll".Translate(GetPolicies().Count), () => PolicySharing.CopyToClipboard(GetPolicies().ToList())),
+            new FloatMenuOption("MU_Upgrades_Ui_Share_Paste".Translate(), () =>
+            {
+                if (PolicySharing.PasteFromClipboard(Database) is { } pasted)
+                    SelectedPolicy = pasted;
+            }),
+        ];
     }
 
     /// <summary>The mech whose upgrade points the preview uses: the one the dialog was opened for, or any of that type.</summary>

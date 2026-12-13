@@ -56,6 +56,7 @@ public static class MechUpgradesUiScenarios
         new("ui_preview_matches_operations", "ui", PreviewMatchesOperations),
         new("ui_preview_skips", "ui", PreviewSkips),
         new("ui_load_upgrade_set", "ui", LoadUpgradeSet),
+        new("ui_share_policies", "ui policy", SharePolicies),
         new("ui_mech_gizmos", "ui settings", MechGizmos),
         new("ui_upgrades_status", "ui", UpgradesStatus),
         new("ui_upgrader_inspect", "ui", UpgraderInspect),
@@ -707,6 +708,101 @@ public static class MechUpgradesUiScenarios
         upgradePolicy.LoadFrom(new UpgradeSet { name = "scenario", upgrades = new List<MechUpgradeDef> { a, b, null } });
         var allowed = upgradePolicy.AllowedUpgradeDefs.ToList();
         context.Check($"the policy allows exactly {a.defName} and {b.defName}: [{string.Join(",", allowed.Select(def => def.defName))}]", allowed.Count == 2 && allowed.Contains(a) && allowed.Contains(b));
+        return Task.CompletedTask;
+    }
+
+    // Policies copied as text come back as new policies with the same upgrades, ranking and switch; nothing existing changes
+    private static Task SharePolicies(
+        ScenarioContext context
+    )
+    {
+        var site = Site.Set(context);
+        var (a, b) = TwoCompatible(context, site.Mech);
+        if (a == null)
+        {
+            return Task.CompletedTask;
+        }
+
+        var before = Database.GetPolicies().ToList();
+        var clipboard = UnityEngine.GUIUtility.systemCopyBuffer;
+        try
+        {
+            var source = Database.TryCreate();
+            source.label = "Share|test;one";
+            source.Filter.SetDisallowAll();
+            source.Filter.SetAllow(a.linkedThingDef, true);
+            source.Filter.SetAllow(b.linkedThingDef, true);
+            source.Ranking = [b, a];
+            source.ReplaceLowerRanked = true;
+            var sourceAllowed = string.Join(",", source.AllowedUpgradeDefs.Select(def => def.defName).OrderBy(name => name));
+
+            var text = PolicySharing.Export([source]);
+            context.Check($"the text is one line with the prefix: {text}", text.StartsWith(PolicySharing.Prefix) && !text.Contains('\n'));
+
+            var parsed = PolicySharing.TryParse(text, out var shared, out var unknown);
+            context.Check($"it parses back to one policy with nothing unknown: parsed={parsed}, count={shared.Count}, unknown={unknown}", parsed && shared.Count == 1 && unknown == 0);
+            context.Check($"the label loses its separators: {shared.FirstOrDefault()?.Label}", shared.FirstOrDefault()?.Label == "Sharetestone");
+
+            var existing = Database.GetPolicies().ToList();
+            var existingAllowed = existing.Select(policy => policy.Filter.AllowedDefCount).ToList();
+            var copy = PolicySharing.Add(Database, shared).Single();
+            var copyAllowed = string.Join(",", copy.AllowedUpgradeDefs.Select(def => def.defName).OrderBy(name => name));
+            context.Check($"the pasted policy allows the same upgrades: [{copyAllowed}] vs [{sourceAllowed}]", copyAllowed == sourceAllowed);
+            context.Check($"it keeps the ranking: [{string.Join(",", copy.Ranking.Select(def => def.defName))}]", copy.Ranking.SequenceEqual(new[] { b, a }));
+            context.Check("it keeps Replace lower-ranked", copy.ReplaceLowerRanked);
+            context.Check(
+                "it's added after the existing policies, which are unchanged",
+                Database.GetPolicies().Last() == copy
+                && existing.All(Database.GetPolicies().Contains)
+                && existing.Select(policy => policy.Filter.AllowedDefCount).SequenceEqual(existingAllowed)
+            );
+
+            PolicySharing.Add(Database, shared);
+            context.Check($"a label already taken gets a number: {Database.GetPolicies().Last().label}", Database.GetPolicies().Last().label == "Sharetestone 2");
+
+            context.Check(
+                "an upgrade name that isn't loaded is counted and left out",
+                PolicySharing.TryParse(text + ",Ordo_NoSuchUpgrade", out var partial, out var missing) && missing == 1 && partial.Single().Ranking.Count == 2
+            );
+
+            var all = PolicySharing.Export(Database.GetPolicies());
+            context.Check(
+                $"every policy round-trips: {Database.GetPolicies().Count}",
+                PolicySharing.TryParse(all, out var everything, out _) && everything.Count == Database.GetPolicies().Count
+            );
+
+            foreach (var bad in new[] { "", "hello", PolicySharing.Prefix, PolicySharing.Prefix + "a|1|x", PolicySharing.Prefix + "|1||", PolicySharing.Prefix + "a|yes||" })
+            {
+                context.Check($"rejects \"{bad}\"", !PolicySharing.TryParse(bad, out _, out _));
+            }
+
+            var dialog = new Dialog_ManageUpgradePolicies(source, null);
+            var options = dialog.LoadAndShareOptions();
+            context.Check($"the dialog's menu loads a set, copies one, copies all and pastes: [{string.Join(" / ", options.Select(option => option.Label))}]", options.Count == 4);
+
+            UnityEngine.GUIUtility.systemCopyBuffer = "probe";
+            if (UnityEngine.GUIUtility.systemCopyBuffer != "probe")
+            {
+                Log.Warning("[ui_share_policies] the clipboard doesn't round-trip in this game, so the copy and paste options weren't run");
+            }
+            else
+            {
+                var count = Database.GetPolicies().Count;
+                options[1].action();
+                context.Check("Copy puts the policy on the clipboard", UnityEngine.GUIUtility.systemCopyBuffer == text);
+                options[3].action();
+                context.Check($"Paste adds it and selects it: {dialog.SelectedPolicy?.label}", Database.GetPolicies().Count == count + 1 && dialog.SelectedPolicy == Database.GetPolicies().Last());
+                UnityEngine.GUIUtility.systemCopyBuffer = "not policies";
+                options[3].action();
+                context.Check("pasting other text adds nothing", Database.GetPolicies().Count == count + 1);
+            }
+        }
+        finally
+        {
+            UnityEngine.GUIUtility.systemCopyBuffer = clipboard;
+            Restore(Database, before);
+        }
+
         return Task.CompletedTask;
     }
 

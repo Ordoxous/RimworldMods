@@ -26,6 +26,15 @@
   <!-- The policy dialog -->
   <MU_Upgrades_Ui_Policy_LoadSet>Load upgrade set...</MU_Upgrades_Ui_Policy_LoadSet>
   <MU_Upgrades_Ui_Policy_LoadSet_Tip>Make this policy allow exactly the upgrades in one of your saved upgrade sets. Upgrade sets are saved from the mech upgrader's configure dialog.</MU_Upgrades_Ui_Policy_LoadSet_Tip>
+  <MU_Upgrades_Ui_Policy_LoadAndShare>Load or share...</MU_Upgrades_Ui_Policy_LoadAndShare>
+  <MU_Upgrades_Ui_Policy_LoadAndShare_Tip>Load one of your saved upgrade sets into this policy, or copy policies as text to paste into another save or share with someone.</MU_Upgrades_Ui_Policy_LoadAndShare_Tip>
+  <MU_Upgrades_Ui_Share_CopyOne>Copy "{0}" to the clipboard</MU_Upgrades_Ui_Share_CopyOne>
+  <MU_Upgrades_Ui_Share_CopyAll>Copy all {0} policies to the clipboard</MU_Upgrades_Ui_Share_CopyAll>
+  <MU_Upgrades_Ui_Share_Paste>Paste policies from the clipboard</MU_Upgrades_Ui_Share_Paste>
+  <MU_Upgrades_Ui_Share_Copied>Copied {0} upgrade policies. Paste them into the policy editor of another save.</MU_Upgrades_Ui_Share_Copied>
+  <MU_Upgrades_Ui_Share_Pasted>Added {0} upgrade policies: {1}.</MU_Upgrades_Ui_Share_Pasted>
+  <MU_Upgrades_Ui_Share_Unknown>{0} upgrades from mods that aren't loaded were left out.</MU_Upgrades_Ui_Share_Unknown>
+  <MU_Upgrades_Ui_Share_PasteFailed>The clipboard doesn't hold upgrade policies. Copy them from another save's policy editor first.</MU_Upgrades_Ui_Share_PasteFailed>
   <MU_Upgrades_Ui_Policy_LoadSet_Confirm>Replace what {0} allows with the {2} upgrades in "{1}"?</MU_Upgrades_Ui_Policy_LoadSet_Confirm>
   <MU_Upgrades_Ui_Preview_Title>Preview</MU_Upgrades_Ui_Preview_Title>
   <MU_Upgrades_Ui_Policy_UsedBy>Used by {0}: {1}.</MU_Upgrades_Ui_Policy_UsedBy>
