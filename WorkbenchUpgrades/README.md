@@ -7,6 +7,8 @@ Workbenches get slots for tools, attachments and modifications, and each fitted 
 
 ## Status
 
+**Skipped (2026-12-13):** on hold and unloaded from the solution in Rider. The rest of this README is where it stood.
+
 Steps 1 (core), 2 (the Upgrades tab), 3 (fitting jobs), 4 (durability), 5 (product effects), 6 (breakdown and repair), 7 (modifications), 8 (the catalogue), 9 (the remaining effects) and 10 (compatibility) of the build order are done. The full list of upgrades is in [UPGRADES.md](UPGRADES.md); this README holds the rules they follow.
 
 - **Step 10:** compatibility. With Ingredient Staging, a bench's inner container stays staging's with tools and attachments fitted, and a staged batch is the count an ingredient cost upgrade lowers it to; Ingredient Staging's own 22 scenarios pass beside this mod. In the user's whole mod list, other mods' postfixes on `GenRecipe.MakeRecipeProducts` (15 of them) can turn the products into a list, which ran butchery and made its blood before this mod's wrapper; the wrapper now runs first (`Priority.First`), so it wraps vanilla's own enumeration. A bridge tool, `ordo/workbench_upgrades_benches`, lists every bench def loaded, by mod, with whether it has slots.

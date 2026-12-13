@@ -7,6 +7,8 @@ Haulers deliver one batch of a bill's ingredients into the workbench ahead of ti
 
 ## Status
 
+**Skipped (2026-12-13):** on hold and unloaded from the solution in Rider. The rest of this README is where it stood.
+
 All 9 milestones of the plan are done: the container on every bench, crafters using what's in it, drawing it, the per-bill "Pre-stage ingredients" flag that picks which bill a bench stages for, haulers delivering to it, the bench dropping what its bill can't use, staged items still counting as the colony's, compatibility with the user's mod list, tested in that whole list, and polish (the bills tab icon, a greyed disabled checkbox and per-ingredient progress in the inspect line).
 
 ## How it works
