@@ -2,6 +2,8 @@
 <LanguageData>
   <Ordo_Saddlebound_HordeRaids>Horde mounts</Ordo_Saddlebound_HordeRaids>
   <Ordo_Saddlebound_HordeRaidsTip>Factions with the Horde Riders meme try to mount {0}% of their pawns, in place of Giddy-Up's mount chances: raiders with Giddy-Up's Battle Mounts module, and traders, travelers and visitors with its Caravans module.</Ordo_Saddlebound_HordeRaidsTip>
+  <Ordo_Saddlebound_PleasureRides>Pleasure rides</Ordo_Saddlebound_PleasureRides>
+  <Ordo_Saddlebound_PleasureRidesTip>Colonists may saddle a mount they're allowed to ride and ride a loop outdoors as recreation. Colonists with Riding: Disliked never do; cultures that respect riding do it more often.</Ordo_Saddlebound_PleasureRidesTip>
   <Ordo_Saddlebound_PreferredMounts>Preferred mounts</Ordo_Saddlebound_PreferredMounts>
   <Ordo_Saddlebound_Mount>mount</Ordo_Saddlebound_Mount>
 </LanguageData>

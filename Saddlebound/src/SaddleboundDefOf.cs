@@ -1,4 +1,5 @@
 using RimWorld;
+using Verse;
 
 namespace Ordo.Saddlebound;
 
@@ -10,6 +11,7 @@ public static class SaddleboundDefOf
     // Fired with the rider as doer each time a pawn mounts. Riding: Disliked turns it into a memory.
     public static HistoryEventDef Ordo_Mounted;
 
+    public static PreceptDef Ordo_Riding_Disliked;
     public static PreceptDef Ordo_Riding_Respected;
     public static PreceptDef Ordo_Riding_Essential;
     public static PreceptDef Ordo_PreferredMount;
@@ -28,6 +30,11 @@ public static class SaddleboundDefOf
 
     // A mounted pawn killed an enemy, with the killer as doer
     public static HistoryEventDef Ordo_KilledFromSaddle;
+
+    // The pleasure ride recreation. Its joy kind is Ordo_Riding, or Mount Ownership's when that mod is loaded.
+    public static JobDef Ordo_PleasureRide;
+    public static JoyGiverDef Ordo_PleasureRideGiver;
+    public static JoyKindDef Ordo_RidingJoy;
 
     static SaddleboundDefOf() => DefOfHelper.EnsureInitializedInCtor(typeof(SaddleboundDefOf));
 }

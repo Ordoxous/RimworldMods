@@ -12,10 +12,11 @@ namespace Ordo.BridgeTools.Scenarios;
 // Riding is driven through Giddy-Up's own Mount and Dismount, so the patches are exercised for real. Time spent off a mount
 // is faked by backdating the tracker, not by stepping days. Each scenario sets the colonists' ideoligion's precepts for the
 // issue it tests and puts the old ones back afterwards.
-public static class SaddleboundScenarios
+public static partial class SaddleboundScenarios
 {
     // Suites: "setup" for loading and the Giddy-Up API, "riding" for the Riding issue, "mounts" for mount death,
-    // "glory" for mounted kills, "raids" for Horde Riders raiders and traders
+    // "glory" for mounted kills, "raids" for Horde Riders raiders and traders, "recreation" for the pleasure ride
+    // (SaddleboundRecreationScenarios.cs)
     public static readonly List<Scenario> All = new()
     {
         new("setup_no_load_errors", "setup", NoLoadErrors),
@@ -38,6 +39,12 @@ public static class SaddleboundScenarios
         new("preferred_mount_lesser_needs_essential", "preferred", LesserNeedsEssential),
         new("preferred_mount_none_no_memory", "preferred", NoPreferredNoMemory),
         new("preferred_mount_generation", "preferred", PreferredMountGeneration),
+        new("pleasure_ride_mounts_and_rides", "recreation", PleasureRideMountsAndRides),
+        new("pleasure_ride_disliked_never", "recreation", PleasureRideDislikedNever),
+        new("pleasure_ride_skips_unfit_mount", "recreation", PleasureRideSkipsUnfitMount),
+        new("pleasure_ride_prefers_preferred_species", "recreation", PleasureRidePrefersPreferred),
+        new("pleasure_ride_hostiles_stop", "recreation", PleasureRideHostilesStop),
+        new("pleasure_ride_mount_ownership", "recreation", PleasureRideMountOwnership, requiresMod: MountOwnershipAdapter.PackageId),
     };
 
     private const string LesserKind = "Dromedary";

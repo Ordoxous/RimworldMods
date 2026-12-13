@@ -56,6 +56,9 @@ public static class GiddyUpAdapter
         yield return ("FactionRestrictions.allowedWildAnimals", AllowedWildField != null);
         yield return ("ExtendedPawnData.ReservedMount",
             AccessTools.Property(typeof(ExtendedPawnData), nameof(ExtendedPawnData.ReservedMount)) != null);
+        yield return ("ResourceBank.JobDefOf.Mount", MountJobDef != null);
+        yield return ("CanDoMounted on Ordo_PleasureRide",
+            SaddleboundDefOf.Ordo_PleasureRide.HasModExtension<CanDoMounted>());
     }
 
     public static bool IsMounted(
@@ -99,6 +102,27 @@ public static class GiddyUpAdapter
     ) =>
         animal.IsMountable(out _, rider, checkState: false, checkFaction: true, checkTraining: true)
         && rider.IsAllowed(animal);
+
+    // CouldRide, and free to ride right now: not busy, mounted by another, roped, forming a caravan or in poor condition
+    public static bool CanRideNow(
+        Pawn rider,
+        Pawn animal
+    ) =>
+        animal.IsMountable(out _, rider, checkState: true, checkFaction: true, checkTraining: true)
+        && rider.IsAllowed(animal);
+
+    // Outside the map's Giddy-Up no-mount area, where riders would have to dismount
+    public static bool CanRideAt(
+        IntVec3 cell,
+        Map map
+    )
+    {
+        map.GetGUAreas(out var noMount, out _);
+        return cell.CanRideAt(noMount);
+    }
+
+    // Giddy-Up's job that walks to an animal and mounts it
+    public static JobDef MountJobDef => ResourceBank.JobDefOf.Mount;
 
     // Races Giddy-Up lets anyone ride: big enough, or marked mountable, and not switched off in its settings. Keyed by
     // the race's ThingDef.shortHash.

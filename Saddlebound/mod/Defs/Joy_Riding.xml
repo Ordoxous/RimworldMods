@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- With Mount Ownership loaded, the job and giver use its CompanionMounts_Joyriding instead (PleasureRideSetup), so the
+       two riding recreations don't count as variety for each other -->
+  <JoyKindDef>
+    <defName>Ordo_RidingJoy</defName>
+    <label>riding</label>
+    <needsThing>false</needsThing>
+  </JoyKindDef>
+
+  <JobDef>
+    <defName>Ordo_PleasureRide</defName>
+    <driverClass>Ordo.Saddlebound.JobDriver_PleasureRide</driverClass>
+    <reportString>riding TargetB for pleasure.</reportString>
+    <joyDuration>6000</joyDuration>
+    <joyKind>Ordo_RidingJoy</joyKind>
+    <joySkill>Animals</joySkill>
+    <joyXpPerTick>0.002</joyXpPerTick>
+    <casualInterruptible>true</casualInterruptible>
+    <modExtensions>
+      <!-- Without it, Giddy-Up sees a job it doesn't allow mounted and parks the rider mid-ride -->
+      <li Class="GiddyUp.CanDoMounted">
+        <checkTargets>false</checkTargets>
+      </li>
+    </modExtensions>
+  </JobDef>
+
+  <JoyGiverDef>
+    <defName>Ordo_PleasureRideGiver</defName>
+    <giverClass>Ordo.Saddlebound.JoyGiver_PleasureRide</giverClass>
+    <baseChance>1.5</baseChance>
+    <pctPawnsEverDo>1</pctPawnsEverDo>
+    <jobDef>Ordo_PleasureRide</jobDef>
+    <joyKind>Ordo_RidingJoy</joyKind>
+  </JoyGiverDef>
+
+</Defs>

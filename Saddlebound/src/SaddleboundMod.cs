@@ -27,6 +27,11 @@ public class SaddleboundMod : Mod
             ref Settings.hordeRaids,
             "Ordo_Saddlebound_HordeRaidsTip".Translate(SaddleboundSettings.HordeMountChance)
         );
+        list.CheckboxLabeled(
+            "Ordo_Saddlebound_PleasureRides".Translate(),
+            ref Settings.pleasureRides,
+            "Ordo_Saddlebound_PleasureRidesTip".Translate()
+        );
         list.End();
     }
 }
@@ -39,8 +44,12 @@ public class SaddleboundSettings : ModSettings
     // Named for raids, which it first covered; kept so saved settings still load
     public bool hordeRaids = true;
 
+    // Colonists may take a mount out for a ride as recreation
+    public bool pleasureRides = true;
+
     public override void ExposeData()
     {
         Scribe_Values.Look(ref hordeRaids, "hordeRaids", true);
+        Scribe_Values.Look(ref pleasureRides, "pleasureRides", true);
     }
 }

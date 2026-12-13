@@ -11,7 +11,7 @@ This README replaces the design handoff of 2026-11-14. Version 1 is built. Versi
 - **Optional: MultiFloors** (`telardo.MultiFloors`, Workshop 3384660931, 1.6 only, loaded on 1.7 from its 1.6 folder). Each level of a base is its own map, so `HasRideableMount` also looks at the player's animals on the other levels of the pawn's map (`src/MultiFloorsLevels.cs`, whose NoInlining method only runs when it's active).
 - **Build:** `GiddyUpCore.dll` is referenced directly from the Workshop folder (`Private=false`). Every call into it is in `src/GiddyUpAdapter.cs`, so an API change breaks one file. Soft dependencies, when they get code, go through reflection as Tweaks does.
 
-## What's in version 1
+## What's in it
 
 | Def | What it does |
 |---|---|
@@ -23,6 +23,7 @@ This README replaces the design handoff of 2026-11-14. Version 1 is built. Versi
 | **Mounted Glory: Glorious** | Killing an enemy while mounted gives "killed from the saddle" +3 for 3 days, stacking 3 times. |
 | **Preferred mounts** (up to 3 species per ideoligion) | Mounting a preferred species gives "rode a preferred mount" +2 for a day. With Riding: Essential, mounting any other species gives "rode a lesser mount" −1. Chosen in the ideoligion editor's own "Preferred mounts" section. Generated ideoligions get 2 with Horde Riders, 1 with Riding: Respected or Essential, and none otherwise. |
 | **Horde mounts** (setting, on by default) | Horde Riders factions try to mount 90% of their raiders, traders, travelers and visitors, in place of Giddy-Up's mount chances. |
+| **Pleasure ride** (recreation, setting on by default) | A colonist saddles a mount they may ride and rides a loop outdoors near home for about 6000 ticks. "Riding" recreation, a little Animals XP, ×1.2 joy on a preferred species. Never with Riding: Disliked; ×1.5 as often with Respected, ×2 with Essential or Horde Riders. |
 
 Icons are vanilla placeholders: the rancher meme icon, and the animal connection, bonding and raiding issue icons.
 
@@ -51,6 +52,16 @@ Icons are vanilla placeholders: the rancher meme icon, and the animal connection
 
 **Horde mounts:** Giddy-Up reads its mount chance in a local function inside `MountUtility.GenerateMounts`: `enemyMountChance` (15, or `enemyMountChancePreInd` 33 below Industrial) for a hostile faction, and `visitorMountChance` (15, or `visitorMountChancePreInd` 33) for any other. Its `mountChance` setting (40) is only read by a settings slider. A prefix sets all four to 90 when the faction's primary ideoligion has Horde Riders, and a finalizer puts them back, even if Giddy-Up throws. A faction's `FactionRestrictions` or a pawn kind's `CustomMounts` override still wins. Fewer than 90% ride in practice, because Giddy-Up only picks animals with `combatPower * 2 < points` (a caravan's guard points for traders), and the first rider with no animal to pick ends the call. Raids need Battle Mounts on, whose raid and ambush patches call `GenerateMounts`; traders, travelers and visitors need Caravans on, whose patch on their three incidents does. With Giddy-Up's "ride pack animals" (on by default), a trade caravan's riders are first seated on its pack animals, before any chance is rolled, so traders often ride without this mod. The setting's field is still `hordeRaids`, so saved settings load.
 
+**Pleasure ride** (`src/PleasureRide.cs`, `mod/Defs/Joy_Riding.xml`): a `JoyGiverDef` (`Ordo_PleasureRideGiver`, `baseChance` 1.5 against the walk's 1), a `JobDef` (`Ordo_PleasureRide`) and a `JoyKindDef` (`Ordo_RidingJoy`).
+- **Why it exists next to Mount Ownership's joyride:** that one (`JoyGiver_RideOwnedMount`) returns nothing unless the pawn has a mount assigned in that mod, so without assignments it never fires. This one works with any mount the pawn may ride.
+- **The giver** (`JoyGiver_PleasureRide`) refuses a drafted pawn, one who can't ride (`CanEverRide`), one whose ideoligion dislikes riding, when it isn't enjoyable outside (`JoyUtility.EnjoyableOutsideNow`: rain, conditions, temperature outside the pawn's comfortable range), when the pawn will soon need food or rest, or when there's an active threat on the map (`GenHostility.AnyHostileActiveThreatToPlayer`). It returns Giddy-Up's `Mount` job and puts the ride first in the job queue, as Mount Ownership does; a pawn already mounted just rides.
+- **Mount pick** (`BestMount`): the colony's spawned animals that Giddy-Up lets this rider use now (`GiddyUpAdapter.CanRideNow`: `IsMountable` with `checkState`, so not busy, roped, forming a caravan or in poor condition, plus the "who may ride" setting), reachable and reservable, with food at 30% or more and rest at 25% or more. A mount Mount Ownership assigned to someone else is skipped. Best first: the mount assigned to this rider, a preferred species, rides by this rider (up to 50), then the nearest.
+- **Route:** as `JoyGiver_GoForWalk` finds one, from an outdoor root cell outside Giddy-Up's no-mount area, then `WalkPathFinder`. Waypoints in the no-mount area are dropped, and fewer than three left means no ride.
+- **The driver** (`JobDriver_PleasureRide`) goes from waypoint to waypoint like `JobDriver_GoForWalk`, at walking urgency. It reserves the mount and ends as soon as the pawn isn't on it, so a dismounted pawn doesn't carry on as a walk. Every 250 ticks it also ends if it's no longer enjoyable outside, the mount gets hungry or tired, or a threat appears.
+- **`CanDoMounted` on the job is required.** Without it, Giddy-Up's `JobDriver_Mounted.RiderShouldDismount` sees a job it doesn't allow mounted and, with the destination within 25 cells, parks the rider mid-ride.
+- **The end of a ride** is left to Giddy-Up: the next job is usually close, so it parks at a drop-off spot and dismounts as after any job.
+- **Mount Ownership** (`src/MountOwnershipAdapter.cs`, by reflection, no build reference): `BondedMountUtility.GetAssignedRider` for the mount pick. With it loaded, `PleasureRideSetup` points the job's and giver's joy kind at its `CompanionMounts_Joyriding`, so the two riding recreations share one joy kind instead of counting as variety for each other.
+
 ## Giddy-Up API
 
 As read from the v2.2.5 source shipped in the Workshop folder (`Source/`), 2026-11-15.
@@ -65,10 +76,12 @@ As read from the v2.2.5 source shipped in the Workshop folder (`Source/`), 2026-
 | Faction mounts | `FactionRestrictions` (a `FactionDef` extension with `allowedNonWildAnimals` and `allowedWildAnimals`) is `internal`, so the adapter reads it by reflection |
 | Raid mounts | `MountUtility.GenerateMounts(ref List<Pawn>, IncidentParms)`, called from the raid, ambush, caravan-incident and debug-spawn patches. Skips non-humanlike pawns and slaves. |
 | Module switches | `ModSettings_GiddyUp.battleMountsEnabled`, `caravansEnabled` |
+| Mount job, mounted jobs | `ResourceBank.JobDefOf.Mount`. A rider keeps riding through a job only if its def has the `CanDoMounted` extension (or it's hunting); otherwise Giddy-Up parks near the job's destination. |
+| No-mount area | `map.GetGUAreas(out noMount, out dropAnimal)`, then `cell.CanRideAt(noMount)` |
 
 ## Overlap with other mods
 
-- **Mount Ownership** (`font.mountownership`, lists 1.6 only) has personal-mount precepts (−1 to −5 without a mount, +3 to +6 with one), riding thoughts (+1, or +4 for a named mount) and a riding joy job. This mod doesn't repeat ownership or naming.
+- **Mount Ownership** (`font.mountownership.core`, Workshop 3741896357, 1.6 and 1.7) has personal-mount precepts (−1 to −5 without a mount, +3 to +6 with one), riding thoughts (+1, or +4 for a named mount) and a riding joy job. The joy job only runs for a pawn with a mount assigned in that mod. This mod doesn't repeat ownership or naming. (The precept and thought numbers were noted when it listed 1.6 only; recheck them against the 1.7 build.)
 - **Alpha Memes' `AM_Horses`** has a horses-only precept with a +25% caravan riding speed. Not repeated here.
 - **VME's `VME_Nomad`** meme is travel flavour with no riding logic. The Riding precepts list it as an associated meme.
 
@@ -78,6 +91,7 @@ As read from the v2.2.5 source shipped in the Workshop folder (`Source/`), 2026-
 - `saddlebound`: Harmony, Core, Ideology, RimBridgeServer, Giddy-Up 2 - Continued (Workshop, needs Steam running) and the mod.
 - `saddlebound-headless`: the same with no window.
 - `saddlebound-multifloors` and its `-headless` twin: plus Prepatcher and MultiFloors (Workshop), for `riding_essential_mount_on_other_level`. A copy of `saddlebound`'s data folder and save.
+- `saddlebound-mountownership` and its `-headless` twin: plus Mount Ownership (Workshop 3741896357), for `pleasure_ride_mount_ownership`. Also a copy of `saddlebound`'s data folder and save.
 
 The test save was made on 2026-11-15 with these mods loaded, so the player has an ideoligion.
 
@@ -105,8 +119,17 @@ The test save was made on 2026-11-15 with these mods loaded, so the player has a
 | | `preferred_mount_generation` | Five Horde Riders ideoligions (fixed seed) get two distinct mountable species and Riding: Essential. One without riding precepts gets none, and any other gets what its riding precepts call for. |
 | `raids` | `horde_mount_chance` | A test prefix running after the mod's reads the four chances Giddy-Up would use and skips generation: Giddy-Up's chances without the meme, 90 for all four (enemy and visitor, industrial and pre-industrial) with it, the settings put back afterwards, and Giddy-Up's chances again with the setting off |
 | | `horde_traders_mounted` | Real trade caravans from a friendly faction, with Giddy-Up's visitor chances at 0 and pack-animal riding off, so only the mod can mount anyone: without Horde Riders no trader rides; with it, some do within five caravans. Needs a colonist on the map, since a caravan incident without one does nothing yet reports success |
+| `recreation` | `pleasure_ride_mounts_and_rides` | The giver returns Giddy-Up's Mount job on the horse with the ride queued. The rider mounts, is still riding that horse 600 ticks later, has moved, and has more recreation; the joy kind is the right one and the tracker counts it as riding |
+| | `pleasure_ride_disliked_never` | Neutral, the giver gives a ride. With Riding: Disliked it gives none and its chance is 0; with Essential its chance is doubled |
+| | `pleasure_ride_skips_unfit_mount` | A hungry horse, a tired one and one set so no one may ride it aren't picked; a fit horse further away is |
+| | `pleasure_ride_prefers_preferred_species` | Of a horse and a dromedary, the preferred species is picked, both ways round |
+| | `pleasure_ride_hostiles_stop` | A manhunter spawned mid-ride ends the ride, and the giver gives nothing while it's there |
+| | `pleasure_ride_mount_ownership` (needs Mount Ownership) | The horse Mount Ownership assigned to the rider is picked over a nearer one, another colonist picks the horse assigned to them, and the joy kind is Mount Ownership's joyriding |
+
+The riding scenarios set clear weather and a temporary game condition that offsets the outdoor temperature to the middle of the rider's comfortable range (and clear the tile temperature cache, which holds condition offsets), since the test map can be too hot to enjoy riding. Stage colonists spawn drafted, so they're undrafted first.
 
 **Results:**
+- **2026-12-14, pleasure ride:** 24/24 on `saddlebound-headless` (Mount Ownership and MultiFloors scenarios skipped), and 25/25 on `saddlebound-mountownership-headless` (MultiFloors skipped), with no errors logged on either. Not yet seen: a ride the game chose on its own, in a windowed game, and where mounts end up parked after rides.
 - **2026-12-13, Horde mounts for traders and visitors:** 19/19 on `saddlebound-headless`, then the `raids` suite three more times, with no errors logged.
 - **2026-11-22, MultiFloors:** 19/19 on `saddlebound-multifloors-headless`, and 18/18 on `saddlebound-headless`, where the levels scenario skips.
 - **2026-11-22, pruning gone pawns:** 18/18 on `saddlebound-headless`, with no leaks reported by the runner's new leak check once the stage discards its destroyed pawns.
@@ -127,6 +150,10 @@ The test save was made on 2026-11-15 with these mods loaded, so the player has a
 **Preferred mounts, possible next steps:**
 - Horde Riders raids could bring their ideoligion's preferred species, by weighting Giddy-Up's animal pick in `GenerateMounts`.
 - An issue icon. It has none, like vanilla's venerated animals.
+
+**Pleasure ride, next steps:**
+- Watch it in play: how often colonists choose it (`baseChance` 1.5 is a guess), and whether Giddy-Up's parking leaves mounts far from base after rides. If it does, end the ride with `GoDismount` near where it started.
+- A scenic-ride variant (ride to a high-beauty or waterside spot, pause, ride back), and perhaps a light "exercised" hediff on the mount.
 
 **Version 1 leftovers:**
 - **Mounted Glory's on-foot penalty:** "fought on foot with a mount available" −1, while drafted and unmounted with a free mount. A situational worker using `HasRideableMount`.
