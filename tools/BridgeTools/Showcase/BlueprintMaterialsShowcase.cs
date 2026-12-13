@@ -138,10 +138,12 @@ public static class BlueprintMaterialsShowcase
         {
             // The menu sizes and places itself on its first draw
             await stage.Hold(0.6f);
+            // A material option reads "name (stock, need N)"; the quick picks above them are skipped
+            var chosen = menu.options.FirstOrDefault(option => option.Priority != MenuOptionPriority.High && option.Label.StartsWith(label + " ("))?.Label ?? label;
             var top = 0f;
             foreach (var option in menu.options)
             {
-                if (option.Label == label)
+                if (option.Label == chosen)
                 {
                     stage.Hover(new Vector2(menu.windowRect.x + 40f, menu.windowRect.y + top + option.RequiredHeight / 2f));
                     break;
@@ -151,7 +153,7 @@ public static class BlueprintMaterialsShowcase
             }
 
             await stage.Hold(1.5f);
-            stage.Choose(menu, label);
+            stage.Choose(menu, chosen);
             ShowcaseStage.ClearHover();
             await stage.Hold(0.8f);
         }

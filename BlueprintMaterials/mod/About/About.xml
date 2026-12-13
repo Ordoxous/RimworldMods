@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
-  <name>BlueprintMaterials</name>
+  <name>Blueprint Materials</name>
   <author>Ordoxous</author>
   <url>https://github.com/Ordoxous/RimworldMods/tree/master/BlueprintMaterials</url>
   <supportedVersions>
@@ -19,5 +19,5 @@
     <li>telardo.MultiFloors</li>
   </loadAfter>
   <packageId>Ordo.BlueprintMaterials</packageId>
-  <description>Replace blueprint ingredients in-place</description>
+  <description>Adds a Select Material button to placed blueprints, so you can change what a wall, a piece of furniture or a floor will be built from without cancelling and placing it again. Select any number of blueprints, click the button and pick a material: each one shows how much is on the map and how much the selected blueprints need, and "Most in stock" and "Cheapest" pick for you. Only materials you have are offered (every material in god mode). Colonists already carrying the old material drop it and fetch the new one. Floors change to another floor of the same kind, such as granite tiles to marble tiles. With MultiFloors, materials on the other levels count too.</description>
 </ModMetaData>

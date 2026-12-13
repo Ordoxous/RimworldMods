@@ -6,8 +6,6 @@ Ideas not yet planned or built. The README holds the design, the plan and the op
 
 ### The material menu
 
-- **Stock in the menu** (S). Each material shows how much is on the map and how much the selected blueprints need, such as "Granite blocks (340, need 120)", greyed out when short.
-- **Quick picks** (S). "Most in stock" and "Cheapest" at the top of the menu.
 - **Remember the choice** (S). The chosen material becomes the default for the building's next placement, if vanilla's designator doesn't already keep it.
 - **Style with material** (M, Ideology). Pick the blueprint's style in the same menu.
 
@@ -15,10 +13,6 @@ Ideas not yet planned or built. The README holds the design, the plan and the op
 
 - **Frames too** (M). Change the material of a frame nothing has been delivered to yet. Once anything is delivered, it would need refunding.
 - **Change by area** (M). A designator that changes every blueprint of one kind inside a dragged rectangle.
-
-### Upkeep
-
-- **A better name and description** (S, README).
 
 ## Discarded ideas
 

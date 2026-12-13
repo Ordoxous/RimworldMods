@@ -115,7 +115,8 @@ public class ReplaceBlueprintMaterials
         };
         command.action = () =>
         {
-            var floatMenuOptionList = similarDefs
+            var selectedCount = command.SelectedBlueprints().Count();
+            var choices = similarDefs
                 .Where(entry => entry.def == terrainDef || IsAvailable(entry.materialDef, map))
                 .Select(entity =>
                     {
@@ -124,9 +125,15 @@ public class ReplaceBlueprintMaterials
                         // Some groups, like carpets, differ by color rather than material
                         var sharesMaterial = similarDefs.Count(other => other.materialDef == materialDef) > 1;
 
-                        return new FloatMenuOption(
-                            sharesMaterial ? def.LabelCap : materialDef.LabelAsStuff,
-                            () =>
+                        return new MaterialChoice
+                        {
+                            Name = sharesMaterial ? def.LabelCap : materialDef.LabelAsStuff,
+                            Material = materialDef,
+                            Need = MaterialMenu.CostOf(def, null, materialDef) * selectedCount,
+                            Current = def == terrainDef,
+                            Icon = sharesMaterial ? def.uiIcon : materialDef.uiIcon,
+                            IconColor = sharesMaterial ? def.uiIconColor : materialDef.uiIconColor,
+                            Choose = () =>
                             {
                                 foreach (var selected in command.SelectedBlueprints().ToList())
                                 {
@@ -135,13 +142,11 @@ public class ReplaceBlueprintMaterials
                                     Find.Selector.Select(newBlueprint, false, false);
                                 }
                             },
-                            sharesMaterial ? def.uiIcon : materialDef.uiIcon,
-                            sharesMaterial ? def.uiIconColor : materialDef.uiIconColor
-                        );
+                        };
                     }
                 ).ToList();
 
-            Find.WindowStack.Add(new FloatMenu(floatMenuOptionList));
+            Find.WindowStack.Add(new FloatMenu(MaterialMenu.Options(choices, map)));
         };
 
         action = command;
@@ -170,11 +175,18 @@ public class ReplaceBlueprintMaterials
         };
         command.action = () =>
         {
-            var floatMenuOptionList = possibleStuffs
+            var selectedCount = command.SelectedBlueprints().Count();
+            var choices = possibleStuffs
                 .Where(def => def == currentStuff || IsAvailable(def, map))
-                .Select(stuff => new FloatMenuOption(
-                        stuff.LabelAsStuff,
-                        () =>
+                .Select(stuff => new MaterialChoice
+                    {
+                        Name = stuff.LabelAsStuff,
+                        Material = stuff,
+                        Need = MaterialMenu.CostOf(entityDef, stuff, stuff) * selectedCount,
+                        Current = stuff == currentStuff,
+                        Icon = stuff.uiIcon,
+                        IconColor = stuff.uiIconColor,
+                        Choose = () =>
                         {
                             if (stuff == currentStuff)
                                 return;
@@ -186,12 +198,10 @@ public class ReplaceBlueprintMaterials
                                 map.enrouteManager.InterruptEnroutePawns(selected, null);
                             }
                         },
-                        stuff.uiIcon,
-                        stuff.uiIconColor
-                    )
+                    }
                 ).ToList();
 
-            Find.WindowStack.Add(new FloatMenu(floatMenuOptionList));
+            Find.WindowStack.Add(new FloatMenu(MaterialMenu.Options(choices, map)));
         };
 
         action = command;

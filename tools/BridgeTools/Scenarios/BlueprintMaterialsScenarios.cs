@@ -14,7 +14,8 @@ public static class BlueprintMaterialsScenarios
     private const int Stack = 75;
 
     // Suites: "stuff" for buildings made from stuff, "floor" for floors, "availability" for which materials are offered,
-    // "grouping" for which blueprints a gizmo changes, "ai" for haulers, and "setup" for where the gizmo appears
+    // "grouping" for which blueprints a gizmo changes, "ai" for haulers, "menu" for the stock counts and quick picks, and
+    // "setup" for where the gizmo appears
     public static readonly List<Scenario> All = new()
     {
         new("setup_where_the_gizmo_appears", "setup", WhereTheGizmoAppears),
@@ -29,6 +30,10 @@ public static class BlueprintMaterialsScenarios
         new("availability_lists_what_is_on_the_map", "availability", ListsWhatIsOnTheMap),
         new("availability_god_mode_lists_everything", "availability", GodModeListsEverything),
         new("availability_lists_what_is_on_other_levels", "availability levels", ListsWhatIsOnOtherLevels, requiresMod: "telardo.MultiFloors"),
+
+        new("menu_stock_and_need", "menu", StockAndNeed),
+        new("menu_quick_picks", "menu", QuickPicks),
+        new("menu_no_quick_picks_for_one_alternative", "menu", NoQuickPicksForOneAlternative),
 
         new("floor_change", "floor grouping", FloorChange),
         new("floor_labels_by_terrain_when_material_shared", "floor", LabelsByTerrain)
@@ -62,8 +67,189 @@ public static class BlueprintMaterialsScenarios
         var gizmo = MaterialGizmo(context, clicked);
         if (gizmo != null)
         {
-            context.Choose(context.OpenMenu(gizmo), label);
+            ChooseMaterial(context, context.OpenMenu(gizmo), label);
         }
+    }
+
+    // A material option's label is its name and then "(stock, need N)"; quick picks, above them, have neither
+    private static string Name(
+        string label
+    )
+    {
+        var cut = label.LastIndexOf(" (", System.StringComparison.Ordinal);
+        return cut < 0 ? label : label.Substring(0, cut);
+    }
+
+    // The names of the material options, without the quick picks
+    private static List<string> Names(
+        FloatMenu menu
+    )
+    {
+        return menu?.options.Where(option => option.Priority != MenuOptionPriority.High).Select(option => Name(option.Label)).ToList() ?? new List<string>();
+    }
+
+    private static List<FloatMenuOption> QuickPicks(
+        FloatMenu menu
+    )
+    {
+        return menu?.options.Where(option => option.Priority == MenuOptionPriority.High).ToList() ?? new List<FloatMenuOption>();
+    }
+
+    private static string LabelOf(
+        FloatMenu menu,
+        string name
+    )
+    {
+        return menu?.options.FirstOrDefault(option => option.Priority != MenuOptionPriority.High && Name(option.Label) == name)?.Label;
+    }
+
+    // Picks a material option by its name, as a click would, then closes the menu
+    private static void ChooseMaterial(
+        ScenarioContext context,
+        FloatMenu menu,
+        string name
+    )
+    {
+        var label = LabelOf(menu, name);
+        if (menu != null && label == null)
+        {
+            context.Fail($"no material option \"{name}\" in [{string.Join(", ", Stage.MenuLabels(menu))}]");
+            menu.Close(false);
+            return;
+        }
+
+        context.Choose(menu, label);
+    }
+
+    // How much of the stuff a wall made of it takes, read from the def rather than from the mod
+    private static int WallCost(
+        ThingDef stuff
+    )
+    {
+        return ThingDefOf.Wall.CostListAdjusted(stuff).First(cost => cost.thingDef == stuff).count;
+    }
+
+    private static void PlaceStock(
+        ScenarioContext context,
+        ThingDef def,
+        int count,
+        int z
+    )
+    {
+        for (var x = -6; count > 0; x++)
+        {
+            var stack = System.Math.Min(count, def.stackLimit);
+            context.Place(def, x, z, stackCount: stack);
+            count -= stack;
+        }
+    }
+
+    // Three wood walls selected: each option shows the unforbidden stock and what the three need between them, the stock
+    // in red when it's short
+    private static Task StockAndNeed(
+        ScenarioContext context
+    )
+    {
+        PlaceStock(context, Steel, 100, 3);
+        PlaceStock(context, Granite, 10, 4);
+        context.Place(Steel, -6, 5, stackCount: 50).SetForbidden(true, false);
+        var walls = Enumerable.Range(-1, 3).Select(x => context.Blueprint(ThingDefOf.Wall, x, 0, Wood)).ToArray();
+        WithGodMode(
+            false,
+            () =>
+            {
+                Stage.Select(walls.Cast<Thing>().ToArray());
+                var gizmo = MaterialGizmo(context, walls[0]);
+                if (gizmo == null)
+                {
+                    return;
+                }
+
+                var menu = context.OpenMenu(gizmo);
+                var steel = LabelOf(menu, Steel.LabelAsStuff) ?? "none";
+                var steelNeed = WallCost(Steel) * 3;
+                context.Check($"steel shows its 100 unforbidden, not the forbidden 50, and the {steelNeed} three walls need: {steel}",
+                    steel.Contains($"(100, need {steelNeed})"));
+                var granite = LabelOf(menu, Granite.LabelAsStuff) ?? "none";
+                var graniteNeed = WallCost(Granite) * 3;
+                context.Check($"granite shows 10 in red, short of the {graniteNeed} needed: {granite}",
+                    granite.Contains("<color") && granite.Contains("10") && granite.Contains($"need {graniteNeed})"));
+                context.Check($"steel, not short, isn't red: {steel}", !steel.Contains("<color"));
+                var wood = LabelOf(menu, Wood.LabelAsStuff) ?? "none";
+                context.Check($"the current wood, none on the map, is listed with its need: {wood}", wood.Contains($"need {WallCost(Wood) * 3})"));
+                menu?.Close(false);
+            }
+        );
+        return Task.CompletedTask;
+    }
+
+    // With steel and granite to change to: "Most in stock" is the one with more, "Cheapest" the cheaper one there's enough
+    // of (or one pick naming both), they sit above the materials, and choosing one changes the walls
+    private static Task QuickPicks(
+        ScenarioContext context
+    )
+    {
+        PlaceStock(context, Steel, 150, 3);
+        PlaceStock(context, Granite, 60, 4);
+        var walls = Enumerable.Range(-1, 3).Select(x => context.Blueprint(ThingDefOf.Wall, x, 0, Wood)).ToArray();
+        WithGodMode(
+            false,
+            () =>
+            {
+                Stage.Select(walls.Cast<Thing>().ToArray());
+                var gizmo = MaterialGizmo(context, walls[0]);
+                if (gizmo == null)
+                {
+                    return;
+                }
+
+                var menu = context.OpenMenu(gizmo);
+                var picks = QuickPicks(menu).Select(option => option.Label).ToList();
+                var cheaper = WallCost(Steel) * Steel.BaseMarketValue <= WallCost(Granite) * Granite.BaseMarketValue ? Steel : Granite;
+                var expected = cheaper == Steel
+                    ? new List<string> { "Ordo_BlueprintMaterials_MostInStockAndCheapest".Translate(Steel.LabelAsStuff).ToString() }
+                    : new List<string> { "Ordo_BlueprintMaterials_MostInStock".Translate(Steel.LabelAsStuff).ToString(), "Ordo_BlueprintMaterials_Cheapest".Translate(Granite.LabelAsStuff).ToString() };
+                context.Check($"the quick picks are [{string.Join(", ", expected)}]: [{string.Join(", ", picks)}]", picks.SequenceEqual(expected));
+                var first = menu?.options.Take(picks.Count).All(option => option.Priority == MenuOptionPriority.High) ?? false;
+                context.Check($"the quick picks come first: [{string.Join(", ", Stage.MenuLabels(menu))}]", first);
+                if (picks.Count > 0)
+                {
+                    context.Choose(menu, picks[0]);
+                    context.Check($"choosing \"{picks[0]}\" makes every wall steel: [{Stuffs(walls)}]", walls.All(wall => wall.stuffToUse == Steel));
+                }
+                else
+                {
+                    menu?.Close(false);
+                }
+            }
+        );
+        return Task.CompletedTask;
+    }
+
+    // With only one material to change to, there's nothing for a quick pick to choose
+    private static Task NoQuickPicksForOneAlternative(
+        ScenarioContext context
+    )
+    {
+        PlaceStock(context, Steel, 75, 3);
+        var wall = context.Blueprint(ThingDefOf.Wall, 0, 0, Wood);
+        WithGodMode(
+            false,
+            () =>
+            {
+                Stage.Select(wall);
+                var gizmo = MaterialGizmo(context, wall);
+                if (gizmo == null)
+                {
+                    return;
+                }
+
+                var menu = context.OpenMenu(gizmo);
+                context.Check($"no quick picks with only steel to change to: [{string.Join(", ", Stage.MenuLabels(menu))}]", QuickPicks(menu).Count == 0);
+                menu?.Close(false);
+            }
+        );
+        return Task.CompletedTask;
     }
 
     private static string Stuffs(
@@ -251,7 +437,7 @@ public static class BlueprintMaterialsScenarios
                 }
 
                 var menu = context.OpenMenu(gizmo);
-                var labels = Stage.MenuLabels(menu);
+                var labels = Names(menu);
                 var expected = new[] { Wood.LabelAsStuff, Steel.LabelAsStuff };
                 context.Check($"with steel on the map, the menu lists the current wood and steel only: [{string.Join(", ", labels)}]", labels.Count == 2 && expected.All(labels.Contains));
                 menu?.Close(false);
@@ -289,9 +475,11 @@ public static class BlueprintMaterialsScenarios
 
                 context.Check($"with steel upstairs, the gizmo is enabled: {gizmo.disabledReason}", !gizmo.Disabled);
                 var menu = context.OpenMenu(gizmo);
-                var labels = Stage.MenuLabels(menu);
+                var labels = Names(menu);
                 var expected = new[] { Wood.LabelAsStuff, Steel.LabelAsStuff };
                 context.Check($"the menu lists the current wood and the steel upstairs: [{string.Join(", ", labels)}]", labels.Count == 2 && expected.All(labels.Contains));
+                var steelLabel = LabelOf(menu, Steel.LabelAsStuff) ?? "none";
+                context.Check($"the steel upstairs counts in its stock: {steelLabel}", steelLabel.Contains($"({Stack}, need"));
                 menu?.Close(false);
             }
         );
@@ -316,7 +504,7 @@ public static class BlueprintMaterialsScenarios
                 }
 
                 var menu = context.OpenMenu(gizmo);
-                var labels = Stage.MenuLabels(menu);
+                var labels = Names(menu);
                 var allowed = GenStuff.AllowedStuffsFor(ThingDefOf.Wall).ToList();
                 context.Check($"in god mode, the menu lists all {allowed.Count} materials a wall allows, including granite: [{string.Join(", ", labels)}]", labels.Count == allowed.Count && labels.Contains(Granite.LabelAsStuff));
                 menu?.Close(false);
@@ -403,7 +591,7 @@ public static class BlueprintMaterialsScenarios
         }
 
         var menu = context.OpenMenu(gizmo);
-        var labels = Stage.MenuLabels(menu);
+        var labels = Names(menu);
         var sharing = group.Where(def => Material(def) == Material(floor)).Select(def => def.LabelCap.ToString()).ToList();
         context.Check($"every {Material(floor).defName} floor in {floor.designatorDropdown.defName} is offered by its own name: [{string.Join(", ", labels)}]", sharing.All(labels.Contains));
         context.Check($"no option is just the material's name, {Material(floor).LabelAsStuff}", !labels.Contains(Material(floor).LabelAsStuff));

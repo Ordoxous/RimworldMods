@@ -4,5 +4,9 @@
   <Ordo_BlueprintMaterials_SelectMaterial>Select Material</Ordo_BlueprintMaterials_SelectMaterial>
   <Ordo_BlueprintMaterials_SelectMaterialDesc>Change the material used for this {0} blueprint.</Ordo_BlueprintMaterials_SelectMaterialDesc>
   <Ordo_BlueprintMaterials_OnlyOneMaterial>No other material is available.</Ordo_BlueprintMaterials_OnlyOneMaterial>
+  <Ordo_BlueprintMaterials_StockNeed>({0}, need {1})</Ordo_BlueprintMaterials_StockNeed>
+  <Ordo_BlueprintMaterials_MostInStock>Most in stock: {0}</Ordo_BlueprintMaterials_MostInStock>
+  <Ordo_BlueprintMaterials_Cheapest>Cheapest: {0}</Ordo_BlueprintMaterials_Cheapest>
+  <Ordo_BlueprintMaterials_MostInStockAndCheapest>Most in stock and cheapest: {0}</Ordo_BlueprintMaterials_MostInStockAndCheapest>
 
 </LanguageData>

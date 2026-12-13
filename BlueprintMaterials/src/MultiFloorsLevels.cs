@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using MultiFloors;
+using RimWorld;
 using Verse;
 
 namespace Ordo.BlueprintMaterials;
@@ -16,6 +17,38 @@ public static class MultiFloorsLevels
         ThingDef materialDef,
         Map map
     ) => Active && AnyOnOtherLevelsInt(materialDef, map);
+
+    // How much of the material the other levels of the map's stack hold, unforbidden
+    public static int CountOnOtherLevels(
+        ThingDef materialDef,
+        Map map
+    ) => Active ? CountOnOtherLevelsInt(materialDef, map) : 0;
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static int CountOnOtherLevelsInt(
+        ThingDef materialDef,
+        Map map
+    )
+    {
+        if (!map.TryGetLevelControllerOnCurrentTile(out var controller))
+        {
+            return 0;
+        }
+
+        var count = 0;
+        foreach (var level in controller.GetAllLevelMaps(except: map))
+        {
+            foreach (var thing in level.listerThings.ThingsOfDef(materialDef))
+            {
+                if (!thing.IsForbidden(Faction.OfPlayer))
+                {
+                    count += thing.stackCount;
+                }
+            }
+        }
+
+        return count;
+    }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static bool AnyOnOtherLevelsInt(
