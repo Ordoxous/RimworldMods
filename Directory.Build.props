@@ -34,6 +34,8 @@
         <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
         <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
         <DebugType>embedded</DebugType>
+        <!-- RimWorld loads assemblies itself and never reads a .deps.json, so don't put one in the mod -->
+        <GenerateDependencyFile>false</GenerateDependencyFile>
         <!-- The SDK default is higher, which would surface warnings the code has never been built with -->
         <WarningLevel>4</WarningLevel>
     </PropertyGroup>

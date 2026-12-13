@@ -17,6 +17,8 @@ Waylith's runtime (`.NET 10.0.15-waylithclr`) accepts hot reload updates for a m
 2. Edit the code, then run `hot_reload.ps1 -Project <Mod>`. It prints a folder; pass that to `ordo/apply_update` as `directory` (plus `mod` when several Ordo mods with code are loaded). Making the delta takes about 4 s and applying it a few milliseconds.
 3. Repeat. Deltas chain: the script snapshots the source each delta applied, and the tool replays the chain to reach the game's current state. State lives in `tools/HotReloadDelta/state/<Mod>` (git-ignored).
 
+The script refuses to make a delta from a stale baseline. That covers a baseline whose `deployed.hash` doesn't match the deployed DLL (it was redeployed since the last `-Reset`, or the baseline predates the check), and one whose saved `/reference` paths no longer exist. Fix either by restarting on the deployed build and running `-Reset`. (On 2026-12-13 Tweaks' 23 Nov baseline still pointed at the Workshop MultiFloors from before the fork.)
+
 - **Applies:** changed method bodies, new methods, new fields, and new types (whose static initializer runs on first use).
 - **Needs a restart** (the script says so and writes nothing): removed methods, changed signatures, and new constructors or virtual methods on existing types. Removed types and fields are only noted, since they stay loaded harmlessly.
 - **Not rerun:** static constructors, such as `[StaticConstructorOnStartup]` Harmony patching. A new or changed Harmony patch needs a restart.

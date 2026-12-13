@@ -137,6 +137,9 @@ if ($Reset)
         Write-Warning "The deployed DLL isn't this build. Deploy it (dotnet build -c $Configuration -t:CopyToRimworld) and restart the game first."
     }
 
+    # Which deployed DLL this baseline belongs to, so a later redeploy without -Reset is caught
+    (Get-FileHash $loadedDll).Hash | Set-Content (Join-Path $state 'deployed.hash') -Encoding ascii
+
     Snapshot '0' | Out-Null
     "Hot reload baseline saved for $Project"
     exit 0
@@ -145,6 +148,22 @@ if ($Reset)
 if (-not (Test-Path (Join-Path $state 'csc.args')))
 {
     throw "No baseline yet: run with -Reset after deploying"
+}
+
+# A baseline from an older deploy would make deltas against the wrong DLL, with stale references (such as the Workshop
+# MultiFloors from before the fork). Baselines saved before this check have no hash and need one -Reset.
+$hashFile = Join-Path $state 'deployed.hash'
+if (-not (Test-Path $hashFile) -or (Get-Content $hashFile -Raw).Trim() -ne (Get-FileHash $loadedDll).Hash)
+{
+    throw "The hot reload baseline for $Project isn't from the deployed DLL (redeployed since the last -Reset). Restart the game on the deployed build and run with -Reset."
+}
+
+$missing = [regex]::Matches((Get-Content (Join-Path $state 'csc.args') -Raw), '/reference:"?([^"\s]+)"?') |
+    ForEach-Object { $_.Groups[1].Value } |
+    Where-Object { -not (Test-Path $(if ([System.IO.Path]::IsPathRooted($_)) { $_ } else { Join-Path $projectDir $_ })) }
+if ($missing)
+{
+    throw "References in the baseline no longer exist; run with -Reset: $($missing -join ', ')"
 }
 
 $snapshots = Get-ChildItem $state -Directory | Where-Object { $_.Name -match '^\d+$' } | Sort-Object { [int]$_.Name }
