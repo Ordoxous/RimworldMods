@@ -247,10 +247,10 @@ public static class ToolsForWork
 
         // As Simple Sidearms' findBestMeleeWeapon (melee weapons only, as its preference asks), without tools that slow walking
         [MethodImpl(MethodImplOptions.NoInlining)]
-        public static ThingWithComps BestMeleeExceptSlowTools(Pawn pawn)
+        public static ThingWithComps BestMeleeExceptSlowTools(Pawn pawn, ThingWithComps except = null)
         {
             var candidates = pawn.GetCarriedWeapons(includeEquipped: true)
-                .Where(weapon => weapon.def.IsMeleeWeapon && !(ToolsCategory.IsTool(weapon.def) && ToolStats.SlowsWalking(weapon.def)))
+                .Where(weapon => weapon != except && weapon.def.IsMeleeWeapon && !(ToolsCategory.IsTool(weapon.def) && ToolStats.SlowsWalking(weapon.def)))
                 .Where(weapon => PeteTimesSix.SimpleSidearms.SimpleSidearms.Settings.AllowBlockedWeaponUse || StatCalculator.canUseSidearmInstance(weapon, pawn, out _))
                 .Where(weapon => UsableBeside(pawn, weapon))
                 .Cast<Thing>()
@@ -285,13 +285,40 @@ public static class ToolsForWork
                 return;
             }
 
-            WeaponAssingment.equipBestWeaponFromInventoryByPreference(pawn, Enums.DroppingModeEnum.Calm);
+            SwitchAwayFrom(pawn, held);
+        }
 
-            // With no preferred weapon, the best melee weapon can be the tool itself
-            if (pawn.equipment.Primary == held)
+        // Out of the hand, for the pawn's preferred weapon; failing that, any other weapon they carry and may use; failing that,
+        // empty hands. Simple Sidearms' preference alone isn't enough: for a pawn it counts as melee (a melee passion over the
+        // shooting one, or a higher melee skill) it looks only at melee weapons, so one carrying only guns besides the tool went
+        // empty-handed. Auto Arm then equipped a gun off the floor, one of a kind they didn't carry, and Simple Sidearms
+        // remembers a new primary without checking its limits: every walk from work to work added another (2026-12-13, a miner
+        // with ten guns and limits of two).
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public static void SwitchAwayFrom(Pawn pawn, ThingWithComps held)
+        {
+            WeaponAssingment.equipBestWeaponFromInventoryByPreference(pawn, Enums.DroppingModeEnum.Calm);
+            if (pawn.equipment.Primary != held)
             {
-                WeaponAssingment.equipSpecificWeapon(pawn, null, dropCurrent: false, intentionalDrop: false);
+                return;
             }
+
+            var other = BestMeleeExceptSlowTools(pawn, held) ?? BestRangedExcept(pawn, held);
+            if (other != null && WeaponAssingment.equipSpecificWeaponFromInventory(pawn, other, dropCurrent: false, intentionalDrop: false))
+            {
+                return;
+            }
+
+            WeaponAssingment.equipSpecificWeapon(pawn, null, dropCurrent: false, intentionalDrop: false);
+        }
+
+        // As Simple Sidearms' own ranged choice in its preference (findBestRangedWeapon, out of a fight), without one weapon
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static ThingWithComps BestRangedExcept(Pawn pawn, ThingWithComps except)
+        {
+            var skipDangerous = pawn.IsColonistPlayerControlled && PeteTimesSix.SimpleSidearms.SimpleSidearms.Settings.SkipDangerousWeapons;
+            var best = GettersFilters.findBestRangedWeapon(pawn, null, skipManualUse: true, skipDangerous: skipDangerous, skipEMP: true).weapon;
+            return best == except ? null : best;
         }
     }
 }

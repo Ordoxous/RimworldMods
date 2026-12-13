@@ -91,10 +91,17 @@ public static class ToolsFetch
     internal static bool TryFindStoreCell(Pawn pawn, ThingWithComps tool, out IntVec3 cell) =>
         StoreUtility.TryFindBestBetterStoreCellFor(tool, pawn, pawn.Map, StoragePriority.Unstored, pawn.Faction, out cell);
 
-    // Dropped and carried to the storage cell. Intentional, so Simple Sidearms forgets it and doesn't fetch it again.
+    // Dropped and carried to the storage cell. Intentional, so Simple Sidearms forgets it and doesn't fetch it again. A tool in
+    // hand is first swapped for another weapon the pawn carries: dropped from the hand, it left them empty-handed, and Auto Arm
+    // then equips a weapon off the floor past Simple Sidearms' limits (see Switching.SwitchAwayFrom).
     [MethodImpl(MethodImplOptions.NoInlining)]
     internal static Job HandBack(Pawn pawn, ThingWithComps tool, IntVec3 cell)
     {
+        if (pawn.equipment.Primary == tool)
+        {
+            ToolsForWork.Switching.SwitchAwayFrom(pawn, tool);
+        }
+
         AutoArmForced.Remove(pawn, tool);
         GameComponent_FetchedTools.Forget(tool);
         WeaponAssingment.DropSidearm(pawn, tool, intentionalDrop: true, unmemorise: true);

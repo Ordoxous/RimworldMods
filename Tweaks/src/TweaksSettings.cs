@@ -22,6 +22,7 @@ internal static class TweaksSettings
     public static bool CacheBillCounts => GetBool("CacheBillCounts", true);
     public static bool ReplaceSubstructure => GetBool("ReplaceSubstructure", true);
     public static bool SubstructureUnderLowWalls => GetBool("SubstructureUnderLowWalls", true);
+    public static bool UnreachableConstructionAlert => GetBool("UnreachableConstructionAlert", true);
     // The "Mod compatibility" category toggle; each compatibility setting is on only with it on too
     public static bool ModCompatibility => GetBool("ModCompatibility", true);
     public static bool RealFactionGuestKeepsNymphs => ModCompatibility && GetBool("RealFactionGuestKeepsNymphs", true);

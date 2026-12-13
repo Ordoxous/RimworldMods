@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
   <Ordo_Tweaks_NeedsMods>Needs {0}, which isn't active.</Ordo_Tweaks_NeedsMods>
+
+  <Ordo_Tweaks_UnreachableConstruction>Unreachable build</Ordo_Tweaks_UnreachableConstruction>
+  <Ordo_Tweaks_UnreachableConstructionMany>Unreachable builds ({0})</Ordo_Tweaks_UnreachableConstructionMany>
+  <Ordo_Tweaks_UnreachableConstructionDesc>No builder can get to these to build them, so builders keep taking the job, failing to get there and standing around:\n\n{0}\n\nClear the way, or cancel them and place them somewhere else.</Ordo_Tweaks_UnreachableConstructionDesc>
+  <Ordo_Tweaks_UnreachableOwnCell>It's built from its own cell, and something there can't be walked on.</Ordo_Tweaks_UnreachableOwnCell>
+  <Ordo_Tweaks_UnreachableNeighbours>No cell next to it can be reached.</Ordo_Tweaks_UnreachableNeighbours>
+  <Ordo_Tweaks_UnreachableMore>And {0} more.</Ordo_Tweaks_UnreachableMore>
 </LanguageData>

@@ -768,6 +768,83 @@ public static partial class TweaksScenarios
         }
     }
 
+    // A worker Simple Sidearms counts as melee (a melee passion and none for shooting, whatever the levels), holding an
+    // autopistol, their only weapon besides tools: its preference looks only at melee weapons, so it finds nothing to take out
+    private static (Pawn pawn, ThingWithComps gun) MeleePawnWithGun(ScenarioContext context, params WorkTypeDef[] workTypes)
+    {
+        PoliciesAllowWeapons();
+        var pawn = context.Worker(0, 0, workTypes);
+        var shooting = pawn.skills.GetSkill(SkillDefOf.Shooting);
+        var melee = pawn.skills.GetSkill(SkillDefOf.Melee);
+        shooting.Level = 10;
+        shooting.passion = Passion.None;
+        melee.Level = 4;
+        melee.passion = Passion.Major;
+        var gun = MakeWeapon("Gun_Autopistol");
+        pawn.equipment.AddEquipment(gun);
+        var memory = SidearmMemory(pawn);
+        AccessTools.Method(memory.GetType(), "InformOfAddedPrimary").Invoke(memory, new object[] { gun });
+        return (pawn, gun);
+    }
+
+    private static int Remembered(Pawn pawn) =>
+        (AccessTools.Field(SidearmMemory(pawn).GetType(), "rememberedWeapons")?.GetValue(SidearmMemory(pawn)) as System.Collections.ICollection)?.Count ?? -1;
+
+    // Fix 11. A miner Simple Sidearms counts as melee, carrying an autopistol and the jackhammer, walks between rocks with the
+    // autopistol, not empty-handed. Empty hands let Auto Arm equip a new gun off the floor at every walk, which Simple
+    // Sidearms remembered past its limits (2026-12-13: a miner with ten guns).
+    private static async Task ToolsMeleePawnWalksWithGun(ScenarioContext context)
+    {
+        var (miner, gun) = MeleePawnWithGun(context, WorkTypeDefOf.Mining);
+        miner.skills.GetSkill(SkillDefOf.Mining).Level = 10;
+        var jackhammer = GiveTool(miner, "AdvancedTool_Jackhammer");
+        var remembered = Remembered(miner);
+        var first = Rock(context, 4, 0);
+        var second = Rock(context, 4, 10);
+        var hadJackhammer = false;
+        var emptyWalk = 0;
+        var gunWalk = 0;
+        await context.Until($"both rocks are mined: miner {Stage.Describe(miner)}, holding {Held(miner)}", () =>
+        {
+            hadJackhammer |= miner.equipment.Primary == jackhammer;
+            if (hadJackhammer && miner.CurJobDef == JobDefOf.Mine && IsWalking(miner))
+            {
+                emptyWalk += miner.equipment.Primary == null ? 1 : 0;
+                gunWalk += miner.equipment.Primary == gun ? 1 : 0;
+            }
+
+            return first.Destroyed && second.Destroyed;
+        }, 6000, 1);
+        context.Check("the jackhammer came out for the digging", hadJackhammer);
+        context.Check($"after it, no walk empty-handed: {emptyWalk} ticks; memory: {MemoryState(miner)}", emptyWalk == 0);
+        context.Check($"the walk to the second rock was with the autopistol: {gunWalk} ticks", gunWalk > 0);
+        context.Check($"nothing more is remembered: {Remembered(miner)}, was {remembered}", Remembered(miner) == remembered);
+    }
+
+    // Fix 11, handing back. A fetched pickaxe in the hand of a colonist Simple Sidearms counts as melee (it takes the pickaxe
+    // as their everyday weapon over the autopistol) goes back with the autopistol taken out, not empty hands
+    private static async Task ToolsHandBackFromHand(ScenarioContext context)
+    {
+        await WithWorkPriorities(async () =>
+        {
+            Stockpile(context, 6, 0);
+            var (miner, gun) = MeleePawnWithGun(context, WorkTypeDefOf.Mining);
+            var pickaxe = await Fetched(context, miner, "DA_MeleeWeapon_Pickaxe", 6, 0);
+            var equip = AccessTools.Method(AccessTools.TypeByName("PeteTimesSix.SimpleSidearms.Utilities.WeaponAssingment"), "equipSpecificWeaponFromInventory");
+            if (miner.equipment.Primary != pickaxe)
+            {
+                equip.Invoke(null, new object[] { miner, pickaxe, false, false });
+            }
+
+            context.Check($"the pickaxe is in hand: holding {Held(miner)}", miner.equipment.Primary == pickaxe);
+            miner.workSettings.SetPriority(WorkTypeDefOf.Mining, 0);
+            Assignments(context).Refresh();
+            await context.Until($"the miner hands it back: miner {Stage.Describe(miner)}, holding {Held(miner)}", () => !Carries(miner, pickaxe), 600);
+            context.Check($"with the autopistol in hand: holding {Held(miner)}; memory: {MemoryState(miner)}", miner.equipment.Primary == gun);
+            await context.Until($"the pickaxe is stored: at {pickaxe.PositionHeld}", () => pickaxe.Spawned && pickaxe.IsInValidStorage(), 1500);
+        });
+    }
+
     // Fix 10. At the cap, a better tool still replaces a fetched one: with one slot, a miner with the pickaxe is sent for the
     // jackhammer and the pickaxe goes back
     private static async Task ToolsUpgradeAtCap(ScenarioContext context)

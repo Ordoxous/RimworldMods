@@ -152,6 +152,12 @@
         <label>Split construction into construct and furnish *</label>
         <tooltip>A "furnish" work type, next to construct, for building things that have a quality, such as furniture, beds and art, since the builder's skill sets their quality. Construct keeps walls, doors, floors, roofs and the rest. Mechs that can construct can furnish too. With Simple Improve, improving quality is furnishing work. An existing colony's pawns get their construct priority for furnishing on the first load.</tooltip>
       </li>
+      <li Class="XmlExtensions.Setting.Checkbox">
+        <key>UnreachableConstructionAlert</key>
+        <defaultValue>true</defaultValue>
+        <label>Alert for builds nobody can reach</label>
+        <tooltip>An alert listing blueprints and frames that no builder has been able to get to for an hour, such as a wall lamp placed where a building already fills its cell. Builders otherwise keep taking the job, failing to get there and standing around. Forbidden and fogged builds are left out.</tooltip>
+      </li>
       <li Class="Ordo.Tweaks.RequiresMods">
         <label>Odyssey</label>
         <mods><li>Ludeon.RimWorld.Odyssey</li></mods>
