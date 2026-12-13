@@ -15,14 +15,14 @@ This README replaces the design handoff of 2026-11-14. Version 1 is built. Versi
 
 | Def | What it does |
 |---|---|
-| **Horde Riders** meme (`Ordo_HordeRiders`, Misc) | "The saddle is our home; to walk is to be lesser." Requires Riding: Essential and Mounted Glory: Glorious. Factions with it raid mostly mounted. Has its own name rules, myth and symbol packs. |
+| **Horde Riders** meme (`Ordo_HordeRiders`, Misc) | "The saddle is our home; to walk is to be lesser." Requires Riding: Essential and Mounted Glory: Glorious. Factions with it raid, trade and visit mostly mounted. Has its own name rules, myth and symbol packs. |
 | **Riding: Disliked** | Mounting gives "had to ride" −2 for a day. Conflicts with Horde Riders. |
 | **Riding: Respected** | "Rode recently" +2 while riding and for a day after. |
 | **Riding: Essential** | +3 while riding and for a day after. Nothing on day 2. −2 from day 2 and −5 from day 4 without riding, but only while there's an animal the pawn could ride. |
 | **Mount Death: Mourned** | When a player animal that's been ridden dies, every colonist gets "our mount died" −4. Its usual rider also gets "my mount died" −4, so −8 in all. |
 | **Mounted Glory: Glorious** | Killing an enemy while mounted gives "killed from the saddle" +3 for 3 days, stacking 3 times. |
 | **Preferred mounts** (up to 3 species per ideoligion) | Mounting a preferred species gives "rode a preferred mount" +2 for a day. With Riding: Essential, mounting any other species gives "rode a lesser mount" −1. Chosen in the ideoligion editor's own "Preferred mounts" section. Generated ideoligions get 2 with Horde Riders, 1 with Riding: Respected or Essential, and none otherwise. |
-| **Horde raids** (setting, on by default) | Horde Riders factions try to mount 90% of their raiders, in place of Giddy-Up's enemy mount chance. |
+| **Horde mounts** (setting, on by default) | Horde Riders factions try to mount 90% of their raiders, traders, travelers and visitors, in place of Giddy-Up's mount chances. |
 
 Icons are vanilla placeholders: the rancher meme icon, and the animal connection, bonding and raiding issue icons.
 
@@ -49,7 +49,7 @@ Icons are vanilla placeholders: the rancher meme icon, and the animal connection
 - **Generation:** the precept has no selection weight and doesn't count towards the precept limit, so vanilla never picks it. A postfix on `IdeoFoundation.RandomizePrecepts` adds the right number, as vanilla adds venerated animals in a step of their own. The editor's randomize button goes through the same method.
 - **Thoughts:** the `Mount` postfix fires `Ordo_RodePreferredMount` or `Ordo_RodeLesserMount` (the latter only with Riding: Essential), and `PreceptComp_SelfTookMemoryThought` turns them into memories. With several preferred-mount precepts each comp fires, so the thoughts have a stack limit of 1 and the second renews the first.
 
-**Horde raids:** Giddy-Up reads `enemyMountChance` (15, or `enemyMountChancePreInd` 33 below Industrial) in a local function inside `MountUtility.GenerateMounts`. Its `mountChance` setting (40) is only read by a settings slider. A prefix sets both enemy chances to 90 when the raiding faction's primary ideoligion has Horde Riders, and a finalizer puts them back, even if Giddy-Up throws. A faction's `FactionRestrictions` or a pawn kind's `CustomMounts` override still wins. Small raids get fewer mounts than 90%, because Giddy-Up only picks animals with `combatPower * 2 < points`. Battle Mounts must be on, because its raid patch is what calls `GenerateMounts`.
+**Horde mounts:** Giddy-Up reads its mount chance in a local function inside `MountUtility.GenerateMounts`: `enemyMountChance` (15, or `enemyMountChancePreInd` 33 below Industrial) for a hostile faction, and `visitorMountChance` (15, or `visitorMountChancePreInd` 33) for any other. Its `mountChance` setting (40) is only read by a settings slider. A prefix sets all four to 90 when the faction's primary ideoligion has Horde Riders, and a finalizer puts them back, even if Giddy-Up throws. A faction's `FactionRestrictions` or a pawn kind's `CustomMounts` override still wins. Fewer than 90% ride in practice, because Giddy-Up only picks animals with `combatPower * 2 < points` (a caravan's guard points for traders), and the first rider with no animal to pick ends the call. Raids need Battle Mounts on, whose raid and ambush patches call `GenerateMounts`; traders, travelers and visitors need Caravans on, whose patch on their three incidents does. With Giddy-Up's "ride pack animals" (on by default), a trade caravan's riders are first seated on its pack animals, before any chance is rolled, so traders often ride without this mod. The setting's field is still `hordeRaids`, so saved settings load.
 
 ## Giddy-Up API
 
@@ -103,9 +103,11 @@ The test save was made on 2026-11-15 with these mods loaded, so the player has a
 | | `preferred_mount_lesser_needs_essential` | With Riding: Respected, the dromedary gives neither |
 | | `preferred_mount_none_no_memory` | An ideoligion with no preferred mounts gives neither |
 | | `preferred_mount_generation` | Five Horde Riders ideoligions (fixed seed) get two distinct mountable species and Riding: Essential. One without riding precepts gets none, and any other gets what its riding precepts call for. |
-| `raids` | `horde_raid_mount_chance` | A test prefix running after the mod's reads the chance Giddy-Up would use and skips generation: Giddy-Up's chance without the meme, 90 with it, the settings put back afterwards, and Giddy-Up's chance again with the setting off |
+| `raids` | `horde_mount_chance` | A test prefix running after the mod's reads the four chances Giddy-Up would use and skips generation: Giddy-Up's chances without the meme, 90 for all four (enemy and visitor, industrial and pre-industrial) with it, the settings put back afterwards, and Giddy-Up's chances again with the setting off |
+| | `horde_traders_mounted` | Real trade caravans from a friendly faction, with Giddy-Up's visitor chances at 0 and pack-animal riding off, so only the mod can mount anyone: without Horde Riders no trader rides; with it, some do within five caravans. Needs a colonist on the map, since a caravan incident without one does nothing yet reports success |
 
 **Results:**
+- **2026-12-13, Horde mounts for traders and visitors:** 19/19 on `saddlebound-headless`, then the `raids` suite three more times, with no errors logged.
 - **2026-11-22, MultiFloors:** 19/19 on `saddlebound-multifloors-headless`, and 18/18 on `saddlebound-headless`, where the levels scenario skips.
 - **2026-11-22, pruning gone pawns:** 18/18 on `saddlebound-headless`, with no leaks reported by the runner's new leak check once the stage discards its destroyed pawns.
 - **2026-11-15, first run:** 12/12 on `saddlebound-headless`, and nothing in the launch log but an About.xml warning (Harmony's Workshop link, since added).
@@ -143,7 +145,7 @@ The test save was made on 2026-11-15 with these mods loaded, so the player has a
 ## Open questions
 
 - **The name:** Saddlebound, or something else (the handoff's alternative was RidingCreeds)?
-- **Horde raids** is its own setting, on by default. Is that the right default?
+- **Horde mounts** is its own setting, on by default. Is that the right default?
 - **Lesser mounts:** the −1 applies only with Riding: Essential. Should Respected cultures feel it too, or should the preferred bonus scale with the Riding precept?
 - **Scope:** keep Steed Kinship and the Eating Mounts ladder for version 2, or stay a riding-only mod?
 - **Balance:** the Essential ladder (−5 after 4 days) is in line with vanilla's Essential precepts. Check it in play.

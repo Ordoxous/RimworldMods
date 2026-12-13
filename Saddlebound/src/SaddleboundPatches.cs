@@ -44,7 +44,7 @@ public static class SaddleboundPatches
         harmony.TryPatch(
             GiddyUpAdapter.GenerateMountsMethod,
             "Giddy-Up's MountUtility.GenerateMounts",
-            "Horde Riders raids are mounted no more often than others",
+            "Horde Riders raiders, traders and visitors are mounted no more often than others",
             prefix: new HarmonyMethod(typeof(SaddleboundPatches), nameof(Prefix_GenerateMounts)),
             finalizer: new HarmonyMethod(typeof(SaddleboundPatches), nameof(Finalizer_GenerateMounts))
         );
@@ -199,14 +199,17 @@ public static class SaddleboundPatches
         }
     }
 
-    // Horde Riders factions raid mostly mounted: Giddy-Up reads its enemy mount chance inside GenerateMounts, so it's
-    // raised for that one call and put back afterwards, even if Giddy-Up throws. A faction's or pawn kind's own
-    // override still wins.
+    // Horde Riders factions come mostly mounted: Giddy-Up reads its mount chances inside GenerateMounts, the enemy ones
+    // for a hostile faction (raids and ambushes, with Battle Mounts) and the visitor ones for any other (trade
+    // caravans, travelers and visitors, with Caravans). All four are raised for that one call and put back afterwards,
+    // even if Giddy-Up throws. A faction's or pawn kind's own override still wins.
     public struct MountChanceState
     {
         public bool changed;
         public int chance;
         public int chancePreInd;
+        public int visitorChance;
+        public int visitorChancePreInd;
     }
 
     public static void Prefix_GenerateMounts(
@@ -225,9 +228,13 @@ public static class SaddleboundPatches
             changed = true,
             chance = GiddyUpAdapter.EnemyMountChance,
             chancePreInd = GiddyUpAdapter.EnemyMountChancePreInd,
+            visitorChance = GiddyUpAdapter.VisitorMountChance,
+            visitorChancePreInd = GiddyUpAdapter.VisitorMountChancePreInd,
         };
         GiddyUpAdapter.EnemyMountChance = SaddleboundSettings.HordeMountChance;
         GiddyUpAdapter.EnemyMountChancePreInd = SaddleboundSettings.HordeMountChance;
+        GiddyUpAdapter.VisitorMountChance = SaddleboundSettings.HordeMountChance;
+        GiddyUpAdapter.VisitorMountChancePreInd = SaddleboundSettings.HordeMountChance;
     }
 
     public static void Finalizer_GenerateMounts(
@@ -241,6 +248,8 @@ public static class SaddleboundPatches
 
         GiddyUpAdapter.EnemyMountChance = __state.chance;
         GiddyUpAdapter.EnemyMountChancePreInd = __state.chancePreInd;
+        GiddyUpAdapter.VisitorMountChance = __state.visitorChance;
+        GiddyUpAdapter.VisitorMountChancePreInd = __state.visitorChancePreInd;
     }
 
     public static bool IsHorde(

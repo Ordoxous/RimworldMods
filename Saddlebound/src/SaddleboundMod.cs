@@ -33,9 +33,10 @@ public class SaddleboundMod : Mod
 
 public class SaddleboundSettings : ModSettings
 {
-    // The share of raiders a Horde Riders faction tries to mount, in place of Giddy-Up's enemy mount chance
+    // The share of its pawns a Horde Riders faction tries to mount, raiders or visitors, in place of Giddy-Up's mount chances
     public const int HordeMountChance = 90;
 
+    // Named for raids, which it first covered; kept so saved settings still load
     public bool hordeRaids = true;
 
     public override void ExposeData()

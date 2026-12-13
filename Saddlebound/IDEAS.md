@@ -19,7 +19,6 @@ Ideas not yet planned or built. The README holds the design, the plan and the op
 
 ### Raids and visitors
 
-- **Mounted traders** (S). Horde Riders trade caravans, travelers and visitors arrive mounted too, not only raiders. Giddy-Up's Caravans module already calls `GenerateMounts` for those incidents and reads `visitorMountChance` / `visitorMountChancePreInd` for non-hostile factions, so the Horde prefix only has to set those two as well. It works only with Caravans on, and the setting would read better as "Horde mounts".
 - **Preferred mounts in raids** (M, README). Weight Giddy-Up's mount pick toward the raiders' preferred species. `GenerateMounts` picks from three lists (local, foreign, domestic) with two weight rules, the domestic one an inline lambda, and a preferred species must still pass its filters (mountable, within the raid's points, worthy of the rider, in season for wild lists). Either replace both `TryRandomElementByWeight` calls with a wrapper that boosts preferred species, or have the prefix sometimes pick one itself.
 
 ### Upkeep

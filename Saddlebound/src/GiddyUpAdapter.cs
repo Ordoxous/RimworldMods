@@ -40,6 +40,10 @@ public static class GiddyUpAdapter
             AccessTools.Field(typeof(ModSettings_GiddyUp), nameof(ModSettings_GiddyUp.enemyMountChance)) != null);
         yield return ("ModSettings_GiddyUp.enemyMountChancePreInd",
             AccessTools.Field(typeof(ModSettings_GiddyUp), nameof(ModSettings_GiddyUp.enemyMountChancePreInd)) != null);
+        yield return ("ModSettings_GiddyUp.visitorMountChance",
+            AccessTools.Field(typeof(ModSettings_GiddyUp), nameof(ModSettings_GiddyUp.visitorMountChance)) != null);
+        yield return ("ModSettings_GiddyUp.visitorMountChancePreInd",
+            AccessTools.Field(typeof(ModSettings_GiddyUp), nameof(ModSettings_GiddyUp.visitorMountChancePreInd)) != null);
         yield return ("ModSettings_GiddyUp.battleMountsEnabled",
             AccessTools.Field(typeof(ModSettings_GiddyUp), nameof(ModSettings_GiddyUp.battleMountsEnabled)) != null);
         yield return ("ModSettings_GiddyUp.caravansEnabled",
@@ -141,6 +145,15 @@ public static class GiddyUpAdapter
 
     public static bool BattleMountsEnabled => ModSettings_GiddyUp.battleMountsEnabled;
 
+    public static bool CaravansEnabled => ModSettings_GiddyUp.caravansEnabled;
+
+    // Giddy-Up seats riders on a group's pack animals before it rolls any chance
+    public static bool RidePackAnimals
+    {
+        get => ModSettings_GiddyUp.ridePackAnimals;
+        set => ModSettings_GiddyUp.ridePackAnimals = value;
+    }
+
     public static int EnemyMountChance
     {
         get => ModSettings_GiddyUp.enemyMountChance;
@@ -151,5 +164,17 @@ public static class GiddyUpAdapter
     {
         get => ModSettings_GiddyUp.enemyMountChancePreInd;
         set => ModSettings_GiddyUp.enemyMountChancePreInd = value;
+    }
+
+    public static int VisitorMountChance
+    {
+        get => ModSettings_GiddyUp.visitorMountChance;
+        set => ModSettings_GiddyUp.visitorMountChance = value;
+    }
+
+    public static int VisitorMountChancePreInd
+    {
+        get => ModSettings_GiddyUp.visitorMountChancePreInd;
+        set => ModSettings_GiddyUp.visitorMountChancePreInd = value;
     }
 }

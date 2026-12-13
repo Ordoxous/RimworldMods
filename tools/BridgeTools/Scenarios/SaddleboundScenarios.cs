@@ -15,7 +15,7 @@ namespace Ordo.BridgeTools.Scenarios;
 public static class SaddleboundScenarios
 {
     // Suites: "setup" for loading and the Giddy-Up API, "riding" for the Riding issue, "mounts" for mount death,
-    // "glory" for mounted kills, "raids" for Horde Riders raids
+    // "glory" for mounted kills, "raids" for Horde Riders raiders and traders
     public static readonly List<Scenario> All = new()
     {
         new("setup_no_load_errors", "setup", NoLoadErrors),
@@ -31,7 +31,8 @@ public static class SaddleboundScenarios
         new("mount_death_memory", "mounts", MountDeathMemory),
         new("mount_death_unridden_ignored", "mounts", MountDeathUnridden),
         new("mounted_kill_glory", "glory", MountedKillGlory),
-        new("horde_raid_mount_chance", "raids", HordeRaidMountChance),
+        new("horde_mount_chance", "raids", HordeMountChance),
+        new("horde_traders_mounted", "raids", HordeTradersMounted),
         new("preferred_mount_choices", "preferred setup", PreferredMountChoices),
         new("preferred_mount_memory", "preferred", PreferredMountMemory),
         new("preferred_mount_lesser_needs_essential", "preferred", LesserNeedsEssential),
@@ -463,7 +464,7 @@ public static class SaddleboundScenarios
 
     // GenerateMounts is called with a test prefix that runs after the mod's, reads the enemy mount chance Giddy-Up would
     // use, and skips the original, so no raid is generated
-    private static Task HordeRaidMountChance(
+    private static Task HordeMountChance(
         ScenarioContext context
     )
     {
@@ -478,7 +479,7 @@ public static class SaddleboundScenarios
         var ideo = faction.ideos.PrimaryIdeo;
         var meme = SaddleboundDefOf.Ordo_HordeRiders;
         var hadMeme = ideo.memes.Contains(meme);
-        var original = (GiddyUpAdapter.EnemyMountChance, GiddyUpAdapter.EnemyMountChancePreInd);
+        var original = ReadChances();
         var settingWas = SaddleboundMod.Settings.hordeRaids;
         var harmony = new Harmony("Ordo.BridgeTools.SaddleboundTest");
         try
@@ -488,12 +489,12 @@ public static class SaddleboundScenarios
                 prefix: new HarmonyMethod(typeof(SaddleboundScenarios), nameof(ReadChancePrefix)) { priority = Priority.Last }
             );
 
-            (int, int) Seen()
+            (int, int, int, int) Seen()
             {
                 _seenChance = null;
                 var pawns = new List<Pawn>();
                 GiddyUpAdapter.GenerateMountsMethod.Invoke(null, new object[] { pawns, new IncidentParms { faction = faction, target = context.Map } });
-                return _seenChance ?? (-1, -1);
+                return _seenChance ?? (-1, -1, -1, -1);
             }
 
             ideo.memes.Remove(meme);
@@ -503,9 +504,10 @@ public static class SaddleboundScenarios
             ideo.memes.Add(meme);
             SaddleboundMod.Settings.hordeRaids = true;
             var horde = Seen();
-            var expected = (SaddleboundSettings.HordeMountChance, SaddleboundSettings.HordeMountChance);
-            context.Check($"a Horde Riders faction uses {expected}: saw {horde}", horde == expected);
-            var afterHorde = (GiddyUpAdapter.EnemyMountChance, GiddyUpAdapter.EnemyMountChancePreInd);
+            const int chance = SaddleboundSettings.HordeMountChance;
+            var expected = (chance, chance, chance, chance);
+            context.Check($"a Horde Riders faction uses {expected} for raiders and visitors (enemy, enemy pre-industrial, visitor, visitor pre-industrial): saw {horde}", horde == expected);
+            var afterHorde = ReadChances();
             context.Check($"Giddy-Up's settings are put back {original}: now {afterHorde}", afterHorde == original);
 
             SaddleboundMod.Settings.hordeRaids = false;
@@ -524,9 +526,127 @@ public static class SaddleboundScenarios
 
             GiddyUpAdapter.EnemyMountChance = original.Item1;
             GiddyUpAdapter.EnemyMountChancePreInd = original.Item2;
+            GiddyUpAdapter.VisitorMountChance = original.Item3;
+            GiddyUpAdapter.VisitorMountChancePreInd = original.Item4;
         }
 
         return Task.CompletedTask;
+    }
+
+    // Real trade caravans from a friendly faction: Giddy-Up's Caravans module mounts the traders through the same
+    // GenerateMounts call, with the visitor chance the prefix raises. So that only that chance decides, Giddy-Up's own
+    // visitor chances are set to 0 and its pack-animal riding (which seats riders on pack animals before any roll) is
+    // off while this runs. With Horde Riders some traders must ride; without it none may. A caravan's guard points can
+    // be too low for any mount Giddy-Up would pick, and a rider with no animal to pick ends that call, so up to five
+    // Horde caravans are tried and one rider is enough. Each caravan is removed as soon as it's counted.
+    private static Task HordeTradersMounted(
+        ScenarioContext context
+    )
+    {
+        if (!GiddyUpAdapter.CaravansEnabled)
+        {
+            context.Fail("Giddy-Up's Caravans module is off");
+            return Task.CompletedTask;
+        }
+
+        var faction = Find.FactionManager.AllFactionsListForReading.FirstOrDefault(f =>
+            !f.IsPlayer && !f.Hidden && f.def.humanlikeFaction && !f.HostileTo(Faction.OfPlayer)
+            && f.def.caravanTraderKinds.Any() && f.ideos?.PrimaryIdeo != null);
+        if (faction == null)
+        {
+            context.Fail("no friendly humanlike faction with trade caravans and an ideoligion");
+            return Task.CompletedTask;
+        }
+
+        var ideo = faction.ideos.PrimaryIdeo;
+        var meme = SaddleboundDefOf.Ordo_HordeRiders;
+        var hadMeme = ideo.memes.Contains(meme);
+        var settingWas = SaddleboundMod.Settings.hordeRaids;
+        var chancesWere = ReadChances();
+        var packWas = GiddyUpAdapter.RidePackAnimals;
+
+        // How many caravans came, and their people and riders, stopping at the first caravan with a rider
+        (int caravans, int people, int riders) Caravans(int tries)
+        {
+            var result = (caravans: 0, people: 0, riders: 0);
+            for (var attempt = 0; attempt < tries && result.riders == 0; attempt++)
+            {
+                var before = new HashSet<Pawn>(context.Map.mapPawns.AllPawnsSpawned);
+                var parms = new IncidentParms { target = context.Map, faction = faction, forced = true };
+                if (!IncidentDefOf.TraderCaravanArrival.Worker.TryExecute(parms))
+                {
+                    continue;
+                }
+
+                var arrived = context.Map.mapPawns.AllPawnsSpawned.Where(pawn => !before.Contains(pawn)).ToList();
+                var people = arrived.Where(pawn => pawn.RaceProps.Humanlike).ToList();
+                result.caravans++;
+                result.people += people.Count;
+                result.riders += people.Count(GiddyUpAdapter.IsMounted);
+                RemoveVisitors(arrived);
+            }
+
+            return result;
+        }
+
+        try
+        {
+            // A caravan comes only while a free colonist is on the map; TryExecute reports success either way
+            context.Colonist(0, 0);
+            SaddleboundMod.Settings.hordeRaids = true;
+            GiddyUpAdapter.VisitorMountChance = 0;
+            GiddyUpAdapter.VisitorMountChancePreInd = 0;
+            GiddyUpAdapter.RidePackAnimals = false;
+
+            ideo.memes.Remove(meme);
+            var plain = Caravans(1);
+            context.Check($"{faction.Name} sent a caravan with people: {plain.caravans} caravans, {plain.people} people", plain.caravans == 1 && plain.people > 0);
+            context.Check($"without Horde Riders, Giddy-Up's chance of 0 mounts no one: {plain.riders} of {plain.people} rode in", plain.riders == 0);
+
+            ideo.memes.Add(meme);
+            var horde = Caravans(5);
+            context.Check($"Horde Riders traders arrive mounted: {horde.riders} of {horde.people} rode in, over {horde.caravans} caravans", horde.riders > 0);
+            context.Check($"Giddy-Up's visitor chances are put back to 0: now {ReadChances()}", ReadChances().Item3 == 0 && ReadChances().Item4 == 0);
+        }
+        finally
+        {
+            SaddleboundMod.Settings.hordeRaids = settingWas;
+            GiddyUpAdapter.VisitorMountChance = chancesWere.Item3;
+            GiddyUpAdapter.VisitorMountChancePreInd = chancesWere.Item4;
+            GiddyUpAdapter.RidePackAnimals = packWas;
+            ideo.memes.Remove(meme);
+            if (hadMeme)
+            {
+                ideo.memes.Add(meme);
+            }
+        }
+
+        return Task.CompletedTask;
+    }
+
+    // Visitors the scenario called in itself, so the stage's cleanup doesn't know them: destroyed and discarded, as the
+    // game's garbage collection would, so their lord ends and nothing keeps records of them
+    private static void RemoveVisitors(
+        List<Pawn> pawns
+    )
+    {
+        foreach (var pawn in pawns.OrderBy(pawn => pawn.RaceProps.Humanlike ? 0 : 1))
+        {
+            if (!pawn.Destroyed)
+            {
+                pawn.Destroy();
+            }
+
+            if (Find.WorldPawns.Contains(pawn))
+            {
+                Find.WorldPawns.RemovePawn(pawn);
+            }
+
+            if (!pawn.Discarded)
+            {
+                pawn.Discard(true);
+            }
+        }
     }
 
     private static Task PreferredMountChoices(
@@ -642,13 +762,17 @@ public static class SaddleboundScenarios
         return Task.CompletedTask;
     }
 
-    private static (int, int)? _seenChance;
+    private static (int, int, int, int)? _seenChance;
+
+    // Giddy-Up's enemy and visitor mount chances, each for industrial and pre-industrial factions
+    private static (int, int, int, int) ReadChances() =>
+        (GiddyUpAdapter.EnemyMountChance, GiddyUpAdapter.EnemyMountChancePreInd, GiddyUpAdapter.VisitorMountChance, GiddyUpAdapter.VisitorMountChancePreInd);
 
     public static bool ReadChancePrefix(
         ref bool __result
     )
     {
-        _seenChance = (GiddyUpAdapter.EnemyMountChance, GiddyUpAdapter.EnemyMountChancePreInd);
+        _seenChance = ReadChances();
         __result = false;
         return false;
     }
