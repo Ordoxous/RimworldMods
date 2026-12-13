@@ -5,4 +5,11 @@
   <Ordo_TabGroups_None>On the bar</Ordo_TabGroups_None>
   <Ordo_TabGroups_Reset>Reset to defaults</Ordo_TabGroups_Reset>
   <Ordo_TabGroups_Changed>changed</Ordo_TabGroups_Changed>
+  <Ordo_TabGroups_ShiftToMove>Shift-click a tab in the list to move it to another group or back onto the bar.</Ordo_TabGroups_ShiftToMove>
+  <Ordo_TabGroups_MoveTitle>Move {0} to:</Ordo_TabGroups_MoveTitle>
+  <Ordo_TabGroups_CopyLayout>Copy layout</Ordo_TabGroups_CopyLayout>
+  <Ordo_TabGroups_PasteLayout>Paste layout</Ordo_TabGroups_PasteLayout>
+  <Ordo_TabGroups_Copied>Copied this layout to the clipboard: {0} buttons moved from the defaults.</Ordo_TabGroups_Copied>
+  <Ordo_TabGroups_Pasted>Pasted a layout: {0} buttons moved from the defaults.</Ordo_TabGroups_Pasted>
+  <Ordo_TabGroups_PasteFailed>The clipboard doesn't hold a Tab Groups layout.</Ordo_TabGroups_PasteFailed>
 </LanguageData>

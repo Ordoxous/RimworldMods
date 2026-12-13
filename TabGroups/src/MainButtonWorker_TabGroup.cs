@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using RimWorld;
@@ -35,6 +36,9 @@ public class MainButtonWorker_TabGroup : MainButtonWorker
         return null;
     }
 
+    // A group with more members than this gets a search box on its menu
+    public const int SearchFrom = 10;
+
     public void OpenMenu()
     {
         var open = OpenMember();
@@ -46,14 +50,46 @@ public class MainButtonWorker_TabGroup : MainButtonWorker
                     label += $" ({member.hotKey.MainKeyLabel})";
                 if (member == open)
                     label = label.Colorize(ColorLibrary.Yellow);
-                var option = new FloatMenuOption(label, () => member.Worker.InterfaceTryActivate(), member.Icon, Color.white);
+                // Shift-click moves the member instead of opening it
+                var option = new FloatMenuOption(label, () =>
+                {
+                    if (Event.current is { shift: true })
+                        OpenMoveMenu(member);
+                    else
+                        member.Worker.InterfaceTryActivate();
+                }, member.Icon, Color.white);
                 if (member.Worker.Disabled)
                     option.Disabled = true;
                 return option;
             })
             .ToList();
+        if (options.Count == 0)
+            return;
+        Find.WindowStack.Add(options.Count > SearchFrom ? new SearchableFloatMenu(options) : new FloatMenu(options));
+    }
+
+    // Where a member can go from its group's menu: back onto the bar, or into any other group
+    public static List<FloatMenuOption> MoveOptions(
+        MainButtonDef member
+    )
+    {
+        var current = TabGroups.GroupFor(member);
+        var options = new List<FloatMenuOption>();
+        if (current != null)
+            options.Add(new FloatMenuOption("Ordo_TabGroups_None".Translate(), () => TabGroupsMod.Assign(member, null)));
+        options.AddRange(TabGroups.Groups
+            .Where(group => group != current)
+            .Select(group => new FloatMenuOption(group.LabelCap, () => TabGroupsMod.Assign(member, group))));
+        return options;
+    }
+
+    public static void OpenMoveMenu(
+        MainButtonDef member
+    )
+    {
+        var options = MoveOptions(member);
         if (options.Count > 0)
-            Find.WindowStack.Add(new FloatMenu(options));
+            Find.WindowStack.Add(new FloatMenu(options, "Ordo_TabGroups_MoveTitle".Translate(member.LabelCap), false));
     }
 
     public override void DoButton(
@@ -104,6 +140,8 @@ public class MainButtonWorker_TabGroup : MainButtonWorker
                 line += $" ({member.hotKey.MainKeyLabel})";
             tip.AppendLine(line);
         }
+        tip.AppendLine();
+        tip.AppendLine("Ordo_TabGroups_ShiftToMove".Translate().Colorize(ColorLibrary.Grey));
         return tip.ToString().TrimEnd();
     }
 }

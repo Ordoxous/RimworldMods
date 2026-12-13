@@ -25,6 +25,9 @@ public static class TabGroupsScenarios
         new("open_click_always_lists", "open", ClickAlwaysOpensList),
         new("open_menu_lists_members", "open", MenuListsMembers),
         new("open_research_bar_shown", "open", ResearchBarShown),
+        new("open_shift_click_moves", "open settings", ShiftClickMoves),
+        new("open_search_long_groups", "open", SearchLongGroups),
+        new("settings_layout_copy_paste", "settings", LayoutCopyPaste),
         new("settings_move_and_reset", "settings", MoveAndReset),
         new("settings_hidden_and_late_buttons", "settings", HiddenAndLateButtons)
     };
@@ -207,6 +210,135 @@ public static class TabGroupsScenarios
         var research = Button("Research");
         context.Check($"Knowledge shows Research's progress bar: {Knowledge.Worker.ButtonBarPercent} vs {research.Worker.ButtonBarPercent}",
             Knowledge.Worker.ButtonBarPercent == research.Worker.ButtonBarPercent);
+        return Task.CompletedTask;
+    }
+
+    // Shift-clicking a member offers to move it: onto the bar or into any other group, under a title naming it. The
+    // shift itself is only read in a real click, so the move menu is opened and chosen from directly.
+    private static Task ShiftClickMoves(
+        ScenarioContext context
+    )
+    {
+        var saved = new Dictionary<string, string>(TabGroupsMod.Settings.assignments);
+        var schedule = Button("Schedule");
+        CloseMenus();
+        try
+        {
+            var labels = MainButtonWorker_TabGroup.MoveOptions(schedule).Select(option => option.Label).ToList();
+            var expected = new List<string> { "Ordo_TabGroups_None".Translate().ToString() };
+            expected.AddRange(Groups.Groups.Where(group => group != Colonists).Select(group => group.LabelCap.ToString()));
+            context.Check($"Schedule can go onto the bar or into any group but Colonists: [{string.Join(" | ", labels)}]", labels.SequenceEqual(expected));
+
+            MainButtonWorker_TabGroup.OpenMoveMenu(schedule);
+            var menu = Find.WindowStack.WindowOfType<FloatMenu>();
+            var title = "Ordo_TabGroups_MoveTitle".Translate(schedule.LabelCap).ToString();
+            context.Check($"the move menu is titled \"{title}\": \"{menu?.title}\"", menu?.title == title);
+            menu?.options.FirstOrDefault(option => option.Label == Knowledge.LabelCap.ToString())?.action();
+            context.Check($"choosing Knowledge moves Schedule there: {Names(Groups.Members(Knowledge))}", Groups.GroupFor(schedule) == Knowledge);
+            context.Check("and saves it", TabGroupsMod.Settings.assignments.TryGetValue("Schedule", out var group) && group == Knowledge.defName);
+
+            var architectLabels = MainButtonWorker_TabGroup.MoveOptions(Button("Architect")).Select(option => option.Label).ToList();
+            context.Check($"a button on the bar isn't offered the bar: [{string.Join(" | ", architectLabels)}]", !architectLabels.Contains(expected[0]));
+        }
+        finally
+        {
+            CloseMenus();
+            RestoreSettings(saved);
+        }
+        return Task.CompletedTask;
+    }
+
+    // A group with more than ten members shown gets a search box: typing filters the list, Enter's pick is the first
+    // match, and no match leaves the list empty. A short group keeps the plain menu.
+    private static Task SearchLongGroups(
+        ScenarioContext context
+    )
+    {
+        var saved = new Dictionary<string, string>(TabGroupsMod.Settings.assignments);
+        var tabs = Find.MainTabsRoot;
+        tabs.EscapeCurrentTab(false);
+        CloseMenus();
+        try
+        {
+            ((MainButtonWorker_TabGroup)World.Worker).OpenMenu();
+            var plain = Find.WindowStack.WindowOfType<FloatMenu>();
+            context.Check($"World, with {Groups.ShownMembers(World).Count} members, has the plain menu: {plain?.GetType().Name}", plain != null && plain is not SearchableFloatMenu);
+            CloseMenus();
+
+            // Every button but Menu into Tools, so it's long enough: on this profile that's 11
+            foreach (var button in Groups.Groupable.Where(button => button.defName != "Menu").ToList())
+                TabGroupsMod.Assign(button, Tools);
+            var shown = Groups.ShownMembers(Tools).Count;
+            if (shown <= MainButtonWorker_TabGroup.SearchFrom)
+            {
+                context.Fail($"only {shown} buttons would show in Tools, not more than {MainButtonWorker_TabGroup.SearchFrom}");
+                return Task.CompletedTask;
+            }
+
+            ((MainButtonWorker_TabGroup)Tools.Worker).OpenMenu();
+            var menu = Find.WindowStack.WindowOfType<SearchableFloatMenu>();
+            context.Check($"Tools, with {shown} members, has the searchable menu", menu != null);
+            if (menu == null)
+                return Task.CompletedTask;
+
+            context.Check($"with no search, all {shown} are listed: {menu.Shown.Count}", menu.Shown.Count == shown);
+            context.Check("its search box is the window's, which stops hotkeys while focused", menu.CommonSearchWidget != null);
+            menu.Filter = "sched";
+            var matches = menu.Shown.Select(option => option.Label.StripTags()).ToList();
+            context.Check($"\"sched\" leaves Schedule alone: [{string.Join(" | ", matches)}]", matches.Count == 1 && matches[0].StartsWith("Schedule"));
+            menu.FirstMatch?.action();
+            context.Check($"Enter's pick opens Schedule: {tabs.OpenTab?.defName}", tabs.OpenTab == Button("Schedule"));
+
+            menu.Filter = "zzzz";
+            context.Check($"no match leaves the list empty: {menu.Shown.Count}", menu.Shown.Count == 0 && menu.FirstMatch == null);
+            menu.Filter = "";
+            context.Check($"clearing the search lists all {shown} again: {menu.Shown.Count}", menu.Shown.Count == shown);
+        }
+        finally
+        {
+            CloseMenus();
+            tabs.EscapeCurrentTab(false);
+            RestoreSettings(saved);
+        }
+        return Task.CompletedTask;
+    }
+
+    // A layout copied as text and pasted back gives the same groups; text that isn't a layout is refused and changes
+    // nothing; a layout naming a button that isn't loaded is kept, as saved settings keep it
+    private static Task LayoutCopyPaste(
+        ScenarioContext context
+    )
+    {
+        var saved = new Dictionary<string, string>(TabGroupsMod.Settings.assignments);
+        var work = Button("Work");
+        var architect = Button("Architect");
+        try
+        {
+            TabGroupsMod.Settings.assignments.Clear();
+            TabGroupsMod.Assign(work, null);
+            TabGroupsMod.Assign(architect, Tools);
+            var layout = TabGroupsMod.ExportLayout();
+            var expected = $"TabGroups1:Architect={Tools.defName};Work=";
+            context.Check($"the layout reads {expected}: {layout}", layout == expected);
+
+            TabGroupsMod.Settings.assignments.Clear();
+            Groups.Rebuild();
+            context.Check("cleared, Work is back in Colonists", Groups.GroupFor(work) == Colonists);
+            context.Check("pasting it back, with spaces around it, is accepted", TabGroupsMod.ImportLayout($"  {layout}\n"));
+            context.Check("Work is on the bar and Architect in Tools again", Groups.GroupFor(work) == null && Groups.GroupFor(architect) == Tools);
+
+            foreach (var bad in new[] { "", "hello", "TabGroups1:Work", "TabGroups1:=Tools" })
+                context.Check($"\"{bad}\" isn't a layout", !TabGroupsMod.ImportLayout(bad));
+            context.Check("and refusing them changed nothing", Groups.GroupFor(work) == null && Groups.GroupFor(architect) == Tools);
+
+            context.Check("a layout with a button that isn't loaded is accepted", TabGroupsMod.ImportLayout($"TabGroups1:NotLoaded={Tools.defName};Work="));
+            context.Check("its loaded buttons apply and the other is kept",
+                Groups.GroupFor(work) == null && Groups.GroupFor(architect) == null && TabGroupsMod.Settings.assignments.ContainsKey("NotLoaded"));
+        }
+        finally
+        {
+            RestoreSettings(saved);
+        }
         return Task.CompletedTask;
     }
 

@@ -47,6 +47,52 @@ public class TabGroupsMod : Mod
         TabGroups.Rebuild();
     }
 
+    // A layout as text, to move it between profiles or players: a prefix, then the moved buttons as defName=group,
+    // ";"-separated, with an empty group for one moved onto the bar. Only the changes from the defaults, as saved.
+    private const string LayoutPrefix = "TabGroups1:";
+
+    public static string ExportLayout() =>
+        LayoutPrefix + string.Join(";", Settings.assignments.OrderBy(pair => pair.Key).Select(pair => $"{pair.Key}={pair.Value}"));
+
+    // Reads a layout made by ExportLayout, with whitespace around it allowed. Buttons and groups that aren't loaded are
+    // kept, as the saved settings keep them, so a layout made with more mods still applies to the ones there are.
+    public static bool TryParseLayout(
+        string text,
+        out Dictionary<string, string> assignments
+    )
+    {
+        assignments = null;
+        text = text?.Trim();
+        if (text == null || !text.StartsWith(LayoutPrefix))
+            return false;
+
+        var parsed = new Dictionary<string, string>();
+        var body = text.Substring(LayoutPrefix.Length);
+        foreach (var entry in body.Split(new[] { ';' }, System.StringSplitOptions.RemoveEmptyEntries))
+        {
+            var parts = entry.Split('=');
+            if (parts.Length != 2 || parts[0].Trim().Length == 0)
+                return false;
+            parsed[parts[0].Trim()] = parts[1].Trim();
+        }
+
+        assignments = parsed;
+        return true;
+    }
+
+    // Replaces the layout with the pasted one, saved at once
+    public static bool ImportLayout(
+        string text
+    )
+    {
+        if (!TryParseLayout(text, out var assignments))
+            return false;
+        Settings.assignments = assignments;
+        Settings.Write();
+        TabGroups.Rebuild();
+        return true;
+    }
+
     public override void DoSettingsWindowContents(
         Rect inRect
     )
@@ -54,11 +100,25 @@ public class TabGroupsMod : Mod
         var top = new Listing_Standard();
         top.Begin(inRect);
         top.Label("Ordo_TabGroups_Assignments".Translate());
-        if (top.ButtonText("Ordo_TabGroups_Reset".Translate(), widthPct: 0.3f))
+        var buttonRow = top.GetRect(30f);
+        var buttonWidth = (buttonRow.width - 20f) / 3f;
+        if (Widgets.ButtonText(new Rect(buttonRow.x, buttonRow.y, buttonWidth, buttonRow.height), "Ordo_TabGroups_Reset".Translate()))
         {
             Settings.assignments.Clear();
             Settings.Write();
             TabGroups.Rebuild();
+        }
+        if (Widgets.ButtonText(new Rect(buttonRow.x + buttonWidth + 10f, buttonRow.y, buttonWidth, buttonRow.height), "Ordo_TabGroups_CopyLayout".Translate()))
+        {
+            GUIUtility.systemCopyBuffer = ExportLayout();
+            Messages.Message("Ordo_TabGroups_Copied".Translate(Settings.assignments.Count), MessageTypeDefOf.NeutralEvent, false);
+        }
+        if (Widgets.ButtonText(new Rect(buttonRow.x + 2f * (buttonWidth + 10f), buttonRow.y, buttonWidth, buttonRow.height), "Ordo_TabGroups_PasteLayout".Translate()))
+        {
+            if (ImportLayout(GUIUtility.systemCopyBuffer))
+                Messages.Message("Ordo_TabGroups_Pasted".Translate(Settings.assignments.Count), MessageTypeDefOf.NeutralEvent, false);
+            else
+                Messages.Message("Ordo_TabGroups_PasteFailed".Translate(), MessageTypeDefOf.RejectInput, false);
         }
         top.Gap(6f);
         var used = top.CurHeight;
