@@ -41,6 +41,7 @@ public static partial class TweaksScenarios
     {
         new("setup_no_load_errors", "setup", NoLoadErrors),
         new("setup_setting_defaults", "setup settings", SettingDefaults),
+        new("setup_settings_need_mods", "setup settings", SettingsNeedMods),
 
         new("patch_light_mechs_standard_charger", "patches", LightMechsStandardCharger),
         new("patch_mech_items_at_machining_table", "patches", MechItemsAtMachiningTable),
@@ -246,32 +247,8 @@ public static partial class TweaksScenarios
         };
         foreach (var (key, value) in expected)
         {
+            // Settings for absent mods are listed too, greyed out, so every key has a default whatever's loaded
             var menu = DefaultSetting(key);
-
-            // Settings for absent mods are left out of the menu, so they have no default
-            if (key.StartsWith("Hemogen") || key == "LimitHemogenFarming")
-            {
-                if (!ModsConfig.IsActive("biotechpatch.1trickPwnyta"))
-                {
-                    continue;
-                }
-            }
-
-            if (key.StartsWith("Tools") && key != "ToolsCategory" && !ModsConfig.IsActive(SidearmsId))
-            {
-                continue;
-            }
-
-            if (key == "DeteriorationAlertSkipTainted" && !ModsConfig.IsActive("MemeGoddess.TDPack"))
-            {
-                continue;
-            }
-
-            if (key is "ShutdownZonesAcrossLevels" && !ModsConfig.IsActive(MultiFloorsId))
-            {
-                continue;
-            }
-
             context.Check($"{key}: the menu's default ({menu ?? "none"}) matches the C# default ({value})", menu != null && string.Equals(menu, value, StringComparison.OrdinalIgnoreCase));
         }
 
@@ -287,6 +264,83 @@ public static partial class TweaksScenarios
         }
 
         return Task.CompletedTask;
+    }
+
+    // Every tweak for another mod is in the menu, in a RequiresMods that's met exactly when its mods are active, and greyed
+    // out with a tooltip naming them when not. Reached by reflection, as XML Extensions is.
+    private static Task SettingsNeedMods(
+        ScenarioContext context
+    )
+    {
+        var menuType = AccessTools.TypeByName("XmlExtensions.SettingsMenuDef");
+        var menu = GenDefDatabase.GetDef(menuType, "Ordo_TweaksSettings", false);
+        context.Check("the Tweaks settings menu exists", menu != null);
+        if (menu == null)
+        {
+            return Task.CompletedTask;
+        }
+
+        var gates = new List<Ordo.Tweaks.RequiresMods>();
+        var all = new List<object>();
+        Walk(AccessTools.Field(menuType, "settings").GetValue(menu), all);
+        gates.AddRange(all.OfType<Ordo.Tweaks.RequiresMods>());
+
+        var labels = gates.Select(gate => Traverse.Create(gate).Field("label").GetValue<string>()).ToList();
+        context.Check($"the menu has a RequiresMods for each mod's tweaks: {gates.Count} [{string.Join(", ", labels.Distinct())}]", gates.Count >= 20);
+
+        foreach (var (gate, label) in gates.Zip(labels, (gate, label) => (gate, label)))
+        {
+            context.Check($"{label}: names its mods", !label.NullOrEmpty() && gate.mods.Count > 0 && gate.settings.Count > 0);
+            var active = gate.anyOf ? gate.mods.Any(ModsConfig.IsActive) : gate.mods.All(ModsConfig.IsActive);
+            context.Check($"{label}: met ({gate.Met}) exactly when [{string.Join(",", gate.mods)}] {(gate.anyOf ? "any" : "all")} active ({active})", gate.Met == active);
+            if (!gate.Met)
+            {
+                context.Check($"{label}: its tooltip names it: {gate.MissingTip}", gate.MissingTip.Contains(label));
+            }
+
+            // Its settings' keys are registered either way, so the code reading them gets the saved value or the default
+            var keyed = new List<object>();
+            Walk(gate.settings, keyed);
+            foreach (var key in keyed.Select(setting => Traverse.Create(setting).Field("key").GetValue<string>()).Where(key => key != null).Distinct())
+            {
+                context.Check($"{label}: {key} has a default", DefaultSetting(key) != null);
+            }
+        }
+
+        context.Check(
+            "this profile is missing at least one of the mods, so a gate is shown greyed out",
+            gates.Any(gate => !gate.Met)
+        );
+        return Task.CompletedTask;
+    }
+
+    // Every setting in a list, and in the lists inside it, whatever kind of container holds them
+    private static void Walk(
+        object list,
+        List<object> found
+    )
+    {
+        if (list is not System.Collections.IEnumerable settings)
+        {
+            return;
+        }
+
+        foreach (var setting in settings)
+        {
+            if (setting == null)
+            {
+                continue;
+            }
+
+            found.Add(setting);
+            foreach (var field in AccessTools.GetDeclaredFields(setting.GetType()).Concat(AccessTools.GetDeclaredFields(setting.GetType().BaseType)))
+            {
+                if (field.FieldType.IsGenericType && field.FieldType.GetGenericTypeDefinition() == typeof(List<>) && field.FieldType.GetGenericArguments()[0].Name == "SettingContainer")
+                {
+                    Walk(field.GetValue(setting), found);
+                }
+            }
+        }
     }
 
     // The settings menu's default for a key, or null when the menu has no such setting (XML Extensions throws for those)

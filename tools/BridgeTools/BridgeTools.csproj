@@ -36,6 +36,11 @@
         <WorkshopReference Include="GiddyUpCore" WorkshopId="3674332861" />
     </ItemGroup>
 
+    <!-- Tweaks' settings scenarios walk its XML Extensions settings menu -->
+    <ItemGroup>
+        <WorkshopReference Include="XmlExtensions" WorkshopId="2574315206" />
+    </ItemGroup>
+
     <!-- Companions load from the game's BridgeTools folder, not Mods -->
     <Target Name="DeployCompanion">
         <Copy SourceFiles="$(TargetPath)" DestinationFolder="$([MSBuild]::NormalizeDirectory('$(DeployGameDirectory)', 'BridgeTools', 'Ordo'))" />

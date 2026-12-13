@@ -7,8 +7,10 @@
     Layout:
     - Each category is a Medium heading, its settings, then a gap line.
     - A setting that only matters with another one on (a cap, an amount) sits in a ToggleableSettings on that key,
-      indented, and is hidden while it's off. The ToggleableSettings needs the same MayRequire as the checkbox, or
-      it reads a key that was never registered.
+      indented, and is hidden while it's off.
+    - A setting for a tweak that needs another mod (or a DLC) sits in an Ordo.Tweaks.RequiresMods naming the mod, never
+      behind a MayRequire: the menu then lists it greyed out, with a tooltip naming the missing mod. Every key is
+      registered either way, so a ToggleableSettings on such a key needs no guard.
     - "Mod compatibility" has a category toggle, ModCompatibility. Its patches and C# check it as well as their own key,
       so turning it off turns them all off and keeps their own values for when it's back on.
   -->
@@ -20,7 +22,7 @@
     <settings>
 
       <li Class="XmlExtensions.Setting.Text">
-        <text>Settings marked * need a game restart. Settings for mods you don't have active are hidden. Hover a setting for details.</text>
+        <text>Settings marked * need a game restart. Settings for mods you don't have active are greyed out. Hover a setting for details, or to see which mod it needs.</text>
       </li>
       <li Class="XmlExtensions.Setting.Searchbox" />
       <li Class="XmlExtensions.Setting.GapLine"><spacing>12</spacing></li>
@@ -48,11 +50,17 @@
         <label>Keep the open tab when selecting on another map</label>
         <tooltip>Selecting a pawn on another map, such as from the colonist bar, keeps the tab that was open (Gear, Needs and so on), as selecting one on the same map does. Without this, switching maps closes it.</tooltip>
       </li>
-      <li MayRequire="MemeGoddess.TDPack" Class="XmlExtensions.Setting.Checkbox">
-        <key>DeteriorationAlertSkipTainted</key>
-        <defaultValue>true</defaultValue>
-        <label>Deterioration alert ignores tainted apparel</label>
-        <tooltip>TD Enhancement Pack's "deteriorating things" alert stops counting apparel taken from corpses. The apparel still deteriorates as normal.</tooltip>
+      <li Class="Ordo.Tweaks.RequiresMods">
+        <label>TD Enhancement Pack</label>
+        <mods><li>MemeGoddess.TDPack</li></mods>
+        <settings>
+          <li Class="XmlExtensions.Setting.Checkbox">
+            <key>DeteriorationAlertSkipTainted</key>
+            <defaultValue>true</defaultValue>
+            <label>Deterioration alert ignores tainted apparel</label>
+            <tooltip>TD Enhancement Pack's "deteriorating things" alert stops counting apparel taken from corpses. The apparel still deteriorates as normal.</tooltip>
+          </li>
+        </settings>
       </li>
       <li Class="XmlExtensions.Setting.Checkbox">
         <key>CacheBillCounts</key>
@@ -79,11 +87,17 @@
         <label>Haul unpowered mechs to shutdown zones</label>
         <tooltip>When a colony mech has shut down for lack of power and no charger is free for it, haulers carry it to the shutdown zone cell nearest a charger it can use, out of the way until one frees up. Needs a shutdown zone from WVC - Work Modes.</tooltip>
       </li>
-      <li MayRequire="telardo.MultiFloors" Class="XmlExtensions.Setting.Checkbox">
-        <key>ShutdownZonesAcrossLevels</key>
-        <defaultValue>true</defaultValue>
-        <label>Shutdown zones on other levels</label>
-        <tooltip>With MultiFloors, when a mech's level has no free shutdown zone cell, haulers carry downed and unpowered mechs up or down the stairs to a zone on another level, and mechs in a shutdown work mode walk there. A zone on the mech's own level is always used first.</tooltip>
+      <li Class="Ordo.Tweaks.RequiresMods">
+        <label>MultiFloors</label>
+        <mods><li>telardo.MultiFloors</li></mods>
+        <settings>
+          <li Class="XmlExtensions.Setting.Checkbox">
+            <key>ShutdownZonesAcrossLevels</key>
+            <defaultValue>true</defaultValue>
+            <label>Shutdown zones on other levels</label>
+            <tooltip>With MultiFloors, when a mech's level has no free shutdown zone cell, haulers carry downed and unpowered mechs up or down the stairs to a zone on another level, and mechs in a shutdown work mode walk there. A zone on the mech's own level is always used first.</tooltip>
+          </li>
+        </settings>
       </li>
       <li Class="XmlExtensions.Setting.Checkbox">
         <key>LightMechsUseStandardChargers</key>
@@ -101,16 +115,29 @@
         <defaultValue>true</defaultValue>
         <label>Gestate small mechs in the large gestator *</label>
       </li>
-      <li MayRequire="GoGaTio.MechanoidUpgrades" Class="XmlExtensions.Setting.Checkbox">
-        <key>SmallUpgradesAtAdvancedAssembler</key>
-        <defaultValue>true</defaultValue>
-        <label>Craft small upgrades at the advanced assembler *</label>
+      <li Class="Ordo.Tweaks.RequiresMods">
+        <label>Mechanoid Upgrades</label>
+        <mods><li>GoGaTio.MechanoidUpgrades</li></mods>
+        <settings>
+          <li Class="XmlExtensions.Setting.Checkbox">
+            <key>SmallUpgradesAtAdvancedAssembler</key>
+            <defaultValue>true</defaultValue>
+            <label>Craft small upgrades at the advanced assembler *</label>
+          </li>
+        </settings>
       </li>
-      <li MayRequireAnyOf="FrozenSnowFox.ComplexJobs,Zei33.SimpleImprove" Class="XmlExtensions.Setting.Checkbox">
-        <key>MechExtraWorkTypes</key>
-        <defaultValue>true</defaultValue>
-        <label>Extra mech work types *</label>
-        <tooltip>Lifters can do Complex Jobs merging and delivering. Constructoids can do Simple Improve work.</tooltip>
+      <li Class="Ordo.Tweaks.RequiresMods">
+        <label>Complex Jobs or Simple Improve</label>
+        <mods><li>FrozenSnowFox.ComplexJobs</li><li>Zei33.SimpleImprove</li></mods>
+        <anyOf>true</anyOf>
+        <settings>
+          <li Class="XmlExtensions.Setting.Checkbox">
+            <key>MechExtraWorkTypes</key>
+            <defaultValue>true</defaultValue>
+            <label>Extra mech work types *</label>
+            <tooltip>Lifters can do Complex Jobs merging and delivering. Constructoids can do Simple Improve work.</tooltip>
+          </li>
+        </settings>
       </li>
       <li Class="XmlExtensions.Setting.GapLine"><spacing>12</spacing></li>
 
@@ -125,17 +152,29 @@
         <label>Split construction into construct and furnish *</label>
         <tooltip>A "furnish" work type, next to construct, for building things that have a quality, such as furniture, beds and art, since the builder's skill sets their quality. Construct keeps walls, doors, floors, roofs and the rest. Mechs that can construct can furnish too. With Simple Improve, improving quality is furnishing work. An existing colony's pawns get their construct priority for furnishing on the first load.</tooltip>
       </li>
-      <li MayRequire="Ludeon.RimWorld.Odyssey" Class="XmlExtensions.Setting.Checkbox">
-        <key>ReplaceSubstructure</key>
-        <defaultValue>true</defaultValue>
-        <label>Build substructure over other substructure</label>
-        <tooltip>Gravship substructure can be built over a different kind of substructure, such as Transparent Substructure's over the normal one, or back. It's swapped in place, so the ship stays whole and what stands on it stays put, and the old substructure's materials are dropped.</tooltip>
+      <li Class="Ordo.Tweaks.RequiresMods">
+        <label>Odyssey</label>
+        <mods><li>Ludeon.RimWorld.Odyssey</li></mods>
+        <settings>
+          <li Class="XmlExtensions.Setting.Checkbox">
+            <key>ReplaceSubstructure</key>
+            <defaultValue>true</defaultValue>
+            <label>Build substructure over other substructure</label>
+            <tooltip>Gravship substructure can be built over a different kind of substructure, such as Transparent Substructure's over the normal one, or back. It's swapped in place, so the ship stays whole and what stands on it stays put, and the old substructure's materials are dropped.</tooltip>
+          </li>
+        </settings>
       </li>
-      <li MayRequire="Ludeon.RimWorld.Odyssey" Class="XmlExtensions.Setting.Checkbox">
-        <key>SubstructureUnderLowWalls</key>
-        <defaultValue>true</defaultValue>
-        <label>Build substructure under low walls</label>
-        <tooltip>Gravship substructure can be placed under low walls, such as Vanilla Factions Expanded - Medieval 2's low castle wall, the way it can under walls. The wall stays where it is.</tooltip>
+      <li Class="Ordo.Tweaks.RequiresMods">
+        <label>Odyssey</label>
+        <mods><li>Ludeon.RimWorld.Odyssey</li></mods>
+        <settings>
+          <li Class="XmlExtensions.Setting.Checkbox">
+            <key>SubstructureUnderLowWalls</key>
+            <defaultValue>true</defaultValue>
+            <label>Build substructure under low walls</label>
+            <tooltip>Gravship substructure can be placed under low walls, such as Vanilla Factions Expanded - Medieval 2's low castle wall, the way it can under walls. The wall stays where it is.</tooltip>
+          </li>
+        </settings>
       </li>
       <li Class="XmlExtensions.Setting.GapLine"><spacing>12</spacing></li>
 
@@ -150,40 +189,58 @@
         <label>Tools category for stockpiles *</label>
         <tooltip>Adds weapons that boost a work stat when equipped to a "tools" category. Weapons with only other stat changes, such as the minigun's move speed penalty, are left out.</tooltip>
       </li>
-      <li MayRequire="PeteTimesSix.SimpleSidearms" Class="XmlExtensions.Setting.Checkbox">
-        <key>ToolsSwitchForWork</key>
-        <defaultValue>true</defaultValue>
-        <label>Better tool switching for work</label>
-        <tooltip>Takes over Simple Sidearms' "tool use autoswitch" (which must be on). The tool is chosen by the stats each kind of work uses, adding up its bonuses, and a tool with a penalty for the work (such as the bonesaw's surgery success) is never used for it. Cleaning, research and other work without a skill switch too. A tool that slows walking, such as the jackhammer, is put away for the walk to the next job and taken out again when the work starts.</tooltip>
-      </li>
-      <li MayRequire="PeteTimesSix.SimpleSidearms" Class="XmlExtensions.Setting.Checkbox">
-        <key>ToolsFetch</key>
-        <defaultValue>true</defaultValue>
-        <label>Colonists fetch tools for their main work</label>
-        <tooltip>Colonists pick up a tool from storage for the work they mainly do, best tools to the most skilled, within Simple Sidearms' weight and slot limits (its default limits are too low for heavy tools such as the jackhammer). They carry it back to storage when the work is no longer theirs for a day, or they get a better one. Tools you gave them yourself are never put back. Needs Simple Sidearms' "Tool use autoswitch". With Auto Arm, fetched tools are marked forced so it doesn't swap them for weapons, and outfit policies apply.</tooltip>
-      </li>
-      <li MayRequire="PeteTimesSix.SimpleSidearms" Class="XmlExtensions.Setting.ToggleableSettings">
-        <key>ToolsFetch</key>
-        <padLeft>24</padLeft>
-        <caseTrue>
-          <li Class="XmlExtensions.Setting.Slider">
-            <key>ToolsPerPawn</key>
-            <defaultValue>2</defaultValue>
-            <label>Tools fetched per colonist: {key}</label>
-            <min>1</min>
-            <max>4</max>
-            <decimals>0</decimals>
+      <li Class="Ordo.Tweaks.RequiresMods">
+        <label>Simple Sidearms</label>
+        <mods><li>PeteTimesSix.SimpleSidearms</li></mods>
+        <settings>
+          <li Class="XmlExtensions.Setting.Checkbox">
+            <key>ToolsSwitchForWork</key>
+            <defaultValue>true</defaultValue>
+            <label>Better tool switching for work</label>
+            <tooltip>Takes over Simple Sidearms' "tool use autoswitch" (which must be on). The tool is chosen by the stats each kind of work uses, adding up its bonuses, and a tool with a penalty for the work (such as the bonesaw's surgery success) is never used for it. Cleaning, research and other work without a skill switch too. A tool that slows walking, such as the jackhammer, is put away for the walk to the next job and taken out again when the work starts.</tooltip>
           </li>
-          <li Class="XmlExtensions.Setting.Slider">
-            <key>ToolsMainWorkPriority</key>
-            <defaultValue>2</defaultValue>
-            <label>Main work is work priority 1 to {key}</label>
-            <tooltip>With manual work priorities. Without them, main work is any enabled work the colonist has a passion for.</tooltip>
-            <min>1</min>
-            <max>9</max>
-            <decimals>0</decimals>
+        </settings>
+      </li>
+      <li Class="Ordo.Tweaks.RequiresMods">
+        <label>Simple Sidearms</label>
+        <mods><li>PeteTimesSix.SimpleSidearms</li></mods>
+        <settings>
+          <li Class="XmlExtensions.Setting.Checkbox">
+            <key>ToolsFetch</key>
+            <defaultValue>true</defaultValue>
+            <label>Colonists fetch tools for their main work</label>
+            <tooltip>Colonists pick up a tool from storage for the work they mainly do, best tools to the most skilled, within Simple Sidearms' weight and slot limits (its default limits are too low for heavy tools such as the jackhammer). They carry it back to storage when the work is no longer theirs for a day, or they get a better one. Tools you gave them yourself are never put back. Needs Simple Sidearms' "Tool use autoswitch". With Auto Arm, fetched tools are marked forced so it doesn't swap them for weapons, and outfit policies apply.</tooltip>
           </li>
-        </caseTrue>
+        </settings>
+      </li>
+      <li Class="Ordo.Tweaks.RequiresMods">
+        <label>Simple Sidearms</label>
+        <mods><li>PeteTimesSix.SimpleSidearms</li></mods>
+        <settings>
+          <li Class="XmlExtensions.Setting.ToggleableSettings">
+            <key>ToolsFetch</key>
+            <padLeft>24</padLeft>
+            <caseTrue>
+              <li Class="XmlExtensions.Setting.Slider">
+                <key>ToolsPerPawn</key>
+                <defaultValue>2</defaultValue>
+                <label>Tools fetched per colonist: {key}</label>
+                <min>1</min>
+                <max>4</max>
+                <decimals>0</decimals>
+              </li>
+              <li Class="XmlExtensions.Setting.Slider">
+                <key>ToolsMainWorkPriority</key>
+                <defaultValue>2</defaultValue>
+                <label>Main work is work priority 1 to {key}</label>
+                <tooltip>With manual work priorities. Without them, main work is any enabled work the colonist has a passion for.</tooltip>
+                <min>1</min>
+                <max>9</max>
+                <decimals>0</decimals>
+              </li>
+            </caseTrue>
+          </li>
+        </settings>
       </li>
       <li Class="XmlExtensions.Setting.GapLine"><spacing>12</spacing></li>
 
@@ -192,73 +249,109 @@
         <text>Mod balance</text>
         <font>Medium</font>
       </li>
-      <li MayRequire="biotechpatch.1trickPwnyta" Class="XmlExtensions.Setting.Checkbox">
-        <key>LimitHemogenFarming</key>
-        <defaultValue>true</defaultValue>
-        <label>Biotech Patch: limit hemogen farming to a pack cap</label>
-        <tooltip>Stops queueing extractions from colonists once the map holds this many hemogen packs. When off, farming follows Biotech Patch's own behavior.</tooltip>
-      </li>
-      <li MayRequire="biotechpatch.1trickPwnyta" Class="XmlExtensions.Setting.ToggleableSettings">
-        <key>LimitHemogenFarming</key>
-        <padLeft>24</padLeft>
-        <caseTrue>
-          <li Class="XmlExtensions.Setting.Slider">
-            <key>HemogenPackCap</key>
-            <defaultValue>30</defaultValue>
-            <label>Hemogen pack cap: {key}</label>
-            <min>5</min>
-            <max>200</max>
-            <decimals>0</decimals>
+      <li Class="Ordo.Tweaks.RequiresMods">
+        <label>Biotech Patch</label>
+        <mods><li>biotechpatch.1trickPwnyta</li></mods>
+        <settings>
+          <li Class="XmlExtensions.Setting.Checkbox">
+            <key>LimitHemogenFarming</key>
+            <defaultValue>true</defaultValue>
+            <label>Biotech Patch: limit hemogen farming to a pack cap</label>
+            <tooltip>Stops queueing extractions from colonists once the map holds this many hemogen packs. When off, farming follows Biotech Patch's own behavior.</tooltip>
           </li>
-        </caseTrue>
+        </settings>
       </li>
-      <li MayRequire="vanillaexpanded.skills" Class="XmlExtensions.Setting.Slider">
-        <key>VseCriticalLearnRateOther</key>
-        <defaultValue>0.75</defaultValue>
-        <label>Vanilla Skills Expanded: Critical passion, learning rate in other skills *: {key}</label>
-        <tooltip>Vanilla Skills Expanded's own value is 0.25.</tooltip>
-        <min>0.25</min>
-        <max>1</max>
-        <decimals>2</decimals>
-      </li>
-      <li MayRequire="Tinda.Medieval.Tailor.Continued" Class="XmlExtensions.Setting.Slider">
-        <key>BlacksmithGlovesWorkSpeed</key>
-        <defaultValue>0.25</defaultValue>
-        <label>Medieval Tailor: blacksmith gloves global work speed *: {key}</label>
-        <tooltip>Medieval Tailor's own value is 0.2.</tooltip>
-        <min>0</min>
-        <max>0.5</max>
-        <decimals>2</decimals>
-      </li>
-      <li MayRequire="VanillaExpanded.VFEPower" Class="XmlExtensions.Setting.Checkbox">
-        <key>VfeGeneratorRebalance</key>
-        <defaultValue>true</defaultValue>
-        <label>VFE Power: rebalance generators *</label>
-        <tooltip>Applies the outputs below and makes the industrial generators minifiable.</tooltip>
-      </li>
-      <li MayRequire="VanillaExpanded.VFEPower" Class="XmlExtensions.Setting.ToggleableSettings">
-        <key>VfeGeneratorRebalance</key>
-        <padLeft>24</padLeft>
-        <caseTrue>
-          <li Class="XmlExtensions.Setting.Slider">
-            <key>VfePortableGeneratorWatts</key>
-            <defaultValue>200</defaultValue>
-            <label>Portable generator output *: {key} W</label>
-            <tooltip>VFE's own value is 500 W.</tooltip>
-            <min>100</min>
-            <max>1000</max>
-            <decimals>0</decimals>
+      <li Class="Ordo.Tweaks.RequiresMods">
+        <label>Biotech Patch</label>
+        <mods><li>biotechpatch.1trickPwnyta</li></mods>
+        <settings>
+          <li Class="XmlExtensions.Setting.ToggleableSettings">
+            <key>LimitHemogenFarming</key>
+            <padLeft>24</padLeft>
+            <caseTrue>
+              <li Class="XmlExtensions.Setting.Slider">
+                <key>HemogenPackCap</key>
+                <defaultValue>30</defaultValue>
+                <label>Hemogen pack cap: {key}</label>
+                <min>5</min>
+                <max>200</max>
+                <decimals>0</decimals>
+              </li>
+            </caseTrue>
           </li>
+        </settings>
+      </li>
+      <li Class="Ordo.Tweaks.RequiresMods">
+        <label>Vanilla Skills Expanded</label>
+        <mods><li>vanillaexpanded.skills</li></mods>
+        <settings>
           <li Class="XmlExtensions.Setting.Slider">
-            <key>VfeIndustrialGeneratorWatts</key>
-            <defaultValue>3000</defaultValue>
-            <label>Industrial generator output *: {key} W</label>
-            <tooltip>VFE's own value is 2400 W.</tooltip>
-            <min>1000</min>
-            <max>6000</max>
-            <decimals>0</decimals>
+            <key>VseCriticalLearnRateOther</key>
+            <defaultValue>0.75</defaultValue>
+            <label>Vanilla Skills Expanded: Critical passion, learning rate in other skills *: {key}</label>
+            <tooltip>Vanilla Skills Expanded's own value is 0.25.</tooltip>
+            <min>0.25</min>
+            <max>1</max>
+            <decimals>2</decimals>
           </li>
-        </caseTrue>
+        </settings>
+      </li>
+      <li Class="Ordo.Tweaks.RequiresMods">
+        <label>Medieval Tailor</label>
+        <mods><li>Tinda.Medieval.Tailor.Continued</li></mods>
+        <settings>
+          <li Class="XmlExtensions.Setting.Slider">
+            <key>BlacksmithGlovesWorkSpeed</key>
+            <defaultValue>0.25</defaultValue>
+            <label>Medieval Tailor: blacksmith gloves global work speed *: {key}</label>
+            <tooltip>Medieval Tailor's own value is 0.2.</tooltip>
+            <min>0</min>
+            <max>0.5</max>
+            <decimals>2</decimals>
+          </li>
+        </settings>
+      </li>
+      <li Class="Ordo.Tweaks.RequiresMods">
+        <label>VFE Power</label>
+        <mods><li>VanillaExpanded.VFEPower</li></mods>
+        <settings>
+          <li Class="XmlExtensions.Setting.Checkbox">
+            <key>VfeGeneratorRebalance</key>
+            <defaultValue>true</defaultValue>
+            <label>VFE Power: rebalance generators *</label>
+            <tooltip>Applies the outputs below and makes the industrial generators minifiable.</tooltip>
+          </li>
+        </settings>
+      </li>
+      <li Class="Ordo.Tweaks.RequiresMods">
+        <label>VFE Power</label>
+        <mods><li>VanillaExpanded.VFEPower</li></mods>
+        <settings>
+          <li Class="XmlExtensions.Setting.ToggleableSettings">
+            <key>VfeGeneratorRebalance</key>
+            <padLeft>24</padLeft>
+            <caseTrue>
+              <li Class="XmlExtensions.Setting.Slider">
+                <key>VfePortableGeneratorWatts</key>
+                <defaultValue>200</defaultValue>
+                <label>Portable generator output *: {key} W</label>
+                <tooltip>VFE's own value is 500 W.</tooltip>
+                <min>100</min>
+                <max>1000</max>
+                <decimals>0</decimals>
+              </li>
+              <li Class="XmlExtensions.Setting.Slider">
+                <key>VfeIndustrialGeneratorWatts</key>
+                <defaultValue>3000</defaultValue>
+                <label>Industrial generator output *: {key} W</label>
+                <tooltip>VFE's own value is 2400 W.</tooltip>
+                <min>1000</min>
+                <max>6000</max>
+                <decimals>0</decimals>
+              </li>
+            </caseTrue>
+          </li>
+        </settings>
       </li>
       <li Class="XmlExtensions.Setting.GapLine"><spacing>12</spacing></li>
 
@@ -277,20 +370,38 @@
         <key>ModCompatibility</key>
         <padLeft>24</padLeft>
         <caseTrue>
-          <li MayRequire="dubwise.dubsbadhygiene" Class="XmlExtensions.Setting.Checkbox">
-            <key>DubsWellsOnGravships</key>
-            <defaultValue>true</defaultValue>
-            <label>Dubs Bad Hygiene: water wells can be placed on gravships *</label>
+          <li Class="Ordo.Tweaks.RequiresMods">
+            <label>Dubs Bad Hygiene</label>
+            <mods><li>dubwise.dubsbadhygiene</li></mods>
+            <settings>
+              <li Class="XmlExtensions.Setting.Checkbox">
+                <key>DubsWellsOnGravships</key>
+                <defaultValue>true</defaultValue>
+                <label>Dubs Bad Hygiene: water wells can be placed on gravships *</label>
+              </li>
+            </settings>
           </li>
-          <li MayRequire="drilledhead.MechaWeaponChanger" Class="XmlExtensions.Setting.Checkbox">
-            <key>MinifiableMechaWeaponChanger</key>
-            <defaultValue>true</defaultValue>
-            <label>Mecha Weapon Changer: minifiable *</label>
+          <li Class="Ordo.Tweaks.RequiresMods">
+            <label>Mecha Weapon Changer</label>
+            <mods><li>drilledhead.MechaWeaponChanger</li></mods>
+            <settings>
+              <li Class="XmlExtensions.Setting.Checkbox">
+                <key>MinifiableMechaWeaponChanger</key>
+                <defaultValue>true</defaultValue>
+                <label>Mecha Weapon Changer: minifiable *</label>
+              </li>
+            </settings>
           </li>
-          <li MayRequire="GoGaTio.MechanoidUpgrades" Class="XmlExtensions.Setting.Checkbox">
-            <key>MinifiableMechUpgrader</key>
-            <defaultValue>true</defaultValue>
-            <label>Mechanoid Upgrades: minifiable mech upgrader *</label>
+          <li Class="Ordo.Tweaks.RequiresMods">
+            <label>Mechanoid Upgrades</label>
+            <mods><li>GoGaTio.MechanoidUpgrades</li></mods>
+            <settings>
+              <li Class="XmlExtensions.Setting.Checkbox">
+                <key>MinifiableMechUpgrader</key>
+                <defaultValue>true</defaultValue>
+                <label>Mechanoid Upgrades: minifiable mech upgrader *</label>
+              </li>
+            </settings>
           </li>
           <li Class="XmlExtensions.Setting.Checkbox">
             <key>NoDuplicateThingCategories</key>
@@ -298,43 +409,85 @@
             <label>Minify mods: no duplicate storage categories *</label>
             <tooltip>Minify mods each add a storage category to the buildings they make minifiable, so two of them can add the same one twice (Miniaturization with the [sbz] mini recharger and atomizer mods), which logs "has duplicate thingCategory" at startup. This removes the second copy.</tooltip>
           </li>
-          <li MayRequire="MemeGoddess.GiddyUp" Class="XmlExtensions.Setting.Checkbox">
-            <key>GiddyUpRidersFetchMounts</key>
-            <defaultValue>true</defaultValue>
-            <label>Giddy-Up: riders don't leave their mounts behind</label>
-            <tooltip>Giddy-Up ties a mount near the far job its rider rode to, and it waits there. The rider only took it back if they were within 15 cells of it when they left, so mounts were often left tied out there. With this on, a rider whose next job is away from their waiting mount mounts it first, the mount keeps waiting while its rider is still near, and a mount that stops waiting is led back to a pen by its rider, as Giddy-Up meant.</tooltip>
+          <li Class="Ordo.Tweaks.RequiresMods">
+            <label>Giddy-Up 2</label>
+            <mods><li>MemeGoddess.GiddyUp</li></mods>
+            <settings>
+              <li Class="XmlExtensions.Setting.Checkbox">
+                <key>GiddyUpRidersFetchMounts</key>
+                <defaultValue>true</defaultValue>
+                <label>Giddy-Up: riders don't leave their mounts behind</label>
+                <tooltip>Giddy-Up ties a mount near the far job its rider rode to, and it waits there. The rider only took it back if they were within 15 cells of it when they left, so mounts were often left tied out there. With this on, a rider whose next job is away from their waiting mount mounts it first, the mount keeps waiting while its rider is still near, and a mount that stops waiting is led back to a pen by its rider, as Giddy-Up meant.</tooltip>
+              </li>
+            </settings>
           </li>
-          <li MayRequire="Mlie.RealFactionGuest,rim.job.world" Class="XmlExtensions.Setting.Checkbox">
-            <key>RealFactionGuestKeepsNymphs</key>
-            <defaultValue>true</defaultValue>
-            <label>Real Faction Guest: leaves RJW's nymphs alone</label>
-            <tooltip>Real Faction Guest swaps most pawns generated without a faction for a modded faction's pawn, and RJW's nymph events make theirs without one, so most nymphs arrived as ordinary pawns. With this on, nymphs stay nymphs. Real Faction Guest still changes every other pawn.</tooltip>
+          <li Class="Ordo.Tweaks.RequiresMods">
+            <label>Real Faction Guest and RimJobWorld</label>
+            <mods><li>Mlie.RealFactionGuest</li><li>rim.job.world</li></mods>
+            <settings>
+              <li Class="XmlExtensions.Setting.Checkbox">
+                <key>RealFactionGuestKeepsNymphs</key>
+                <defaultValue>true</defaultValue>
+                <label>Real Faction Guest: leaves RJW's nymphs alone</label>
+                <tooltip>Real Faction Guest swaps most pawns generated without a faction for a modded faction's pawn, and RJW's nymph events make theirs without one, so most nymphs arrived as ordinary pawns. With this on, nymphs stay nymphs. Real Faction Guest still changes every other pawn.</tooltip>
+              </li>
+            </settings>
           </li>
-          <li MayRequire="ReGrowth.BOTR.Core,Mlie.ReGrowthExtinctAnimals" Class="XmlExtensions.Setting.Checkbox">
-            <key>ReGrowthExtinctNoDuplicateAnimals</key>
-            <defaultValue>true</defaultValue>
-            <label>ReGrowth: no duplicate extinct animals *</label>
-            <tooltip>With ReGrowth 2 and ReGrowth: Extinct Animals both active, the dodo, thrinaxodon and synthetion are each added to the same biomes twice, which breaks the wild animal list (Giddy-Up reports it). This removes the second copy. Spawn rates stay the same.</tooltip>
+          <li Class="Ordo.Tweaks.RequiresMods">
+            <label>ReGrowth 2 and ReGrowth: Extinct Animals</label>
+            <mods><li>ReGrowth.BOTR.Core</li><li>Mlie.ReGrowthExtinctAnimals</li></mods>
+            <settings>
+              <li Class="XmlExtensions.Setting.Checkbox">
+                <key>ReGrowthExtinctNoDuplicateAnimals</key>
+                <defaultValue>true</defaultValue>
+                <label>ReGrowth: no duplicate extinct animals *</label>
+                <tooltip>With ReGrowth 2 and ReGrowth: Extinct Animals both active, the dodo, thrinaxodon and synthetion are each added to the same biomes twice, which breaks the wild animal list (Giddy-Up reports it). This removes the second copy. Spawn rates stay the same.</tooltip>
+              </li>
+            </settings>
           </li>
-          <li MayRequire="ReSplice.XOTR.Core" Class="XmlExtensions.Setting.Checkbox">
-            <key>MinifiableResplice</key>
-            <defaultValue>true</defaultValue>
-            <label>ReSplice: minifiable gene buildings *</label>
+          <li Class="Ordo.Tweaks.RequiresMods">
+            <label>ReSplice: Core</label>
+            <mods><li>ReSplice.XOTR.Core</li></mods>
+            <settings>
+              <li Class="XmlExtensions.Setting.Checkbox">
+                <key>MinifiableResplice</key>
+                <defaultValue>true</defaultValue>
+                <label>ReSplice: minifiable gene buildings *</label>
+              </li>
+            </settings>
           </li>
-          <li MayRequire="VanillaExpanded.VFEProduction" Class="XmlExtensions.Setting.Checkbox">
-            <key>MinifiableVfeFabricationBench</key>
-            <defaultValue>true</defaultValue>
-            <label>VFE Production: minifiable component fabrication bench *</label>
+          <li Class="Ordo.Tweaks.RequiresMods">
+            <label>VFE Production</label>
+            <mods><li>VanillaExpanded.VFEProduction</li></mods>
+            <settings>
+              <li Class="XmlExtensions.Setting.Checkbox">
+                <key>MinifiableVfeFabricationBench</key>
+                <defaultValue>true</defaultValue>
+                <label>VFE Production: minifiable component fabrication bench *</label>
+              </li>
+            </settings>
           </li>
-          <li MayRequire="VanillaExpanded.VFEProduction" Class="XmlExtensions.Setting.Checkbox">
-            <key>VfeBenchLinksFabricationCabinet</key>
-            <defaultValue>true</defaultValue>
-            <label>VFE Production: fabrication bench links to the fabrication cabinet *</label>
+          <li Class="Ordo.Tweaks.RequiresMods">
+            <label>VFE Production</label>
+            <mods><li>VanillaExpanded.VFEProduction</li></mods>
+            <settings>
+              <li Class="XmlExtensions.Setting.Checkbox">
+                <key>VfeBenchLinksFabricationCabinet</key>
+                <defaultValue>true</defaultValue>
+                <label>VFE Production: fabrication bench links to the fabrication cabinet *</label>
+              </li>
+            </settings>
           </li>
-          <li MayRequire="VanillaExpanded.Temperature" Class="XmlExtensions.Setting.Checkbox">
-            <key>MinifiableVteWallUnits</key>
-            <defaultValue>true</defaultValue>
-            <label>Vanilla Temperature Expanded: minifiable wall units *</label>
+          <li Class="Ordo.Tweaks.RequiresMods">
+            <label>Vanilla Temperature Expanded</label>
+            <mods><li>VanillaExpanded.Temperature</li></mods>
+            <settings>
+              <li Class="XmlExtensions.Setting.Checkbox">
+                <key>MinifiableVteWallUnits</key>
+                <defaultValue>true</defaultValue>
+                <label>Vanilla Temperature Expanded: minifiable wall units *</label>
+              </li>
+            </settings>
           </li>
         </caseTrue>
         <caseFalse>
