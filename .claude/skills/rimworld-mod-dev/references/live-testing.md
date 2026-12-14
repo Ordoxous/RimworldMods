@@ -41,6 +41,7 @@ A 33x33 map of flat soil with no pawns, things, roofs or fog, at midday. It's ju
 | `ability_targets`, `ability_def` | Which pawns an area ability's checks accept, over 1000 rolls; an ability def's live values |
 | `hot_reload_defs`, `apply_update`, `runtime_info`, `long_events` | Reloading without restarting; see [reload-and-debug.md](reload-and-debug.md) |
 | `profiling_targets` | Every method of a mod, for DPA; see [profiling.md](profiling.md) |
+| `perf_targets`, `perf_timer` | The methods a vanilla loop dispatches to (work givers, components, comps...), and a Stopwatch timer that sees UI code too; driven by `tools/perf_profile.ps1`, see [profiling.md](profiling.md) |
 | `record_showcase` | See [showcase.md](showcase.md) |
 | `start_test_colony`, `blank_map`, `set_hour` | Making a test save |
 | `work_giver_check` | Why pawns don't take a work giver's jobs (default MultiFloors' `MF_DeliverResourcesAcrossLevel`): for every player pawn and colony mech on every map, its work type priority, Work Tab's task priority, whether it's in the vanilla and MultiFloors work lists, "Lock floor", `ShouldSkip`, the job `NonScanJob` gives now, and for each frame on another map each of MultiFloors' checks (claimed, forbidden, allowed area, reach, materials). Safe on the player's own game; it may drop what a pawn carries |
@@ -67,7 +68,7 @@ Mod settings are already the bridge's: `rimworld/list_mod_settings_surfaces`, `g
 
 **The error mirror:** BridgeTools copies every warning and error of each game (test games too) to `~/.gabs/rimworld/logs/<pid>.log`, starting with what the game logged before the bridge came up. It survives the next game replacing `Player.log`, and the 20 newest files are kept. Read the player's from the pid in `standalone.json`.
 
-**Scripts in `tools/`, for when there's no GABS game:** `gabp.ps1` calls any bridge tool on the player's own game (`pwsh tools/gabp.ps1 ordo/find_things '{"match":"^Steel$"}'`, `-List` for the names); `save_query.ps1` reads things or designations per map out of a save without loading it; `mod_list_check.ps1` checks the player's mod list for missing dependencies, load-order rule violations and libraries no active mod needs.
+**Scripts in `tools/`, for when there's no GABS game:** `perf_profile.ps1` profiles a running game (see profiling.md); `gabp.ps1` calls any bridge tool on the player's own game (`pwsh tools/gabp.ps1 ordo/find_things '{"match":"^Steel$"}'`, `-List` for the names); `save_query.ps1` reads things or designations per map out of a save without loading it; `mod_list_check.ps1` checks the player's mod list for missing dependencies, load-order rule violations and libraries no active mod needs.
 
 A tool class must not be `static`: RimBridgeServer skips abstract types, and a static class is one. Use `public sealed class` with static `[Tool]` methods.
 

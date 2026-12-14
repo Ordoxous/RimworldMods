@@ -39,7 +39,7 @@ Load what the task needs:
 - [live-testing.md](references/live-testing.md): GABS and its profiles, the test save, the `ordo/*` tools, the scenario suite and how to write scenarios, and every known pitfall when driving the game.
 - [new-mod-setup.md](references/new-mod-setup.md): setting up a new or existing mod for live testing, with its own GABS profiles, scenarios and showcase.
 - [reload-and-debug.md](references/reload-and-debug.md): def hot reload, C# hot reload and its limits, attaching Rider's debugger.
-- [profiling.md](references/profiling.md): timing a mod with Dubs Performance Analyzer during a scenario run, and the mod's own `Analyzer.xml` tab.
+- [profiling.md](references/profiling.md): timing a mod with Dubs Performance Analyzer during a scenario run, finding what slows a running game (the player's own too) with `tools/perf_profile.ps1`, and the mod's own `Analyzer.xml` tab.
 - [showcase.md](references/showcase.md): recording captioned clips and a highlight reel with the game's sound.
 - [rimworld-gotchas.md](references/rimworld-gotchas.md): RimWorld 1.7 and Waylith API behaviour that looks like a bug but isn't.
 
