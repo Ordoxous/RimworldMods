@@ -33,6 +33,9 @@ public partial class Dialog_OutfitPlanner
     private Vector2 gridScroll;
     private Vector2 footerScroll;
 
+    // The footer text's height before a preview began
+    private float heldFooterHeight;
+
     private void DoOutfit(
         Rect rect
     )
@@ -68,7 +71,15 @@ public partial class Dialog_OutfitPlanner
         Text.Font = GameFont.Tiny;
         var textHeight = Text.CalcHeight(lines.ToLineList(), rect.width - 16f) + 2f;
         Text.Font = GameFont.Small;
-        var footerHeight = Mathf.Min(textHeight, (rect.yMax - y) * MaxFooterTextShare) + RowHeight + 6f;
+
+        // While previewing, the footer keeps the height it had, so the item list doesn't jump as the mouse moves over the
+        // catalog; the preview's text scrolls in it
+        if (preview == null)
+        {
+            heldFooterHeight = textHeight;
+        }
+
+        var footerHeight = Mathf.Min(preview == null ? textHeight : heldFooterHeight, (rect.yMax - y) * MaxFooterTextShare) + RowHeight + 6f;
         var footer = new Rect(rect.x, rect.yMax - footerHeight, rect.width, footerHeight);
 
         var itemsMin = ItemsHeaderHeight + Mathf.Clamp(outfit.items.Count, 1, MinItemRows) * ItemRowHeight + 4f;
@@ -249,7 +260,8 @@ public partial class Dialog_OutfitPlanner
         Rect rect,
         BodyPartGroupDef group,
         ApparelLayerDef layer,
-        string tip
+        string tip,
+        System.Action rightClick = null
     )
     {
         var filtering = filterGroup == group && filterLayer == layer;
@@ -262,6 +274,12 @@ public partial class Dialog_OutfitPlanner
         TooltipHandler.TipRegion(rect, tip);
         if (Widgets.ButtonInvisible(rect))
         {
+            if (Event.current.button == 1)
+            {
+                rightClick?.Invoke();
+                return;
+            }
+
             filterGroup = filtering ? null : group;
             filterLayer = filtering ? null : layer;
             catalogScroll = Vector2.zero;
@@ -308,7 +326,19 @@ public partial class Dialog_OutfitPlanner
             tip += "\n" + "Ordo.OutfitPlanner.SharedCell".Translate();
         }
 
-        DoAxisButton(cell, group, layer, tip);
+        // Right-clicking a filled cell finds its piece an upgrade, as clicking the item's icon does
+        var piece = before == null ? covering.FirstOrDefault() : null;
+        if (piece != null)
+        {
+            tip += "\n" + "Ordo.OutfitPlanner.CellReplaceTip".Translate(piece.Thing.label);
+        }
+
+        DoAxisButton(cell, group, layer, tip, piece == null ? null : () =>
+        {
+            replacing = piece;
+            catalogScroll = Vector2.zero;
+            SoundDefOf.Tick_High.PlayOneShotOnCamera();
+        });
     }
 
     // The share of sharp, blunt and heat damage the outfit stops on the group, on average

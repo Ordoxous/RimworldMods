@@ -22,12 +22,38 @@
 
   <!-- Upgrading an item -->
   <Ordo.OutfitPlanner.Replacing>Replacing: {0}</Ordo.OutfitPlanner.Replacing>
-  <Ordo.OutfitPlanner.ReplacingTip>Only what could take the {0}'s place is listed: what can't be worn with it. Each is compared with it at the same material and quality.</Ordo.OutfitPlanner.ReplacingTip>
+  <Ordo.OutfitPlanner.ReplacingTip>Listed: what can't be worn with the {0}, then what covers the same parts on other layers, each compared with everything it would replace and, unless sorted by name, ranked by the change in the sort's stat, best first.</Ordo.OutfitPlanner.ReplacingTip>
   <Ordo.OutfitPlanner.ReplaceTip>Click to list what could replace the {0}, compared with it.</Ordo.OutfitPlanner.ReplaceTip>
   <Ordo.OutfitPlanner.StopReplacingTip>Click to stop looking for a replacement for the {0}.</Ordo.OutfitPlanner.StopReplacingTip>
-  <Ordo.OutfitPlanner.ComparedWith>Against the {0} (made of {1}, {2} quality):</Ordo.OutfitPlanner.ComparedWith>
+  <Ordo.OutfitPlanner.ComparedWith>Against what it replaces: {0}. Armor is the change in damage stopped, averaged over the body parts the swap touches; the rest adds up across the pieces.</Ordo.OutfitPlanner.ComparedWith>
+  <Ordo.OutfitPlanner.Stopped>{0} stopped</Ordo.OutfitPlanner.Stopped>
   <Ordo.OutfitPlanner.ClickToSwap>Click to swap it in for the {0}, keeping its bill settings.</Ordo.OutfitPlanner.ClickToSwap>
   <Ordo.OutfitPlanner.AlsoReplaces>also replaces {0}</Ordo.OutfitPlanner.AlsoReplaces>
+  <Ordo.OutfitPlanner.AlsoCovers>also covers {0}</Ordo.OutfitPlanner.AlsoCovers>
+  <Ordo.OutfitPlanner.LeavesBare>leaves bare {0}</Ordo.OutfitPlanner.LeavesBare>
+  <Ordo.OutfitPlanner.BlocksShooting>stops its wearer shooting</Ordo.OutfitPlanner.BlocksShooting>
+  <Ordo.OutfitPlanner.UnblocksShooting>lets its wearer shoot again</Ordo.OutfitPlanner.UnblocksShooting>
+  <Ordo.OutfitPlanner.HitPoints>hit points {0}</Ordo.OutfitPlanner.HitPoints>
+  <Ordo.OutfitPlanner.WearsFaster>wears out {0} faster</Ordo.OutfitPlanner.WearsFaster>
+  <Ordo.OutfitPlanner.WearsSlower>wears out {0} slower</Ordo.OutfitPlanner.WearsSlower>
+  <Ordo.OutfitPlanner.CostChange>costs {0}</Ordo.OutfitPlanner.CostChange>
+  <Ordo.OutfitPlanner.NeedsResearch>needs research: {0}</Ordo.OutfitPlanner.NeedsResearch>
+  <Ordo.OutfitPlanner.NoBenchBuilt>no {0} built on this map</Ordo.OutfitPlanner.NoBenchBuilt>
+  <Ordo.OutfitPlanner.NoLonger>no longer: {0}</Ordo.OutfitPlanner.NoLonger>
+  <Ordo.OutfitPlanner.BreaksRequirement>breaks {0}'s requirements</Ordo.OutfitPlanner.BreaksRequirement>
+  <Ordo.OutfitPlanner.MeetsRequirement>meets {0}'s requirements</Ordo.OutfitPlanner.MeetsRequirement>
+  <Ordo.OutfitPlanner.NearerRequirement>nearer {0}'s requirements</Ordo.OutfitPlanner.NearerRequirement>
+  <Ordo.OutfitPlanner.MakesMixed>only for {0}, so nobody could wear the whole outfit</Ordo.OutfitPlanner.MakesMixed>
+  <Ordo.OutfitPlanner.PerPart>Damage stopped, part by part:</Ordo.OutfitPlanner.PerPart>
+  <Ordo.OutfitPlanner.OtherLayers>Same parts, other layers</Ordo.OutfitPlanner.OtherLayers>
+  <Ordo.OutfitPlanner.OtherLayersTip>These can be worn with the {0}, on another layer, but cover the same parts. Picking one replaces the {0} all the same.</Ordo.OutfitPlanner.OtherLayersTip>
+  <Ordo.OutfitPlanner.CompareAt>Compare at</Ordo.OutfitPlanner.CompareAt>
+  <Ordo.OutfitPlanner.EachOwn>Each piece's own</Ordo.OutfitPlanner.EachOwn>
+  <Ordo.OutfitPlanner.OwnQuality>Own quality</Ordo.OutfitPlanner.OwnQuality>
+  <Ordo.OutfitPlanner.OwnStuff>Own material</Ordo.OutfitPlanner.OwnStuff>
+  <Ordo.OutfitPlanner.CompareQualityTip>The quality every piece is compared at. Each piece's own is its minimum quality: the replaced item's, which a new piece takes on.</Ordo.OutfitPlanner.CompareQualityTip>
+  <Ordo.OutfitPlanner.CompareStuffTip>The material every piece that can be made of it is compared at, what the stock holds listed first. Each piece's own is its chosen material, or for "any material" the game's default for it.</Ordo.OutfitPlanner.CompareStuffTip>
+  <Ordo.OutfitPlanner.CellReplaceTip>Right-click to find the {0} an upgrade.</Ordo.OutfitPlanner.CellReplaceTip>
   <Ordo.OutfitPlanner.PreviewWith>With {0}:</Ordo.OutfitPlanner.PreviewWith>
   <Ordo.OutfitPlanner.PreviewWithout>Without {0}:</Ordo.OutfitPlanner.PreviewWithout>
   <Ordo.OutfitPlanner.NotResearched>Not researched yet.</Ordo.OutfitPlanner.NotResearched>

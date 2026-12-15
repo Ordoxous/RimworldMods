@@ -46,6 +46,20 @@ public static class OutfitPlannerScenarios
         string defName
     ) => DefDatabase<ThingDef>.GetNamed(defName);
 
+    private static List<(string text, Color color)> CompareLines(
+        Dialog_OutfitPlanner dialog,
+        Outfit outfit,
+        ThingDef thing
+    ) => (List<(string text, Color color)>)Traverse.Create(AccessTools.Method(typeof(Dialog_OutfitPlanner), "Compare").Invoke(dialog, new object[] { outfit, thing }))
+        .Field("lines").GetValue();
+
+    private static float CompareScore(
+        Dialog_OutfitPlanner dialog,
+        Outfit outfit,
+        ThingDef thing
+    ) => (float)Traverse.Create(AccessTools.Method(typeof(Dialog_OutfitPlanner), "Compare").Invoke(dialog, new object[] { outfit, thing }))
+        .Field("score").GetValue();
+
     private static Outfit OutfitOf(
         params string[] things
     ) => new()
@@ -595,9 +609,79 @@ public static class OutfitPlannerScenarios
             Traverse.Create(dialog).Field("replacing").SetValue(shirt);
 
             settings.sort = CatalogSort.Name;
-            var compare = (List<(string text, Color color)>)AccessTools.Method(typeof(Dialog_OutfitPlanner), "Compare").Invoke(dialog, new object[] { outfit, Def("Apparel_CollarShirt") });
+            var compare = CompareLines(dialog, outfit, Def("Apparel_CollarShirt"));
             context.Check($"the button-down shirt, against the T-shirt, covers the arms too: {string.Join(", ", compare.Select(p => p.text))}",
-                compare.Any(p => p.text == "+" + arms.label));
+                compare.Any(p => p.text.StartsWith("Ordo.OutfitPlanner.AlsoCovers".Translate("").ToString().Trim()) && p.text.Contains(arms.label)));
+
+            // Worn stats count too: something that changes one, against the T-shirt, which changes none
+            var worn = ApparelCatalog.Craftable(false, true).FirstOrDefault(t => t.equippedStatOffsets?.Any(m => m.value != 0f) == true);
+            if (worn != null)
+            {
+                var stat = worn.equippedStatOffsets.First(m => m.value != 0f).stat;
+                var lines = CompareLines(dialog, outfit, worn);
+                context.Check($"{worn.defName}, against the T-shirt, shows its {stat.label}, one difference to a line: {string.Join(" / ", lines.Select(p => p.text))}",
+                    lines.Any(p => p.text.StartsWith(stat.label + " ")));
+            }
+
+            // Replacing more than one: tribal wear takes the T-shirt's and the pants' place, and its insulation is against both
+            var tribal = Def("Apparel_TribalA");
+            var tribalLines = CompareLines(dialog, outfit, tribal);
+            var synthread = DefDatabase<ThingDef>.GetNamed("Synthread");
+            var tribalStuff = GenStuff.AllowedStuffsFor(tribal).Contains(synthread) ? synthread : GenStuff.DefaultStuffFor(tribal);
+            var pants = outfit.items[2];
+            var expected = CatalogSorting.Value(tribal, CatalogSort.InsulationCold, tribalStuff, QualityCategory.Good)
+                - CatalogSorting.Value(shirt.Thing, CatalogSort.InsulationCold, shirt.StatStuff, shirt.minQuality)
+                - CatalogSorting.Value(pants.Thing, CatalogSort.InsulationCold, pants.StatStuff, pants.minQuality);
+            var coldLine = CatalogSorting.ShortLabel(CatalogSort.InsulationCold) + " " + CatalogSorting.ValueToString(CatalogSort.InsulationCold, expected, true);
+            context.Check($"tribal wear, against the T-shirt and pants together: {string.Join(" / ", tribalLines.Select(p => p.text))}",
+                tribalLines.Any(p => p.text.Contains(pants.Thing.label) && p.color == ColorLibrary.Gold)
+                && (Mathf.Abs(expected) < 0.001f || tribalLines.Any(p => p.text == coldLine)));
+
+            // A piece on another layer that covers the same parts: a flak vest doesn't clash with the T-shirt but is
+            // listed after what does, and picking it would take the T-shirt out. Ranked by sharp, it beats it.
+            var vest = Def("Apparel_FlakVest");
+            context.Check("a flak vest, on the middle layer, covers the T-shirt's parts without clashing with it",
+                !ApparelCatalog.Clash(vest, shirt.Thing) && (bool)AccessTools.Method(typeof(Dialog_OutfitPlanner), "SameParts").Invoke(null, new object[] { vest, shirt.Thing }));
+            var removed = (List<OutfitItem>)AccessTools.Method(typeof(Dialog_OutfitPlanner), "Removed").Invoke(dialog, new object[] { outfit, vest });
+            context.Check("picking it while upgrading the T-shirt would take the T-shirt out", removed.Contains(shirt));
+            settings.sort = CatalogSort.Sharp;
+            var vestScore = CompareScore(dialog, outfit, vest);
+            var vestLines = CompareLines(dialog, outfit, vest);
+            context.Check($"sorted by sharp, its score is the gain in sharp damage stopped ({vestScore:F3}): {string.Join(" / ", vestLines.Select(p => p.text))}",
+                vestScore > 0f && vestLines.First().color != ColorLibrary.RedReadable);
+            context.Check("it says what it costs beyond the T-shirt", vestLines.Any(p => p.text.StartsWith("Ordo.OutfitPlanner.CostChange".Translate("").ToString().Trim())));
+            settings.sort = CatalogSort.Name;
+
+            // What no stat shows: a shield belt in place of the T-shirt stops its wearer shooting
+            var beltLines = CompareLines(dialog, outfit, Def("Apparel_ShieldBelt"));
+            context.Check($"a shield belt says it stops its wearer shooting: {string.Join(" / ", beltLines.Select(p => p.text))}",
+                beltLines.Any(p => p.text == "Ordo.OutfitPlanner.BlocksShooting".Translate()));
+
+            // Research still needed, for some piece that isn't researched yet
+            var unresearched = ApparelCatalog.Craftable(false, true).FirstOrDefault(t => !ApparelCatalog.Researched(t));
+            if (unresearched != null)
+            {
+                var researchLines = CompareLines(dialog, outfit, unresearched);
+                context.Check($"{unresearched.defName}, not researched, names the research: {string.Join(" / ", researchLines.Select(p => p.text))}",
+                    researchLines.Any(p => p.text.StartsWith("Ordo.OutfitPlanner.NeedsResearch".Translate("").ToString().Trim())));
+            }
+
+            // Comparing at a chosen quality and material
+            var compareAt = Traverse.Create(typeof(Dialog_OutfitPlanner));
+            var devilstrand = DefDatabase<ThingDef>.GetNamed("DevilstrandCloth");
+            compareAt.Field("compareQuality").SetValue((QualityCategory?)QualityCategory.Legendary);
+            compareAt.Field("compareStuff").SetValue(devilstrand);
+            try
+            {
+                var valued = (OutfitItem)AccessTools.Method(typeof(Dialog_OutfitPlanner), "Valued").Invoke(null, new object[] { shirt });
+                context.Check($"compared at legendary devilstrand, the T-shirt is: {valued.stuffDef}, {valued.minQuality}; the item itself is untouched",
+                    valued.stuffDef == "DevilstrandCloth" && valued.minQuality == QualityCategory.Legendary && shirt.stuffDef == "Synthread" && shirt.minQuality == QualityCategory.Good);
+            }
+            finally
+            {
+                compareAt.Field("compareQuality").SetValue(null);
+                compareAt.Field("compareStuff").SetValue(null);
+            }
 
             Traverse.Create(dialog).Field("hovered").SetValue(Def("Apparel_CollarShirt"));
             var preview = ((Outfit preview, OutfitItem added)?)AccessTools.Method(typeof(Dialog_OutfitPlanner), "Preview").Invoke(dialog, new object[] { outfit });

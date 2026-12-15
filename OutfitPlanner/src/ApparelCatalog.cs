@@ -292,6 +292,31 @@ public static class CatalogSorting
         _ => null,
     };
 
+    // Worn stats where less is better, and ones that are a matter of taste: the game doesn't say, so they're named.
+    // Anything else is better higher.
+    private static readonly HashSet<string> LowerIsBetterStats = new()
+    {
+        "Flammability", "MentalBreakThreshold", "FilthRate", "FoodPoisonChance", "HungerRateMultiplier", "RestFallRateFactor",
+        "EquipDelay", "AimingDelayFactor", "PawnTrapSpringChance", "ToxicEnvironmentResistanceFactor",
+    };
+
+    private static readonly HashSet<string> NeutralStats = new() { "PsychicSensitivity", "MeditationFocusGain" };
+
+    // Whether a change to a worn stat is for the better (1), the worse (-1), or neither (0)
+    public static int Judge(
+        StatDef stat,
+        float delta
+    )
+    {
+        if (Mathf.Abs(delta) < 0.0001f || NeutralStats.Contains(stat.defName))
+        {
+            return 0;
+        }
+
+        var lower = LowerIsBetterStats.Contains(stat.defName) || stat.defName.Contains("Delay");
+        return (delta > 0f) != lower ? 1 : -1;
+    }
+
     // Less is better only for work
     public static bool LowerIsBetter(
         CatalogSort sort

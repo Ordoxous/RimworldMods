@@ -128,7 +128,7 @@ public partial class Dialog_OutfitPlanner
         var replaced = Replacing(outfit);
         if (replaced != null)
         {
-            y += DoReplacingBanner(new Rect(rect.x, y, rect.width, 24f));
+            y += DoReplacingBanner(new Rect(rect.x, y, rect.width, 50f));
         }
 
         if (filterGroup != null || filterLayer != null)
@@ -153,23 +153,61 @@ public partial class Dialog_OutfitPlanner
         var list = new Rect(rect.x, y, rect.width, rect.yMax - y);
         Widgets.DrawMenuSection(list);
 
-        var things = Catalog(outfit?.forChildren ?? false)
+        var listed = Catalog(outfit?.forChildren ?? false)
             .Where(t => search.filter.Matches(t.label))
             .Where(t => ApparelCatalog.Covers(t, filterGroup, filterLayer))
-            .Where(t => replaced == null ? !Settings.hideClashing || outfit == null || Contains(outfit, t) || Clashes(outfit, t).Count == 0
-                : t != replaced.Thing && ApparelCatalog.Clash(t, replaced.Thing))
             .ToList();
 
-        // Taller rows while upgrading, for the comparison under each label
-        var rowHeight = replaced == null ? RowHeight : RowHeight + 16f;
+        // While upgrading: what can't be worn with the item, then (after a heading, a null) what covers the same parts on
+        // another layer, each ranked by the change in the sort's stat, best first
+        List<ThingDef> things;
+        if (replaced == null)
+        {
+            things = listed.Where(t => !Settings.hideClashing || outfit == null || Contains(outfit, t) || Clashes(outfit, t).Count == 0).ToList();
+        }
+        else
+        {
+            List<ThingDef> Ranked(
+                IEnumerable<ThingDef> candidates
+            ) => Settings.sort == CatalogSort.Name
+                ? candidates.ToList()
+                : candidates.OrderByDescending(t => Compare(outfit, t).score).ThenBy(t => t.label).ToList();
+
+            things = Ranked(listed.Where(t => t != replaced.Thing && ApparelCatalog.Clash(t, replaced.Thing)));
+            var others = Ranked(listed.Where(t => !Contains(outfit, t) && SameParts(t, replaced.Thing)));
+            if (others.Count > 0)
+            {
+                things.Add(null);
+                things.AddRange(others);
+            }
+        }
+
+        // While upgrading, each row is as tall as its comparison, a difference to a line
+        var heights = things.Select(t => t == null ? 24f : replaced == null ? RowHeight : CompareRowHeight(outfit, t)).ToList();
         var overList = Mouse.IsOver(list);
-        var view = new Rect(0f, 0f, list.width - 16f, things.Count * rowHeight);
+        var view = new Rect(0f, 0f, list.width - 16f, heights.Sum());
         Widgets.BeginScrollView(list.ContractedBy(2f), ref catalogScroll, view);
+        var y0 = 0f;
         for (var i = 0; i < things.Count; i++)
         {
-            var row = new Rect(0f, i * rowHeight, view.width, rowHeight);
+            var row = new Rect(0f, y0, view.width, heights[i]);
+            y0 += heights[i];
             if (row.yMax < catalogScroll.y || row.y > catalogScroll.y + list.height)
             {
+                continue;
+            }
+
+            if (things[i] == null)
+            {
+                Text.Font = GameFont.Tiny;
+                Text.Anchor = TextAnchor.LowerLeft;
+                GUI.color = Color.gray;
+                Widgets.Label(row.ContractedBy(4f, 2f), "Ordo.OutfitPlanner.OtherLayers".Translate());
+                GUI.color = Color.white;
+                Text.Anchor = TextAnchor.UpperLeft;
+                Text.Font = GameFont.Small;
+                Widgets.DrawLineHorizontal(row.x, row.yMax - 1f, row.width);
+                TooltipHandler.TipRegion(row, "Ordo.OutfitPlanner.OtherLayersTip".Translate(replaced.Thing.label));
                 continue;
             }
 
@@ -209,6 +247,14 @@ public partial class Dialog_OutfitPlanner
             Widgets.DrawHighlightIfMouseover(row);
         }
 
+        // Tall rows while upgrading, so a faint line between them
+        if (replaced != null)
+        {
+            GUI.color = new Color(1f, 1f, 1f, 0.15f);
+            Widgets.DrawLineHorizontal(row.x, row.yMax - 1f, row.width);
+            GUI.color = Color.white;
+        }
+
         // Dimmed when it'd replace something, except while upgrading, when everything listed would
         GUI.color = clashing.Count > 0 && replaced == null || !researched ? ClashColor : Color.white;
         var top = row.TopPartPixels(RowHeight);
@@ -235,7 +281,7 @@ public partial class Dialog_OutfitPlanner
         Widgets.Label(labelRect.ContractedBy(4f, 0f), right);
         if (replaced != null)
         {
-            DrawParts(new Rect(labelRect.x, row.y + RowHeight - 6f, labelRect.width - 4f, 20f), Compare(outfit, thing));
+            DrawLines(new Rect(labelRect.x, row.y + RowHeight - 4f, labelRect.width - 4f, row.height - RowHeight), Compare(outfit, thing).lines);
         }
 
         Text.Font = GameFont.Small;
@@ -257,8 +303,16 @@ public partial class Dialog_OutfitPlanner
             }
             else if (replaced != null)
             {
-                tip.Append("\n\n").Append("Ordo.OutfitPlanner.ComparedWith".Translate(replaced.Thing.label, CompareStuff(thing, replaced)?.label ?? "-", replaced.minQuality.GetLabel()))
-                    .Append("\n").Append(string.Join("\n", Compare(outfit, thing).Select(p => "  " + p.text.Colorize(p.color))));
+                var comparison = Compare(outfit, thing);
+                tip.Append("\n\n").Append("Ordo.OutfitPlanner.ComparedWith".Translate(Removed(outfit, thing).Select(Valued)
+                        .Select(i => $"{i.Thing.label} ({i.StatStuff?.label ?? "-"}, {i.minQuality.GetLabel()})").ToCommaList()))
+                    .Append("\n").Append(string.Join("\n", comparison.lines.Select(p => "  " + p.text.Colorize(p.color))));
+                if (comparison.perGroup.Count > 0)
+                {
+                    tip.Append("\n\n").Append("Ordo.OutfitPlanner.PerPart".Translate()).Append("\n")
+                        .Append(string.Join("\n", comparison.perGroup.Select(l => "  " + l)));
+                }
+
                 tip.Append("\n\n").Append("Ordo.OutfitPlanner.ClickToSwap".Translate(replaced.Thing.label));
             }
             else if (clashing.Count > 0)
