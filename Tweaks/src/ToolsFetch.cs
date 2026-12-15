@@ -38,6 +38,12 @@ public static class ToolsFetch
         {
             GameComponent_FetchedTools.Remember(tool);
         }
+        else if (pawn.IsQuestLodger() && ToolsCategory.IsTool(tool.def))
+        {
+            // A quest lodger's inventory is locked in the gear tab, and they leave with it when the quest ends: a tool they
+            // pick up (Auto Arm gave them sidearms, see AutoArmQuestLodgers) counts as fetched, so it's handed back
+            GameComponent_FetchedTools.Remember(tool);
+        }
         else if (GameComponent_FetchedTools.IsFetched(tool))
         {
             // Fetched for someone else, or once by this pawn and since lost, and now picked up another way: the player's
@@ -104,7 +110,25 @@ public static class ToolsFetch
 
         AutoArmForced.Remove(pawn, tool);
         GameComponent_FetchedTools.Forget(tool);
-        WeaponAssingment.DropSidearm(pawn, tool, intentionalDrop: true, unmemorise: true);
+        if (pawn.IsQuestLodger())
+        {
+            // Simple Sidearms' DropSidearm ignores an intentional drop by a quest lodger, so the tool stayed in their
+            // inventory. Dropped here instead, and forgotten as Simple Sidearms would, so it isn't fetched again.
+            if (pawn.equipment.Primary == tool)
+            {
+                pawn.equipment.TryDropEquipment(tool, out _, pawn.Position, forbid: false);
+            }
+            else
+            {
+                pawn.inventory.innerContainer.TryDrop(tool, pawn.Position, pawn.Map, ThingPlaceMode.Near, out _);
+            }
+
+            CompSidearmMemory.GetMemoryCompForPawn(pawn)?.InformOfDroppedSidearm(tool, true);
+        }
+        else
+        {
+            WeaponAssingment.DropSidearm(pawn, tool, intentionalDrop: true, unmemorise: true);
+        }
         if (!tool.Spawned || !pawn.CanReserve(tool))
         {
             // Left where it fell, unforbidden, for haulers
@@ -272,7 +296,10 @@ public class MapComponent_ToolAssignments : MapComponent
     private List<WorkTypeDef> MainWork(Pawn pawn, List<ThingWithComps> fetchedHeld, int now)
     {
         var main = new List<WorkTypeDef>();
-        if (pawn.workSettings == null || !pawn.workSettings.EverWork)
+
+        // Quest lodgers get no tools: the gear tab locks everything in their inventory, so the player couldn't take a tool
+        // back, and they leave with it when the quest ends. With no main work, any fetched tool they carry goes back.
+        if (pawn.workSettings == null || !pawn.workSettings.EverWork || pawn.IsQuestLodger())
         {
             return main;
         }
@@ -329,7 +356,6 @@ public class MapComponent_ToolAssignments : MapComponent
         // With MultiFloors, the colonists and storage of every level of the stack
         var maps = ToolsLevels.Stack(map);
         var pawns = maps.SelectMany(level => level.mapPawns.FreeColonistsSpawned).Where(ToolsFetch.CanFetch).ToList();
-
         // The tools a colonist carries are theirs first; the rest of the supply is what's in storage
         var held = pawns.ToDictionary(pawn => pawn, ToolsFetch.CarriedTools);
         var supply = maps.SelectMany(level => level.listerThings.ThingsInGroup(ThingRequestGroup.Weapon))
@@ -536,7 +562,7 @@ public class JobGiver_FetchTool : ThinkNode_JobGiver
         foreach (var tool in assignments.ToFetch(pawn).ToList())
         {
             assignments.Done(pawn, tool);
-            if (!tool.Spawned || !ToolsFetch.CanPickUp(pawn, tool))
+            if (!tool.Spawned || pawn.IsQuestLodger() || !ToolsFetch.CanPickUp(pawn, tool))
             {
                 continue;
             }
