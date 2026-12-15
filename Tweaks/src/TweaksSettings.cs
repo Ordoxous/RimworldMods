@@ -27,6 +27,8 @@ internal static class TweaksSettings
     // The "Mod compatibility" category toggle; each compatibility setting is on only with it on too
     public static bool ModCompatibility => GetBool("ModCompatibility", true);
     public static bool RealFactionGuestKeepsNymphs => ModCompatibility && GetBool("RealFactionGuestKeepsNymphs", true);
+    public static bool AutoSurgeryImmuneHediffs =>
+        AutoSurgeryImmunity.Active && ModCompatibility && GetBool("AutoSurgeryImmuneHediffs", true);
     public static bool GiddyUpRidersFetchMounts =>
         GiddyUpMounts.Active && ModCompatibility && GetBool("GiddyUpRidersFetchMounts", true);
 

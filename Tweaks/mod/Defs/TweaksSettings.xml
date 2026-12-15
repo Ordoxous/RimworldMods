@@ -390,6 +390,18 @@
         <padLeft>24</padLeft>
         <caseTrue>
           <li Class="Ordo.Tweaks.RequiresMods">
+            <label>Auto Surgery Policy</label>
+            <mods><li>tlupatac.AutoSurgeryPolicy</li></mods>
+            <settings>
+              <li Class="XmlExtensions.Setting.Checkbox">
+                <key>AutoSurgeryImmuneHediffs</key>
+                <defaultValue>true</defaultValue>
+                <label>Auto Surgery Policy: no treatment once immune</label>
+                <tooltip>A "Req Hediff" condition on an infection or disease is no longer met once the pawn is fully immune to it, so a rule like "administer antibiotics, Req Hediff: infection" stops ordering doses at full immunity. Severity can't show this: it keeps its value when immunity is reached and only starts falling from there. "Forbid Hediff" is unchanged, and orders already queued stay.</tooltip>
+              </li>
+            </settings>
+          </li>
+          <li Class="Ordo.Tweaks.RequiresMods">
             <label>Dubs Bad Hygiene</label>
             <mods><li>dubwise.dubsbadhygiene</li></mods>
             <settings>

@@ -141,6 +141,8 @@ public static partial class TweaksScenarios
         new("real_faction_guest_keeps_nymphs", "nymphs", context => RealFactionGuestNymphs(context, on: true), requiresMod: RealFactionGuestNymphMods),
         new("real_faction_guest_nymphs_off", "nymphs settings", context => RealFactionGuestNymphs(context, on: false), requiresMod: RealFactionGuestNymphMods),
         new("real_faction_guest_nymphs_compatibility_off", "nymphs settings", context => RealFactionGuestNymphs(context, on: false, key: "ModCompatibility"), requiresMod: RealFactionGuestNymphMods),
+        new("autosurgery_immune_not_treated", "autosurgery", context => AutoSurgeryImmunityScenario(context, on: true), requiresMod: AutoSurgeryId),
+        new("autosurgery_immunity_off", "autosurgery settings", context => AutoSurgeryImmunityScenario(context, on: false), requiresMod: AutoSurgeryId),
         new("giddyup_patched", "giddyup setup", GiddyUpPatched, requiresMod: GiddyUpId),
         new("giddyup_rider_fetches_waiting_mount", "giddyup", context => GiddyUpFetch(context, on: true), requiresMod: GiddyUpId),
         new("giddyup_fetch_off", "giddyup settings", context => GiddyUpFetch(context, on: false), requiresMod: GiddyUpId),

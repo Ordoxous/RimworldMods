@@ -9,6 +9,8 @@
         <WorkshopReference Include="MultiFloors" WorkshopId="3384660931" />
         <!-- Optional, as above: Giddy-Up 2 - Continued, for riders taking their mounts back -->
         <WorkshopReference Include="GiddyUpCore" WorkshopId="3674332861" />
+        <!-- Optional, as above: Auto Surgery Policy (its 1.6 folder serves 1.7 too), for immunity on Req Hediff -->
+        <WorkshopReference Include="AutoSurgeryPolicy" WorkshopId="3729953863" />
     </ItemGroup>
 
     <!-- Optional, as above: Simple Sidearms carries the tools for work. Its folders are named v1.6, not 1.6, so it can't be a

@@ -36,6 +36,11 @@
         <WorkshopReference Include="GiddyUpCore" WorkshopId="3674332861" />
     </ItemGroup>
 
+    <!-- Tweaks' Auto Surgery Policy scenarios run its own ProcessPawn on a test policy -->
+    <ItemGroup>
+        <WorkshopReference Include="AutoSurgeryPolicy" WorkshopId="3729953863" />
+    </ItemGroup>
+
     <!-- Tweaks' settings scenarios walk its XML Extensions settings menu -->
     <ItemGroup>
         <WorkshopReference Include="XmlExtensions" WorkshopId="2574315206" />
