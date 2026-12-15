@@ -57,13 +57,14 @@ public partial class Dialog_OutfitPlanner
     }
 
     // Upgrading lists, after what clashes with the item, what covers the same parts on another layer (a mod's hat on
-    // its own headgear layer never clashes with a cap): each names a group the other covers
+    // its own headgear layer never clashes with a cap): each covers the other's main part, the first group it's made for.
+    // Sharing any group would be too loose: a broadwrap, made for the head, neck and shoulders, would pass for a T-shirt.
     private static bool SameParts(
         ThingDef thing,
         ThingDef with
     ) => thing != with && !ApparelCatalog.Clash(thing, with)
-        && with.apparel.bodyPartGroups.Any(g => ApparelCatalog.Interfering(thing).Contains(g))
-        && thing.apparel.bodyPartGroups.Any(g => ApparelCatalog.Interfering(with).Contains(g));
+        && with.apparel.bodyPartGroups.Count > 0 && ApparelCatalog.Interfering(thing).Contains(with.apparel.bodyPartGroups[0])
+        && thing.apparel.bodyPartGroups.Count > 0 && ApparelCatalog.Interfering(with).Contains(thing.apparel.bodyPartGroups[0]);
 
     // What picking a piece takes out: what it can't be worn with, and while upgrading, the item being upgraded too,
     // as one from another layer doesn't clash with it
@@ -450,7 +451,7 @@ public partial class Dialog_OutfitPlanner
         var map = Find.CurrentMap;
         if (map != null && recipe != null && !recipe.AllRecipeUsers.Any(u => map.listerThings.ThingsOfDef(u).Any()))
         {
-            c.lines.Add(("Ordo.OutfitPlanner.NoBenchBuilt".Translate(ApparelCatalog.BenchLabel(recipe)), ColorLibrary.Gold));
+            c.lines.Add(("Ordo.OutfitPlanner.NoBenchBuilt".Translate(recipe.AllRecipeUsers.Select(u => u.label).ToCommaList(useAnd: false)), ColorLibrary.Gold));
         }
 
         // What the ideoligions, the requirement being checked for, and the genders make of the result
@@ -542,6 +543,9 @@ public partial class Dialog_OutfitPlanner
         List<(string text, Color color)> lines
     )
     {
+        // Left-aligned under the label, whatever the row's right-hand text left the anchor at
+        var anchor = Text.Anchor;
+        Text.Anchor = TextAnchor.MiddleLeft;
         var tint = GUI.color;
         for (var i = 0; i < lines.Count; i++)
         {
@@ -552,6 +556,7 @@ public partial class Dialog_OutfitPlanner
         }
 
         GUI.color = tint;
+        Text.Anchor = anchor;
     }
 
     // Above the catalog while upgrading: what for, a button to stop, and what everything is compared at
