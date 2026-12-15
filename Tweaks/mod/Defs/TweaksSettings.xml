@@ -428,6 +428,30 @@
             <label>Minify mods: no duplicate storage categories *</label>
             <tooltip>Minify mods each add a storage category to the buildings they make minifiable, so two of them can add the same one twice (Miniaturization with the [sbz] mini recharger and atomizer mods), which logs "has duplicate thingCategory" at startup. This removes the second copy.</tooltip>
           </li>
+          <li Class="XmlExtensions.Setting.Checkbox">
+            <key>MinifiableModMachines</key>
+            <defaultValue>true</defaultValue>
+            <label>Other mods: minifiable machines, generators, tanks and benches *</label>
+            <tooltip>Like Miniaturization does for vanilla, for the mods it doesn't cover: VGE's astrofuel generators, synthesizer, oxygen and astrofuel buildings, heatsinks and consoles; VFE Power's advanced solar, wind and nuclear generators; VFE Production's large benches; VTE's AC units, industrial heater and cooler; the chemfuel, neutroamine and hemogen tanks; and more from Alpha Biomes, Alpha Mechs, Apex Mechanoids, [AV], Burn Trash, Recycling and others. Raiders don't steal them once uninstalled.</tooltip>
+          </li>
+          <li Class="XmlExtensions.Setting.Checkbox">
+            <key>MinifiableModDecor</key>
+            <defaultValue>true</defaultValue>
+            <label>Other mods: minifiable small decor and joy *</label>
+            <tooltip>Punching bag, stew pot, burn barrel, hearths, autobong, reliquary, steles, Alpha Props' functional benches (not its street lamps, which charge their silver cost again when reinstalled), hotspring lantern, lounger and gym bench, blood torch, tea table, baptismal font and grog dispenser.</tooltip>
+          </li>
+          <li Class="XmlExtensions.Setting.Checkbox">
+            <key>MinifiableDbhTanks</key>
+            <defaultValue>true</defaultValue>
+            <label>Dubs Bad Hygiene: minifiable tanks, treatment and water heaters *</label>
+            <tooltip>Water tank and towers, septic tank, water and sewage treatment, solar and geothermal water heaters, pumping station. Wells, intakes and outlets stay put.</tooltip>
+          </li>
+          <li Class="XmlExtensions.Setting.Checkbox">
+            <key>MinifiableHeavyTurrets</key>
+            <defaultValue>true</defaultValue>
+            <label>Minifiable heavy turrets *</label>
+            <tooltip>Vanilla's autocannon, uranium slug and rocketswarm turrets, and VFE Security's, VFE Deserters' and VGE's turrets and guns. Vanilla only lets the mini-turret and mortar move.</tooltip>
+          </li>
           <li Class="Ordo.Tweaks.RequiresMods">
             <label>Giddy-Up 2</label>
             <mods><li>MemeGoddess.GiddyUp</li></mods>
