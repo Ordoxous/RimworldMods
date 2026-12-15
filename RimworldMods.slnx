@@ -5,6 +5,7 @@
   <Project Path="DisallowedZone/DisallowedZone.csproj" />
   <Project Path="ImproveTab/ImproveTab.csproj" />
   <Project Path="NatureTab/NatureTab.csproj" />
+  <Project Path="OutfitPlanner/OutfitPlanner.csproj" />
   <Project Path="IngredientStaging/IngredientStaging.csproj" />
   <Project Path="LegendaryIsUnique/LegendaryIsUnique.csproj" />
   <Project Path="MechUpgradesUi\MechUpgradesUi.csproj" />

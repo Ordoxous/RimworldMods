@@ -1,0 +1,76 @@
+using System.Collections.Generic;
+using System.Linq;
+using RimWorld;
+using Verse;
+
+namespace Ordo.OutfitPlanner;
+
+// The outfits, kept in the mod's settings so every game shares them. There's no settings page: the planner window is
+// where they're edited.
+public class OutfitPlannerSettings : ModSettings
+{
+    public List<Outfit> outfits = new();
+    public bool includeUnresearched;
+    public bool hideClashing;
+
+    public override void ExposeData()
+    {
+        Scribe_Collections.Look(ref outfits, "outfits", LookMode.Deep);
+        Scribe_Values.Look(ref includeUnresearched, "includeUnresearched");
+        Scribe_Values.Look(ref hideClashing, "hideClashing");
+        if (Scribe.mode == LoadSaveMode.PostLoadInit)
+        {
+            outfits ??= new List<Outfit>();
+            outfits.RemoveAll(o => o == null);
+        }
+    }
+
+    // Everything saved, as one string, to tell whether anything changed
+    public string Fingerprint()
+    {
+        var sb = new System.Text.StringBuilder();
+        sb.Append(includeUnresearched).Append(hideClashing);
+        foreach (var outfit in outfits)
+        {
+            sb.Append('|').Append(outfit.name).Append(outfit.forChildren);
+            foreach (var i in outfit.items)
+            {
+                sb.Append(';').Append(i.thingDef).Append(',').Append(i.recipeDef).Append(',').Append(i.stuffDef)
+                    .Append(',').Append(i.repeatModeDef).Append(',').Append(i.count);
+            }
+        }
+
+        return sb.ToString();
+    }
+
+    public string UniqueName(
+        string wanted
+    )
+    {
+        var name = wanted;
+        for (var n = 2; outfits.Any(o => o.name == name); n++)
+        {
+            name = $"{wanted} {n}";
+        }
+
+        return name;
+    }
+}
+
+public class OutfitPlannerMod : Mod
+{
+    public static OutfitPlannerSettings Settings { get; private set; }
+
+    public OutfitPlannerMod(
+        ModContentPack content
+    ) : base(content)
+    {
+        Settings = GetSettings<OutfitPlannerSettings>();
+    }
+}
+
+// The main button opens and closes the planner as a window, so it can sit beside the bill menu instead of replacing it
+public class MainButtonWorker_OutfitPlanner : MainButtonWorker
+{
+    public override void Activate() => Dialog_OutfitPlanner.Toggle();
+}

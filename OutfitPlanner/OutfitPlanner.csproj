@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <ItemGroup>
+        <WorkshopReference Include="DubsMintMenus" WorkshopId="1446523594" />
+    </ItemGroup>
+
+</Project>

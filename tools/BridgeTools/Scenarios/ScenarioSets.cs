@@ -20,6 +20,7 @@ public static class ScenarioSets
         ("Ordo.Saddlebound", () => SaddleboundScenarios.All),
         ("Ordo.NatureTab", () => NatureTabScenarios.All),
         ("Ordo.ImproveTab", () => ImproveTabScenarios.All),
+        ("Ordo.OutfitPlanner", () => OutfitPlannerScenarios.All),
         ("Ordo.DisallowedZone", () => DisallowedZoneScenarios.All),
         ("Ordo.TabGroups", () => TabGroupsScenarios.All),
         ("Ordo.IngredientStaging", () => IngredientStagingScenarios.All),

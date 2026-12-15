@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <Ordo.OutfitPlanner.Title>Outfit planner</Ordo.OutfitPlanner.Title>
+  <Ordo.OutfitPlanner.OpenTip>Open the outfit planner: choose a set of apparel that can be worn together, then export it here as a clone.</Ordo.OutfitPlanner.OpenTip>
+
+  <Ordo.OutfitPlanner.New>New</Ordo.OutfitPlanner.New>
+  <Ordo.OutfitPlanner.Copy>Copy</Ordo.OutfitPlanner.Copy>
+  <Ordo.OutfitPlanner.Rename>Rename</Ordo.OutfitPlanner.Rename>
+  <Ordo.OutfitPlanner.Delete>Delete</Ordo.OutfitPlanner.Delete>
+  <Ordo.OutfitPlanner.DefaultName>Outfit</Ordo.OutfitPlanner.DefaultName>
+  <Ordo.OutfitPlanner.ConfirmDelete>Delete the outfit "{0}"?</Ordo.OutfitPlanner.ConfirmDelete>
+  <Ordo.OutfitPlanner.ConfirmDeleteWithClone>Delete the outfit "{0}"? It was exported to Dubs Mint Menus' clones: delete that clone too, or keep it?</Ordo.OutfitPlanner.ConfirmDeleteWithClone>
+  <Ordo.OutfitPlanner.DeleteBoth>Delete both</Ordo.OutfitPlanner.DeleteBoth>
+  <Ordo.OutfitPlanner.KeepClone>Keep the clone</Ordo.OutfitPlanner.KeepClone>
+
+  <Ordo.OutfitPlanner.Unresearched>Unresearched</Ordo.OutfitPlanner.Unresearched>
+  <Ordo.OutfitPlanner.HideClashing>Hide clashing</Ordo.OutfitPlanner.HideClashing>
+  <Ordo.OutfitPlanner.Covering>Covering {0}, {1}</Ordo.OutfitPlanner.Covering>
+  <Ordo.OutfitPlanner.NotResearched>Not researched yet.</Ordo.OutfitPlanner.NotResearched>
+  <Ordo.OutfitPlanner.ClickToRemove>Click to take it out of the outfit.</Ordo.OutfitPlanner.ClickToRemove>
+  <Ordo.OutfitPlanner.Replaces>Can't be worn with: {0}. Click to swap it in for them.</Ordo.OutfitPlanner.Replaces>
+  <Ordo.OutfitPlanner.Layers>Layers: {0}</Ordo.OutfitPlanner.Layers>
+  <Ordo.OutfitPlanner.Covers>Covers: {0}</Ordo.OutfitPlanner.Covers>
+  <Ordo.OutfitPlanner.StatsFor>Made of {0}:</Ordo.OutfitPlanner.StatsFor>
+
+  <Ordo.OutfitPlanner.NoOutfit>Make an outfit with New, or pick something from the list to start one.</Ordo.OutfitPlanner.NoOutfit>
+  <Ordo.OutfitPlanner.PickItems>Pick apparel from the list. Click a cell of the grid to list only what covers it.</Ordo.OutfitPlanner.PickItems>
+  <Ordo.OutfitPlanner.Adults>For adults</Ordo.OutfitPlanner.Adults>
+  <Ordo.OutfitPlanner.Children>For children</Ordo.OutfitPlanner.Children>
+  <Ordo.OutfitPlanner.StageTip>Whether this outfit is for adults or children. Each can only wear apparel made for them; switching leaves out what doesn't fit, and switching back brings it back.</Ordo.OutfitPlanner.StageTip>
+  <Ordo.OutfitPlanner.CellTip>{0}, {1} layer. Click to list only what covers it; click again to list everything.</Ordo.OutfitPlanner.CellTip>
+
+  <Ordo.OutfitPlanner.Remove>Take out of the outfit</Ordo.OutfitPlanner.Remove>
+  <Ordo.OutfitPlanner.Problem.Missing>no longer loaded</Ordo.OutfitPlanner.Problem.Missing>
+  <Ordo.OutfitPlanner.Problem.WrongStage>doesn't fit who this outfit is for; left out until you switch back</Ordo.OutfitPlanner.Problem.WrongStage>
+  <Ordo.OutfitPlanner.Problem.NoRecipe>no recipe makes it any more</Ordo.OutfitPlanner.Problem.NoRecipe>
+  <Ordo.OutfitPlanner.LeftOut>{0} items can't be made and are left out of the totals and bills.</Ordo.OutfitPlanner.LeftOut>
+  <Ordo.OutfitPlanner.CountTip>The bill's X: how many to make, keep, or keep beyond one per person, depending on the repeat mode.</Ordo.OutfitPlanner.CountTip>
+  <Ordo.OutfitPlanner.BenchTip>The recipe that makes it, by the benches it's made at:</Ordo.OutfitPlanner.BenchTip>
+  <Ordo.OutfitPlanner.AnyStuff>Any material</Ordo.OutfitPlanner.AnyStuff>
+  <Ordo.OutfitPlanner.StuffTip>The material the bill uses. With any material, the stats and costs shown are for the default one.</Ordo.OutfitPlanner.StuffTip>
+
+  <Ordo.OutfitPlanner.Insulation>Insulation: cold {0}, heat {1}</Ordo.OutfitPlanner.Insulation>
+  <Ordo.OutfitPlanner.CostOfOne>One set: {0}; work {1}</Ordo.OutfitPlanner.CostOfOne>
+
+  <Ordo.OutfitPlanner.ExportClone>Export to Mint clones</Ordo.OutfitPlanner.ExportClone>
+  <Ordo.OutfitPlanner.UpdateClone>Update Mint clone</Ordo.OutfitPlanner.UpdateClone>
+  <Ordo.OutfitPlanner.ExportTip>Save this outfit's bills as a template in Dubs Mint Menus' bill menu, under Clones, named after the outfit. Select benches there and paste it: each gets the bills it can make.</Ordo.OutfitPlanner.ExportTip>
+  <Ordo.OutfitPlanner.Exported>Exported "{0}" to Dubs Mint Menus' clones with {1} bills.</Ordo.OutfitPlanner.Exported>
+  <Ordo.OutfitPlanner.AddToBench>Add bills to a bench</Ordo.OutfitPlanner.AddToBench>
+  <Ordo.OutfitPlanner.AddToBenchTip>Add a bill to a bench on this map for each item it can make and has no bill for yet.</Ordo.OutfitPlanner.AddToBenchTip>
+  <Ordo.OutfitPlanner.BenchOption>{0}: {1} bills</Ordo.OutfitPlanner.BenchOption>
+  <Ordo.OutfitPlanner.Added>Added {0} bills to {1}.</Ordo.OutfitPlanner.Added>
+  <Ordo.OutfitPlanner.NoBench>No bench here can make the missing bills</Ordo.OutfitPlanner.NoBench>
+</LanguageData>
