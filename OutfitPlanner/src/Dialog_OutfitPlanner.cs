@@ -106,6 +106,7 @@ public partial class Dialog_OutfitPlanner : Window
         Rect inRect
     )
     {
+        hovered = null;
         Text.Font = GameFont.Medium;
         Widgets.Label(inRect.TopPartPixels(34f), "Ordo.OutfitPlanner.Title".Translate());
         Text.Font = GameFont.Small;

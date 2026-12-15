@@ -39,5 +39,10 @@ public static class OutfitProtection
     public static List<OutfitItem> Covering(
         Outfit outfit,
         BodyPartGroupDef group
-    ) => outfit.WearableItems.Where(i => ApparelCatalog.Interfering(i.Thing).Contains(group)).ToList();
+    ) => Covering(outfit.WearableItems, group);
+
+    public static List<OutfitItem> Covering(
+        IEnumerable<OutfitItem> items,
+        BodyPartGroupDef group
+    ) => items.Where(i => ApparelCatalog.Interfering(i.Thing).Contains(group)).ToList();
 }

@@ -14,6 +14,9 @@ public class OutfitPlannerSettings : ModSettings
     public bool hideClashing;
     public CatalogSort sort = CatalogSort.Name;
 
+    // The stat the Offset sort is by, a defName
+    public string sortStat;
+
     // The outfit's grid folded down to its header, to give the item list the room
     public bool gridCollapsed;
 
@@ -23,6 +26,7 @@ public class OutfitPlannerSettings : ModSettings
         Scribe_Values.Look(ref includeUnresearched, "includeUnresearched");
         Scribe_Values.Look(ref hideClashing, "hideClashing");
         Scribe_Values.Look(ref sort, "sort", CatalogSort.Name);
+        Scribe_Values.Look(ref sortStat, "sortStat");
         Scribe_Values.Look(ref gridCollapsed, "gridCollapsed");
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
         {
@@ -35,7 +39,7 @@ public class OutfitPlannerSettings : ModSettings
     public string Fingerprint()
     {
         var sb = new System.Text.StringBuilder();
-        sb.Append(includeUnresearched).Append(hideClashing).Append(sort).Append(gridCollapsed);
+        sb.Append(includeUnresearched).Append(hideClashing).Append(sort).Append(sortStat).Append(gridCollapsed);
         foreach (var outfit in outfits)
         {
             sb.Append('|').Append(outfit.name).Append(outfit.forChildren).Append(outfit.requirementFor)

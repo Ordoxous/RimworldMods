@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
+using UnityEngine;
 using Verse;
 
 namespace Ordo.OutfitPlanner;
@@ -164,16 +165,24 @@ public static class ApparelCatalog
         ThingDef thing
     ) => outfit.WearableItems.Where(i => Clash(i.Thing, thing)).ToList();
 
+    // Whether the apparel covers the group on the layer; a null group or layer is any
     public static bool Covers(
         ThingDef thing,
         BodyPartGroupDef group,
         ApparelLayerDef layer
-    ) => thing.apparel.layers.Contains(layer) && Interfering(thing).Contains(group);
+    ) => (layer == null || thing.apparel.layers.Contains(layer)) && (group == null || Interfering(thing).Contains(group));
 
     // The grid's columns: layers some listed apparel uses, from skin outwards
     public static List<ApparelLayerDef> Layers(
         IEnumerable<ThingDef> things
     ) => things.SelectMany(t => t.apparel.layers).Distinct().OrderBy(l => l.drawOrder).ToList();
+
+    // A layer's column label: its label, or, where another listed layer has the same label (mods add layers called
+    // "outer" too), its defName
+    public static string LayerLabel(
+        ApparelLayerDef layer,
+        List<ApparelLayerDef> layers
+    ) => layers.Any(l => l != layer && l.label == layer.label) ? layer.defName : layer.LabelCap.ToString();
 
     // The grid's rows: body part groups some listed apparel names, top of the body first. Only named ones, as
     // Interfering also brings in groups such as LeftHand and MiddleFingers that no apparel is made for.
@@ -233,8 +242,8 @@ public static class ApparelCatalog
     ) => recipe?.AllRecipeUsers.Select(u => u.LabelCap.ToString()).ToLineList("  - ") ?? "";
 }
 
-// What the catalog is sorted by: its label, a stat at the default material (best first), or the work to make (least
-// first)
+// What the catalog is sorted by: its label, a stat at the default material (best first), the work to make (least
+// first), or a stat the apparel changes for its wearer (Offset, the stat in the settings' sortStat; best first)
 public enum CatalogSort
 {
     Name,
@@ -245,13 +254,29 @@ public enum CatalogSort
     InsulationHeat,
     Work,
     Value,
+    Offset,
 }
 
 public static class CatalogSorting
 {
+    public static readonly CatalogSort[] Armor = { CatalogSort.Sharp, CatalogSort.Blunt, CatalogSort.Heat };
+
+    // The stat the Offset sort is by, or null
+    public static StatDef OffsetStat => DefDatabase<StatDef>.GetNamedSilentFail(OutfitPlannerMod.Settings.sortStat ?? "");
+
     public static string Label(
         CatalogSort sort
-    ) => ("Ordo.OutfitPlanner.Sort." + sort).Translate();
+    ) => sort == CatalogSort.Offset
+        ? OffsetStat is { } stat ? "Ordo.OutfitPlanner.Sort.Offset".Translate(stat.LabelCap) : Label(CatalogSort.Name)
+        : ("Ordo.OutfitPlanner.Sort." + sort).Translate();
+
+    // The stats some craftable apparel changes for its wearer, which it can be sorted by
+    public static List<StatDef> OffsetStats() => ApparelCatalog.RecipesByThing.Keys
+        .SelectMany(t => t.equippedStatOffsets ?? new List<StatModifier>())
+        .Select(m => m.stat)
+        .Distinct()
+        .OrderBy(s => s.label)
+        .ToList();
 
     private static StatDef Stat(
         CatalogSort sort
@@ -263,12 +288,27 @@ public static class CatalogSorting
         CatalogSort.InsulationCold => StatDefOf.Insulation_Cold,
         CatalogSort.InsulationHeat => StatDefOf.Insulation_Heat,
         CatalogSort.Value => StatDefOf.MarketValue,
+        CatalogSort.Offset => OffsetStat,
         _ => null,
     };
 
+    // Less is better only for work
+    public static bool LowerIsBetter(
+        CatalogSort sort
+    ) => sort == CatalogSort.Work;
+
+    // The value at the default material, for sorting
     public static float Value(
         ThingDef thing,
         CatalogSort sort
+    ) => Value(thing, sort, thing.MadeFromStuff ? GenStuff.DefaultStuffFor(thing) : null, null);
+
+    // The value at a material and, if given, a quality
+    public static float Value(
+        ThingDef thing,
+        CatalogSort sort,
+        ThingDef stuff,
+        QualityCategory? quality
     )
     {
         if (sort == CatalogSort.Work)
@@ -277,30 +317,57 @@ public static class CatalogSorting
         }
 
         var stat = Stat(sort);
-        return stat == null ? 0f : thing.GetStatValueAbstract(stat, thing.MadeFromStuff ? GenStuff.DefaultStuffFor(thing) : null);
+        if (stat == null)
+        {
+            return 0f;
+        }
+
+        if (sort == CatalogSort.Offset)
+        {
+            return thing.equippedStatOffsets?.GetStatOffsetFromList(stat) ?? 0f;
+        }
+
+        return quality == null ? thing.GetStatValueAbstract(stat, stuff) : stat.Worker.GetValue(StatRequest.For(thing, stuff, quality.Value));
     }
 
     public static string ValueText(
         ThingDef thing,
         CatalogSort sort
+    ) => ValueToString(sort, Value(thing, sort), false);
+
+    // A value, or a difference between two, as text
+    public static string ValueToString(
+        CatalogSort sort,
+        float value,
+        bool difference
     )
     {
-        var value = Value(thing, sort);
-        return sort == CatalogSort.Work ? value.ToStringWorkAmount() : Stat(sort)?.ValueToString(value) ?? "";
+        if (sort == CatalogSort.Work)
+        {
+            var work = Mathf.Abs(value).ToStringWorkAmount();
+            return difference ? (value < 0f ? "-" : "+") + work : work;
+        }
+
+        return Stat(sort)?.ValueToString(value, difference || sort == CatalogSort.Offset ? ToStringNumberSense.Offset : ToStringNumberSense.Absolute) ?? "";
     }
+
+    // What the value is of, short, for comparisons ("sharp", "work")
+    public static string ShortLabel(
+        CatalogSort sort
+    ) => sort == CatalogSort.Offset ? OffsetStat?.label ?? "" : ("Ordo.OutfitPlanner.Short." + sort).Translate().ToString();
 
     public static List<ThingDef> Sorted(
         List<ThingDef> things,
         CatalogSort sort
     )
     {
-        if (sort == CatalogSort.Name)
+        if (sort == CatalogSort.Name || Stat(sort) == null && sort != CatalogSort.Work)
         {
             return things;
         }
 
         var values = things.ToDictionary(t => t, t => Value(t, sort));
-        return sort == CatalogSort.Work
+        return LowerIsBetter(sort)
             ? things.OrderBy(t => values[t]).ThenBy(t => t.label).ToList()
             : things.OrderByDescending(t => values[t]).ThenBy(t => t.label).ToList();
     }

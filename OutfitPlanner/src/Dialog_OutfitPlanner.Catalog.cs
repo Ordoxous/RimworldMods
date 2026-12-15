@@ -22,7 +22,10 @@ public partial class Dialog_OutfitPlanner
     private ApparelLayerDef filterLayer;
 
     private List<ThingDef> catalog;
-    private (bool children, bool unresearched, CatalogSort sort) catalogKey;
+    private (bool children, bool unresearched, CatalogSort sort, string stat) catalogKey;
+
+    // Labels more than one listed piece has (mods add their own "cap"), whose rows say which mod each is from
+    private HashSet<string> duplicateLabels = new();
     private float catalogBuiltAt = -1f;
 
     private (List<ApparelLayerDef> layers, List<BodyPartGroupDef> groups) axes;
@@ -36,12 +39,13 @@ public partial class Dialog_OutfitPlanner
     )
     {
         // Rebuilt each second at most, so research finishing while the window's open shows up
-        var key = (children, Settings.includeUnresearched, Settings.sort);
+        var key = (children, Settings.includeUnresearched, Settings.sort, Settings.sortStat);
         if (catalog == null || key != catalogKey || Time.realtimeSinceStartup - catalogBuiltAt > 1f)
         {
             catalog = CatalogSorting.Sorted(ApparelCatalog.Craftable(children, Settings.includeUnresearched), Settings.sort);
             catalogKey = key;
             catalogBuiltAt = Time.realtimeSinceStartup;
+            duplicateLabels = catalog.GroupBy(t => t.label).Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet();
         }
 
         return catalog;
@@ -99,9 +103,18 @@ public partial class Dialog_OutfitPlanner
         var sortRect = new Rect(rect.xMax - SortButtonWidth, y, SortButtonWidth, 24f);
         if (Widgets.ButtonText(sortRect, CatalogSorting.Label(Settings.sort)))
         {
-            Find.WindowStack.Add(new FloatMenu(System.Enum.GetValues(typeof(CatalogSort)).Cast<CatalogSort>()
+            var options = System.Enum.GetValues(typeof(CatalogSort)).Cast<CatalogSort>()
+                .Where(s => s != CatalogSort.Offset)
                 .Select(s => new FloatMenuOption(CatalogSorting.Label(s), () => Settings.sort = s))
-                .ToList()));
+                .ToList();
+
+            // Then each stat some piece changes for its wearer, such as move speed or a mod's shooting accuracy
+            options.AddRange(CatalogSorting.OffsetStats().Select(stat => new FloatMenuOption("Ordo.OutfitPlanner.Sort.Offset".Translate(stat.LabelCap), () =>
+            {
+                Settings.sort = CatalogSort.Offset;
+                Settings.sortStat = stat.defName;
+            })));
+            Find.WindowStack.Add(new FloatMenu(options));
         }
 
         TooltipHandler.TipRegion(sortRect, "Ordo.OutfitPlanner.SortTip".Translate());
@@ -112,12 +125,21 @@ public partial class Dialog_OutfitPlanner
         Widgets.CheckboxLabeled(new Rect(rect.x + half + Gap, y, half, 24f), "Ordo.OutfitPlanner.HideClashing".Translate(), ref Settings.hideClashing);
         y += 28f;
 
-        if (filterGroup != null && filterLayer != null)
+        var replaced = Replacing(outfit);
+        if (replaced != null)
+        {
+            y += DoReplacingBanner(new Rect(rect.x, y, rect.width, 24f));
+        }
+
+        if (filterGroup != null || filterLayer != null)
         {
             var filterRow = new Rect(rect.x, y, rect.width, 24f);
             Widgets.DrawBoxSolid(filterRow, CellFilled);
             Text.Anchor = TextAnchor.MiddleLeft;
-            Widgets.Label(filterRow.ContractedBy(4f, 0f), "Ordo.OutfitPlanner.Covering".Translate(filterGroup.LabelCap, filterLayer.label));
+            var filterText = filterLayer == null ? "Ordo.OutfitPlanner.CoveringGroup".Translate(filterGroup.LabelCap)
+                : filterGroup == null ? "Ordo.OutfitPlanner.OnLayer".Translate(filterLayer.LabelCap)
+                : "Ordo.OutfitPlanner.Covering".Translate(filterGroup.LabelCap, filterLayer.label);
+            Widgets.Label(filterRow.ContractedBy(4f, 0f), filterText);
             Text.Anchor = TextAnchor.UpperLeft;
             if (Widgets.ButtonImage(filterRow.RightPartPixels(24f).ContractedBy(4f), Widgets.CheckboxOffTex))
             {
@@ -133,21 +155,30 @@ public partial class Dialog_OutfitPlanner
 
         var things = Catalog(outfit?.forChildren ?? false)
             .Where(t => search.filter.Matches(t.label))
-            .Where(t => filterGroup == null || ApparelCatalog.Covers(t, filterGroup, filterLayer))
-            .Where(t => !Settings.hideClashing || outfit == null || Contains(outfit, t) || Clashes(outfit, t).Count == 0)
+            .Where(t => ApparelCatalog.Covers(t, filterGroup, filterLayer))
+            .Where(t => replaced == null ? !Settings.hideClashing || outfit == null || Contains(outfit, t) || Clashes(outfit, t).Count == 0
+                : t != replaced.Thing && ApparelCatalog.Clash(t, replaced.Thing))
             .ToList();
 
-        var view = new Rect(0f, 0f, list.width - 16f, things.Count * RowHeight);
+        // Taller rows while upgrading, for the comparison under each label
+        var rowHeight = replaced == null ? RowHeight : RowHeight + 16f;
+        var overList = Mouse.IsOver(list);
+        var view = new Rect(0f, 0f, list.width - 16f, things.Count * rowHeight);
         Widgets.BeginScrollView(list.ContractedBy(2f), ref catalogScroll, view);
         for (var i = 0; i < things.Count; i++)
         {
-            var row = new Rect(0f, i * RowHeight, view.width, RowHeight);
+            var row = new Rect(0f, i * rowHeight, view.width, rowHeight);
             if (row.yMax < catalogScroll.y || row.y > catalogScroll.y + list.height)
             {
                 continue;
             }
 
-            DoCatalogRow(row, things[i], outfit);
+            if (overList && Mouse.IsOver(row))
+            {
+                hovered = things[i];
+            }
+
+            DoCatalogRow(row, things[i], outfit, replaced);
         }
 
         Widgets.EndScrollView();
@@ -161,7 +192,8 @@ public partial class Dialog_OutfitPlanner
     private void DoCatalogRow(
         Rect row,
         ThingDef thing,
-        Outfit outfit
+        Outfit outfit,
+        OutfitItem replaced
     )
     {
         var picked = outfit != null && Contains(outfit, thing);
@@ -177,9 +209,11 @@ public partial class Dialog_OutfitPlanner
             Widgets.DrawHighlightIfMouseover(row);
         }
 
-        GUI.color = clashing.Count > 0 || !researched ? ClashColor : Color.white;
-        Widgets.DefIcon(row.LeftPartPixels(RowHeight).ContractedBy(2f), thing);
-        var labelRect = new Rect(row.x + RowHeight + 4f, row.y, row.width - RowHeight - 4f, row.height);
+        // Dimmed when it'd replace something, except while upgrading, when everything listed would
+        GUI.color = clashing.Count > 0 && replaced == null || !researched ? ClashColor : Color.white;
+        var top = row.TopPartPixels(RowHeight);
+        Widgets.DefIcon(top.LeftPartPixels(RowHeight).ContractedBy(2f), thing);
+        var labelRect = new Rect(row.x + RowHeight + 4f, row.y, row.width - RowHeight - 4f, RowHeight);
         Text.Anchor = TextAnchor.MiddleLeft;
         Widgets.Label(labelRect, thing.LabelCap);
 
@@ -193,7 +227,17 @@ public partial class Dialog_OutfitPlanner
             right = $"{gender} · {right}";
         }
 
+        if (duplicateLabels.Contains(thing.label) && thing.modContentPack != null)
+        {
+            right = $"{thing.modContentPack.Name.Truncate(110f)} · {right}";
+        }
+
         Widgets.Label(labelRect.ContractedBy(4f, 0f), right);
+        if (replaced != null)
+        {
+            DrawParts(new Rect(labelRect.x, row.y + RowHeight - 6f, labelRect.width - 4f, 20f), Compare(outfit, thing));
+        }
+
         Text.Font = GameFont.Small;
         Text.Anchor = TextAnchor.UpperLeft;
         GUI.color = Color.white;
@@ -210,6 +254,12 @@ public partial class Dialog_OutfitPlanner
             if (picked)
             {
                 tip.Append("\n\n").Append("Ordo.OutfitPlanner.ClickToRemove".Translate());
+            }
+            else if (replaced != null)
+            {
+                tip.Append("\n\n").Append("Ordo.OutfitPlanner.ComparedWith".Translate(replaced.Thing.label, CompareStuff(thing, replaced)?.label ?? "-", replaced.minQuality.GetLabel()))
+                    .Append("\n").Append(string.Join("\n", Compare(outfit, thing).Select(p => "  " + p.text.Colorize(p.color))));
+                tip.Append("\n\n").Append("Ordo.OutfitPlanner.ClickToSwap".Translate(replaced.Thing.label));
             }
             else if (clashing.Count > 0)
             {
@@ -230,17 +280,8 @@ public partial class Dialog_OutfitPlanner
         }
 
         RememberForUndo(outfit);
-        if (picked)
-        {
-            outfit.items.RemoveAll(i => i.thingDef == thing.defName);
-            SoundDefOf.Tick_Low.PlayOneShotOnCamera();
-        }
-        else
-        {
-            outfit.items.RemoveAll(i => clashing.Contains(i));
-            outfit.items.Add(OutfitItem.For(thing));
-            SoundDefOf.Tick_High.PlayOneShotOnCamera();
-        }
+        Pick(outfit, thing);
+        (picked ? SoundDefOf.Tick_Low : SoundDefOf.Tick_High).PlayOneShotOnCamera();
     }
 
     // What a piece covers and protects, and who can wear it, for tooltips
@@ -255,6 +296,11 @@ public partial class Dialog_OutfitPlanner
         sb.AppendLine(thing.LabelCap.Colorize(ColoredText.TipSectionTitleColor));
         sb.AppendLine("Ordo.OutfitPlanner.Layers".Translate(ApparelCatalog.LayersLabel(thing)));
         sb.AppendLine("Ordo.OutfitPlanner.Covers".Translate(thing.apparel.GetCoveredOuterPartsString(ApparelCatalog.Body)));
+        if (thing.modContentPack != null)
+        {
+            sb.AppendLine("Ordo.OutfitPlanner.FromMod".Translate(thing.modContentPack.Name).Colorize(Color.gray));
+        }
+
         if (CatalogSorting.GenderLabel(thing) is { } gender)
         {
             sb.AppendLine("Ordo.OutfitPlanner.OnlyFor".Translate(gender).Colorize(ColorLibrary.Gold));

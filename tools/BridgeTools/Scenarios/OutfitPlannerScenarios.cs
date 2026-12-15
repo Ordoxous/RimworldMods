@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using HarmonyLib;
 using Ordo.OutfitPlanner;
 using RimWorld;
 using UnityEngine;
@@ -37,6 +38,7 @@ public static class OutfitPlannerScenarios
         new("plan_ideoligion", "plan", Ideoligion, requiresMod: "Ludeon.RimWorld.Ideology"),
         new("plan_sharing", "plan", Sharing),
         new("plan_sorting", "plan", Sorting),
+        new("plan_upgrading", "plan", Upgrading),
         new("mint_export_rename_remove", "mint", MintExport, requiresMod: "Dubwise.DubsMintMenus"),
     };
 
@@ -562,6 +564,71 @@ public static class OutfitPlannerScenarios
         context.Check("by work, least first",
             byWork.Zip(byWork.Skip(1), (a, b) => CatalogSorting.Value(a, CatalogSort.Work) <= CatalogSorting.Value(b, CatalogSort.Work)).All(x => x));
         context.Check("a T-shirt is for anyone", CatalogSorting.GenderLabel(Def("Apparel_BasicShirt")) == null);
+        return Task.CompletedTask;
+    }
+
+    // Upgrading an item and the axis filters. The window's own logic, reached on a window that's never opened.
+    private static Task Upgrading(
+        ScenarioContext context
+    )
+    {
+        var upperHead = DefDatabase<BodyPartGroupDef>.GetNamed("UpperHead");
+        var arms = DefDatabase<BodyPartGroupDef>.GetNamed("Arms");
+        var onSkin = DefDatabase<ApparelLayerDef>.GetNamed("OnSkin");
+        context.Check("a row alone lists what covers it on any layer: the cowboy hat covers the upper head, a T-shirt doesn't",
+            ApparelCatalog.Covers(Def("Apparel_CowboyHat"), upperHead, null) && !ApparelCatalog.Covers(Def("Apparel_BasicShirt"), upperHead, null));
+        context.Check("a column alone lists what goes on it: a T-shirt is on skin, the cowboy hat isn't",
+            ApparelCatalog.Covers(Def("Apparel_BasicShirt"), null, onSkin) && !ApparelCatalog.Covers(Def("Apparel_CowboyHat"), null, onSkin));
+        var layers = ApparelCatalog.Layers(ApparelCatalog.Craftable(false, true));
+        context.Check("layer columns have different labels", layers.Select(l => ApparelCatalog.LayerLabel(l, layers)).Distinct().Count() == layers.Count);
+
+        var settings = OutfitPlannerMod.Settings;
+        var (sort, sortStat) = (settings.sort, settings.sortStat);
+        try
+        {
+            var dialog = new Dialog_OutfitPlanner();
+            var outfit = OutfitOf("Apparel_CowboyHat", "Apparel_BasicShirt", "Apparel_Pants");
+            var shirt = outfit.items[1];
+            shirt.stuffDef = "Synthread";
+            shirt.minQuality = QualityCategory.Good;
+            shirt.count = 3;
+            Traverse.Create(dialog).Field("replacing").SetValue(shirt);
+
+            settings.sort = CatalogSort.Name;
+            var compare = (List<(string text, Color color)>)AccessTools.Method(typeof(Dialog_OutfitPlanner), "Compare").Invoke(dialog, new object[] { outfit, Def("Apparel_CollarShirt") });
+            context.Check($"the button-down shirt, against the T-shirt, covers the arms too: {string.Join(", ", compare.Select(p => p.text))}",
+                compare.Any(p => p.text == "+" + arms.label));
+
+            Traverse.Create(dialog).Field("hovered").SetValue(Def("Apparel_CollarShirt"));
+            var preview = ((Outfit preview, OutfitItem added)?)AccessTools.Method(typeof(Dialog_OutfitPlanner), "Preview").Invoke(dialog, new object[] { outfit });
+            context.Check("hovering it previews the outfit with it in place of the T-shirt",
+                preview != null && preview.Value.added?.thingDef == "Apparel_CollarShirt" && preview.Value.preview.items.All(i => i.thingDef != "Apparel_BasicShirt"));
+            context.Check("and leaves the outfit alone", outfit.items.Count == 3 && outfit.items[1] == shirt);
+
+            AccessTools.Method(typeof(Dialog_OutfitPlanner), "Pick").Invoke(dialog, new object[] { outfit, Def("Apparel_CollarShirt") });
+            var added = outfit.items[1];
+            context.Check($"picking it swaps it in where the T-shirt was: {string.Join(", ", outfit.items.Select(i => i.thingDef))}",
+                added.thingDef == "Apparel_CollarShirt" && outfit.items.Count == 3);
+            context.Check($"keeping its material, quality and count: {added.stuffDef}, {added.minQuality}, {added.count}",
+                added.stuffDef == "Synthread" && added.minQuality == QualityCategory.Good && added.count == 3);
+            context.Check("and the upgrade carries on with the new shirt", Traverse.Create(dialog).Field("replacing").GetValue() == added);
+
+            var stats = CatalogSorting.OffsetStats();
+            if (stats.Count > 0)
+            {
+                settings.sort = CatalogSort.Offset;
+                settings.sortStat = stats[0].defName;
+                var all = ApparelCatalog.Craftable(false, true);
+                var sorted = CatalogSorting.Sorted(all, CatalogSort.Offset);
+                context.Check($"sorted by what it does to {stats[0].defName} when worn, best first ({stats.Count} such stats)",
+                    sorted.Zip(sorted.Skip(1), (a, b) => CatalogSorting.Value(a, CatalogSort.Offset) >= CatalogSorting.Value(b, CatalogSort.Offset)).All(x => x));
+            }
+        }
+        finally
+        {
+            (settings.sort, settings.sortStat) = (sort, sortStat);
+        }
+
         return Task.CompletedTask;
     }
 }

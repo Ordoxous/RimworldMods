@@ -16,6 +16,20 @@
   <Ordo.OutfitPlanner.Unresearched>Unresearched</Ordo.OutfitPlanner.Unresearched>
   <Ordo.OutfitPlanner.HideClashing>Hide clashing</Ordo.OutfitPlanner.HideClashing>
   <Ordo.OutfitPlanner.Covering>Covering {0}, {1}</Ordo.OutfitPlanner.Covering>
+  <Ordo.OutfitPlanner.CoveringGroup>Covering {0}, on any layer</Ordo.OutfitPlanner.CoveringGroup>
+  <Ordo.OutfitPlanner.OnLayer>On the {0} layer</Ordo.OutfitPlanner.OnLayer>
+  <Ordo.OutfitPlanner.FromMod>From {0}</Ordo.OutfitPlanner.FromMod>
+
+  <!-- Upgrading an item -->
+  <Ordo.OutfitPlanner.Replacing>Replacing: {0}</Ordo.OutfitPlanner.Replacing>
+  <Ordo.OutfitPlanner.ReplacingTip>Only what could take the {0}'s place is listed: what can't be worn with it. Each is compared with it at the same material and quality.</Ordo.OutfitPlanner.ReplacingTip>
+  <Ordo.OutfitPlanner.ReplaceTip>Click to list what could replace the {0}, compared with it.</Ordo.OutfitPlanner.ReplaceTip>
+  <Ordo.OutfitPlanner.StopReplacingTip>Click to stop looking for a replacement for the {0}.</Ordo.OutfitPlanner.StopReplacingTip>
+  <Ordo.OutfitPlanner.ComparedWith>Against the {0} (made of {1}, {2} quality):</Ordo.OutfitPlanner.ComparedWith>
+  <Ordo.OutfitPlanner.ClickToSwap>Click to swap it in for the {0}, keeping its bill settings.</Ordo.OutfitPlanner.ClickToSwap>
+  <Ordo.OutfitPlanner.AlsoReplaces>also replaces {0}</Ordo.OutfitPlanner.AlsoReplaces>
+  <Ordo.OutfitPlanner.PreviewWith>With {0}:</Ordo.OutfitPlanner.PreviewWith>
+  <Ordo.OutfitPlanner.PreviewWithout>Without {0}:</Ordo.OutfitPlanner.PreviewWithout>
   <Ordo.OutfitPlanner.NotResearched>Not researched yet.</Ordo.OutfitPlanner.NotResearched>
   <Ordo.OutfitPlanner.ClickToRemove>Click to take it out of the outfit.</Ordo.OutfitPlanner.ClickToRemove>
   <Ordo.OutfitPlanner.Replaces>Can't be worn with: {0}. Click to swap it in for them.</Ordo.OutfitPlanner.Replaces>
@@ -25,11 +39,14 @@
   <Ordo.OutfitPlanner.StatsForStuff>Made of {0}, at {1} quality:</Ordo.OutfitPlanner.StatsForStuff>
 
   <Ordo.OutfitPlanner.NoOutfit>Make an outfit with New, or pick something from the list to start one.</Ordo.OutfitPlanner.NoOutfit>
-  <Ordo.OutfitPlanner.PickItems>Pick apparel from the list. Click a cell of the grid to list only what covers it.</Ordo.OutfitPlanner.PickItems>
+  <Ordo.OutfitPlanner.PickItems>Pick apparel from the list. Click a cell, row or column of the grid to list only what covers it. Click an item's icon to find it an upgrade.</Ordo.OutfitPlanner.PickItems>
   <Ordo.OutfitPlanner.Adults>For adults</Ordo.OutfitPlanner.Adults>
   <Ordo.OutfitPlanner.Children>For children</Ordo.OutfitPlanner.Children>
   <Ordo.OutfitPlanner.StageTip>Whether this outfit is for adults or children. Each can only wear apparel made for them; switching leaves out what doesn't fit, and switching back brings it back.</Ordo.OutfitPlanner.StageTip>
   <Ordo.OutfitPlanner.CellTip>{0}, {1} layer. Click to list only what covers it; click again to list everything.</Ordo.OutfitPlanner.CellTip>
+  <Ordo.OutfitPlanner.GroupTip>{0}. Click to list only what covers it, on any layer; click again to list everything.</Ordo.OutfitPlanner.GroupTip>
+  <Ordo.OutfitPlanner.LayerTip>{0} layer ({1}, from {2}). Click to list only what goes on it; click again to list everything.</Ordo.OutfitPlanner.LayerTip>
+  <Ordo.OutfitPlanner.SharedCell>These share the cell but can be worn together: neither covers a part the other is made for.</Ordo.OutfitPlanner.SharedCell>
 
   <Ordo.OutfitPlanner.Remove>Take out of the outfit</Ordo.OutfitPlanner.Remove>
   <Ordo.OutfitPlanner.Problem.Missing>no longer loaded</Ordo.OutfitPlanner.Problem.Missing>
@@ -53,7 +70,7 @@
   <Ordo.OutfitPlanner.Added>Added {0} bills to {1}.</Ordo.OutfitPlanner.Added>
   <Ordo.OutfitPlanner.NoBench>No bench here can make the missing bills</Ordo.OutfitPlanner.NoBench>
   <!-- Sorting and gender -->
-  <Ordo.OutfitPlanner.SortTip>Sort the list by a stat, worked out at the default material and normal quality: best first, or least work first.</Ordo.OutfitPlanner.SortTip>
+  <Ordo.OutfitPlanner.SortTip>Sort the list by a stat, worked out at the default material and normal quality: best first, or least work first. Below them, the stats pieces change for whoever wears them.</Ordo.OutfitPlanner.SortTip>
   <Ordo.OutfitPlanner.Sort.Name>By name</Ordo.OutfitPlanner.Sort.Name>
   <Ordo.OutfitPlanner.Sort.Sharp>Armor - sharp</Ordo.OutfitPlanner.Sort.Sharp>
   <Ordo.OutfitPlanner.Sort.Blunt>Armor - blunt</Ordo.OutfitPlanner.Sort.Blunt>
@@ -62,6 +79,14 @@
   <Ordo.OutfitPlanner.Sort.InsulationHeat>Insulation - heat</Ordo.OutfitPlanner.Sort.InsulationHeat>
   <Ordo.OutfitPlanner.Sort.Work>Work to make</Ordo.OutfitPlanner.Sort.Work>
   <Ordo.OutfitPlanner.Sort.Value>Market value</Ordo.OutfitPlanner.Sort.Value>
+  <Ordo.OutfitPlanner.Sort.Offset>{0} (worn)</Ordo.OutfitPlanner.Sort.Offset>
+  <Ordo.OutfitPlanner.Short.Sharp>sharp</Ordo.OutfitPlanner.Short.Sharp>
+  <Ordo.OutfitPlanner.Short.Blunt>blunt</Ordo.OutfitPlanner.Short.Blunt>
+  <Ordo.OutfitPlanner.Short.Heat>heat</Ordo.OutfitPlanner.Short.Heat>
+  <Ordo.OutfitPlanner.Short.InsulationCold>cold insulation</Ordo.OutfitPlanner.Short.InsulationCold>
+  <Ordo.OutfitPlanner.Short.InsulationHeat>heat insulation</Ordo.OutfitPlanner.Short.InsulationHeat>
+  <Ordo.OutfitPlanner.Short.Work>work</Ordo.OutfitPlanner.Short.Work>
+  <Ordo.OutfitPlanner.Short.Value>value</Ordo.OutfitPlanner.Short.Value>
   <Ordo.OutfitPlanner.ForMen>men</Ordo.OutfitPlanner.ForMen>
   <Ordo.OutfitPlanner.ForWomen>women</Ordo.OutfitPlanner.ForWomen>
   <Ordo.OutfitPlanner.OnlyFor>Only {0} can wear it.</Ordo.OutfitPlanner.OnlyFor>
