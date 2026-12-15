@@ -215,8 +215,17 @@ public static class ApparelCatalog
             return "?";
         }
 
+        // Too long, it drops its last word ("Electric tailoring bench" to "Electric tailoring") before it's cut short
         var more = users.Count > 1 ? $" +{users.Count - 1}" : "";
-        return users[0].LabelCap.ToString().Truncate(width - Text.CalcSize(more).x) + more;
+        var room = width - Text.CalcSize(more).x;
+        var label = users[0].LabelCap.ToString();
+        var space = label.LastIndexOf(' ');
+        if (Text.CalcSize(label).x > room && space > 0)
+        {
+            label = label.Substring(0, space);
+        }
+
+        return label.Truncate(room) + more;
     }
 
     public static string BenchesList(

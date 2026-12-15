@@ -118,7 +118,8 @@ public sealed class OutfitStatus
         var list = BillsFor(recipe);
         if (list.Count == 0)
         {
-            found = ("Ordo.OutfitPlanner.NoBill".Translate(), ColorLibrary.RedReadable, "Ordo.OutfitPlanner.NoBillTip".Translate());
+            // Grey, not red: a new outfit has no bills yet, and that's not a fault
+            found = ("Ordo.OutfitPlanner.NoBill".Translate(), Color.gray, "Ordo.OutfitPlanner.NoBillTip".Translate());
         }
         else
         {

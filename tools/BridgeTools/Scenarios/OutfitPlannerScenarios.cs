@@ -34,6 +34,7 @@ public static class OutfitPlannerScenarios
         new("bills_status", "bills", BillStatus),
         new("plan_protection", "plan", Protection),
         new("plan_requirements", "plan", Requirements),
+        new("plan_ideoligion", "plan", Ideoligion, requiresMod: "Ludeon.RimWorld.Ideology"),
         new("plan_sharing", "plan", Sharing),
         new("plan_sorting", "plan", Sorting),
         new("mint_export_rename_remove", "mint", MintExport, requiresMod: "Dubwise.DubsMintMenus"),
@@ -456,6 +457,73 @@ public static class OutfitPlannerScenarios
             context.Check($"a T-shirt alone doesn't meet {title.label}'s requirements", OutfitRequirements.Missing(outfit).Count > 0);
         }
 
+        return Task.CompletedTask;
+    }
+
+    // An ideoligion of its own, not added to the world or the player's faction, with the precepts under test
+    private static Ideo ScenarioIdeo(
+        params string[] precepts
+    )
+    {
+        var ideo = IdeoGenerator.MakeIdeo(DefDatabase<IdeoFoundationDef>.AllDefs.First());
+        ideo.name = "Scenario ideo";
+        foreach (var name in precepts)
+        {
+            ideo.AddPrecept(PreceptMaker.MakePrecept(DefDatabase<PreceptDef>.GetNamed(name)));
+        }
+
+        return ideo;
+    }
+
+    private static Task Ideoligion(
+        ScenarioContext context
+    )
+    {
+        var pants = new[] { ScenarioIdeo("Nudity_Male_UncoveredGroinDisapproved") };
+        var shirt = OutfitOf("Apparel_BasicShirt");
+        var disliked = OutfitIdeology.Disliked(shirt, pants);
+        context.Check($"a shirt alone goes against men's 'pants' precept: {disliked.FirstOrDefault()}", disliked.Count == 1);
+        context.Check("both of its thoughts (own and social) make one line", disliked.Count < 2);
+        context.Check("with pants it doesn't", OutfitIdeology.Disliked(OutfitOf("Apparel_BasicShirt", "Apparel_Pants"), pants).Count == 0);
+
+        var female = DefDatabase<ThingDef>.AllDefs.FirstOrDefault(t => t.IsApparel && t.apparel.gender == Gender.Female
+            && !t.apparel.bodyPartGroups.Any(g => g.defName == "Legs") && ApparelCatalog.RecipesFor(t).Count > 0);
+        if (female != null)
+        {
+            context.Check($"an outfit for women ({female.label}) isn't held to men's precept",
+                OutfitIdeology.Disliked(OutfitOf(female.defName), pants).Count == 0);
+        }
+
+        var nude = new[] { ScenarioIdeo("Nudity_Male_Mandatory") };
+        var naked = OutfitIdeology.Disliked(shirt, nude);
+        context.Check($"'fully nude' dislikes a shirt, in safe temperatures: {naked.FirstOrDefault()}", naked.Count == 1);
+        context.Check("but not a shield belt alone", OutfitIdeology.Disliked(OutfitOf("Apparel_ShieldBelt"), nude).Count == 0);
+
+        var all = new[] { ScenarioIdeo("Nudity_Male_UncoveredGroinChestHairOrFaceDisapproved") };
+        context.Check("'everything covered' dislikes a shirt and pants without a hat",
+            OutfitIdeology.Disliked(OutfitOf("Apparel_BasicShirt", "Apparel_Pants"), all).Count == 1);
+        context.Check("so does it with a cowboy hat, which leaves the eyes uncovered",
+            OutfitIdeology.Disliked(OutfitOf("Apparel_BasicShirt", "Apparel_Pants", "Apparel_CowboyHat"), all).Count == 1);
+        var fullHead = ApparelCatalog.Craftable(forChildren: false, includeUnresearched: true)
+            .FirstOrDefault(t => t.apparel.bodyPartGroups.Any(g => g.defName == "FullHead"));
+        context.Check($"but not with a piece over the full head: {fullHead?.label}", fullHead != null
+            && OutfitIdeology.Disliked(OutfitOf("Apparel_BasicShirt", "Apparel_Pants", fullHead.defName), all).Count == 0);
+
+        var leather = new[] { ScenarioIdeo("Cannibalism_Horrible") };
+        var duster = OutfitOf("Apparel_Duster");
+        context.Check("a duster of any material isn't counted as human leather", OutfitIdeology.Disliked(duster, leather).Count == 0);
+        duster.items[0].stuffDef = "Leather_Human";
+        var humanLeather = OutfitIdeology.Disliked(duster, leather);
+        context.Check($"one of human leather is: {humanLeather.FirstOrDefault()}",
+            humanLeather.Count == 1 && humanLeather[0].Contains(Def("Apparel_Duster").label));
+
+        var desiring = ScenarioIdeo("ApparelDesired_Soft_Subordinate");
+        var precept = desiring.PreceptsListForReading.OfType<Precept_Apparel>().First();
+        precept.apparelDef = Def("Apparel_CowboyHat");
+        var without = OutfitIdeology.Desired(shirt, new[] { desiring });
+        context.Check($"the desired hat is named: {without.FirstOrDefault()}", without.Count == 1 && without[0].IndexOf(precept.apparelDef.label, System.StringComparison.OrdinalIgnoreCase) >= 0 && !without[0].Contains("✓"));
+        var with = OutfitIdeology.Desired(OutfitOf("Apparel_BasicShirt", "Apparel_CowboyHat"), new[] { desiring });
+        context.Check($"and marked when the outfit has it: {with.FirstOrDefault()}", with.Count == 1 && with[0].Contains("✓"));
         return Task.CompletedTask;
     }
 

@@ -69,16 +69,25 @@
 
   <!-- Requirements -->
   <Ordo.OutfitPlanner.CheckFor>Check for: {0}</Ordo.OutfitPlanner.CheckFor>
-  <Ordo.OutfitPlanner.CheckNone>nothing</Ordo.OutfitPlanner.CheckNone>
+  <Ordo.OutfitPlanner.CheckNone>Nothing</Ordo.OutfitPlanner.CheckNone>
   <Ordo.OutfitPlanner.CheckForTip>Check the outfit against the apparel a royal title or an ideoligion role requires, so whoever holds it can wear this outfit without a bad mood.</Ordo.OutfitPlanner.CheckForTip>
   <Ordo.OutfitPlanner.RequirementsMet>Has everything {0} requires.</Ordo.OutfitPlanner.RequirementsMet>
   <Ordo.OutfitPlanner.RequirementsMissing>Missing for {0}: {1}</Ordo.OutfitPlanner.RequirementsMissing>
+  <Ordo.OutfitPlanner.IdeoDislikes>{0} dislikes it: {1} ({2})</Ordo.OutfitPlanner.IdeoDislikes>
+  <Ordo.OutfitPlanner.IdeoDesires>{0} desires: {1}</Ordo.OutfitPlanner.IdeoDesires>
+  <Ordo.OutfitPlanner.InSafeTemperatures>in safe temperatures</Ordo.OutfitPlanner.InSafeTemperatures>
+
+  <!-- Grid -->
+  <Ordo.OutfitPlanner.Grid>Coverage</Ordo.OutfitPlanner.Grid>
+  <Ordo.OutfitPlanner.GridCollapsed>Coverage ({0})</Ordo.OutfitPlanner.GridCollapsed>
+  <Ordo.OutfitPlanner.GridToggleTip>Fold the body part grid away to give the items more room, or show it again.</Ordo.OutfitPlanner.GridToggleTip>
 
   <!-- Protection and temperature -->
   <Ordo.OutfitPlanner.ProtectionHeader>Sharp · blunt · heat</Ordo.OutfitPlanner.ProtectionHeader>
   <Ordo.OutfitPlanner.ProtectionTip>How much sharp, blunt and heat damage the outfit stops on each body part, on average, at each piece's material and minimum quality. Each piece over the part rolls in turn: a hit below half its armor is deflected, below its armor it's halved. Armor penetration isn't counted.</Ordo.OutfitPlanner.ProtectionTip>
   <Ordo.OutfitPlanner.ProtectionRowTip>{0}: stops {1} of sharp, {2} of blunt and {3} of heat damage, on average.</Ordo.OutfitPlanner.ProtectionRowTip>
   <Ordo.OutfitPlanner.Comfortable>Comfortable from {0} to {1}</Ordo.OutfitPlanner.Comfortable>
+  <Ordo.OutfitPlanner.ForSlaves>(slaves)</Ordo.OutfitPlanner.ForSlaves>
 
   <!-- Items -->
   <Ordo.OutfitPlanner.ItemsHeader>{0} items</Ordo.OutfitPlanner.ItemsHeader>

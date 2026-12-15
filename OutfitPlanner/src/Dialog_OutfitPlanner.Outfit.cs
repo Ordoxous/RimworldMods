@@ -15,7 +15,13 @@ public partial class Dialog_OutfitPlanner
     private const float GridLabelWidth = 100f;
     private const float ProtectionWidth = 120f;
     private const float ItemRowHeight = 56f;
-    private const float FooterHeight = 120f;
+    private const float ItemsHeaderHeight = 26f;
+
+    // The grid gives way (scrolls) before the item list drops below this many rows
+    private const int MinItemRows = 3;
+
+    // The footer's text gives way (scrolls) beyond this share of the column
+    private const float MaxFooterTextShare = 0.3f;
 
     private static readonly Color CellFilled = new(0.25f, 0.45f, 0.3f, 0.6f);
     private static readonly Color CellDoubled = new(0.6f, 0.2f, 0.2f, 0.7f);
@@ -23,6 +29,8 @@ public partial class Dialog_OutfitPlanner
 
     private readonly Dictionary<OutfitItem, string> countBuffers = new();
     private Vector2 itemsScroll;
+    private Vector2 gridScroll;
+    private Vector2 footerScroll;
 
     private void DoOutfit(
         Rect rect
@@ -44,25 +52,49 @@ public partial class Dialog_OutfitPlanner
         DoHeader(new Rect(rect.x, y, rect.width, 30f), outfit);
         y += 34f;
 
-        // The grid shows the layers and groups of everything that can be picked, so its shape stays put as items change
-        var gridHeight = DoGrid(new Rect(rect.x, y, rect.width, rect.height), outfit);
-        y += gridHeight + 8f;
+        // Space goes to the footer's text first (up to a share), then to the item list's first few rows, then to the
+        // grid, which scrolls or folds when there isn't room for all of it, and the rest to the item list
+        var usable = outfit.UsableItems.ToList();
+        var lines = FooterLines(outfit, usable);
+        Text.Font = GameFont.Tiny;
+        var textHeight = Text.CalcHeight(lines.ToLineList(), rect.width - 16f) + 2f;
+        Text.Font = GameFont.Small;
+        var footerHeight = Mathf.Min(textHeight, (rect.yMax - y) * MaxFooterTextShare) + RowHeight + 6f;
+        var footer = new Rect(rect.x, rect.yMax - footerHeight, rect.width, footerHeight);
 
-        var items = new Rect(rect.x, y, rect.width, rect.yMax - y - FooterHeight - 6f);
-        DoItems(items, outfit);
-        DoFooter(new Rect(rect.x, rect.yMax - FooterHeight, rect.width, FooterHeight), outfit);
+        var itemsMin = ItemsHeaderHeight + Mathf.Clamp(outfit.items.Count, 1, MinItemRows) * ItemRowHeight + 4f;
+        var gridSpace = Mathf.Max(GridRowHeight * 4f, footer.y - 14f - y - itemsMin);
+        y += DoGrid(new Rect(rect.x, y, rect.width, gridSpace), outfit) + 8f;
+
+        DoItems(new Rect(rect.x, y, rect.width, footer.y - 6f - y), outfit);
+        DoFooter(footer, outfit, usable, lines, textHeight);
     }
 
+    // The name, then its buttons right after it rather than at the column's right edge, where the learning helper (top
+    // right of the screen) would cover them
     private void DoHeader(
         Rect header,
         Outfit outfit
     )
     {
-        var x = header.xMax;
+        const float StageWidth = 120f;
+        const float CheckWidth = 170f;
+        var options = OutfitRequirements.Options();
+        var showCheck = options.Count > 0 || !outfit.requirementFor.NullOrEmpty();
+        var buttons = (ModsConfig.BiotechActive ? StageWidth + 8f : 0f) + (showCheck ? CheckWidth + 8f : 0f);
+
+        Text.Font = GameFont.Medium;
+        Text.Anchor = TextAnchor.MiddleLeft;
+        var nameWidth = Mathf.Min(Text.CalcSize(outfit.name).x + 4f, header.width - buttons);
+        Widgets.Label(new Rect(header.x, header.y, nameWidth, header.height), outfit.name.Truncate(nameWidth));
+        Text.Font = GameFont.Small;
+        Text.Anchor = TextAnchor.UpperLeft;
+        var x = header.x + nameWidth + 8f;
+
         if (ModsConfig.BiotechActive)
         {
-            var stage = new Rect(x - 120f, header.y, 120f, header.height);
-            x = stage.x - 4f;
+            var stage = new Rect(x, header.y, StageWidth, header.height);
+            x = stage.xMax + 8f;
             var label = (outfit.forChildren ? "Ordo.OutfitPlanner.Children" : "Ordo.OutfitPlanner.Adults").Translate();
             if (Widgets.ButtonText(stage, label))
             {
@@ -73,31 +105,23 @@ public partial class Dialog_OutfitPlanner
         }
 
         // Which royal title's or Ideology role's apparel requirements to check the outfit against
-        var options = OutfitRequirements.Options();
-        if (options.Count > 0 || !outfit.requirementFor.NullOrEmpty())
+        if (showCheck)
         {
-            var check = new Rect(x - 170f, header.y, 170f, header.height);
-            x = check.x - 4f;
+            var check = new Rect(x, header.y, CheckWidth, header.height);
             var label = "Ordo.OutfitPlanner.CheckFor".Translate(OutfitRequirements.Label(outfit.requirementFor));
             if (Widgets.ButtonText(check, label.Truncate(check.width - 8f)))
             {
-                var menu = new List<FloatMenuOption> { new("Ordo.OutfitPlanner.CheckNone".Translate(), () => outfit.requirementFor = null) };
+                var menu = new List<FloatMenuOption> { new(OutfitRequirements.Label(null), () => outfit.requirementFor = null) };
                 menu.AddRange(options.Select(o => new FloatMenuOption(o.label, () => outfit.requirementFor = o.key)));
                 Find.WindowStack.Add(new FloatMenu(menu));
             }
 
             TooltipHandler.TipRegion(check, "Ordo.OutfitPlanner.CheckForTip".Translate());
         }
-
-        Text.Font = GameFont.Medium;
-        Text.Anchor = TextAnchor.MiddleLeft;
-        var name = new Rect(header.x, header.y, x - header.x, header.height);
-        Widgets.Label(name, outfit.name.Truncate(name.width));
-        Text.Font = GameFont.Small;
-        Text.Anchor = TextAnchor.UpperLeft;
     }
 
-    // Returns the height used
+    // The grid shows the layers and groups of everything that can be picked, so its shape stays put as items change. Its
+    // header row stays; the rows below scroll when they don't fit the space given, or fold away. Returns the height used.
     private float DoGrid(
         Rect rect,
         Outfit outfit
@@ -109,39 +133,81 @@ public partial class Dialog_OutfitPlanner
             return 0f;
         }
 
-        var cellWidth = (rect.width - GridLabelWidth - ProtectionWidth) / layers.Count;
-        var protectionX = rect.xMax - ProtectionWidth;
-        var picked = outfit.WearableItems.ToList();
+        var collapsed = Settings.gridCollapsed;
+        var bodyHeight = groups.Count * GridRowHeight;
+        var shownHeight = collapsed ? 0f : Mathf.Min(bodyHeight, rect.height - GridRowHeight);
+        var scrolling = shownHeight < bodyHeight && !collapsed;
+        var width = rect.width - (scrolling ? 16f : 0f);
+        var cellWidth = (width - GridLabelWidth - ProtectionWidth) / layers.Count;
+        var protectionX = width - ProtectionWidth;
 
         Text.Font = GameFont.Tiny;
+        DoGridToggle(new Rect(rect.x, rect.y, GridLabelWidth, GridRowHeight), groups.Count);
         Text.Anchor = TextAnchor.MiddleCenter;
         for (var c = 0; c < layers.Count; c++)
         {
             Widgets.Label(new Rect(rect.x + GridLabelWidth + c * cellWidth, rect.y, cellWidth, GridRowHeight), layers[c].LabelCap);
         }
 
-        var protectionHeader = new Rect(protectionX, rect.y, ProtectionWidth, GridRowHeight);
+        var protectionHeader = new Rect(rect.x + protectionX, rect.y, ProtectionWidth, GridRowHeight);
         Widgets.Label(protectionHeader, "Ordo.OutfitPlanner.ProtectionHeader".Translate());
         TooltipHandler.TipRegion(protectionHeader, "Ordo.OutfitPlanner.ProtectionTip".Translate());
 
-        for (var r = 0; r < groups.Count; r++)
+        if (!collapsed)
         {
-            var group = groups[r];
-            var y = rect.y + (r + 1) * GridRowHeight;
-            Text.Anchor = TextAnchor.MiddleLeft;
-            Widgets.Label(new Rect(rect.x, y, GridLabelWidth, GridRowHeight), group.LabelCap);
-            Text.Anchor = TextAnchor.MiddleCenter;
-            for (var c = 0; c < layers.Count; c++)
+            var body = new Rect(rect.x, rect.y + GridRowHeight, rect.width, shownHeight);
+            var view = new Rect(0f, 0f, width, bodyHeight);
+            Widgets.BeginScrollView(body, ref gridScroll, view, showScrollbars: scrolling);
+            var picked = outfit.WearableItems.ToList();
+            for (var r = 0; r < groups.Count; r++)
             {
-                DoCell(new Rect(rect.x + GridLabelWidth + c * cellWidth, y, cellWidth, GridRowHeight).ContractedBy(1f), picked, group, layers[c]);
+                var y = r * GridRowHeight;
+
+                // Only the rows in sight, as each cell lists what covers it
+                if (y + GridRowHeight < gridScroll.y || y > gridScroll.y + shownHeight)
+                {
+                    continue;
+                }
+
+                var group = groups[r];
+                Text.Anchor = TextAnchor.MiddleLeft;
+                Widgets.Label(new Rect(0f, y, GridLabelWidth, GridRowHeight), group.LabelCap);
+                Text.Anchor = TextAnchor.MiddleCenter;
+                for (var c = 0; c < layers.Count; c++)
+                {
+                    DoCell(new Rect(GridLabelWidth + c * cellWidth, y, cellWidth, GridRowHeight).ContractedBy(1f), picked, group, layers[c]);
+                }
+
+                DoProtection(new Rect(protectionX, y, ProtectionWidth, GridRowHeight), outfit, group);
             }
 
-            DoProtection(new Rect(protectionX, y, ProtectionWidth, GridRowHeight), outfit, group);
+            Widgets.EndScrollView();
         }
 
         Text.Font = GameFont.Small;
         Text.Anchor = TextAnchor.UpperLeft;
-        return (groups.Count + 1) * GridRowHeight;
+        return GridRowHeight + shownHeight;
+    }
+
+    // The grid's top left corner folds it away and back
+    private static void DoGridToggle(
+        Rect rect,
+        int groups
+    )
+    {
+        // A button, so it reads as one: its background, then the arrow and label over it
+        var collapsed = Settings.gridCollapsed;
+        var button = new Rect(rect.x, rect.y + 1f, rect.width - 4f, rect.height - 2f);
+        var clicked = Widgets.ButtonText(button, "");
+        GUI.DrawTexture(new Rect(button.x + 4f, button.y + (button.height - 12f) / 2f, 12f, 12f), collapsed ? TexButton.Reveal : TexButton.Collapse);
+        Text.Anchor = TextAnchor.MiddleLeft;
+        Widgets.Label(new Rect(button.x + 20f, button.y, button.width - 22f, button.height),
+            collapsed ? "Ordo.OutfitPlanner.GridCollapsed".Translate(groups) : "Ordo.OutfitPlanner.Grid".Translate());
+        TooltipHandler.TipRegion(button, "Ordo.OutfitPlanner.GridToggleTip".Translate());
+        if (clicked)
+        {
+            Settings.gridCollapsed = !collapsed;
+        }
     }
 
     private void DoCell(
@@ -191,10 +257,11 @@ public partial class Dialog_OutfitPlanner
         BodyPartGroupDef group
     )
     {
+        // Nothing over the group: a dash, so the covered rows stand out
         var covering = OutfitProtection.Covering(outfit, group);
-        GUI.color = covering.Count == 0 ? Color.gray : Color.white;
         var stopped = OutfitProtection.Stats.Select(s => OutfitProtection.Stopped(covering, s)).ToList();
-        Widgets.Label(rect, string.Join(" · ", stopped.Select(s => s.ToStringPercent("F0"))));
+        GUI.color = covering.Count == 0 ? Color.gray : Color.white;
+        Widgets.Label(rect, covering.Count == 0 ? "—" : string.Join(" · ", stopped.Select(s => s.ToStringPercent("F0"))));
         GUI.color = Color.white;
         TooltipHandler.TipRegion(rect, new TipSignal(() =>
             "Ordo.OutfitPlanner.ProtectionRowTip".Translate(group.LabelCap, stopped[0].ToStringPercent("F0"), stopped[1].ToStringPercent("F0"), stopped[2].ToStringPercent("F0"))
@@ -394,9 +461,9 @@ public partial class Dialog_OutfitPlanner
             TooltipHandler.TipRegion(stuffRect, "Ordo.OutfitPlanner.StuffTip".Translate());
         }
 
-        // Recipe, by its bench, when more than one makes it
+        // Recipe, by its bench, when more than one makes it. It takes the row's spare width, as bench names are long.
         var recipes = ApparelCatalog.RecipesFor(thing);
-        var benchRect = Next(120f);
+        var benchRect = Next(Mathf.Clamp(rect.width - (110f + 150f + 50f + 24f) - 5 * 4f, 120f, 240f));
         if (recipes.Count > 1)
         {
             if (Widgets.ButtonText(benchRect, ApparelCatalog.BenchLabel(recipe, benchRect.width - 8f)))
@@ -456,10 +523,29 @@ public partial class Dialog_OutfitPlanner
 
     private void DoFooter(
         Rect rect,
-        Outfit outfit
+        Outfit outfit,
+        List<OutfitItem> items,
+        List<string> lines,
+        float textHeight
     )
     {
-        var items = outfit.UsableItems.ToList();
+        Text.Font = GameFont.Tiny;
+        var text = new Rect(rect.x, rect.y, rect.width, rect.height - RowHeight - 6f);
+        var view = new Rect(0f, 0f, text.width - 16f, textHeight);
+        Widgets.BeginScrollView(text, ref footerScroll, view, showScrollbars: textHeight > text.height);
+        Widgets.Label(view, lines.ToLineList());
+        Widgets.EndScrollView();
+        Text.Font = GameFont.Small;
+
+        DoButtons(rect.BottomPartPixels(RowHeight), outfit, items.Count > 0);
+    }
+
+    // The footer's text: comfort, cost and stock, then warnings and what the ideoligions think
+    private static List<string> FooterLines(
+        Outfit outfit,
+        List<OutfitItem> items
+    )
+    {
         var status = OutfitStatus.Now;
         var lines = new List<string>();
 
@@ -474,7 +560,8 @@ public partial class Dialog_OutfitPlanner
         var offsets = items
             .SelectMany(i => i.Thing.equippedStatOffsets ?? new List<StatModifier>())
             .GroupBy(m => m.stat)
-            .Select(g => $"{g.Key.LabelCap} {g.Key.ValueToString(g.Sum(m => m.value), ToStringNumberSense.Offset)}")
+            .Select(g => $"{g.Key.LabelCap} {g.Key.ValueToString(g.Sum(m => m.value), ToStringNumberSense.Offset)}"
+                + (OnlyForSlaves(g.Key) ? " " + "Ordo.OutfitPlanner.ForSlaves".Translate() : ""))
             .ToList();
         lines.Add(offsets.Count > 0 ? comfortable + "   " + offsets.ToCommaList() : comfortable);
 
@@ -526,13 +613,19 @@ public partial class Dialog_OutfitPlanner
                 : "Ordo.OutfitPlanner.RequirementsMissing".Translate(OutfitRequirements.Label(outfit.requirementFor), string.Join("; ", missing)).Colorize(ColorLibrary.Gold));
         }
 
-        Text.Font = GameFont.Tiny;
-        var text = new Rect(rect.x, rect.y, rect.width, rect.height - RowHeight - 6f);
-        Widgets.Label(text, lines.ToLineList());
-        Text.Font = GameFont.Small;
+        if (items.Count > 0 && OutfitIdeology.Active)
+        {
+            lines.AddRange(OutfitIdeology.Disliked(outfit).Select(l => l.Colorize(ColorLibrary.Gold)));
+            lines.AddRange(OutfitIdeology.Desired(outfit));
+        }
 
-        DoButtons(rect.BottomPartPixels(RowHeight), outfit, items.Count > 0);
+        return lines;
     }
+
+    // Ideology's slave suppression stats, which do nothing for a free colonist
+    private static bool OnlyForSlaves(
+        StatDef stat
+    ) => stat.defName.StartsWith("SlaveSuppression");
 
     private void DoButtons(
         Rect buttons,
