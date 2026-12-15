@@ -12,12 +12,14 @@ public class OutfitPlannerSettings : ModSettings
     public List<Outfit> outfits = new();
     public bool includeUnresearched;
     public bool hideClashing;
+    public CatalogSort sort = CatalogSort.Name;
 
     public override void ExposeData()
     {
         Scribe_Collections.Look(ref outfits, "outfits", LookMode.Deep);
         Scribe_Values.Look(ref includeUnresearched, "includeUnresearched");
         Scribe_Values.Look(ref hideClashing, "hideClashing");
+        Scribe_Values.Look(ref sort, "sort", CatalogSort.Name);
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
         {
             outfits ??= new List<Outfit>();
@@ -29,14 +31,16 @@ public class OutfitPlannerSettings : ModSettings
     public string Fingerprint()
     {
         var sb = new System.Text.StringBuilder();
-        sb.Append(includeUnresearched).Append(hideClashing);
+        sb.Append(includeUnresearched).Append(hideClashing).Append(sort);
         foreach (var outfit in outfits)
         {
-            sb.Append('|').Append(outfit.name).Append(outfit.forChildren);
+            sb.Append('|').Append(outfit.name).Append(outfit.forChildren).Append(outfit.requirementFor)
+                .Append(string.Join(",", outfit.billRecipes));
             foreach (var i in outfit.items)
             {
                 sb.Append(';').Append(i.thingDef).Append(',').Append(i.recipeDef).Append(',').Append(i.stuffDef)
-                    .Append(',').Append(i.repeatModeDef).Append(',').Append(i.count);
+                    .Append(',').Append(i.repeatModeDef).Append(',').Append(i.count).Append(',').Append(i.minQuality)
+                    .Append(',').Append(i.minHp).Append(',').Append(i.countWorn);
             }
         }
 

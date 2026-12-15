@@ -1,0 +1,642 @@
+using System.Collections.Generic;
+using System.Linq;
+using RimWorld;
+using UnityEngine;
+using Verse;
+
+namespace Ordo.OutfitPlanner;
+
+// The right column: the selected outfit as a grid of body part groups by layer with the protection on each, its items
+// with their bill settings and where they stand on the map, its totals and warnings, and the buttons that turn it into
+// bills
+public partial class Dialog_OutfitPlanner
+{
+    private const float GridRowHeight = 20f;
+    private const float GridLabelWidth = 100f;
+    private const float ProtectionWidth = 120f;
+    private const float ItemRowHeight = 56f;
+    private const float FooterHeight = 120f;
+
+    private static readonly Color CellFilled = new(0.25f, 0.45f, 0.3f, 0.6f);
+    private static readonly Color CellDoubled = new(0.6f, 0.2f, 0.2f, 0.7f);
+    private static readonly Color CellEmpty = new(1f, 1f, 1f, 0.05f);
+
+    private readonly Dictionary<OutfitItem, string> countBuffers = new();
+    private Vector2 itemsScroll;
+
+    private void DoOutfit(
+        Rect rect
+    )
+    {
+        var outfit = Selected;
+        if (outfit == null)
+        {
+            Widgets.DrawMenuSection(rect);
+            Text.Anchor = TextAnchor.MiddleCenter;
+            GUI.color = Color.gray;
+            Widgets.Label(rect.ContractedBy(20f), "Ordo.OutfitPlanner.NoOutfit".Translate());
+            GUI.color = Color.white;
+            Text.Anchor = TextAnchor.UpperLeft;
+            return;
+        }
+
+        var y = rect.y;
+        DoHeader(new Rect(rect.x, y, rect.width, 30f), outfit);
+        y += 34f;
+
+        // The grid shows the layers and groups of everything that can be picked, so its shape stays put as items change
+        var gridHeight = DoGrid(new Rect(rect.x, y, rect.width, rect.height), outfit);
+        y += gridHeight + 8f;
+
+        var items = new Rect(rect.x, y, rect.width, rect.yMax - y - FooterHeight - 6f);
+        DoItems(items, outfit);
+        DoFooter(new Rect(rect.x, rect.yMax - FooterHeight, rect.width, FooterHeight), outfit);
+    }
+
+    private void DoHeader(
+        Rect header,
+        Outfit outfit
+    )
+    {
+        var x = header.xMax;
+        if (ModsConfig.BiotechActive)
+        {
+            var stage = new Rect(x - 120f, header.y, 120f, header.height);
+            x = stage.x - 4f;
+            var label = (outfit.forChildren ? "Ordo.OutfitPlanner.Children" : "Ordo.OutfitPlanner.Adults").Translate();
+            if (Widgets.ButtonText(stage, label))
+            {
+                outfit.forChildren = !outfit.forChildren;
+            }
+
+            TooltipHandler.TipRegion(stage, "Ordo.OutfitPlanner.StageTip".Translate());
+        }
+
+        // Which royal title's or Ideology role's apparel requirements to check the outfit against
+        var options = OutfitRequirements.Options();
+        if (options.Count > 0 || !outfit.requirementFor.NullOrEmpty())
+        {
+            var check = new Rect(x - 170f, header.y, 170f, header.height);
+            x = check.x - 4f;
+            var label = "Ordo.OutfitPlanner.CheckFor".Translate(OutfitRequirements.Label(outfit.requirementFor));
+            if (Widgets.ButtonText(check, label.Truncate(check.width - 8f)))
+            {
+                var menu = new List<FloatMenuOption> { new("Ordo.OutfitPlanner.CheckNone".Translate(), () => outfit.requirementFor = null) };
+                menu.AddRange(options.Select(o => new FloatMenuOption(o.label, () => outfit.requirementFor = o.key)));
+                Find.WindowStack.Add(new FloatMenu(menu));
+            }
+
+            TooltipHandler.TipRegion(check, "Ordo.OutfitPlanner.CheckForTip".Translate());
+        }
+
+        Text.Font = GameFont.Medium;
+        Text.Anchor = TextAnchor.MiddleLeft;
+        var name = new Rect(header.x, header.y, x - header.x, header.height);
+        Widgets.Label(name, outfit.name.Truncate(name.width));
+        Text.Font = GameFont.Small;
+        Text.Anchor = TextAnchor.UpperLeft;
+    }
+
+    // Returns the height used
+    private float DoGrid(
+        Rect rect,
+        Outfit outfit
+    )
+    {
+        var (layers, groups) = Axes(outfit.forChildren);
+        if (layers.Count == 0 || groups.Count == 0)
+        {
+            return 0f;
+        }
+
+        var cellWidth = (rect.width - GridLabelWidth - ProtectionWidth) / layers.Count;
+        var protectionX = rect.xMax - ProtectionWidth;
+        var picked = outfit.WearableItems.ToList();
+
+        Text.Font = GameFont.Tiny;
+        Text.Anchor = TextAnchor.MiddleCenter;
+        for (var c = 0; c < layers.Count; c++)
+        {
+            Widgets.Label(new Rect(rect.x + GridLabelWidth + c * cellWidth, rect.y, cellWidth, GridRowHeight), layers[c].LabelCap);
+        }
+
+        var protectionHeader = new Rect(protectionX, rect.y, ProtectionWidth, GridRowHeight);
+        Widgets.Label(protectionHeader, "Ordo.OutfitPlanner.ProtectionHeader".Translate());
+        TooltipHandler.TipRegion(protectionHeader, "Ordo.OutfitPlanner.ProtectionTip".Translate());
+
+        for (var r = 0; r < groups.Count; r++)
+        {
+            var group = groups[r];
+            var y = rect.y + (r + 1) * GridRowHeight;
+            Text.Anchor = TextAnchor.MiddleLeft;
+            Widgets.Label(new Rect(rect.x, y, GridLabelWidth, GridRowHeight), group.LabelCap);
+            Text.Anchor = TextAnchor.MiddleCenter;
+            for (var c = 0; c < layers.Count; c++)
+            {
+                DoCell(new Rect(rect.x + GridLabelWidth + c * cellWidth, y, cellWidth, GridRowHeight).ContractedBy(1f), picked, group, layers[c]);
+            }
+
+            DoProtection(new Rect(protectionX, y, ProtectionWidth, GridRowHeight), outfit, group);
+        }
+
+        Text.Font = GameFont.Small;
+        Text.Anchor = TextAnchor.UpperLeft;
+        return (groups.Count + 1) * GridRowHeight;
+    }
+
+    private void DoCell(
+        Rect cell,
+        List<OutfitItem> picked,
+        BodyPartGroupDef group,
+        ApparelLayerDef layer
+    )
+    {
+        var covering = picked.Where(i => ApparelCatalog.Covers(i.Thing, group, layer)).ToList();
+        Widgets.DrawBoxSolid(cell, covering.Count switch { 0 => CellEmpty, 1 => CellFilled, _ => CellDoubled });
+        if (covering.Count > 0)
+        {
+            Widgets.DefIcon(cell.LeftPartPixels(cell.height), covering[0].Thing, covering[0].StatStuff);
+            var name = new Rect(cell.x + cell.height + 2f, cell.y, cell.width - cell.height - 2f, cell.height);
+            Text.Anchor = TextAnchor.MiddleLeft;
+            Widgets.Label(name, covering.Count > 1 ? $"{covering[0].Thing.label} +{covering.Count - 1}" : covering[0].Thing.label);
+            Text.Anchor = TextAnchor.MiddleCenter;
+        }
+
+        var filtering = filterGroup == group && filterLayer == layer;
+        if (filtering)
+        {
+            Widgets.DrawBox(cell, 2);
+        }
+
+        Widgets.DrawHighlightIfMouseover(cell);
+        var tip = "Ordo.OutfitPlanner.CellTip".Translate(group.LabelCap, layer.label).ToString();
+        if (covering.Count > 0)
+        {
+            tip += "\n" + covering.Select(i => i.Thing.LabelCap.ToString()).ToLineList("  - ");
+        }
+
+        TooltipHandler.TipRegion(cell, tip);
+        if (Widgets.ButtonInvisible(cell))
+        {
+            filterGroup = filtering ? null : group;
+            filterLayer = filtering ? null : layer;
+            catalogScroll = Vector2.zero;
+        }
+    }
+
+    // The share of sharp, blunt and heat damage the outfit stops on the group, on average
+    private static void DoProtection(
+        Rect rect,
+        Outfit outfit,
+        BodyPartGroupDef group
+    )
+    {
+        var covering = OutfitProtection.Covering(outfit, group);
+        GUI.color = covering.Count == 0 ? Color.gray : Color.white;
+        var stopped = OutfitProtection.Stats.Select(s => OutfitProtection.Stopped(covering, s)).ToList();
+        Widgets.Label(rect, string.Join(" · ", stopped.Select(s => s.ToStringPercent("F0"))));
+        GUI.color = Color.white;
+        TooltipHandler.TipRegion(rect, new TipSignal(() =>
+            "Ordo.OutfitPlanner.ProtectionRowTip".Translate(group.LabelCap, stopped[0].ToStringPercent("F0"), stopped[1].ToStringPercent("F0"), stopped[2].ToStringPercent("F0"))
+            + (covering.Count > 0 ? "\n" + covering.Select(i => i.Thing.LabelCap.ToString()).ToLineList("  - ") : "")
+            + "\n\n" + "Ordo.OutfitPlanner.ProtectionTip".Translate(), group.shortHash ^ 0x5E11));
+    }
+
+    private void DoItems(
+        Rect rect,
+        Outfit outfit
+    )
+    {
+        // A header line with the undo button
+        var header = rect.TopPartPixels(24f);
+        Text.Anchor = TextAnchor.MiddleLeft;
+        GUI.color = Color.gray;
+        Widgets.Label(header, "Ordo.OutfitPlanner.ItemsHeader".Translate(outfit.items.Count));
+        GUI.color = Color.white;
+        Text.Anchor = TextAnchor.UpperLeft;
+        if (CanUndo(outfit))
+        {
+            var undo = header.RightPartPixels(90f);
+            if (Widgets.ButtonText(undo, "Ordo.OutfitPlanner.Undo".Translate()))
+            {
+                Undo();
+            }
+
+            TooltipHandler.TipRegion(undo, "Ordo.OutfitPlanner.UndoTip".Translate());
+        }
+
+        rect.yMin += 26f;
+        Widgets.DrawMenuSection(rect);
+        if (outfit.items.Count == 0)
+        {
+            Text.Anchor = TextAnchor.MiddleCenter;
+            GUI.color = Color.gray;
+            Widgets.Label(rect.ContractedBy(10f), "Ordo.OutfitPlanner.PickItems".Translate());
+            GUI.color = Color.white;
+            Text.Anchor = TextAnchor.UpperLeft;
+            return;
+        }
+
+        var status = OutfitStatus.Now;
+        var view = new Rect(0f, 0f, rect.width - 16f, outfit.items.Count * ItemRowHeight);
+        Widgets.BeginScrollView(rect.ContractedBy(2f), ref itemsScroll, view);
+        OutfitItem remove = null;
+        for (var i = 0; i < outfit.items.Count; i++)
+        {
+            var row = new Rect(0f, i * ItemRowHeight, view.width, ItemRowHeight);
+            if (i % 2 == 1)
+            {
+                Widgets.DrawLightHighlight(row);
+            }
+
+            if (DoItemRow(row, outfit.items[i], outfit, status))
+            {
+                remove = outfit.items[i];
+            }
+        }
+
+        Widgets.EndScrollView();
+        if (remove != null)
+        {
+            RememberForUndo(outfit);
+            outfit.items.Remove(remove);
+            countBuffers.Remove(remove);
+        }
+    }
+
+    // Two lines: the piece, with where it stands on the map, then its bill settings. Returns true when the item's remove
+    // button was clicked.
+    private bool DoItemRow(
+        Rect row,
+        OutfitItem item,
+        Outfit outfit,
+        OutfitStatus status
+    )
+    {
+        var thing = item.Thing;
+        var top = new Rect(row.x, row.y + 2f, row.width, 26f);
+        var bottom = new Rect(row.x + RowHeight + 4f, row.y + 28f, row.width - RowHeight - 4f, 24f);
+
+        var removeRect = new Rect(bottom.xMax - 24f, bottom.y, 24f, 24f);
+        var removed = Widgets.ButtonImage(removeRect.ContractedBy(2f), TexButton.Delete);
+        TooltipHandler.TipRegion(removeRect, "Ordo.OutfitPlanner.Remove".Translate());
+
+        // An item that can't be made for this outfit says why instead of showing its bill settings; it's kept, so a
+        // mod coming back or switching adults and children back restores it
+        var problem = item.Problem(outfit);
+        if (thing != null)
+        {
+            GUI.color = problem == null ? Color.white : ClashColor;
+            Widgets.DefIcon(new Rect(row.x, row.y + 2f, RowHeight, RowHeight).ContractedBy(2f), thing, item.StatStuff);
+            GUI.color = Color.white;
+        }
+
+        if (problem != null)
+        {
+            var text = new Rect(row.x + RowHeight + 4f, top.y, row.width - RowHeight - 4f, top.height);
+            Text.Anchor = TextAnchor.MiddleLeft;
+            GUI.color = Color.gray;
+            Widgets.Label(text, thing?.LabelCap.ToString() ?? item.thingDef);
+            GUI.color = Color.white;
+            Widgets.Label(new Rect(bottom.x, bottom.y, removeRect.x - bottom.x - 4f, bottom.height), problem.Translate().Colorize(ColorLibrary.RedReadable));
+            Text.Anchor = TextAnchor.UpperLeft;
+            return removed;
+        }
+
+        var recipe = item.Recipe;
+        DoItemTop(top, item, thing, recipe, status);
+        DoItemSettings(new Rect(bottom.x, bottom.y, removeRect.x - bottom.x - 4f, bottom.height), outfit, item, thing, recipe);
+        return removed;
+    }
+
+    // Info card, label, and on the right the bills for it on this map (their count, as the bill tab shows it) or, with
+    // none, how many the colony has
+    private static void DoItemTop(
+        Rect top,
+        OutfitItem item,
+        ThingDef thing,
+        RecipeDef recipe,
+        OutfitStatus status
+    )
+    {
+        Widgets.InfoCardButton(top.x + RowHeight + 2f, top.y + 1f, thing, item.StatStuff);
+
+        var statusRect = top.RightPartPixels(Mathf.Min(220f, top.width * 0.45f));
+        if (status.HasMap)
+        {
+            var (text, color, tip) = status.BillText(recipe);
+            if (status.BillsFor(recipe).Count == 0)
+            {
+                text += " · " + "Ordo.OutfitPlanner.Have".Translate(status.Have(thing));
+            }
+
+            Text.Font = GameFont.Tiny;
+            Text.Anchor = TextAnchor.MiddleRight;
+            GUI.color = color;
+            Widgets.Label(statusRect, text);
+            GUI.color = Color.white;
+            Text.Font = GameFont.Small;
+            Text.Anchor = TextAnchor.UpperLeft;
+            TooltipHandler.TipRegion(statusRect, tip + "\n\n" + "Ordo.OutfitPlanner.HaveTip".Translate(status.Have(thing)));
+        }
+
+        var labelRect = new Rect(top.x + RowHeight + 30f, top.y, statusRect.x - top.x - RowHeight - 34f, top.height);
+        Text.Anchor = TextAnchor.MiddleLeft;
+        var label = thing.LabelCap.ToString();
+        if (CatalogSorting.GenderLabel(thing) is { } gender)
+        {
+            label += $" ({gender})";
+        }
+
+        Widgets.Label(labelRect, label.Truncate(labelRect.width));
+        Text.Anchor = TextAnchor.UpperLeft;
+        var stuff = item.StatStuff;
+        var quality = item.minQuality;
+        TooltipHandler.TipRegion(labelRect, new TipSignal(() => ThingTip(thing, stuff, quality), thing.shortHash ^ 0x2B7C));
+    }
+
+    // Material, bench, repeat mode, count and the details button, left to right
+    private void DoItemSettings(
+        Rect rect,
+        Outfit outfit,
+        OutfitItem item,
+        ThingDef thing,
+        RecipeDef recipe
+    )
+    {
+        var x = rect.x;
+
+        Rect Next(
+            float width
+        )
+        {
+            var r = new Rect(x, rect.y, Mathf.Min(width, rect.xMax - x), rect.height);
+            x += width + 4f;
+            return r;
+        }
+
+        // Material
+        var stuffRect = Next(110f);
+        if (thing.MadeFromStuff)
+        {
+            var stuff = item.Stuff;
+            if (Widgets.ButtonText(stuffRect, (stuff?.LabelCap ?? "Ordo.OutfitPlanner.AnyStuff".Translate()).Truncate(stuffRect.width - 8f)))
+            {
+                var options = new List<FloatMenuOption>
+                {
+                    new("Ordo.OutfitPlanner.AnyStuff".Translate(), () => item.stuffDef = null),
+                };
+                options.AddRange(ApparelCatalog.Stuffs(thing, recipe)
+                    .Select(s => new FloatMenuOption(s.LabelCap, () => item.stuffDef = s.defName, s)));
+                Find.WindowStack.Add(new FloatMenu(options));
+            }
+
+            TooltipHandler.TipRegion(stuffRect, "Ordo.OutfitPlanner.StuffTip".Translate());
+        }
+
+        // Recipe, by its bench, when more than one makes it
+        var recipes = ApparelCatalog.RecipesFor(thing);
+        var benchRect = Next(120f);
+        if (recipes.Count > 1)
+        {
+            if (Widgets.ButtonText(benchRect, ApparelCatalog.BenchLabel(recipe, benchRect.width - 8f)))
+            {
+                Find.WindowStack.Add(new FloatMenu(recipes
+                    .Select(r => new FloatMenuOption($"{ApparelCatalog.BenchLabel(r)}: {r.LabelCap}", () => item.recipeDef = r.defName))
+                    .ToList()));
+            }
+        }
+        else
+        {
+            Text.Anchor = TextAnchor.MiddleCenter;
+            GUI.color = Color.gray;
+            Widgets.Label(benchRect, ApparelCatalog.BenchLabel(recipe, benchRect.width));
+            GUI.color = Color.white;
+            Text.Anchor = TextAnchor.UpperLeft;
+        }
+
+        TooltipHandler.TipRegion(benchRect, "Ordo.OutfitPlanner.BenchTip".Translate() + "\n" + ApparelCatalog.BenchesList(recipe));
+
+        // Repeat mode
+        var mode = item.RepeatMode;
+        var modeRect = Next(150f);
+        if (Widgets.ButtonText(modeRect, mode.LabelCap.Truncate(modeRect.width - 8f)))
+        {
+            Find.WindowStack.Add(new FloatMenu(DefDatabase<BillRepeatModeDef>.AllDefs
+                .OrderBy(m => m.listOrder)
+                .Select(m => new FloatMenuOption(m.LabelCap, () =>
+                {
+                    item.repeatModeDef = m.defName;
+                    item.count = OutfitItem.DefaultCount(m);
+                    countBuffers.Remove(item);
+                }))
+                .ToList()));
+        }
+
+        // Count
+        var countRect = Next(50f);
+        if (mode != BillRepeatModeDefOf.Forever)
+        {
+            countBuffers.TryGetValue(item, out var buffer);
+            Widgets.TextFieldNumeric(countRect, ref item.count, ref buffer, 0f, 99999f);
+            countBuffers[item] = buffer;
+            TooltipHandler.TipRegion(countRect, "Ordo.OutfitPlanner.CountTip".Translate());
+        }
+
+        // Details: quality, hit points, worn
+        var detailsRect = Next(24f);
+        if (Widgets.ButtonText(detailsRect, "..."))
+        {
+            Find.WindowStack.Add(new Dialog_OutfitItem(outfit, item));
+        }
+
+        TooltipHandler.TipRegion(detailsRect, "Ordo.OutfitPlanner.DetailsTip".Translate(
+            item.minQuality.GetLabel(), item.minHp.ToStringPercent(), (item.countWorn ? "Yes" : "No").Translate()));
+    }
+
+    private void DoFooter(
+        Rect rect,
+        Outfit outfit
+    )
+    {
+        var items = outfit.UsableItems.ToList();
+        var status = OutfitStatus.Now;
+        var lines = new List<string>();
+
+        // Comfortable temperatures: a human's range widened by the insulation, which adds up across worn apparel, and
+        // the equipped offsets, which do too. Armor is per body part, so it's in the grid.
+        var cold = items.Sum(i => StatDefOf.Insulation_Cold.Worker.GetValue(StatRequest.For(i.Thing, i.StatStuff, i.minQuality)));
+        var heat = items.Sum(i => StatDefOf.Insulation_Heat.Worker.GetValue(StatRequest.For(i.Thing, i.StatStuff, i.minQuality)));
+        var human = DefDatabase<ThingDef>.GetNamed("Human");
+        var comfortable = "Ordo.OutfitPlanner.Comfortable".Translate(
+            (human.GetStatValueAbstract(StatDefOf.ComfyTemperatureMin) - cold).ToStringTemperature("F0"),
+            (human.GetStatValueAbstract(StatDefOf.ComfyTemperatureMax) + heat).ToStringTemperature("F0")).ToString();
+        var offsets = items
+            .SelectMany(i => i.Thing.equippedStatOffsets ?? new List<StatModifier>())
+            .GroupBy(m => m.stat)
+            .Select(g => $"{g.Key.LabelCap} {g.Key.ValueToString(g.Sum(m => m.value), ToStringNumberSense.Offset)}")
+            .ToList();
+        lines.Add(offsets.Count > 0 ? comfortable + "   " + offsets.ToCommaList() : comfortable);
+
+        // One set's cost, and how many sets the stock covers for the colonists it's for
+        var costs = new Dictionary<ThingDef, int>();
+        var work = 0f;
+        foreach (var item in items)
+        {
+            foreach (var cost in item.Thing.CostListAdjusted(item.StatStuff, errorOnNullStuff: false))
+            {
+                costs.TryGetValue(cost.thingDef, out var have);
+                costs[cost.thingDef] = have + cost.count;
+            }
+
+            work += item.Recipe?.WorkAmountTotal(null) ?? 0f;
+        }
+
+        if (items.Count > 0)
+        {
+            var cost = "Ordo.OutfitPlanner.CostOfOne".Translate(costs.Select(c => $"{c.Value} {c.Key.label}").ToCommaList(), work.ToStringWorkAmount()).ToString();
+            var people = status.People(outfit.forChildren);
+            if (status.HasMap && people > 0 && costs.Count > 0)
+            {
+                var sets = costs.Min(c => status.Stock(c.Key) / c.Value);
+                var stock = "Ordo.OutfitPlanner.StockCovers".Translate(sets, people);
+                cost += "   " + (sets >= people ? stock.ToString() : stock.Colorize(ColorLibrary.Gold));
+            }
+
+            lines.Add(cost);
+        }
+
+        // Warnings
+        var unusable = outfit.items.Count - items.Count;
+        if (unusable > 0)
+        {
+            lines.Add("Ordo.OutfitPlanner.LeftOut".Translate(unusable).Colorize(ColorLibrary.RedReadable));
+        }
+
+        if (items.Any(i => i.Thing.apparel.gender == Gender.Male) && items.Any(i => i.Thing.apparel.gender == Gender.Female))
+        {
+            lines.Add("Ordo.OutfitPlanner.MixedGenders".Translate().Colorize(ColorLibrary.Gold));
+        }
+
+        if (!outfit.requirementFor.NullOrEmpty())
+        {
+            var missing = OutfitRequirements.Missing(outfit);
+            lines.Add(missing.Count == 0
+                ? "Ordo.OutfitPlanner.RequirementsMet".Translate(OutfitRequirements.Label(outfit.requirementFor))
+                : "Ordo.OutfitPlanner.RequirementsMissing".Translate(OutfitRequirements.Label(outfit.requirementFor), string.Join("; ", missing)).Colorize(ColorLibrary.Gold));
+        }
+
+        Text.Font = GameFont.Tiny;
+        var text = new Rect(rect.x, rect.y, rect.width, rect.height - RowHeight - 6f);
+        Widgets.Label(text, lines.ToLineList());
+        Text.Font = GameFont.Small;
+
+        DoButtons(rect.BottomPartPixels(RowHeight), outfit, items.Count > 0);
+    }
+
+    private void DoButtons(
+        Rect buttons,
+        Outfit outfit,
+        bool any
+    )
+    {
+        var count = MintMenus.Active ? 3 : 2;
+        var width = (buttons.width - Gap * (count - 1)) / count;
+        var x = buttons.x;
+
+        Rect Next()
+        {
+            var r = new Rect(x, buttons.y, width, RowHeight);
+            x += width + Gap;
+            return r;
+        }
+
+        if (MintMenus.Active)
+        {
+            var export = Next();
+            var label = (MintMenus.HasTemplate(outfit.name) ? "Ordo.OutfitPlanner.UpdateClone" : "Ordo.OutfitPlanner.ExportClone").Translate();
+            if (Widgets.ButtonText(export, label, active: any) && any)
+            {
+                var exported = MintMenus.Export(outfit);
+                Settings.Write();
+                Messages.Message("Ordo.OutfitPlanner.Exported".Translate(outfit.name, exported), MessageTypeDefOf.TaskCompletion, historical: false);
+            }
+
+            TooltipHandler.TipRegion(export, "Ordo.OutfitPlanner.ExportTip".Translate());
+        }
+
+        var hasMap = Find.CurrentMap != null;
+        var add = Next();
+        if (Widgets.ButtonText(add, "Ordo.OutfitPlanner.AddToBench".Translate(), active: any && hasMap) && any && hasMap)
+        {
+            Find.WindowStack.Add(new FloatMenu(BenchOptions(outfit)));
+        }
+
+        TooltipHandler.TipRegion(add, "Ordo.OutfitPlanner.AddToBenchTip".Translate());
+
+        var update = Next();
+        if (Widgets.ButtonText(update, "Ordo.OutfitPlanner.UpdateBills".Translate(), active: hasMap) && hasMap)
+        {
+            ConfirmUpdate(outfit);
+        }
+
+        TooltipHandler.TipRegion(update, "Ordo.OutfitPlanner.UpdateBillsTip".Translate());
+    }
+
+    private static void ConfirmUpdate(
+        Outfit outfit
+    )
+    {
+        var (update, remove) = OutfitBills.PlanUpdate(outfit, Settings.outfits, Find.CurrentMap);
+        if (update.Count == 0 && remove.Count == 0)
+        {
+            Messages.Message("Ordo.OutfitPlanner.NothingToUpdate".Translate(), MessageTypeDefOf.RejectInput, historical: false);
+            return;
+        }
+
+        var text = "Ordo.OutfitPlanner.ConfirmUpdate".Translate(update.Count, remove.Count);
+        if (remove.Count > 0)
+        {
+            text += "\n\n" + "Ordo.OutfitPlanner.WillDelete".Translate() + "\n"
+                + remove.Select(r => $"{r.bill.LabelCap} ({r.bench.LabelCap})").ToLineList("  - ");
+        }
+
+        Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(text, () =>
+        {
+            OutfitBills.Update(outfit, update, remove);
+            Settings.Write();
+            Messages.Message("Ordo.OutfitPlanner.Updated".Translate(update.Count, remove.Count), MessageTypeDefOf.TaskCompletion, historical: false);
+        }, destructive: remove.Count > 0));
+    }
+
+    private static List<FloatMenuOption> BenchOptions(
+        Outfit outfit
+    )
+    {
+        var options = Find.CurrentMap.listerBuildings.allBuildingsColonist
+            .OfType<Building_WorkTable>()
+            .Select(b => (bench: b, missing: OutfitBills.MissingAt(outfit, b).Count))
+            .Where(b => b.missing > 0)
+            .OrderBy(b => b.bench.def.label)
+            .Select(b => new FloatMenuOption(
+                "Ordo.OutfitPlanner.BenchOption".Translate(b.bench.LabelCap, b.missing),
+                () =>
+                {
+                    var added = OutfitBills.AddTo(outfit, b.bench);
+                    Settings.Write();
+                    Messages.Message("Ordo.OutfitPlanner.Added".Translate(added, b.bench.LabelCap), b.bench, MessageTypeDefOf.TaskCompletion, historical: false);
+                },
+                b.bench.def)
+            {
+                mouseoverGuiAction = _ => TargetHighlighter.Highlight(b.bench, arrow: true, colonistBar: false),
+            })
+            .ToList();
+
+        if (options.Count == 0)
+        {
+            options.Add(new FloatMenuOption("Ordo.OutfitPlanner.NoBench".Translate(), null));
+        }
+
+        return options;
+    }
+}

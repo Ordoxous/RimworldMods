@@ -203,9 +203,10 @@ public static class ApparelCatalog
     ) => thing.apparel.layers.Select(l => l.label).ToCommaList().CapitalizeFirst();
 
     // The first bench a recipe is made at, and how many more share it (the hand and electric tailoring benches share
-    // their recipes)
+    // their recipes), the name cut to fit the width, if given, but never the count
     public static string BenchLabel(
-        RecipeDef recipe
+        RecipeDef recipe,
+        float width = float.MaxValue
     )
     {
         var users = recipe?.AllRecipeUsers.ToList();
@@ -214,10 +215,94 @@ public static class ApparelCatalog
             return "?";
         }
 
-        return users.Count == 1 ? users[0].LabelCap.ToString() : $"{users[0].LabelCap} +{users.Count - 1}";
+        var more = users.Count > 1 ? $" +{users.Count - 1}" : "";
+        return users[0].LabelCap.ToString().Truncate(width - Text.CalcSize(more).x) + more;
     }
 
     public static string BenchesList(
         RecipeDef recipe
     ) => recipe?.AllRecipeUsers.Select(u => u.LabelCap.ToString()).ToLineList("  - ") ?? "";
+}
+
+// What the catalog is sorted by: its label, a stat at the default material (best first), or the work to make (least
+// first)
+public enum CatalogSort
+{
+    Name,
+    Sharp,
+    Blunt,
+    Heat,
+    InsulationCold,
+    InsulationHeat,
+    Work,
+    Value,
+}
+
+public static class CatalogSorting
+{
+    public static string Label(
+        CatalogSort sort
+    ) => ("Ordo.OutfitPlanner.Sort." + sort).Translate();
+
+    private static StatDef Stat(
+        CatalogSort sort
+    ) => sort switch
+    {
+        CatalogSort.Sharp => StatDefOf.ArmorRating_Sharp,
+        CatalogSort.Blunt => StatDefOf.ArmorRating_Blunt,
+        CatalogSort.Heat => StatDefOf.ArmorRating_Heat,
+        CatalogSort.InsulationCold => StatDefOf.Insulation_Cold,
+        CatalogSort.InsulationHeat => StatDefOf.Insulation_Heat,
+        CatalogSort.Value => StatDefOf.MarketValue,
+        _ => null,
+    };
+
+    public static float Value(
+        ThingDef thing,
+        CatalogSort sort
+    )
+    {
+        if (sort == CatalogSort.Work)
+        {
+            return ApparelCatalog.DefaultRecipe(thing)?.WorkAmountTotal(null) ?? 0f;
+        }
+
+        var stat = Stat(sort);
+        return stat == null ? 0f : thing.GetStatValueAbstract(stat, thing.MadeFromStuff ? GenStuff.DefaultStuffFor(thing) : null);
+    }
+
+    public static string ValueText(
+        ThingDef thing,
+        CatalogSort sort
+    )
+    {
+        var value = Value(thing, sort);
+        return sort == CatalogSort.Work ? value.ToStringWorkAmount() : Stat(sort)?.ValueToString(value) ?? "";
+    }
+
+    public static List<ThingDef> Sorted(
+        List<ThingDef> things,
+        CatalogSort sort
+    )
+    {
+        if (sort == CatalogSort.Name)
+        {
+            return things;
+        }
+
+        var values = things.ToDictionary(t => t, t => Value(t, sort));
+        return sort == CatalogSort.Work
+            ? things.OrderBy(t => values[t]).ThenBy(t => t.label).ToList()
+            : things.OrderByDescending(t => values[t]).ThenBy(t => t.label).ToList();
+    }
+
+    // "men"/"women" for apparel only one gender can wear, else null
+    public static string GenderLabel(
+        ThingDef thing
+    ) => thing.apparel.gender switch
+    {
+        Gender.Male => "Ordo.OutfitPlanner.ForMen".Translate(),
+        Gender.Female => "Ordo.OutfitPlanner.ForWomen".Translate(),
+        _ => null,
+    };
 }

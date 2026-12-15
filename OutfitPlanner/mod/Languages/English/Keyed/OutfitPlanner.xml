@@ -21,7 +21,8 @@
   <Ordo.OutfitPlanner.Replaces>Can't be worn with: {0}. Click to swap it in for them.</Ordo.OutfitPlanner.Replaces>
   <Ordo.OutfitPlanner.Layers>Layers: {0}</Ordo.OutfitPlanner.Layers>
   <Ordo.OutfitPlanner.Covers>Covers: {0}</Ordo.OutfitPlanner.Covers>
-  <Ordo.OutfitPlanner.StatsFor>Made of {0}:</Ordo.OutfitPlanner.StatsFor>
+  <Ordo.OutfitPlanner.StatsFor>At {0} quality:</Ordo.OutfitPlanner.StatsFor>
+  <Ordo.OutfitPlanner.StatsForStuff>Made of {0}, at {1} quality:</Ordo.OutfitPlanner.StatsForStuff>
 
   <Ordo.OutfitPlanner.NoOutfit>Make an outfit with New, or pick something from the list to start one.</Ordo.OutfitPlanner.NoOutfit>
   <Ordo.OutfitPlanner.PickItems>Pick apparel from the list. Click a cell of the grid to list only what covers it.</Ordo.OutfitPlanner.PickItems>
@@ -40,7 +41,6 @@
   <Ordo.OutfitPlanner.AnyStuff>Any material</Ordo.OutfitPlanner.AnyStuff>
   <Ordo.OutfitPlanner.StuffTip>The material the bill uses. With any material, the stats and costs shown are for the default one.</Ordo.OutfitPlanner.StuffTip>
 
-  <Ordo.OutfitPlanner.Insulation>Insulation: cold {0}, heat {1}</Ordo.OutfitPlanner.Insulation>
   <Ordo.OutfitPlanner.CostOfOne>One set: {0}; work {1}</Ordo.OutfitPlanner.CostOfOne>
 
   <Ordo.OutfitPlanner.ExportClone>Export to Mint clones</Ordo.OutfitPlanner.ExportClone>
@@ -52,4 +52,74 @@
   <Ordo.OutfitPlanner.BenchOption>{0}: {1} bills</Ordo.OutfitPlanner.BenchOption>
   <Ordo.OutfitPlanner.Added>Added {0} bills to {1}.</Ordo.OutfitPlanner.Added>
   <Ordo.OutfitPlanner.NoBench>No bench here can make the missing bills</Ordo.OutfitPlanner.NoBench>
+  <!-- Sorting and gender -->
+  <Ordo.OutfitPlanner.SortTip>Sort the list by a stat, worked out at the default material and normal quality: best first, or least work first.</Ordo.OutfitPlanner.SortTip>
+  <Ordo.OutfitPlanner.Sort.Name>By name</Ordo.OutfitPlanner.Sort.Name>
+  <Ordo.OutfitPlanner.Sort.Sharp>Armor - sharp</Ordo.OutfitPlanner.Sort.Sharp>
+  <Ordo.OutfitPlanner.Sort.Blunt>Armor - blunt</Ordo.OutfitPlanner.Sort.Blunt>
+  <Ordo.OutfitPlanner.Sort.Heat>Armor - heat</Ordo.OutfitPlanner.Sort.Heat>
+  <Ordo.OutfitPlanner.Sort.InsulationCold>Insulation - cold</Ordo.OutfitPlanner.Sort.InsulationCold>
+  <Ordo.OutfitPlanner.Sort.InsulationHeat>Insulation - heat</Ordo.OutfitPlanner.Sort.InsulationHeat>
+  <Ordo.OutfitPlanner.Sort.Work>Work to make</Ordo.OutfitPlanner.Sort.Work>
+  <Ordo.OutfitPlanner.Sort.Value>Market value</Ordo.OutfitPlanner.Sort.Value>
+  <Ordo.OutfitPlanner.ForMen>men</Ordo.OutfitPlanner.ForMen>
+  <Ordo.OutfitPlanner.ForWomen>women</Ordo.OutfitPlanner.ForWomen>
+  <Ordo.OutfitPlanner.OnlyFor>Only {0} can wear it.</Ordo.OutfitPlanner.OnlyFor>
+  <Ordo.OutfitPlanner.MixedGenders>Some pieces are only for men and some only for women, so nobody can wear the whole outfit.</Ordo.OutfitPlanner.MixedGenders>
+
+  <!-- Requirements -->
+  <Ordo.OutfitPlanner.CheckFor>Check for: {0}</Ordo.OutfitPlanner.CheckFor>
+  <Ordo.OutfitPlanner.CheckNone>nothing</Ordo.OutfitPlanner.CheckNone>
+  <Ordo.OutfitPlanner.CheckForTip>Check the outfit against the apparel a royal title or an ideoligion role requires, so whoever holds it can wear this outfit without a bad mood.</Ordo.OutfitPlanner.CheckForTip>
+  <Ordo.OutfitPlanner.RequirementsMet>Has everything {0} requires.</Ordo.OutfitPlanner.RequirementsMet>
+  <Ordo.OutfitPlanner.RequirementsMissing>Missing for {0}: {1}</Ordo.OutfitPlanner.RequirementsMissing>
+
+  <!-- Protection and temperature -->
+  <Ordo.OutfitPlanner.ProtectionHeader>Sharp · blunt · heat</Ordo.OutfitPlanner.ProtectionHeader>
+  <Ordo.OutfitPlanner.ProtectionTip>How much sharp, blunt and heat damage the outfit stops on each body part, on average, at each piece's material and minimum quality. Each piece over the part rolls in turn: a hit below half its armor is deflected, below its armor it's halved. Armor penetration isn't counted.</Ordo.OutfitPlanner.ProtectionTip>
+  <Ordo.OutfitPlanner.ProtectionRowTip>{0}: stops {1} of sharp, {2} of blunt and {3} of heat damage, on average.</Ordo.OutfitPlanner.ProtectionRowTip>
+  <Ordo.OutfitPlanner.Comfortable>Comfortable from {0} to {1}</Ordo.OutfitPlanner.Comfortable>
+
+  <!-- Items -->
+  <Ordo.OutfitPlanner.ItemsHeader>{0} items</Ordo.OutfitPlanner.ItemsHeader>
+  <Ordo.OutfitPlanner.Undo>Undo</Ordo.OutfitPlanner.Undo>
+  <Ordo.OutfitPlanner.UndoTip>Put the outfit's items back as they were before the last pick, swap or removal.</Ordo.OutfitPlanner.UndoTip>
+  <Ordo.OutfitPlanner.NoBill>No bill</Ordo.OutfitPlanner.NoBill>
+  <Ordo.OutfitPlanner.NoBillTip>No bench on this map has a bill for it. Add one with the buttons below.</Ordo.OutfitPlanner.NoBillTip>
+  <Ordo.OutfitPlanner.Bills>{0} ({1} bills)</Ordo.OutfitPlanner.Bills>
+  <Ordo.OutfitPlanner.BillsTip>Its bills on this map:</Ordo.OutfitPlanner.BillsTip>
+  <Ordo.OutfitPlanner.Suspended>suspended</Ordo.OutfitPlanner.Suspended>
+  <Ordo.OutfitPlanner.Paused>paused</Ordo.OutfitPlanner.Paused>
+  <Ordo.OutfitPlanner.Have>{0} in the colony</Ordo.OutfitPlanner.Have>
+  <Ordo.OutfitPlanner.HaveTip>{0} in the colony, stored or worn by colonists.</Ordo.OutfitPlanner.HaveTip>
+  <Ordo.OutfitPlanner.DetailsTip>Quality and counting: at least {0}; counts pieces from {1} hit points; worn pieces count: {2}.</Ordo.OutfitPlanner.DetailsTip>
+  <Ordo.OutfitPlanner.MinQuality>Minimum quality</Ordo.OutfitPlanner.MinQuality>
+  <Ordo.OutfitPlanner.MinQualityTip>The bill only makes pieces of this quality or better (crafters who can't reach it won't take it), and the stats and protection are shown for it.</Ordo.OutfitPlanner.MinQualityTip>
+  <Ordo.OutfitPlanner.MinHp>Counts pieces from {0} hit points</Ordo.OutfitPlanner.MinHp>
+  <Ordo.OutfitPlanner.MinHpTip>Pieces worn below this don't count towards the bill's X, so new ones are made to replace them. Colonists mind tattered apparel below 50%.</Ordo.OutfitPlanner.MinHpTip>
+  <Ordo.OutfitPlanner.CountWorn>Count worn pieces</Ordo.OutfitPlanner.CountWorn>
+  <Ordo.OutfitPlanner.CountWornTip>Whether pieces colonists are wearing count towards the bill's X. "One per person" needs this, or it makes a spare for everyone already dressed.</Ordo.OutfitPlanner.CountWornTip>
+  <Ordo.OutfitPlanner.ApplyToAll>Use these for every item in the outfit</Ordo.OutfitPlanner.ApplyToAll>
+  <Ordo.OutfitPlanner.AppliedToAll>Set the quality and counting of all {0} items.</Ordo.OutfitPlanner.AppliedToAll>
+
+  <!-- Colony stock -->
+  <Ordo.OutfitPlanner.StockCovers>stock makes {0} of {1} sets</Ordo.OutfitPlanner.StockCovers>
+
+  <!-- Updating bills -->
+  <Ordo.OutfitPlanner.UpdateBills>Update bills</Ordo.OutfitPlanner.UpdateBills>
+  <Ordo.OutfitPlanner.UpdateBillsTip>Set the bills for this outfit's items on this map's benches to match it, and offer to delete the bills of items taken out of it since it last made bills.</Ordo.OutfitPlanner.UpdateBillsTip>
+  <Ordo.OutfitPlanner.NothingToUpdate>No bills on this map are for this outfit's items.</Ordo.OutfitPlanner.NothingToUpdate>
+  <Ordo.OutfitPlanner.ConfirmUpdate>Set {0} bills to match the outfit (repeat mode, count, material, quality and what counts), and delete {1} bills for items taken out of it? Changes made to those bills by hand are replaced.</Ordo.OutfitPlanner.ConfirmUpdate>
+  <Ordo.OutfitPlanner.WillDelete>Bills to delete:</Ordo.OutfitPlanner.WillDelete>
+  <Ordo.OutfitPlanner.Updated>Updated {0} bills and deleted {1}.</Ordo.OutfitPlanner.Updated>
+
+  <!-- Sharing -->
+  <Ordo.OutfitPlanner.CopyText>Copy text</Ordo.OutfitPlanner.CopyText>
+  <Ordo.OutfitPlanner.CopyTextTip>Copy the outfit as a line of text, to share it or keep it outside the game.</Ordo.OutfitPlanner.CopyTextTip>
+  <Ordo.OutfitPlanner.PasteText>Paste text</Ordo.OutfitPlanner.PasteText>
+  <Ordo.OutfitPlanner.PasteTextTip>Add outfits from text copied with Copy text.</Ordo.OutfitPlanner.PasteTextTip>
+  <Ordo.OutfitPlanner.CopiedText>Copied the outfit as text.</Ordo.OutfitPlanner.CopiedText>
+  <Ordo.OutfitPlanner.NoOutfitText>The clipboard doesn't hold outfit text.</Ordo.OutfitPlanner.NoOutfitText>
+  <Ordo.OutfitPlanner.Pasted>Added {0} outfits.</Ordo.OutfitPlanner.Pasted>
+  <Ordo.OutfitPlanner.PastedSkipped>Added {0} outfits, leaving out {1} items whose apparel isn't loaded.</Ordo.OutfitPlanner.PastedSkipped>
 </LanguageData>

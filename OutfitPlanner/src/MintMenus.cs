@@ -16,10 +16,6 @@ public static class MintMenus
 
     public static readonly bool Active = ModsConfig.IsActive(PackageId);
 
-    private static readonly Texture2D ButtonIcon = ContentFinder<Texture2D>.Get("Things/Item/Equipment/Apparel/ApparelBox", reportFailure: false)
-        ?? ContentFinder<Texture2D>.Get("UI/Commands/LoadTransporter", reportFailure: false)
-        ?? BaseContent.BadTex;
-
     static MintMenus()
     {
         if (!Active)
@@ -49,7 +45,7 @@ public static class MintMenus
 
         rect.width -= rect.height + 2f;
         var button = new Rect(rect.xMax + 2f, rect.y, rect.height, rect.height);
-        if (Widgets.ButtonImageFitted(button, ButtonIcon))
+        if (Widgets.ButtonImageFitted(button, OutfitPlannerStartup.ButtonIcon))
         {
             Dialog_OutfitPlanner.Toggle();
         }
@@ -130,6 +126,7 @@ public static class MintMenus
 
         templates.Add(template);
         DubsMintMenusMod.Settings.Write();
+        OutfitBills.RememberRecipes(outfit);
         return bills.Count;
     }
 

@@ -14,6 +14,14 @@ public class Outfit : IExposable, IRenameable
     public bool forChildren;
     public List<OutfitItem> items = new();
 
+    // A royal title ("title:<defName>") or Ideology role ("role:<defName>") whose apparel requirements the outfit is
+    // checked against, or null
+    public string requirementFor;
+
+    // The recipes whose bills this outfit last put on benches, so updating its bills can offer to remove the bills of
+    // items since taken out
+    public List<string> billRecipes = new();
+
     public string RenamableLabel
     {
         get => name;
@@ -35,9 +43,12 @@ public class Outfit : IExposable, IRenameable
         Scribe_Values.Look(ref name, "name", "");
         Scribe_Values.Look(ref forChildren, "forChildren");
         Scribe_Collections.Look(ref items, "items", LookMode.Deep);
+        Scribe_Values.Look(ref requirementFor, "requirementFor");
+        Scribe_Collections.Look(ref billRecipes, "billRecipes", LookMode.Value);
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
         {
             items ??= new List<OutfitItem>();
+            billRecipes ??= new List<string>();
             items.RemoveAll(i => i == null || i.thingDef.NullOrEmpty());
         }
     }
@@ -48,6 +59,7 @@ public class Outfit : IExposable, IRenameable
     {
         name = newName,
         forChildren = forChildren,
+        requirementFor = requirementFor,
         items = items.Select(i => i.Copy()).ToList(),
     };
 }
@@ -65,6 +77,14 @@ public class OutfitItem : IExposable
 
     // A "do X times" bill's X goes in repeatCount, every other mode's X in targetCount, Everybody Gets One's included
     public int count;
+
+    // The bill's quality range starts here, and the stats and protection are shown for it
+    public QualityCategory minQuality = QualityCategory.Awful;
+
+    // What the bill counts towards X: pieces at or above this hit point fraction, so worn-out ones get replaced (vanilla
+    // colonists mind tattered apparel below 50%), and whether worn ones count, which "one per person" needs
+    public float minHp = 0.5f;
+    public bool countWorn = true;
 
     public ThingDef Thing => DefDatabase<ThingDef>.GetNamedSilentFail(thingDef);
 
@@ -142,5 +162,8 @@ public class OutfitItem : IExposable
         Scribe_Values.Look(ref stuffDef, "stuff");
         Scribe_Values.Look(ref repeatModeDef, "repeatMode");
         Scribe_Values.Look(ref count, "count");
+        Scribe_Values.Look(ref minQuality, "minQuality", QualityCategory.Awful);
+        Scribe_Values.Look(ref minHp, "minHp", 0.5f);
+        Scribe_Values.Look(ref countWorn, "countWorn", true);
     }
 }

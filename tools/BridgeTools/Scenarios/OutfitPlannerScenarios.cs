@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Ordo.OutfitPlanner;
 using RimWorld;
+using UnityEngine;
 using Verse;
 
 namespace Ordo.BridgeTools.Scenarios;
@@ -13,8 +14,9 @@ namespace Ordo.BridgeTools.Scenarios;
 // windowed profile. Outfits here are never added to the mod's settings, so the player's own outfits are untouched.
 public static class OutfitPlannerScenarios
 {
-    // Suites: "setup" for defs, "catalog" for what's listed and what clashes, "bills" for the bills an outfit makes,
-    // "mint" for the Dubs Mint Menus export
+    // Suites: "setup" for defs, "catalog" for what's listed and what clashes, "bills" for the bills an outfit makes and
+    // its status on the map, "plan" for protection, requirements, sharing and sorting, "mint" for the Dubs Mint Menus
+    // export
     public static readonly List<Scenario> All = new()
     {
         new("setup_main_button", "setup", MainButton),
@@ -27,6 +29,13 @@ public static class OutfitPlannerScenarios
         new("bills_material_keeps_fixed_extras", "bills", MaterialKeepsFixedExtras),
         new("bills_stage_switch_keeps_items", "bills", StageSwitchKeepsItems),
         new("bills_default_counts", "bills", DefaultCounts),
+        new("bills_counting", "bills", BillCounting),
+        new("bills_update", "bills", UpdateBills),
+        new("bills_status", "bills", BillStatus),
+        new("plan_protection", "plan", Protection),
+        new("plan_requirements", "plan", Requirements),
+        new("plan_sharing", "plan", Sharing),
+        new("plan_sorting", "plan", Sorting),
         new("mint_export_rename_remove", "mint", MintExport, requiresMod: "Dubwise.DubsMintMenus"),
     };
 
@@ -314,6 +323,177 @@ public static class OutfitPlannerScenarios
         }
 
         context.Check("the scenario's templates are gone afterwards", !MintMenus.HasTemplate(outfit.name) && !MintMenus.HasTemplate(other.name));
+        return Task.CompletedTask;
+    }
+
+    private static Task BillCounting(
+        ScenarioContext context
+    )
+    {
+        var item = OutfitItem.For(Def("Apparel_BasicShirt"));
+        var bill = OutfitBills.Make(item);
+        context.Check("a new item's bill counts worn shirts", bill?.includeEquipped == true);
+        context.Check($"and only from 50% hit points: {bill?.hpRange}", bill != null && Mathf.Approximately(bill.hpRange.min, 0.5f));
+        context.Check("with any material, it counts shirts of every material", bill?.limitToAllowedStuff == false);
+
+        item.stuffDef = "Cloth";
+        item.minQuality = QualityCategory.Good;
+        item.minHp = 0.8f;
+        item.countWorn = false;
+        bill = OutfitBills.Make(item);
+        context.Check("with cloth chosen, it counts only cloth shirts", bill?.limitToAllowedStuff == true);
+        context.Check($"its quality starts at good: {bill?.qualityRange}", bill?.qualityRange.min == QualityCategory.Good);
+        context.Check($"it counts from 80%: {bill?.hpRange}", bill != null && Mathf.Approximately(bill.hpRange.min, 0.8f));
+        context.Check("and not worn shirts when told not to", bill?.includeEquipped == false);
+        return Task.CompletedTask;
+    }
+
+    private static Task UpdateBills(
+        ScenarioContext context
+    )
+    {
+        var bench = (Building_WorkTable)context.Place(Def("HandTailoringBench"), 0, 0, Def("WoodLog"));
+        var outfit = OutfitOf("Apparel_BasicShirt", "Apparel_Pants");
+        foreach (var item in outfit.items)
+        {
+            item.recipeDef = ApparelCatalog.RecipesFor(item.Thing).First(r => bench.def.AllRecipes.Contains(r)).defName;
+        }
+
+        context.Check("two bills added", OutfitBills.AddTo(outfit, bench) == 2);
+        context.Check($"the outfit remembers their recipes: {outfit.billRecipes.ToCommaList()}", outfit.billRecipes.Count == 2);
+
+        var shirt = outfit.items[0];
+        shirt.repeatModeDef = BillRepeatModeDefOf.TargetCount.defName;
+        shirt.count = 9;
+        var pants = outfit.items[1];
+        outfit.items.Remove(pants);
+        var all = new List<Outfit> { outfit };
+        var (update, remove) = OutfitBills.PlanUpdate(outfit, all, context.Map);
+        context.Check($"updating would set the shirt's bill: {update.Count}", update.Count == 1 && update[0].item == shirt);
+        context.Check($"and delete the pants' bill: {remove.Count}", remove.Count == 1 && remove[0].bill.recipe.defName == pants.recipeDef);
+
+        var other = OutfitOf("Apparel_Pants");
+        other.items[0].recipeDef = pants.recipeDef;
+        all.Add(other);
+        context.Check("but not when another outfit still has the pants", OutfitBills.PlanUpdate(outfit, all, context.Map).remove.Count == 0);
+        all.Remove(other);
+
+        OutfitBills.Update(outfit, update, remove);
+        var bill = bench.BillStack.Bills.OfType<Bill_Production>().FirstOrDefault();
+        context.Check("one bill is left", bench.BillStack.Count == 1);
+        context.Check($"set to do until 9: {bill?.repeatMode?.defName} {bill?.targetCount}", bill?.repeatMode == BillRepeatModeDefOf.TargetCount && bill.targetCount == 9);
+        context.Check("the outfit now remembers only the shirt", outfit.billRecipes.Count == 1);
+        return Task.CompletedTask;
+    }
+
+    private static Task BillStatus(
+        ScenarioContext context
+    )
+    {
+        var shirt = Def("Apparel_BasicShirt");
+        var outfit = OutfitOf("Apparel_BasicShirt");
+        var recipe = outfit.items[0].Recipe;
+        var before = OutfitStatus.Now;
+        var hadBills = before.BillsFor(recipe).Count;
+        var had = before.Have(shirt);
+
+        var bench = (Building_WorkTable)context.Place(Def("HandTailoringBench"), 0, 0, Def("WoodLog"));
+        outfit.items[0].recipeDef = ApparelCatalog.RecipesFor(shirt).First(r => bench.def.AllRecipes.Contains(r)).defName;
+        OutfitBills.AddTo(outfit, bench);
+        context.Place(shirt, 2, 0, Def("Cloth"));
+
+        // The status is rebuilt at most once a second; a new one for the test
+        var status = OutfitStatus.Fresh(context.Map);
+        context.Check($"it sees the new bill: {status.BillsFor(outfit.items[0].Recipe).Count} (had {hadBills})", status.BillsFor(outfit.items[0].Recipe).Count >= 1);
+        context.Check($"and says so: {status.BillText(outfit.items[0].Recipe).text}", status.BillText(outfit.items[0].Recipe).text != "Ordo.OutfitPlanner.NoBill".Translate());
+        context.Check($"it counts the placed shirt: {status.Have(shirt)} (had {had})", status.Have(shirt) == had + 1);
+        return Task.CompletedTask;
+    }
+
+    private static Task Protection(
+        ScenarioContext context
+    )
+    {
+        context.Check($"no armor stops nothing: {OutfitProtection.DamageFactor(0f)}", Mathf.Approximately(OutfitProtection.DamageFactor(0f), 1f));
+        context.Check($"armor 1 lets a quarter through: {OutfitProtection.DamageFactor(1f)}", Mathf.Approximately(OutfitProtection.DamageFactor(1f), 0.25f));
+        context.Check($"armor 2 stops everything: {OutfitProtection.DamageFactor(2f)}", Mathf.Approximately(OutfitProtection.DamageFactor(2f), 0f));
+
+        var torso = DefDatabase<BodyPartGroupDef>.GetNamed("Torso");
+        var sharp = StatDefOf.ArmorRating_Sharp;
+        var shirtOnly = OutfitOf("Apparel_BasicShirt");
+        var withVest = OutfitOf("Apparel_BasicShirt", "Apparel_FlakVest");
+        var bare = OutfitProtection.Stopped(OutfitProtection.Covering(shirtOnly, torso), sharp);
+        var vested = OutfitProtection.Stopped(OutfitProtection.Covering(withVest, torso), sharp);
+        context.Check($"a flak vest stops more sharp damage on the torso: {bare:P0} to {vested:P0}", vested > bare);
+
+        var good = OutfitOf("Apparel_FlakVest");
+        good.items[0].minQuality = QualityCategory.Legendary;
+        context.Check("at legendary quality it stops more still",
+            OutfitProtection.Stopped(OutfitProtection.Covering(good, torso), sharp) > OutfitProtection.Stopped(OutfitProtection.Covering(OutfitOf("Apparel_FlakVest"), torso), sharp));
+        return Task.CompletedTask;
+    }
+
+    private static Task Requirements(
+        ScenarioContext context
+    )
+    {
+        var requirement = new ApparelRequirement
+        {
+            bodyPartGroupsMatchAny = new List<BodyPartGroupDef> { DefDatabase<BodyPartGroupDef>.GetNamed("UpperHead") },
+            requiredDefs = new List<ThingDef> { Def("Apparel_CowboyHat") },
+        };
+        context.Check("a cowboy hat meets a cowboy hat requirement", OutfitRequirements.Met(requirement, new[] { Def("Apparel_BasicShirt"), Def("Apparel_CowboyHat") }));
+        context.Check("a bowler hat doesn't", !OutfitRequirements.Met(requirement, new[] { Def("Apparel_BowlerHat") }));
+
+        var outfit = OutfitOf("Apparel_BasicShirt");
+        context.Check("with nothing to check for, nothing is missing", OutfitRequirements.Missing(outfit).Count == 0);
+        outfit.requirementFor = "title:OutfitPlannerScenario_NoSuchTitle";
+        context.Check("a title this game doesn't have asks for nothing", OutfitRequirements.Missing(outfit).Count == 0);
+
+        if (ModsConfig.RoyaltyActive && DefDatabase<RoyalTitleDef>.AllDefs.FirstOrDefault(t => !t.requiredApparel.NullOrEmpty()) is { } title)
+        {
+            outfit.requirementFor = "title:" + title.defName;
+            context.Check($"a T-shirt alone doesn't meet {title.label}'s requirements", OutfitRequirements.Missing(outfit).Count > 0);
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private static Task Sharing(
+        ScenarioContext context
+    )
+    {
+        var outfit = OutfitOf("Apparel_BasicShirt", "Apparel_Duster");
+        outfit.name = "Share | me; please";
+        outfit.items[0].stuffDef = "Cloth";
+        outfit.items[0].minQuality = QualityCategory.Excellent;
+        outfit.items[1].minHp = 0.7f;
+        outfit.items[1].countWorn = false;
+        var text = OutfitSharing.Export(new[] { outfit }) + ";OutfitPlannerScenario_NoSuchApparel,,,,1,2,0.5,1";
+        context.Check("it's one line", !text.Contains("\n"));
+        context.Check("it reads back", OutfitSharing.TryParse(text, out var outfits, out var skipped) && outfits.Count == 1);
+        var back = outfits.FirstOrDefault();
+        context.Check($"the name loses only the separators: {back?.name}", back?.name == "Share  me please");
+        context.Check($"the unknown apparel is skipped: {skipped}", skipped == 1 && back?.items.Count == 2);
+        context.Check("the settings come back",
+            back != null && back.items[0].stuffDef == "Cloth" && back.items[0].minQuality == QualityCategory.Excellent
+            && Mathf.Approximately(back.items[1].minHp, 0.7f) && !back.items[1].countWorn && back.items[1].repeatModeDef == outfit.items[1].repeatModeDef);
+        context.Check("other text isn't outfits", !OutfitSharing.TryParse("hello", out _, out _));
+        return Task.CompletedTask;
+    }
+
+    private static Task Sorting(
+        ScenarioContext context
+    )
+    {
+        var all = ApparelCatalog.Craftable(forChildren: false, includeUnresearched: true);
+        var bySharp = CatalogSorting.Sorted(all, CatalogSort.Sharp);
+        context.Check($"sorted by sharp armor, best first: {bySharp.First().defName}",
+            bySharp.Zip(bySharp.Skip(1), (a, b) => CatalogSorting.Value(a, CatalogSort.Sharp) >= CatalogSorting.Value(b, CatalogSort.Sharp)).All(x => x));
+        var byWork = CatalogSorting.Sorted(all, CatalogSort.Work);
+        context.Check("by work, least first",
+            byWork.Zip(byWork.Skip(1), (a, b) => CatalogSorting.Value(a, CatalogSort.Work) <= CatalogSorting.Value(b, CatalogSort.Work)).All(x => x));
+        context.Check("a T-shirt is for anyone", CatalogSorting.GenderLabel(Def("Apparel_BasicShirt")) == null);
         return Task.CompletedTask;
     }
 }
