@@ -4,8 +4,8 @@ using Verse;
 
 namespace Ordo.OutfitPlanner;
 
-// An item's bill details that don't fit on its row: the minimum quality, which pieces count towards X (hit points, worn
-// or not), with a button to give every item of the outfit the same
+// An item's bill details, for rows too narrow to show them (720p): the minimum quality, which pieces count towards X
+// (hit points, worn or not), with a button to give every item of the outfit the same
 public class Dialog_OutfitItem : Window
 {
     private readonly Outfit outfit;
@@ -43,13 +43,7 @@ public class Dialog_OutfitItem : Window
         Widgets.Label(quality.LeftHalf(), "Ordo.OutfitPlanner.MinQuality".Translate());
         if (Widgets.ButtonText(quality.RightHalf(), item.minQuality.GetLabel().CapitalizeFirst()))
         {
-            var options = new System.Collections.Generic.List<FloatMenuOption>();
-            foreach (var q in QualityUtility.AllQualityCategories)
-            {
-                options.Add(new FloatMenuOption(q.GetLabel().CapitalizeFirst(), () => item.minQuality = q));
-            }
-
-            Find.WindowStack.Add(new FloatMenu(options));
+            QualityMenu(item);
         }
 
         TooltipHandler.TipRegion(quality, "Ordo.OutfitPlanner.MinQualityTip".Translate());
@@ -66,16 +60,38 @@ public class Dialog_OutfitItem : Window
 
         if (listing.ButtonText("Ordo.OutfitPlanner.ApplyToAll".Translate()))
         {
-            foreach (var other in outfit.items)
-            {
-                other.minQuality = item.minQuality;
-                other.minHp = item.minHp;
-                other.countWorn = item.countWorn;
-            }
-
-            Messages.Message("Ordo.OutfitPlanner.AppliedToAll".Translate(outfit.items.Count), MessageTypeDefOf.TaskCompletion, historical: false);
+            ApplyToAll(outfit, item);
         }
 
         listing.End();
+    }
+
+    public static void QualityMenu(
+        OutfitItem item
+    )
+    {
+        var options = new System.Collections.Generic.List<FloatMenuOption>();
+        foreach (var q in QualityUtility.AllQualityCategories)
+        {
+            options.Add(new FloatMenuOption(q.GetLabel().CapitalizeFirst(), () => item.minQuality = q));
+        }
+
+        Find.WindowStack.Add(new FloatMenu(options));
+    }
+
+    // Gives every item of the outfit this one's quality and counting
+    public static void ApplyToAll(
+        Outfit outfit,
+        OutfitItem item
+    )
+    {
+        foreach (var other in outfit.items)
+        {
+            other.minQuality = item.minQuality;
+            other.minHp = item.minHp;
+            other.countWorn = item.countWorn;
+        }
+
+        Messages.Message("Ordo.OutfitPlanner.AppliedToAll".Translate(outfit.items.Count), MessageTypeDefOf.TaskCompletion, historical: false);
     }
 }

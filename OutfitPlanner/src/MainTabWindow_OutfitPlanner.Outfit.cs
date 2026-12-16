@@ -597,8 +597,11 @@ public partial class MainTabWindow_OutfitPlanner
         }
 
         // Recipe, by its bench, when more than one makes it. It takes the row's spare width, as bench names are long.
+        // Quality and counting show on the row when the bench still gets its least width, else behind "...".
+        var spare = rect.width - (110f + 150f + 50f) - 4 * 4f;
+        var inline = spare - DetailsWidth - 4f >= 120f;
         var recipes = ApparelCatalog.RecipesFor(thing);
-        var benchRect = Next(Mathf.Clamp(rect.width - (110f + 150f + 50f + 24f) - 5 * 4f, 120f, 240f));
+        var benchRect = Next(Mathf.Clamp(spare - (inline ? DetailsWidth : 24f) - 4f, 120f, 240f));
         if (recipes.Count > 1)
         {
             if (Widgets.ButtonText(benchRect, ApparelCatalog.BenchLabel(recipe, benchRect.width - 8f)))
@@ -645,6 +648,12 @@ public partial class MainTabWindow_OutfitPlanner
             TooltipHandler.TipRegion(countRect, "Ordo.OutfitPlanner.CountTip".Translate());
         }
 
+        if (inline)
+        {
+            DoItemDetails(Next(DetailsWidth), outfit, item);
+            return;
+        }
+
         // Details: quality, hit points, worn
         var detailsRect = Next(24f);
         if (Widgets.ButtonText(detailsRect, "..."))
@@ -654,6 +663,59 @@ public partial class MainTabWindow_OutfitPlanner
 
         TooltipHandler.TipRegion(detailsRect, "Ordo.OutfitPlanner.DetailsTip".Translate(
             item.minQuality.GetLabel(), item.minHp.ToStringPercent(), (item.countWorn ? "Yes" : "No").Translate()));
+    }
+
+    // Minimum quality, the hit points pieces count from, whether worn ones count, and giving every item the same: what
+    // Dialog_OutfitItem holds, on the row
+    private const float DetailsWidth = 80f + 60f + 90f + 70f + 40f + 4 * 4f;
+
+    private static void DoItemDetails(
+        Rect rect,
+        Outfit outfit,
+        OutfitItem item
+    )
+    {
+        var x = rect.x;
+
+        Rect Next(
+            float width
+        )
+        {
+            var r = new Rect(x, rect.y, width, rect.height);
+            x += width + 4f;
+            return r;
+        }
+
+        var qualityRect = Next(80f);
+        if (Widgets.ButtonText(qualityRect, "Ordo.OutfitPlanner.MinQualityShort".Translate(item.minQuality.GetLabel().CapitalizeFirst())))
+        {
+            Dialog_OutfitItem.QualityMenu(item);
+        }
+
+        TooltipHandler.TipRegion(qualityRect, "Ordo.OutfitPlanner.MinQuality".Translate() + ": " + item.minQuality.GetLabel() + "\n\n"
+            + "Ordo.OutfitPlanner.MinQualityTip".Translate());
+
+        var hpLabel = Next(60f);
+        var hpSlider = new Rect(hpLabel.xMax, rect.y, 90f, rect.height);
+        x = hpSlider.xMax + 4f;
+        Text.Anchor = TextAnchor.MiddleRight;
+        Widgets.Label(hpLabel, "Ordo.OutfitPlanner.MinHpShort".Translate(item.minHp.ToStringPercent()));
+        Text.Anchor = TextAnchor.UpperLeft;
+        item.minHp = Widgets.HorizontalSlider(hpSlider.ContractedBy(4f, 0f), item.minHp, 0f, 1f, middleAlignment: true, roundTo: 0.05f);
+        TooltipHandler.TipRegion(new Rect(hpLabel.x, rect.y, hpSlider.xMax - hpLabel.x, rect.height),
+            "Ordo.OutfitPlanner.MinHp".Translate(item.minHp.ToStringPercent()) + "\n\n" + "Ordo.OutfitPlanner.MinHpTip".Translate());
+
+        var wornRect = Next(70f);
+        Widgets.CheckboxLabeled(wornRect, "Ordo.OutfitPlanner.CountWornShort".Translate(), ref item.countWorn);
+        TooltipHandler.TipRegion(wornRect, "Ordo.OutfitPlanner.CountWorn".Translate() + "\n\n" + "Ordo.OutfitPlanner.CountWornTip".Translate());
+
+        var allRect = Next(40f);
+        if (Widgets.ButtonText(allRect, "Ordo.OutfitPlanner.ApplyToAllShort".Translate()))
+        {
+            Dialog_OutfitItem.ApplyToAll(outfit, item);
+        }
+
+        TooltipHandler.TipRegion(allRect, "Ordo.OutfitPlanner.ApplyToAll".Translate());
     }
 
     private void DoFooter(

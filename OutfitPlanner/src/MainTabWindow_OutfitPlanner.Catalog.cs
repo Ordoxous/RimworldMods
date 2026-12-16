@@ -120,12 +120,24 @@ public partial class MainTabWindow_OutfitPlanner
         TooltipHandler.TipRegion(sortRect, "Ordo.OutfitPlanner.SortTip".Translate());
         y += 28f;
 
+        var replaced = Replacing(outfit);
         var half = (rect.width - Gap) / 2f;
         Widgets.CheckboxLabeled(new Rect(rect.x, y, half, 24f), "Ordo.OutfitPlanner.Unresearched".Translate(), ref Settings.includeUnresearched);
-        Widgets.CheckboxLabeled(new Rect(rect.x + half + Gap, y, half, 24f), "Ordo.OutfitPlanner.HideClashing".Translate(), ref Settings.hideClashing);
+
+        // While upgrading, what clashes is the point, so the second toggle keeps to pieces that replace only the item
+        var secondRect = new Rect(rect.x + half + Gap, y, half, 24f);
+        if (replaced == null)
+        {
+            Widgets.CheckboxLabeled(secondRect, "Ordo.OutfitPlanner.HideClashing".Translate(), ref Settings.hideClashing);
+        }
+        else
+        {
+            Widgets.CheckboxLabeled(secondRect, "Ordo.OutfitPlanner.ReplaceOnlyThis".Translate(), ref Settings.replaceOnlyThis);
+            TooltipHandler.TipRegion(secondRect, "Ordo.OutfitPlanner.ReplaceOnlyThisTip".Translate(replaced.Thing.label));
+        }
+
         y += 28f;
 
-        var replaced = Replacing(outfit);
         if (replaced != null)
         {
             y += DoReplacingBanner(new Rect(rect.x, y, rect.width, 50f));
@@ -173,8 +185,13 @@ public partial class MainTabWindow_OutfitPlanner
                 ? candidates.ToList()
                 : candidates.OrderByDescending(t => Compare(outfit, t).score).ThenBy(t => t.label).ToList();
 
-            things = Ranked(listed.Where(t => t != replaced.Thing && ApparelCatalog.Clash(t, replaced.Thing)));
-            var others = Ranked(listed.Where(t => !Contains(outfit, t) && SameParts(t, replaced.Thing)));
+            // With "only this item", nothing that'd take out another of the outfit's items too
+            bool Allowed(
+                ThingDef t
+            ) => !Settings.replaceOnlyThis || Removed(outfit, t).TrueForAll(i => i == replaced);
+
+            things = Ranked(listed.Where(t => t != replaced.Thing && ApparelCatalog.Clash(t, replaced.Thing) && Allowed(t)));
+            var others = Ranked(listed.Where(t => !Contains(outfit, t) && SameParts(t, replaced.Thing) && Allowed(t)));
             if (others.Count > 0)
             {
                 things.Add(null);

@@ -15,6 +15,8 @@
 
   <Ordo.OutfitPlanner.Unresearched>Unresearched</Ordo.OutfitPlanner.Unresearched>
   <Ordo.OutfitPlanner.HideClashing>Hide clashing</Ordo.OutfitPlanner.HideClashing>
+  <Ordo.OutfitPlanner.ReplaceOnlyThis>Only this item</Ordo.OutfitPlanner.ReplaceOnlyThis>
+  <Ordo.OutfitPlanner.ReplaceOnlyThisTip>Lists only pieces that would replace the {0} and nothing else in the outfit: no swapping a shirt for a duster that would take the jacket too.</Ordo.OutfitPlanner.ReplaceOnlyThisTip>
   <Ordo.OutfitPlanner.Covering>Covering {0}, {1}</Ordo.OutfitPlanner.Covering>
   <Ordo.OutfitPlanner.CoveringGroup>Covering {0}, on any layer</Ordo.OutfitPlanner.CoveringGroup>
   <Ordo.OutfitPlanner.OnLayer>On the {0} layer</Ordo.OutfitPlanner.OnLayer>
@@ -161,6 +163,10 @@
   <Ordo.OutfitPlanner.CountWorn>Count worn pieces</Ordo.OutfitPlanner.CountWorn>
   <Ordo.OutfitPlanner.CountWornTip>Whether pieces colonists are wearing count towards the bill's X. "One per person" needs this, or it makes a spare for everyone already dressed.</Ordo.OutfitPlanner.CountWornTip>
   <Ordo.OutfitPlanner.ApplyToAll>Use these for every item in the outfit</Ordo.OutfitPlanner.ApplyToAll>
+  <Ordo.OutfitPlanner.MinQualityShort>{0}+</Ordo.OutfitPlanner.MinQualityShort>
+  <Ordo.OutfitPlanner.MinHpShort>{0} HP</Ordo.OutfitPlanner.MinHpShort>
+  <Ordo.OutfitPlanner.CountWornShort>Worn</Ordo.OutfitPlanner.CountWornShort>
+  <Ordo.OutfitPlanner.ApplyToAllShort>All</Ordo.OutfitPlanner.ApplyToAllShort>
   <Ordo.OutfitPlanner.AppliedToAll>Set the quality and counting of all {0} items.</Ordo.OutfitPlanner.AppliedToAll>
 
   <!-- Colony stock -->
