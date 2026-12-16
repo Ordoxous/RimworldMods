@@ -7,7 +7,7 @@ using Verse;
 
 namespace Ordo.OutfitPlanner;
 
-// Where an outfit's items stand on the current map: the bills on its benches, how many of each piece the colony has
+// Where an outfit's items stand on the current map and, with MultiFloors, its other levels: the bills on its benches, how many of each piece the colony has
 // (stored and worn), and how many colonists it's for. Rebuilt at most once a second, as counting things every frame for
 // every row would be slow.
 public sealed class OutfitStatus
@@ -15,6 +15,7 @@ public sealed class OutfitStatus
     private static OutfitStatus current;
 
     private readonly Map map;
+    private readonly List<Map> levels;
     private readonly float builtAt;
     private readonly Dictionary<RecipeDef, List<(Building_WorkTable bench, Bill_Production bill)>> bills;
     private readonly Dictionary<ThingDef, int> have = new();
@@ -29,13 +30,9 @@ public sealed class OutfitStatus
     {
         this.map = map;
         builtAt = Time.realtimeSinceStartup;
+        levels = MultiFloorsLevels.WithLevels(map).ToList();
         bills = OutfitBills.BillsOnMap(map);
-        if (map == null)
-        {
-            return;
-        }
-
-        foreach (var pawn in map.mapPawns.FreeColonistsSpawned)
+        foreach (var pawn in levels.SelectMany(m => m.mapPawns.FreeColonistsSpawned))
         {
             if (pawn.DevelopmentalStage == DevelopmentalStage.Adult)
             {
@@ -96,7 +93,7 @@ public sealed class OutfitStatus
         if (storedCounted.Add(thing))
         {
             have.TryGetValue(thing, out var worn);
-            have[thing] = worn + map.listerThings.ThingsOfDef(thing).Count(t => t.Spawned && !t.IsForbidden(Faction.OfPlayer));
+            have[thing] = worn + levels.Sum(m => m.listerThings.ThingsOfDef(thing).Count(t => t.Spawned && !t.IsForbidden(Faction.OfPlayer)));
         }
 
         return have[thing];
@@ -168,5 +165,5 @@ public sealed class OutfitStatus
 
     public int Stock(
         ThingDef resource
-    ) => map?.resourceCounter.GetCount(resource) ?? 0;
+    ) => levels.Sum(m => m.resourceCounter.GetCount(resource));
 }

@@ -120,7 +120,7 @@ public static class ApparelCatalog
         .OrderBy(t => t.label)
         .ToList();
 
-    // A researched recipe at a bench that's on the current map, else any researched recipe, else any
+    // A researched recipe at a bench that's on the current map or another of its levels, else any researched recipe, else any
     public static RecipeDef DefaultRecipe(
         ThingDef thing
     )
@@ -130,8 +130,8 @@ public static class ApparelCatalog
             return null;
         }
 
-        var map = Find.CurrentMap;
-        return recipes.FirstOrDefault(r => r.AvailableNow && map != null && r.AllRecipeUsers.Any(u => map.listerThings.ThingsOfDef(u).Any()))
+        var levels = MultiFloorsLevels.WithLevels(Find.CurrentMap).ToList();
+        return recipes.FirstOrDefault(r => r.AvailableNow && r.AllRecipeUsers.Any(u => levels.Any(m => m.listerThings.ThingsOfDef(u).Any())))
             ?? recipes.FirstOrDefault(r => r.AvailableNow)
             ?? recipes.FirstOrDefault();
     }

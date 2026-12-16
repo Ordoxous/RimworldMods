@@ -134,18 +134,13 @@ public static class OutfitBills
         outfit.billRecipes = outfit.UsableItems.Select(i => i.Recipe.defName).Distinct().ToList();
     }
 
-    // Every production bill on the map's benches, by recipe
+    // Every production bill on the benches of the map and its other levels, by recipe
     public static Dictionary<RecipeDef, List<(Building_WorkTable bench, Bill_Production bill)>> BillsOnMap(
         Map map
     )
     {
         var bills = new Dictionary<RecipeDef, List<(Building_WorkTable, Bill_Production)>>();
-        if (map == null)
-        {
-            return bills;
-        }
-
-        foreach (var bench in map.listerBuildings.allBuildingsColonist.OfType<Building_WorkTable>())
+        foreach (var bench in MultiFloorsLevels.WithLevels(map).SelectMany(m => m.listerBuildings.allBuildingsColonist).OfType<Building_WorkTable>())
         {
             foreach (var bill in bench.BillStack.Bills.OfType<Bill_Production>())
             {

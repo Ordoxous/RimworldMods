@@ -7,7 +7,7 @@
     <li>1.7</li>
   </supportedVersions>
   <packageId>Ordo.OutfitPlanner</packageId>
-  <description>Plan outfits: sets of apparel, belt items included, that can all be worn together. Pick from everything your colony can make, see each body part and layer the outfit fills on a grid, and anything that would clash with what's picked is dimmed and swapped in for it when chosen. Set each item's material, bench and bill repeat mode (Everybody Gets One's "one per person" modes included), then add the bills to a bench, or export the outfit as a Dubs Mint Menus clone to paste from its bill menu. Outfits are kept across games.</description>
+  <description>Plan outfits: sets of apparel, belt items included, that can all be worn together. Pick from everything your colony can make, see each body part and layer the outfit fills on a grid, and anything that would clash with what's picked is dimmed and swapped in for it when chosen. Set each item's material, bench and bill repeat mode (Everybody Gets One's "one per person" modes included), then add the bills to a bench, or export the outfit as a Dubs Mint Menus clone to paste from its bill menu. Outfits are kept across games. With MultiFloors, the benches, bills, colonists and stock of every level count as one base.</description>
   <modDependencies>
     <li>
       <packageId>brrainz.harmony</packageId>
@@ -19,5 +19,6 @@
     <li>brrainz.harmony</li>
     <li>Dubwise.DubsMintMenus</li>
     <li>Memegoddess.EverybodyGetsOne</li>
+    <li>telardo.MultiFloors</li>
   </loadAfter>
 </ModMetaData>
