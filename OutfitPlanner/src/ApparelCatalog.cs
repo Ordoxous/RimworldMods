@@ -167,10 +167,16 @@ public static class ApparelCatalog
 
     // Mod layers that share another layer's column, so the grid stays narrow: the first of the targets that's loaded.
     // Only the column: clashes are still the game's rule, so a cell can hold two pieces that fit together.
-    private static readonly Dictionary<string, string[]> MergedLayers = new()
+    // Built on first use rather than in the static constructor, so a hot reload of it takes effect
+    private static Dictionary<string, string[]> layerMerges;
+    private static Dictionary<string, string[]> LayerMerges() => layerMerges ??= new()
     {
-        ["Attachment"] = new[] { "Shell" },
-        ["Genital"] = new[] { "Accessories" },
+        // "attachment" layers: House Sanguin's, Medieval Overhaul's and a Vanilla Quests Expanded one's
+        ["DevDesigner_ShellAttachment"] = new[] { "Shell" },
+        ["DankPyon_ShellAttachment"] = new[] { "Shell" },
+        ["VQEMH_Attachment"] = new[] { "Shell" },
+        // RJW Menstruation's "genital" layer, for pads and tampons
+        ["Absorber"] = new[] { "Accessories" },
         // RJW's chains and binders, "outer" layers drawn just over Vanilla Factions Expanded's "on top"
         ["LegsOuterBondage"] = new[] { "VFEC_OuterShell", "Shell" },
         ["ArmsOuterBondage"] = new[] { "VFEC_OuterShell", "Shell" },
@@ -181,7 +187,7 @@ public static class ApparelCatalog
         ApparelLayerDef layer
     )
     {
-        if (!MergedLayers.TryGetValue(layer.defName, out var targets))
+        if (!LayerMerges().TryGetValue(layer.defName, out var targets))
         {
             return layer;
         }
@@ -200,9 +206,20 @@ public static class ApparelCatalog
     // The layers that show in a column besides its own
     public static IEnumerable<ApparelLayerDef> MergedInto(
         ApparelLayerDef column
-    ) => MergedLayers.Keys
-        .Select(n => DefDatabase<ApparelLayerDef>.GetNamedSilentFail(n))
-        .Where(l => l != null && l != column && Column(l) == column);
+    )
+    {
+        var merged = new List<ApparelLayerDef>();
+        foreach (var name in LayerMerges().Keys)
+        {
+            var layer = DefDatabase<ApparelLayerDef>.GetNamedSilentFail(name);
+            if (layer != null && layer != column && Column(layer) == column)
+            {
+                merged.Add(layer);
+            }
+        }
+
+        return merged;
+    }
 
     // Whether the apparel covers the group in the layer's column; a null group or layer is any
     public static bool Covers(

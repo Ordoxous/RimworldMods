@@ -47,10 +47,14 @@ if ($assemblyMatch)
 }
 
 $state = Join-Path $PSScriptRoot "state\$Project"
-$dotnet = (Get-Command dotnet -ErrorAction SilentlyContinue).Source
+# The first dotnet that has an SDK, as in .run/Deploy.ps1: PATH can put a runtime-only install in Program Files ahead
+# of ~/.dotnet, and building with it fails with "SDK not found"
+$candidates = @(Join-Path $env:USERPROFILE '.dotnet\dotnet.exe') +
+    @(Get-Command dotnet -All -ErrorAction SilentlyContinue | ForEach-Object { $_.Source })
+$dotnet = $candidates | Where-Object { (Test-Path $_) -and (& $_ --list-sdks 2>$null) } | Select-Object -First 1
 if (-not $dotnet)
 {
-    $dotnet = Join-Path $env:USERPROFILE '.dotnet\dotnet.exe'
+    throw "No dotnet with an SDK found. Tried: $($candidates -join ', ')"
 }
 
 $steamLibrary = 'D:\SteamLibrary'
