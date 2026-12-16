@@ -71,6 +71,7 @@
   <Ordo.OutfitPlanner.StageTip>Whether this outfit is for adults or children. Each can only wear apparel made for them; switching leaves out what doesn't fit, and switching back brings it back.</Ordo.OutfitPlanner.StageTip>
   <Ordo.OutfitPlanner.CellTip>{0}, {1} layer. Click to list only what covers it; click again to list everything.</Ordo.OutfitPlanner.CellTip>
   <Ordo.OutfitPlanner.GroupTip>{0}. Click to list only what covers it, on any layer; click again to list everything.</Ordo.OutfitPlanner.GroupTip>
+  <Ordo.OutfitPlanner.MergedLayers>Also shows the {0} layers.</Ordo.OutfitPlanner.MergedLayers>
   <Ordo.OutfitPlanner.LayerTip>{0} layer ({1}, from {2}). Click to list only what goes on it; click again to list everything.</Ordo.OutfitPlanner.LayerTip>
   <Ordo.OutfitPlanner.SharedCell>These share the cell but can be worn together: neither covers a part the other is made for.</Ordo.OutfitPlanner.SharedCell>
 

@@ -47,7 +47,7 @@ public static class MintMenus
         var button = new Rect(rect.xMax + 2f, rect.y, rect.height, rect.height);
         if (Widgets.ButtonImageFitted(button, OutfitPlannerStartup.ButtonIcon))
         {
-            Dialog_OutfitPlanner.Toggle();
+            MainTabWindow_OutfitPlanner.Toggle();
         }
 
         TooltipHandler.TipRegion(button, "Ordo.OutfitPlanner.OpenTip".Translate());

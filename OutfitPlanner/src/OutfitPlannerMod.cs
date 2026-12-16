@@ -80,9 +80,3 @@ public class OutfitPlannerMod : Mod
         Settings = GetSettings<OutfitPlannerSettings>();
     }
 }
-
-// The main button opens and closes the planner as a window, so it can sit beside the bill menu instead of replacing it
-public class MainButtonWorker_OutfitPlanner : MainButtonWorker
-{
-    public override void Activate() => Dialog_OutfitPlanner.Toggle();
-}

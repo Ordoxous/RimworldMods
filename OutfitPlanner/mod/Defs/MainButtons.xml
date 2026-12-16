@@ -5,7 +5,7 @@
     <defName>Ordo_OutfitPlanner</defName>
     <label>outfit planner</label>
     <description>Plan sets of apparel that can be worn together, and turn them into bills.</description>
-    <workerClass>Ordo.OutfitPlanner.MainButtonWorker_OutfitPlanner</workerClass>
+    <tabWindowClass>Ordo.OutfitPlanner.MainTabWindow_OutfitPlanner</tabWindowClass>
     <order>49</order>
   </MainButtonDef>
 

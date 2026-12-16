@@ -165,17 +165,56 @@ public static class ApparelCatalog
         ThingDef thing
     ) => outfit.WearableItems.Where(i => Clash(i.Thing, thing)).ToList();
 
-    // Whether the apparel covers the group on the layer; a null group or layer is any
+    // Mod layers that share another layer's column, so the grid stays narrow: the first of the targets that's loaded.
+    // Only the column: clashes are still the game's rule, so a cell can hold two pieces that fit together.
+    private static readonly Dictionary<string, string[]> MergedLayers = new()
+    {
+        ["Attachment"] = new[] { "Shell" },
+        ["Genital"] = new[] { "Accessories" },
+        // RJW's chains and binders, "outer" layers drawn just over Vanilla Factions Expanded's "on top"
+        ["LegsOuterBondage"] = new[] { "VFEC_OuterShell", "Shell" },
+        ["ArmsOuterBondage"] = new[] { "VFEC_OuterShell", "Shell" },
+    };
+
+    // The grid column a layer shows in: itself, or the layer it's merged into
+    public static ApparelLayerDef Column(
+        ApparelLayerDef layer
+    )
+    {
+        if (!MergedLayers.TryGetValue(layer.defName, out var targets))
+        {
+            return layer;
+        }
+
+        foreach (var target in targets)
+        {
+            if (DefDatabase<ApparelLayerDef>.GetNamedSilentFail(target) is { } def)
+            {
+                return def;
+            }
+        }
+
+        return layer;
+    }
+
+    // The layers that show in a column besides its own
+    public static IEnumerable<ApparelLayerDef> MergedInto(
+        ApparelLayerDef column
+    ) => MergedLayers.Keys
+        .Select(n => DefDatabase<ApparelLayerDef>.GetNamedSilentFail(n))
+        .Where(l => l != null && l != column && Column(l) == column);
+
+    // Whether the apparel covers the group in the layer's column; a null group or layer is any
     public static bool Covers(
         ThingDef thing,
         BodyPartGroupDef group,
         ApparelLayerDef layer
-    ) => (layer == null || thing.apparel.layers.Contains(layer)) && (group == null || Interfering(thing).Contains(group));
+    ) => (layer == null || thing.apparel.layers.Any(l => Column(l) == layer)) && (group == null || Interfering(thing).Contains(group));
 
-    // The grid's columns: layers some listed apparel uses, from skin outwards
+    // The grid's columns: layers some listed apparel uses, with merged ones in their column, from skin outwards
     public static List<ApparelLayerDef> Layers(
         IEnumerable<ThingDef> things
-    ) => things.SelectMany(t => t.apparel.layers).Distinct().OrderBy(l => l.drawOrder).ToList();
+    ) => things.SelectMany(t => t.apparel.layers).Select(Column).Distinct().OrderBy(l => l.drawOrder).ToList();
 
     // A layer's column label: its label, or, where another listed layer has the same label (mods add layers called
     // "outer" too), its defName

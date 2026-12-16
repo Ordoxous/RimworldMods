@@ -10,7 +10,7 @@ namespace Ordo.OutfitPlanner;
 // The right column: the selected outfit as a grid of body part groups by layer with the protection on each, its items
 // with their bill settings and where they stand on the map, its totals and warnings, and the buttons that turn it into
 // bills
-public partial class Dialog_OutfitPlanner
+public partial class MainTabWindow_OutfitPlanner
 {
     private const float GridRowHeight = 20f;
     private const float GridLabelWidth = 100f;
@@ -241,7 +241,14 @@ public partial class Dialog_OutfitPlanner
     )
     {
         Widgets.Label(rect, ApparelCatalog.LayerLabel(layer, layers));
-        DoAxisButton(rect, null, layer, "Ordo.OutfitPlanner.LayerTip".Translate(layer.LabelCap, layer.defName, layer.modContentPack?.Name ?? "-"));
+        var tip = "Ordo.OutfitPlanner.LayerTip".Translate(layer.LabelCap, layer.defName, layer.modContentPack?.Name ?? "-").ToString();
+        var merged = ApparelCatalog.MergedInto(layer).Select(l => $"{l.label} ({l.defName})").ToList();
+        if (merged.Count > 0)
+        {
+            tip += "\n" + "Ordo.OutfitPlanner.MergedLayers".Translate(merged.ToCommaList());
+        }
+
+        DoAxisButton(rect, null, layer, tip);
     }
 
     // A row label: the body part group, which lists only what covers it, on any layer, when clicked

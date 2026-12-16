@@ -10,7 +10,7 @@ namespace Ordo.OutfitPlanner;
 // be worn with it, then what covers the same parts on other layers. Each is compared with everything it would replace, a
 // difference to a line, and ranked by the change in the sort's stat. Hovering any piece in the catalog previews the
 // outfit with it swapped in: the grid, the protection and the footer show the result before it's picked.
-public partial class Dialog_OutfitPlanner
+public partial class MainTabWindow_OutfitPlanner
 {
     private static readonly Color Better = new(0.45f, 0.85f, 0.45f);
     private static readonly Color PreviewColor = new(0.55f, 0.75f, 1f);

@@ -47,17 +47,17 @@ public static class OutfitPlannerScenarios
     ) => DefDatabase<ThingDef>.GetNamed(defName);
 
     private static List<(string text, Color color)> CompareLines(
-        Dialog_OutfitPlanner dialog,
+        MainTabWindow_OutfitPlanner dialog,
         Outfit outfit,
         ThingDef thing
-    ) => (List<(string text, Color color)>)Traverse.Create(AccessTools.Method(typeof(Dialog_OutfitPlanner), "Compare").Invoke(dialog, new object[] { outfit, thing }))
+    ) => (List<(string text, Color color)>)Traverse.Create(AccessTools.Method(typeof(MainTabWindow_OutfitPlanner), "Compare").Invoke(dialog, new object[] { outfit, thing }))
         .Field("lines").GetValue();
 
     private static float CompareScore(
-        Dialog_OutfitPlanner dialog,
+        MainTabWindow_OutfitPlanner dialog,
         Outfit outfit,
         ThingDef thing
-    ) => (float)Traverse.Create(AccessTools.Method(typeof(Dialog_OutfitPlanner), "Compare").Invoke(dialog, new object[] { outfit, thing }))
+    ) => (float)Traverse.Create(AccessTools.Method(typeof(MainTabWindow_OutfitPlanner), "Compare").Invoke(dialog, new object[] { outfit, thing }))
         .Field("score").GetValue();
 
     private static Outfit OutfitOf(
@@ -74,7 +74,7 @@ public static class OutfitPlannerScenarios
     {
         var def = DefDatabase<MainButtonDef>.GetNamedSilentFail("Ordo_OutfitPlanner");
         context.Check("the Ordo_OutfitPlanner main button loaded", def != null);
-        context.Check($"its worker opens the planner: {def?.Worker?.GetType().Name}", def?.Worker is MainButtonWorker_OutfitPlanner);
+        context.Check($"it opens the planner as a main tab: {def?.tabWindowClass?.Name}", def?.tabWindowClass == typeof(MainTabWindow_OutfitPlanner));
         context.Check("the settings loaded", OutfitPlannerMod.Settings != null);
         return Task.CompletedTask;
     }
@@ -600,7 +600,7 @@ public static class OutfitPlannerScenarios
         var (sort, sortStat) = (settings.sort, settings.sortStat);
         try
         {
-            var dialog = new Dialog_OutfitPlanner();
+            var dialog = new MainTabWindow_OutfitPlanner();
             var outfit = OutfitOf("Apparel_CowboyHat", "Apparel_BasicShirt", "Apparel_Pants");
             var shirt = outfit.items[1];
             shirt.stuffDef = "Synthread";
@@ -641,8 +641,8 @@ public static class OutfitPlannerScenarios
             // listed after what does, and picking it would take the T-shirt out. Ranked by sharp, it beats it.
             var vest = Def("Apparel_FlakVest");
             context.Check("a flak vest, on the middle layer, covers the T-shirt's parts without clashing with it",
-                !ApparelCatalog.Clash(vest, shirt.Thing) && (bool)AccessTools.Method(typeof(Dialog_OutfitPlanner), "SameParts").Invoke(null, new object[] { vest, shirt.Thing }));
-            var removed = (List<OutfitItem>)AccessTools.Method(typeof(Dialog_OutfitPlanner), "Removed").Invoke(dialog, new object[] { outfit, vest });
+                !ApparelCatalog.Clash(vest, shirt.Thing) && (bool)AccessTools.Method(typeof(MainTabWindow_OutfitPlanner), "SameParts").Invoke(null, new object[] { vest, shirt.Thing }));
+            var removed = (List<OutfitItem>)AccessTools.Method(typeof(MainTabWindow_OutfitPlanner), "Removed").Invoke(dialog, new object[] { outfit, vest });
             context.Check("picking it while upgrading the T-shirt would take the T-shirt out", removed.Contains(shirt));
             settings.sort = CatalogSort.Sharp;
             var vestScore = CompareScore(dialog, outfit, vest);
@@ -667,13 +667,13 @@ public static class OutfitPlannerScenarios
             }
 
             // Comparing at a chosen quality and material
-            var compareAt = Traverse.Create(typeof(Dialog_OutfitPlanner));
+            var compareAt = Traverse.Create(typeof(MainTabWindow_OutfitPlanner));
             var devilstrand = DefDatabase<ThingDef>.GetNamed("DevilstrandCloth");
             compareAt.Field("compareQuality").SetValue((QualityCategory?)QualityCategory.Legendary);
             compareAt.Field("compareStuff").SetValue(devilstrand);
             try
             {
-                var valued = (OutfitItem)AccessTools.Method(typeof(Dialog_OutfitPlanner), "Valued").Invoke(null, new object[] { shirt });
+                var valued = (OutfitItem)AccessTools.Method(typeof(MainTabWindow_OutfitPlanner), "Valued").Invoke(null, new object[] { shirt });
                 context.Check($"compared at legendary devilstrand, the T-shirt is: {valued.stuffDef}, {valued.minQuality}; the item itself is untouched",
                     valued.stuffDef == "DevilstrandCloth" && valued.minQuality == QualityCategory.Legendary && shirt.stuffDef == "Synthread" && shirt.minQuality == QualityCategory.Good);
             }
@@ -684,12 +684,12 @@ public static class OutfitPlannerScenarios
             }
 
             Traverse.Create(dialog).Field("hovered").SetValue(Def("Apparel_CollarShirt"));
-            var preview = ((Outfit preview, OutfitItem added)?)AccessTools.Method(typeof(Dialog_OutfitPlanner), "Preview").Invoke(dialog, new object[] { outfit });
+            var preview = ((Outfit preview, OutfitItem added)?)AccessTools.Method(typeof(MainTabWindow_OutfitPlanner), "Preview").Invoke(dialog, new object[] { outfit });
             context.Check("hovering it previews the outfit with it in place of the T-shirt",
                 preview != null && preview.Value.added?.thingDef == "Apparel_CollarShirt" && preview.Value.preview.items.All(i => i.thingDef != "Apparel_BasicShirt"));
             context.Check("and leaves the outfit alone", outfit.items.Count == 3 && outfit.items[1] == shirt);
 
-            AccessTools.Method(typeof(Dialog_OutfitPlanner), "Pick").Invoke(dialog, new object[] { outfit, Def("Apparel_CollarShirt") });
+            AccessTools.Method(typeof(MainTabWindow_OutfitPlanner), "Pick").Invoke(dialog, new object[] { outfit, Def("Apparel_CollarShirt") });
             var added = outfit.items[1];
             context.Check($"picking it swaps it in where the T-shirt was: {string.Join(", ", outfit.items.Select(i => i.thingDef))}",
                 added.thingDef == "Apparel_CollarShirt" && outfit.items.Count == 3);

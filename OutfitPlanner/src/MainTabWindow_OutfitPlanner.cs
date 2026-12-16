@@ -6,14 +6,17 @@ using Verse;
 
 namespace Ordo.OutfitPlanner;
 
-// The planner: outfits on the left, the apparel the colony can make in the middle (Dialog_OutfitPlanner.Catalog.cs),
-// and the chosen outfit on the right (Dialog_OutfitPlanner.Outfit.cs) as a grid of body part groups by layer, its items
+// The planner, a main tab that fills the screen above the bottom bar: outfits on the left, the apparel the colony can make in the middle (MainTabWindow_OutfitPlanner.Catalog.cs),
+// and the chosen outfit on the right (MainTabWindow_OutfitPlanner.Outfit.cs) as a grid of body part groups by layer, its items
 // with their bill settings and status, and its totals. Picking an item that clashes with the outfit swaps it in for what
 // it clashes with.
-public partial class Dialog_OutfitPlanner : Window
+public partial class MainTabWindow_OutfitPlanner : MainTabWindow
 {
     private const float OutfitsWidth = 190f;
-    private const float CatalogWidth = 320f;
+    // The catalog takes a share of the width, as its rows carry the comparison while upgrading
+    private const float CatalogShare = 0.3f;
+    private const float CatalogMinWidth = 320f;
+    private const float CatalogMaxWidth = 560f;
     private const float Gap = 10f;
     private const float RowHeight = 28f;
 
@@ -33,38 +36,30 @@ public partial class Dialog_OutfitPlanner : Window
     private string savedFingerprint;
     private float checkedAt;
 
-    // Fits a 720p screen too
-    public override Vector2 InitialSize => new(Mathf.Min(1180f, UI.screenWidth - 20f), Mathf.Min(760f, UI.screenHeight - 20f));
+    // The whole screen above the bottom bar, as the research tab does
+    public override Vector2 RequestedTabSize => new(UI.screenWidth, UI.screenHeight - 35f);
 
     private static OutfitPlannerSettings Settings => OutfitPlannerMod.Settings;
 
     private static Outfit Selected =>
         selectedIndex >= 0 && selectedIndex < Settings.outfits.Count ? Settings.outfits[selectedIndex] : null;
 
-    public Dialog_OutfitPlanner()
+    public MainTabWindow_OutfitPlanner()
     {
         doCloseX = true;
-        draggable = true;
-        resizeable = true;
         forcePause = false;
-        absorbInputAroundWindow = false;
         closeOnClickedOutside = false;
-        preventCameraMotion = false;
-        onlyOneOfTypeAllowed = true;
 
         // Enter in the search box would close it
         closeOnAccept = false;
     }
 
+    // Opens or closes the tab, as its main button does, from the bill tab's button and Mint's
     public static void Toggle()
     {
-        if (Find.WindowStack.WindowOfType<Dialog_OutfitPlanner>() is { } open)
+        if (DefDatabase<MainButtonDef>.GetNamedSilentFail("Ordo_OutfitPlanner") is { } def)
         {
-            open.Close();
-        }
-        else
-        {
-            Find.WindowStack.Add(new Dialog_OutfitPlanner());
+            Find.MainTabsRoot.ToggleTab(def);
         }
     }
 
@@ -113,7 +108,8 @@ public partial class Dialog_OutfitPlanner : Window
         inRect.yMin += 40f;
 
         var outfits = inRect.LeftPartPixels(OutfitsWidth);
-        var catalogRect = new Rect(outfits.xMax + Gap, inRect.y, CatalogWidth, inRect.height);
+        var catalogWidth = Mathf.Clamp(inRect.width * CatalogShare, CatalogMinWidth, CatalogMaxWidth);
+        var catalogRect = new Rect(outfits.xMax + Gap, inRect.y, catalogWidth, inRect.height);
         var outfitRect = new Rect(catalogRect.xMax + Gap, inRect.y, inRect.xMax - catalogRect.xMax - Gap, inRect.height);
 
         DoOutfits(outfits);

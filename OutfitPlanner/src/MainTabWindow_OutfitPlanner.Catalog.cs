@@ -10,7 +10,7 @@ namespace Ordo.OutfitPlanner;
 
 // The middle column: every apparel the colony can make, searchable, sortable by a stat, filterable by a grid cell, with
 // what clashes with the outfit dimmed
-public partial class Dialog_OutfitPlanner
+public partial class MainTabWindow_OutfitPlanner
 {
     private const float SortButtonWidth = 110f;
 

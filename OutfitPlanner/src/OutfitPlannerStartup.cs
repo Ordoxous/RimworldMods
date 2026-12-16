@@ -43,7 +43,7 @@ public static class OutfitPlannerStartup
         var button = new Rect(__instance.size.x - 100f, 3f, 24f, 24f);
         if (Widgets.ButtonImageFitted(button, ButtonIcon))
         {
-            Dialog_OutfitPlanner.Toggle();
+            MainTabWindow_OutfitPlanner.Toggle();
         }
 
         TooltipHandler.TipRegion(button, "Ordo.OutfitPlanner.OpenTip".Translate());
