@@ -197,6 +197,25 @@
       </li>
       <li Class="XmlExtensions.Setting.GapLine"><spacing>12</spacing></li>
 
+      <!-- Colonists -->
+      <li Class="XmlExtensions.Setting.Text">
+        <text>Colonists</text>
+        <font>Medium</font>
+      </li>
+      <li Class="Ordo.Tweaks.RequiresMods">
+        <label>Ideology</label>
+        <mods><li>Ludeon.RimWorld.Ideology</li></mods>
+        <settings>
+          <li Class="XmlExtensions.Setting.Checkbox">
+            <key>BiosculpterStripApparel</key>
+            <defaultValue>true</defaultValue>
+            <label>Undress before entering a biosculpter pod</label>
+            <tooltip>Colonists take off their apparel and leave it next to the pod before going in, for every cycle, whether ordered in, going in for automatic age reversal or carried in. Locked apparel stays on. The clothes are left unforbidden, and colonists put them back on through their outfit policy once the cycle ends. With Nudity Matters More, this also lets dressed colonists past its "no apparel in the biosculpter pod" check.</tooltip>
+          </li>
+        </settings>
+      </li>
+      <li Class="XmlExtensions.Setting.GapLine"><spacing>12</spacing></li>
+
       <!-- Tools -->
       <li Class="XmlExtensions.Setting.Text">
         <text>Tools</text>
