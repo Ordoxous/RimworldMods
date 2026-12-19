@@ -8,4 +8,20 @@
   <Ordo_Tweaks_UnreachableOwnCell>It's built from its own cell, and something there can't be walked on.</Ordo_Tweaks_UnreachableOwnCell>
   <Ordo_Tweaks_UnreachableNeighbours>No cell next to it can be reached.</Ordo_Tweaks_UnreachableNeighbours>
   <Ordo_Tweaks_UnreachableMore>And {0} more.</Ordo_Tweaks_UnreachableMore>
+
+  <Ordo_Tweaks_TradeFilters>Filters</Ordo_Tweaks_TradeFilters>
+  <Ordo_Tweaks_TradeFiltersActive>Filters ({0})</Ordo_Tweaks_TradeFiltersActive>
+  <Ordo_Tweaks_TradeFiltersTip>Narrow the list, or group the variants of each item. Filters apply when the list is rebuilt: on opening, searching, sorting, Reset or changing a filter.</Ordo_Tweaks_TradeFiltersTip>
+  <Ordo_Tweaks_TradeChangesOnly>Only items with changes</Ordo_Tweaks_TradeChangesOnly>
+  <Ordo_Tweaks_TradeShowAll>Colony's and trader's items</Ordo_Tweaks_TradeShowAll>
+  <Ordo_Tweaks_TradeShowColony>Only the colony's items</Ordo_Tweaks_TradeShowColony>
+  <Ordo_Tweaks_TradeShowTrader>Only the trader's items</Ordo_Tweaks_TradeShowTrader>
+  <Ordo_Tweaks_TradeHideWontTrade>Hide what the trader won't trade</Ordo_Tweaks_TradeHideWontTrade>
+  <Ordo_Tweaks_TradeGroupVariants>Group variants of each item</Ordo_Tweaks_TradeGroupVariants>
+  <Ordo_Tweaks_TradeGroup>{0} ({1} kinds)</Ordo_Tweaks_TradeGroup>
+  <Ordo_Tweaks_TradeGroupTip>Click to show or hide the {0} kinds of {1}, which differ in quality, hit points or material.\n\nThe arrows move every kind at once: back to 0 first if any are set the other way, then all of them.</Ordo_Tweaks_TradeGroupTip>
+  <Ordo_Tweaks_TradeSold>sell {0}</Ordo_Tweaks_TradeSold>
+  <Ordo_Tweaks_TradeBought>buy {0}</Ordo_Tweaks_TradeBought>
+  <Ordo_Tweaks_TradeSoldTip>Selling {0} items worth {1}.\nMass: {2}</Ordo_Tweaks_TradeSoldTip>
+  <Ordo_Tweaks_TradeBoughtTip>Buying {0} items worth {1}.\nMass: {2}</Ordo_Tweaks_TradeBoughtTip>
 </LanguageData>

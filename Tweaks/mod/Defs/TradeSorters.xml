@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!-- Extra "Sort by" choices in the trade and transfer dialogs; the comparers are in src/TradeSorters.cs -->
+  <TransferableSorterDef>
+    <defName>Ordo_ValuePerMass</defName>
+    <label>value per kg</label>
+    <comparerClass>Ordo.Tweaks.TransferableComparer_ValuePerMass</comparerClass>
+  </TransferableSorterDef>
+
+  <TransferableSorterDef>
+    <defName>Ordo_StackValue</defName>
+    <label>stack value</label>
+    <comparerClass>Ordo.Tweaks.TransferableComparer_StackValue</comparerClass>
+  </TransferableSorterDef>
+
+</Defs>

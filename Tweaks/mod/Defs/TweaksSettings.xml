@@ -70,6 +70,37 @@
       </li>
       <li Class="XmlExtensions.Setting.GapLine"><spacing>12</spacing></li>
 
+      <!-- Trading -->
+      <li Class="XmlExtensions.Setting.Text">
+        <text>Trading</text>
+        <font>Medium</font>
+      </li>
+      <li Class="XmlExtensions.Setting.Checkbox">
+        <key>TradeDragAcrossRows</key>
+        <defaultValue>true</defaultValue>
+        <label>Drag across the count arrows</label>
+        <tooltip>In the trade, caravan and transport pod dialogs, press a count arrow and drag up or down: the same arrow is pressed on every row you pass over, once each. Dragging down the "&gt;" column of the trade dialog sells one of each. Near the top or bottom of the list it scrolls. A plain click works as before.</tooltip>
+      </li>
+      <li Class="XmlExtensions.Setting.Checkbox">
+        <key>TradeListFilters</key>
+        <defaultValue>true</defaultValue>
+        <label>Trade dialog filters</label>
+        <tooltip>Adds a Filters button beside Cancel: only items with changes, only the colony's or only the trader's items, hiding what the trader won't trade, and grouping the variants of each item (qualities, hit points, materials) under one row with arrows for the whole group. Click a group to open it.</tooltip>
+      </li>
+      <li Class="XmlExtensions.Setting.Checkbox">
+        <key>TradeHighlightChanges</key>
+        <defaultValue>true</defaultValue>
+        <label>Tint changed trade rows</label>
+        <tooltip>Rows with a count set are tinted green when selling and blue when buying, so a long list shows what's in the deal.</tooltip>
+      </li>
+      <li Class="XmlExtensions.Setting.Checkbox">
+        <key>TradeTotals</key>
+        <defaultValue>true</defaultValue>
+        <label>Show trade totals</label>
+        <tooltip>The silver row shows the value of everything being sold, under the colony's prices, and bought, under the trader's. Hover them for the number of items and their mass.</tooltip>
+      </li>
+      <li Class="XmlExtensions.Setting.GapLine"><spacing>12</spacing></li>
+
       <!-- Mechs -->
       <li Class="XmlExtensions.Setting.Text">
         <text>Mechs</text>
@@ -492,6 +523,42 @@
                 <defaultValue>true</defaultValue>
                 <label>Giddy-Up: riders don't leave their mounts behind</label>
                 <tooltip>Giddy-Up ties a mount near the far job its rider rode to, and it waits there. The rider only took it back if they were within 15 cells of it when they left, so mounts were often left tied out there. With this on, a rider whose next job is away from their waiting mount mounts it first, the mount keeps waiting while its rider is still near, and a mount that stops waiting is led back to a pen by its rider, as Giddy-Up meant.</tooltip>
+              </li>
+            </settings>
+          </li>
+          <li Class="Ordo.Tweaks.RequiresMods">
+            <label>Immersive Filter</label>
+            <mods><li>Og.Immersive.Filter</li></mods>
+            <settings>
+              <li Class="XmlExtensions.Setting.Checkbox">
+                <key>ImmersiveFilterGravship</key>
+                <defaultValue>true</defaultValue>
+                <label>Immersive Filter: gravship takeoffs and landings show the ship</label>
+                <tooltip>Immersive Filter draws its filter for every camera, including the one the gravship cutscene uses to take a picture of the ship and of the landing site. The filter then covered those pictures with a tinted copy of the screen, so no ship flew in and the ground under it looked wrong. With this on, the filter skips the frame or two while those pictures are taken.</tooltip>
+              </li>
+            </settings>
+          </li>
+          <li Class="Ordo.Tweaks.RequiresMods">
+            <label>Performance Esmolas</label>
+            <mods><li>Arkymn.PerformanceEsmolas</li></mods>
+            <settings>
+              <li Class="XmlExtensions.Setting.Checkbox">
+                <key>EsmolasTickingContainers</key>
+                <defaultValue>true</defaultValue>
+                <label>Performance Esmolas: modded outfit stands and bookcases that need to tick still do *</label>
+                <tooltip>Performance Esmolas' static container optimization stops every outfit stand and bookcase from ticking. Vanilla ones don't need to, but modded ones built on them can: Outfit Stands Plus' mending outfit stands mend as they tick, so they never mended. With this on, the optimization still applies to outfit stands and bookcases that don't tick, and the ones whose def ticks tick as normal. Applies to buildings as they're placed or as a save loads.</tooltip>
+              </li>
+            </settings>
+          </li>
+          <li Class="Ordo.Tweaks.RequiresMods">
+            <label>Perishable Spoil Time Filter</label>
+            <mods><li>SimplePhysics.PerishableSpoilTimeFilter</li></mods>
+            <settings>
+              <li Class="XmlExtensions.Setting.Checkbox">
+                <key>SpoilTimeFilterReload</key>
+                <defaultValue>true</defaultValue>
+                <label>Perishable Spoil Time Filter: loading a save from inside a game works</label>
+                <tooltip>Loading a save while a game is open clears the old world before making the new game. If a mod copies a storage or apparel filter while that happens (Defaults does, for its default apparel policies), Perishable Spoil Time Filter reads the half-cleared world and throws, and the load drops to the main menu. With this on, it skips the spoil-time range until there's a whole world again. Nothing is lost: those filters belong to the game the save replaces.</tooltip>
               </li>
             </settings>
           </li>

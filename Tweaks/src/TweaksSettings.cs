@@ -25,6 +25,10 @@ internal static class TweaksSettings
     public static bool UnreachableConstructionAlert => GetBool("UnreachableConstructionAlert", true);
     public static bool MergeReachableTargets => GetBool("MergeReachableTargets", true);
     public static bool BiosculpterStripApparel => GetBool("BiosculpterStripApparel", true);
+    public static bool TradeDragAcrossRows => GetBool("TradeDragAcrossRows", true);
+    public static bool TradeListFilters => GetBool("TradeListFilters", true);
+    public static bool TradeHighlightChanges => GetBool("TradeHighlightChanges", true);
+    public static bool TradeTotals => GetBool("TradeTotals", true);
     // The "Mod compatibility" category toggle; each compatibility setting is on only with it on too
     public static bool ModCompatibility => GetBool("ModCompatibility", true);
     public static bool RealFactionGuestKeepsNymphs => ModCompatibility && GetBool("RealFactionGuestKeepsNymphs", true);
@@ -32,6 +36,12 @@ internal static class TweaksSettings
         AutoSurgeryImmunity.Active && ModCompatibility && GetBool("AutoSurgeryImmuneHediffs", true);
     public static bool GiddyUpRidersFetchMounts =>
         GiddyUpMounts.Active && ModCompatibility && GetBool("GiddyUpRidersFetchMounts", true);
+    public static bool EsmolasTickingContainers =>
+        Tweaks.EsmolasTickingContainers.Active && ModCompatibility && GetBool("EsmolasTickingContainers", true);
+    public static bool ImmersiveFilterGravship =>
+        Tweaks.ImmersiveFilterGravship.Active && ModCompatibility && GetBool("ImmersiveFilterGravship", true);
+    public static bool SpoilTimeFilterReload =>
+        Tweaks.SpoilTimeFilterReload.Active && ModCompatibility && GetBool("SpoilTimeFilterReload", true);
 
     // Off without MultiFloors, so nothing reaches its types
     public static bool ShutdownZonesAcrossLevels => MultiFloorsActive && GetBool("ShutdownZonesAcrossLevels", true);

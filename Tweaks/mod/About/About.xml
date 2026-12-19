@@ -63,6 +63,9 @@
     <li>sbz.MiniMechRecharger</li>
     <li>sbz.MiniWastepackAtomizer</li>
     <li>MemeGoddess.GiddyUp</li>
+    <li>SimplePhysics.PerishableSpoilTimeFilter</li>
+    <li>Arkymn.PerformanceEsmolas</li>
+    <li>Og.Immersive.Filter</li>
   </loadAfter>
   <packageId>Ordo.Tweaks</packageId>
   <description>Various configurable tweaks</description>
