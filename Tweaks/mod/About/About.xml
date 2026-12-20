@@ -67,6 +67,7 @@
     <li>SimplePhysics.PerishableSpoilTimeFilter</li>
     <li>Arkymn.PerformanceEsmolas</li>
     <li>Og.Immersive.Filter</li>
+    <li>Sugarcube.DirectionalLights.Framework</li>
   </loadAfter>
   <packageId>Ordo.Tweaks</packageId>
   <description>Various configurable tweaks</description>

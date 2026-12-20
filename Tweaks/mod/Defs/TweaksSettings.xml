@@ -213,6 +213,18 @@
           </li>
         </settings>
       </li>
+      <li Class="Ordo.Tweaks.RequiresMods">
+        <label>Odyssey</label>
+        <mods><li>Ludeon.RimWorld.Odyssey</li></mods>
+        <settings>
+          <li Class="XmlExtensions.Setting.Checkbox">
+            <key>AttachmentBlueprintsGravship</key>
+            <defaultValue>true</defaultValue>
+            <label>Wall attachment blueprints fly with the gravship</label>
+            <tooltip>Blueprints and unfinished frames of things mounted on a wall, such as wall lamps or roll-out solar arrays, come along on a gravship flight when their wall does, like the built ones. Without it, those on the outside of the hull are left behind and lost.</tooltip>
+          </li>
+        </settings>
+      </li>
       <li Class="XmlExtensions.Setting.GapLine"><spacing>12</spacing></li>
 
       <!-- Hauling -->
@@ -553,6 +565,18 @@
                 <defaultValue>true</defaultValue>
                 <label>Immersive Filter: gravship takeoffs and landings show the ship</label>
                 <tooltip>Immersive Filter draws its filter for every camera, including the one the gravship cutscene uses to take a picture of the ship and of the landing site. The filter then covered those pictures with a tinted copy of the screen, so no ship flew in and the ground under it looked wrong. With this on, the filter skips the frame or two while those pictures are taken.</tooltip>
+              </li>
+            </settings>
+          </li>
+          <li Class="Ordo.Tweaks.RequiresMods">
+            <label>Directional Lights</label>
+            <mods><li>Sugarcube.DirectionalLights.Framework</li></mods>
+            <settings>
+              <li Class="XmlExtensions.Setting.Checkbox">
+                <key>DiagonalLampsGravship</key>
+                <defaultValue>true</defaultValue>
+                <label>Directional Lights: diagonal wall lamps fly with the gravship</label>
+                <tooltip>A gravship takes wall lamps along with their wall, but Directional Lights' diagonal wall lamps (the diagonal wall floodlight and accent spotlight) don't count as wall lamps to the game. One hung on the outside of the hull was left behind and lost with the old map. With this on, they fly with the wall they hang on, upper decks included, and a lamp in a corner keeps to the wall it was on.</tooltip>
               </li>
             </settings>
           </li>

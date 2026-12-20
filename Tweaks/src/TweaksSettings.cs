@@ -22,6 +22,7 @@ internal static class TweaksSettings
     public static bool CacheBillCounts => GetBool("CacheBillCounts", true);
     public static bool ReplaceSubstructure => GetBool("ReplaceSubstructure", true);
     public static bool SubstructureUnderLowWalls => GetBool("SubstructureUnderLowWalls", true);
+    public static bool AttachmentBlueprintsGravship => GetBool("AttachmentBlueprintsGravship", true);
     public static bool UnreachableConstructionAlert => GetBool("UnreachableConstructionAlert", true);
     public static bool MergeReachableTargets => GetBool("MergeReachableTargets", true);
     public static bool BiosculpterStripApparel => GetBool("BiosculpterStripApparel", true);
@@ -40,6 +41,8 @@ internal static class TweaksSettings
         Tweaks.EsmolasTickingContainers.Active && ModCompatibility && GetBool("EsmolasTickingContainers", true);
     public static bool ImmersiveFilterGravship =>
         Tweaks.ImmersiveFilterGravship.Active && ModCompatibility && GetBool("ImmersiveFilterGravship", true);
+    public static bool DiagonalLampsGravship =>
+        Tweaks.DiagonalLampsGravship.Active && ModCompatibility && GetBool("DiagonalLampsGravship", true);
     public static bool NumbersInjuriesColumn =>
         Tweaks.NumbersInjuriesColumn.Active && ModCompatibility && GetBool("NumbersInjuriesColumn", true);
     public static bool SpoilTimeFilterReload =>
