@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!-- A Numbers column listing missing parts and untended injuries in the cell; the worker is in src/NumbersInjuriesColumn.cs,
+       which also adds it to Numbers' Health menu -->
+  <PawnColumnDef MayRequire="Mehni.Numbers">
+    <defName>Ordo_Numbers_Injuries</defName>
+    <workerClass>Ordo.Tweaks.PawnColumnWorker_Injuries</workerClass>
+    <sortable>true</sortable>
+    <label>Injuries</label>
+    <headerTip>Missing body parts (red) and body parts with untended injuries (orange). Hover a chip for details; click it for surgeries on that part (such as installing a prosthetic) or the pawn's health tab. Sorting puts the worst bleeding last.</headerTip>
+  </PawnColumnDef>
+
+</Defs>

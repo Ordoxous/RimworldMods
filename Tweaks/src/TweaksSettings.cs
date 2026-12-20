@@ -40,6 +40,8 @@ internal static class TweaksSettings
         Tweaks.EsmolasTickingContainers.Active && ModCompatibility && GetBool("EsmolasTickingContainers", true);
     public static bool ImmersiveFilterGravship =>
         Tweaks.ImmersiveFilterGravship.Active && ModCompatibility && GetBool("ImmersiveFilterGravship", true);
+    public static bool NumbersInjuriesColumn =>
+        Tweaks.NumbersInjuriesColumn.Active && ModCompatibility && GetBool("NumbersInjuriesColumn", true);
     public static bool SpoilTimeFilterReload =>
         Tweaks.SpoilTimeFilterReload.Active && ModCompatibility && GetBool("SpoilTimeFilterReload", true);
 

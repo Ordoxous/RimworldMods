@@ -24,4 +24,11 @@
   <Ordo_Tweaks_TradeBought>buy {0}</Ordo_Tweaks_TradeBought>
   <Ordo_Tweaks_TradeSoldTip>Selling {0} items worth {1}.\nMass: {2}</Ordo_Tweaks_TradeSoldTip>
   <Ordo_Tweaks_TradeBoughtTip>Buying {0} items worth {1}.\nMass: {2}</Ordo_Tweaks_TradeBoughtTip>
+  <Ordo_Tweaks_NumbersInjuries_Missing>Missing: {0}</Ordo_Tweaks_NumbersInjuries_Missing>
+  <Ordo_Tweaks_NumbersInjuries_NeedsTending>Needs tending</Ordo_Tweaks_NumbersInjuries_NeedsTending>
+  <Ordo_Tweaks_NumbersInjuries_Untended>Untended injuries on {0}:</Ordo_Tweaks_NumbersInjuries_Untended>
+  <Ordo_Tweaks_NumbersInjuries_Queued>Queued: {0}</Ordo_Tweaks_NumbersInjuries_Queued>
+  <Ordo_Tweaks_NumbersInjuries_ClickTip>Click for surgeries on this part.</Ordo_Tweaks_NumbersInjuries_ClickTip>
+  <Ordo_Tweaks_NumbersInjuries_OpenHealthTab>Open health tab</Ordo_Tweaks_NumbersInjuries_OpenHealthTab>
+  <Ordo_Tweaks_NumbersInjuries_NoSurgery>No surgery for this part</Ordo_Tweaks_NumbersInjuries_NoSurgery>
 </LanguageData>
