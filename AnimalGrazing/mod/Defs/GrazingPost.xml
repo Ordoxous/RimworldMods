@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- Modelled on the caravan hitching spot: free, instant and left behind without a second thought -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>Ordo_GrazingPost</defName>
+    <label>grazing post</label>
+    <description>A stake for grazing livestock. Handlers lead animals out of their pen and tie them here, where they eat the grass within reach and wander nearby. Set it to recall, and the animals are led back to their pen.\n\nThe post takes a set number of animals, and its animal filter says which ones.</description>
+    <drawerType>MapMeshAndRealTime</drawerType>
+    <graphicData>
+      <!-- The hitching spot's texture, tinted green until the post has its own -->
+      <texPath>Things/Building/Misc/CaravanHitchingSpot</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1,1)</drawSize>
+      <color>(150,210,120)</color>
+    </graphicData>
+    <altitudeLayer>FloorEmplacement</altitudeLayer>
+    <statBases>
+      <WorkToBuild>0</WorkToBuild>
+    </statBases>
+    <useHitPoints>false</useHitPoints>
+    <scatterableOnMapGen>false</scatterableOnMapGen>
+    <designationCategory>Misc</designationCategory>
+    <uiOrder>2011</uiOrder>
+    <passability>Standable</passability>
+    <building>
+      <sowTag>SupportPlantsOnly</sowTag>
+      <canPlaceOverImpassablePlant>false</canPlaceOverImpassablePlant>
+      <ai_chillDestination>false</ai_chillDestination>
+      <wakeDormantPawnsOnConstruction>false</wakeDormantPawnsOnConstruction>
+      <artificialForMeditationPurposes>false</artificialForMeditationPurposes>
+    </building>
+    <inspectorTabs>
+      <li>Ordo.AnimalGrazing.ITab_GrazingPostAnimals</li>
+    </inspectorTabs>
+    <comps>
+      <li Class="Ordo.AnimalGrazing.CompProperties_GrazingPost" />
+    </comps>
+  </ThingDef>
+
+  <JobDef>
+    <defName>Ordo_RopeToGrazingPost</defName>
+    <driverClass>Ordo.AnimalGrazing.JobDriver_RopeToGrazingPost</driverClass>
+    <reportString>leading TargetA out to graze.</reportString>
+    <casualInterruptible>false</casualInterruptible>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
+
+  <!-- Above vanilla's "rope animals" (130), so a loose animal meant for a post isn't penned first -->
+  <WorkGiverDef>
+    <defName>Ordo_TakeToGrazingPost</defName>
+    <label>take animals to graze</label>
+    <giverClass>Ordo.AnimalGrazing.WorkGiver_TakeToGrazingPost</giverClass>
+    <workType>Handling</workType>
+    <verb>rope</verb>
+    <gerund>roping</gerund>
+    <priorityInType>135</priorityInType>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+    <prioritizeSustains>true</prioritizeSustains>
+  </WorkGiverDef>
+
+</Defs>

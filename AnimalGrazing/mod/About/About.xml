@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Animal Grazing</name>
+  <author>Ordoxous</author>
+  <url>https://github.com/Ordoxous/RimworldMods/tree/master/AnimalGrazing</url>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <modDependencies>
+    <li>
+      <packageId>brrainz.harmony</packageId>
+      <displayName>Harmony</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+      <downloadUrl>https://github.com/pardeike/HarmonyRimWorld/releases/latest</downloadUrl>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>brrainz.harmony</li>
+  </loadAfter>
+  <packageId>Ordo.AnimalGrazing</packageId>
+  <description>Plant a grazing post on open ground and your handlers lead livestock out of their pen to graze around it. It's meant for a gravship full of animals landing somewhere safe, but works anywhere.
+
+Each tied animal eats the grass within reach of the post and wanders nearby. A post takes a set number of animals (6 by default) and has an animal filter, like a pen's. Place several posts to spread a big herd out.
+
+Set a post to Recall, or use Recall all, and handlers lead the animals back to their pen. You never have to change the pen's own filter.
+
+Only livestock that are kept in pens (cows, muffalo, horses, chickens and the like) use posts. Pets go where their allowed area lets them, as before.</description>
+</ModMetaData>

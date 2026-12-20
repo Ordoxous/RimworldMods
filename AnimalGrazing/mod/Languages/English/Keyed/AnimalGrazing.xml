@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <Ordo_AnimalGrazing_Graze>Graze</Ordo_AnimalGrazing_Graze>
+  <Ordo_AnimalGrazing_GrazeDesc>While on, handlers lead animals that pass this post's filter out of their pen and tie them here to graze, up to the post's capacity.\n\nSwitch it off to recall them: handlers lead them back to their pen.</Ordo_AnimalGrazing_GrazeDesc>
+  <Ordo_AnimalGrazing_Capacity>Capacity: {0}</Ordo_AnimalGrazing_Capacity>
+  <Ordo_AnimalGrazing_CapacityDesc>How many animals can be tied to this post.</Ordo_AnimalGrazing_CapacityDesc>
+  <Ordo_AnimalGrazing_CapacitySlider>{0} animals</Ordo_AnimalGrazing_CapacitySlider>
+  <Ordo_AnimalGrazing_RecallAll>Recall all</Ordo_AnimalGrazing_RecallAll>
+  <Ordo_AnimalGrazing_RecallAllDesc>Switch every grazing post on this map to recall, so handlers lead all grazing animals back to their pens.</Ordo_AnimalGrazing_RecallAllDesc>
+  <Ordo_AnimalGrazing_RecalledAll>Recalling all grazing animals.</Ordo_AnimalGrazing_RecalledAll>
+  <Ordo_AnimalGrazing_InspectGrazing>Grazing: {0} / {1} animals</Ordo_AnimalGrazing_InspectGrazing>
+  <Ordo_AnimalGrazing_InspectRecalled>Recalled: animals are led back to their pen</Ordo_AnimalGrazing_InspectRecalled>
+  <Ordo_AnimalGrazing_InspectLeading>{0} being led here</Ordo_AnimalGrazing_InspectLeading>
+  <Ordo_AnimalGrazing_TabAnimals>Animals</Ordo_AnimalGrazing_TabAnimals>
+  <Ordo_AnimalGrazing_NoRoom>No grazing post with room accepts this animal</Ordo_AnimalGrazing_NoRoom>
+</LanguageData>

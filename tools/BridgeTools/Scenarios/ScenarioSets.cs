@@ -26,6 +26,7 @@ public static class ScenarioSets
         ("Ordo.IngredientStaging", () => IngredientStagingScenarios.All),
         ("Ordo.WorkbenchUpgrades", () => WorkbenchUpgradesScenarios.All),
         ("Ordo.BioFuelFertilizer", () => BioFuelFertilizerScenarios.All),
+        ("Ordo.AnimalGrazing", () => AnimalGrazingScenarios.All),
 #if MULTIFLOORS_FORK
         // The MultiFloors fork keeps MultiFloors' packageId; its scenarios are in the fork's own repo
         ("telardo.MultiFloors", () => MultiFloorsScenarios.All),
