@@ -30,6 +30,9 @@
       <wakeDormantPawnsOnConstruction>false</wakeDormantPawnsOnConstruction>
       <artificialForMeditationPurposes>false</artificialForMeditationPurposes>
     </building>
+    <placeWorkers>
+      <li>Ordo.AnimalGrazing.PlaceWorker_GrazingReach</li>
+    </placeWorkers>
     <inspectorTabs>
       <li>Ordo.AnimalGrazing.ITab_GrazingPostAnimals</li>
     </inspectorTabs>

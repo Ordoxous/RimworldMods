@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using RimWorld;
 using Verse;
 using Verse.AI;
@@ -24,13 +25,9 @@ public static class GrazingUtility
     public static bool IsGrazer(Pawn animal) =>
         animal.IsAnimal && animal.Roamer && AnimalPenUtility.IsRopeManagedAnimalDef(animal.def);
 
-    /// <summary>Animals being led to <paramref name="post" /> by any pawn, other than <paramref name="except" />.</summary>
-    public static int CountBeingLedTo(
-        Thing post,
-        Pawn except
-    )
+    /// <summary>Animals being led to <paramref name="post" /> by any pawn: those roped, and the one each roper is on its way to fetch.</summary>
+    public static IEnumerable<Pawn> AnimalsBeingLedTo(Thing post)
     {
-        var count = 0;
         var pawns = post.Map.mapPawns.SpawnedPawnsInFaction(post.Faction ?? Faction.OfPlayer);
         for (var i = 0; i < pawns.Count; i++)
         {
@@ -40,12 +37,22 @@ public static class GrazingUtility
             var ropees = pawns[i].roping?.Ropees;
             if (ropees != null)
                 for (var j = 0; j < ropees.Count; j++)
-                    if (ropees[j] != except)
-                        count++;
-            // The animal the roper is on its way to fetch, not yet roped
-            if (job.targetA.Thing is Pawn next && next != except && ropees?.Contains(next) != true)
-                count++;
+                    yield return ropees[j];
+            if (job.targetA.Thing is Pawn next && ropees?.Contains(next) != true)
+                yield return next;
         }
+    }
+
+    /// <summary>Animals being led to <paramref name="post" />, other than <paramref name="except" />.</summary>
+    public static int CountBeingLedTo(
+        Thing post,
+        Pawn except
+    )
+    {
+        var count = 0;
+        foreach (var animal in AnimalsBeingLedTo(post))
+            if (animal != except)
+                count++;
         return count;
     }
 

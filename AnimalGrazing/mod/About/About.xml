@@ -24,5 +24,7 @@ Each tied animal eats the grass within reach of the post and wanders nearby. A p
 
 Set a post to Recall, or use Recall all, and handlers lead the animals back to their pen. You never have to change the pen's own filter.
 
+Select a post to see its reach and how long the food there will last the animals tied to it. Posts recall their animals by themselves while raiders or manhunters threaten the map, and graze again once it's over. A post whose food is about to run out recalls its animals too. Both can be switched off in the mod settings. With Odyssey, an alert warns when animals are grazing off the gravship.
+
 Only livestock that are kept in pens (cows, muffalo, horses, chickens and the like) use posts. Pets go where their allowed area lets them, as before.</description>
 </ModMetaData>

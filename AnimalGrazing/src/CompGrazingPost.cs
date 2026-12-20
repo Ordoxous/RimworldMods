@@ -28,16 +28,51 @@ public class CompGrazingPost : CompHitchingSpot
     private static readonly Texture2D GrazeIcon = ContentFinder<Texture2D>.Get("UI/Icons/CanGraze");
 
     private bool grazing = true;
+    private RecallReason autoRecalled;
     private int capacity = -1;
     private ThingFilter animalFilter = new();
     private bool filterInitialized;
 
+    private GrazingReport report;
+    private int reportTick = int.MinValue;
+
     public CompProperties_GrazingPost Props => (CompProperties_GrazingPost)props;
 
+    /// <summary>Whether the post is grazing. Setting it, as the player does, forgets any automatic recall.</summary>
     public bool Grazing
     {
         get => grazing;
-        set => grazing = value;
+        set
+        {
+            grazing = value;
+            autoRecalled = RecallReason.None;
+        }
+    }
+
+    /// <summary>Why the post recalled its animals by itself, or None if it didn't.</summary>
+    public RecallReason AutoRecalled => autoRecalled;
+
+    public void AutoRecall(RecallReason reason)
+    {
+        grazing = false;
+        autoRecalled = reason;
+    }
+
+    public void ResumeGrazing()
+    {
+        grazing = true;
+        autoRecalled = RecallReason.None;
+    }
+
+    /// <summary>The food report, worked out again at most once per <see cref="GrazingMapComponent.CheckInterval" />.</summary>
+    public GrazingReport Report =>
+        report != null && Find.TickManager.TicksGame - reportTick < GrazingMapComponent.CheckInterval ? report : RefreshReport();
+
+    public GrazingReport RefreshReport()
+    {
+        report = GrazingReport.For(this);
+        reportTick = Find.TickManager.TicksGame;
+        return report;
     }
 
     public int Capacity
@@ -107,7 +142,7 @@ public class CompGrazingPost : CompHitchingSpot
             defaultDesc = "Ordo_AnimalGrazing_GrazeDesc".Translate(),
             icon = GrazeIcon,
             isActive = () => grazing,
-            toggleAction = () => grazing = !grazing
+            toggleAction = () => Grazing = !grazing
         };
 
         yield return new Command_Action
@@ -137,23 +172,55 @@ public class CompGrazingPost : CompHitchingSpot
         };
     }
 
+    public override void PostDrawExtraSelectionOverlays()
+    {
+        base.PostDrawExtraSelectionOverlays();
+        GenDraw.DrawRadiusRing(parent.Position, GrazingReport.Reach);
+    }
+
     public override string CompInspectStringExtra()
     {
         if (!parent.Spawned)
             return null;
-        if (!grazing)
-            return "Ordo_AnimalGrazing_InspectRecalled".Translate();
-        var text = "Ordo_AnimalGrazing_InspectGrazing".Translate(KeptCount(), Capacity).Resolve();
-        var leading = GrazingUtility.CountBeingLedTo(parent, null);
-        if (leading > 0)
-            text += " (" + "Ordo_AnimalGrazing_InspectLeading".Translate(leading) + ")";
-        return text;
+        var lines = new List<string>();
+        if (grazing)
+        {
+            var line = "Ordo_AnimalGrazing_InspectGrazing".Translate(KeptCount(), Capacity).Resolve();
+            var leading = GrazingUtility.CountBeingLedTo(parent, null);
+            if (leading > 0)
+                line += " (" + "Ordo_AnimalGrazing_InspectLeading".Translate(leading) + ")";
+            lines.Add(line);
+        }
+        else
+        {
+            lines.Add(autoRecalled switch
+            {
+                RecallReason.Threat => "Ordo_AnimalGrazing_InspectRecalledThreat".Translate(),
+                RecallReason.GrazedOut => "Ordo_AnimalGrazing_InspectRecalledGrazedOut".Translate(),
+                _ => "Ordo_AnimalGrazing_InspectRecalled".Translate()
+            });
+        }
+
+        var food = Report;
+        lines.Add("Ordo_AnimalGrazing_InspectFood".Translate(
+            PenFoodCalculator.NutritionToString(food.StandingNutrition, false),
+            PenFoodCalculator.NutritionPerDayToString(food.RegrowthPerDay, false)
+        ));
+        if (food.Herd > 0)
+        {
+            var eaten = PenFoodCalculator.NutritionPerDayToString(food.EatenPerDay, false);
+            lines.Add(food.Sustainable
+                ? "Ordo_AnimalGrazing_InspectSustainable".Translate(food.Herd, eaten)
+                : "Ordo_AnimalGrazing_InspectLasts".Translate(food.Herd, eaten, food.Days.ToString("0.#")));
+        }
+        return string.Join("\n", lines);
     }
 
     public override void PostExposeData()
     {
         base.PostExposeData();
         Scribe_Values.Look(ref grazing, "grazing", true);
+        Scribe_Values.Look(ref autoRecalled, "autoRecalled");
         Scribe_Values.Look(ref capacity, "capacity", -1);
         Scribe_Deep.Look(ref animalFilter, "animalFilter");
         Scribe_Values.Look(ref filterInitialized, "filterInitialized");
@@ -163,4 +230,11 @@ public class CompGrazingPost : CompHitchingSpot
             filterInitialized = false;
         }
     }
+}
+
+public enum RecallReason
+{
+    None,
+    Threat,
+    GrazedOut
 }

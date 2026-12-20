@@ -11,6 +11,21 @@
   <Ordo_AnimalGrazing_InspectGrazing>Grazing: {0} / {1} animals</Ordo_AnimalGrazing_InspectGrazing>
   <Ordo_AnimalGrazing_InspectRecalled>Recalled: animals are led back to their pen</Ordo_AnimalGrazing_InspectRecalled>
   <Ordo_AnimalGrazing_InspectLeading>{0} being led here</Ordo_AnimalGrazing_InspectLeading>
+  <Ordo_AnimalGrazing_InspectRecalledThreat>Recalled during a threat: grazing resumes once it's over</Ordo_AnimalGrazing_InspectRecalledThreat>
+  <Ordo_AnimalGrazing_InspectRecalledGrazedOut>Recalled: the food in reach was running out</Ordo_AnimalGrazing_InspectRecalledGrazedOut>
+  <Ordo_AnimalGrazing_InspectFood>Food in reach: {0}, regrowing {1} per day</Ordo_AnimalGrazing_InspectFood>
+  <Ordo_AnimalGrazing_InspectSustainable>{0} animals eat {1} per day: it regrows as fast as they eat</Ordo_AnimalGrazing_InspectSustainable>
+  <Ordo_AnimalGrazing_InspectLasts>{0} animals eat {1} per day: lasts about {2} days</Ordo_AnimalGrazing_InspectLasts>
+  <Ordo_AnimalGrazing_RecalledThreat>Grazing animals recalled to their pens: there's a threat.</Ordo_AnimalGrazing_RecalledThreat>
+  <Ordo_AnimalGrazing_ResumedAfterThreat>The threat is over: animals are led back out to graze.</Ordo_AnimalGrazing_ResumedAfterThreat>
+  <Ordo_AnimalGrazing_RecalledGrazedOut>A grazing post recalled its animals: the food in reach is running out.</Ordo_AnimalGrazing_RecalledGrazedOut>
+  <Ordo_AnimalGrazing_AlertOffGravship>Animals grazing off the gravship</Ordo_AnimalGrazing_AlertOffGravship>
+  <Ordo_AnimalGrazing_AlertOffGravshipDesc>These animals are tied to grazing posts off the gravship's substructure. They'll be left behind if the gravship launches now:\n\n{0}\n\nUse Recall all on a grazing post to lead them back to their pens.</Ordo_AnimalGrazing_AlertOffGravshipDesc>
+  <Ordo_AnimalGrazing_SettingRecallOnThreat>Recall during threats</Ordo_AnimalGrazing_SettingRecallOnThreat>
+  <Ordo_AnimalGrazing_SettingRecallOnThreatDesc>When raiders, manhunters or other hostiles threaten the map, every grazing post recalls its animals to their pens. Once the threat is over, those posts graze again.</Ordo_AnimalGrazing_SettingRecallOnThreatDesc>
+  <Ordo_AnimalGrazing_SettingRecallWhenGrazedOut>Recall when grazed out</Ordo_AnimalGrazing_SettingRecallWhenGrazedOut>
+  <Ordo_AnimalGrazing_SettingRecallWhenGrazedOutDesc>A grazing post recalls its animals when the food in its reach would run out soon, rather than let them go hungry. It stays recalled until you switch it back on.</Ordo_AnimalGrazing_SettingRecallWhenGrazedOutDesc>
+  <Ordo_AnimalGrazing_SettingGrazedOutDays>Recall when less than {0} days of food is left</Ordo_AnimalGrazing_SettingGrazedOutDays>
   <Ordo_AnimalGrazing_TabAnimals>Animals</Ordo_AnimalGrazing_TabAnimals>
   <Ordo_AnimalGrazing_NoRoom>No grazing post with room accepts this animal</Ordo_AnimalGrazing_NoRoom>
 </LanguageData>

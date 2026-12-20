@@ -19,8 +19,15 @@ public static class AnimalGrazingScenarios
         new("ai_graze_up_to_capacity_then_spill", "ai", GrazeUpToCapacityThenSpill),
         new("ai_post_filter_keeps_others_penned", "ai", PostFilterKeepsOthersPenned),
         new("ai_recall_returns_to_pen", "ai", RecallReturnsToPen),
-        new("ai_removing_post_unties", "ai", RemovingPostUnties)
+        new("ai_removing_post_unties", "ai", RemovingPostUnties),
+        new("food_report_counts_reach_and_herd", "food", ReportCountsReachAndHerd),
+        new("food_grazed_out_recalls", "food recall", GrazedOutRecalls),
+        new("recall_threat_and_resume", "recall", ThreatRecallsAndResumes),
+        new("state_settings_survive_save", "state", SettingsSurviveSave),
+        new("alert_off_gravship", "alert", AlertOffGravship, requiresMod: Odyssey)
     };
+
+    private const string Odyssey = "ludeon.rimworld.odyssey";
 
     // Long enough for a handler to walk to the pen, rope an animal, lead it across the site and come back, several times
     private const int LeadTicks = 8000;
@@ -179,5 +186,204 @@ public static class AnimalGrazingScenarios
         post.parent.Destroy();
         await context.Step(5);
         context.Check($"the cow isn't tied to anything: {Where(cow)}", !cow.roping.IsRopedToSpot && !cow.roping.IsRopedToHitchingPost);
+    }
+
+    // Removes every plant within reach of a post, so the scenario knows exactly what food is there
+    private static void ClearPlants(
+        ScenarioContext context,
+        IntVec3 center
+    )
+    {
+        foreach (var cell in GenRadial.RadialCellsAround(center, GrazingReport.Reach + 1f, true).Where(cell => cell.InBounds(context.Map)))
+            foreach (var plant in cell.GetThingList(context.Map).OfType<Plant>().ToList())
+                plant.Destroy();
+    }
+
+    private static Pawn TiedCow(
+        ScenarioContext context,
+        CompGrazingPost post,
+        int x,
+        int z
+    )
+    {
+        var cow = context.Spawn("Cow", x, z, PawnMode.Tamed);
+        cow.roping.RopeToSpot(post.parent.Position);
+        return cow;
+    }
+
+    // Standing food is the grown grass and the hay in reach, not the hay beyond it; the herd is the tied cow
+    private static Task ReportCountsReachAndHerd(ScenarioContext context)
+    {
+        var post = Post(context, 6, 0, 4);
+        ClearPlants(context, post.parent.Position);
+        var grass = Def("Plant_Grass");
+        var expected = 0f;
+        foreach (var (x, z) in new[] { (7, 0), (6, 2), (4, -3), (9, 3) })
+        {
+            var plant = (Plant)context.Place(grass, x, z);
+            plant.Growth = 1f;
+            expected += plant.GetStatValue(StatDefOf.Nutrition);
+        }
+        var hay = context.Place(Def("Hay"), 8, -1, stackCount: 10);
+        expected += hay.GetStatValue(StatDefOf.Nutrition) * 10;
+        context.Place(Def("Hay"), 15, 0, stackCount: 10);
+
+        var empty = post.RefreshReport();
+        context.Check($"standing food is the grass and near hay: {empty.StandingNutrition:0.###}, expected {expected:0.###}", System.Math.Abs(empty.StandingNutrition - expected) < 0.001f);
+        context.Check($"with no animals there's no herd and no end date: herd {empty.Herd}, days {empty.Days}", empty.Herd == 0 && float.IsPositiveInfinity(empty.Days));
+        context.Check($"the cells in reach are counted: {empty.Cells}", empty.Cells > 150);
+
+        var cow = TiedCow(context, post, 7, 1);
+        context.Check($"the post keeps the tied cow: {Where(cow)}", post.Keeps(cow) && GrazingUtility.IsGrazing(cow));
+        var report = post.RefreshReport();
+        var eats = SimplifiedPastureNutritionSimulator.NutritionConsumedPerDay(cow);
+        context.Check($"the herd is the cow: herd {report.Herd}, eats {report.EatenPerDay:0.###}, expected {eats:0.###}", report.Herd == 1 && System.Math.Abs(report.EatenPerDay - eats) < 0.001f);
+
+        var inspect = post.CompInspectStringExtra();
+        context.Check($"the inspect string shows the food: {inspect}", inspect.Contains("Food in reach") && inspect.Contains("1 animals eat"));
+        return Task.CompletedTask;
+    }
+
+    // On bare concrete nothing grows, so a tied cow has no food and the post recalls it; with the setting off it doesn't
+    private static Task GrazedOutRecalls(ScenarioContext context)
+    {
+        var settings = AnimalGrazingMod.Settings;
+        var (wasOn, wasDays) = (settings.recallWhenGrazedOut, settings.grazedOutDays);
+        try
+        {
+            var post = Post(context, 6, 0, 4);
+            ClearPlants(context, post.parent.Position);
+            foreach (var cell in GenRadial.RadialCellsAround(post.parent.Position, GrazingReport.Reach + 1f, true).Where(cell => cell.InBounds(context.Map)))
+                context.Map.terrainGrid.SetTerrain(cell, TerrainDefOf.Concrete);
+            var cow = TiedCow(context, post, 7, 1);
+            var component = GrazingMapComponent.For(context.Map);
+
+            settings.recallWhenGrazedOut = false;
+            component.Check();
+            context.Check("with the setting off, the post keeps grazing", post.Grazing);
+
+            settings.recallWhenGrazedOut = true;
+            settings.grazedOutDays = 0.5f;
+            var report = post.RefreshReport();
+            context.Check($"nothing to eat and nothing regrowing: standing {report.StandingNutrition}, regrowth {report.RegrowthPerDay}, days {report.Days}", report.Days < 0.5f);
+            component.Check();
+            context.Check($"the post recalled its animals as grazed out: grazing {post.Grazing}, reason {post.AutoRecalled}", !post.Grazing && post.AutoRecalled == RecallReason.GrazedOut);
+            context.Check($"the cow is no longer kept, so it'll be penned: {Where(cow)}", !GrazingUtility.IsGrazing(cow));
+            context.Check("the inspect string says why", post.CompInspectStringExtra().Contains("running out"));
+
+            component.Check();
+            context.Check("a grazed-out post stays recalled", !post.Grazing);
+        }
+        finally
+        {
+            settings.recallWhenGrazedOut = wasOn;
+            settings.grazedOutDays = wasDays;
+        }
+        return Task.CompletedTask;
+    }
+
+    // A threat recalls every grazing post, and they graze again once it's gone; a post the player recalled stays recalled
+    private static Task ThreatRecallsAndResumes(ScenarioContext context)
+    {
+        var settings = AnimalGrazingMod.Settings;
+        var wasOn = settings.recallOnThreat;
+        try
+        {
+            settings.recallOnThreat = true;
+            var grazing = Post(context, 6, 0, 4);
+            var recalledByPlayer = Post(context, 6, 6, 4);
+            recalledByPlayer.Grazing = false;
+            var component = GrazingMapComponent.For(context.Map);
+
+            var muffalo = context.Spawn("Muffalo", -14, 14, PawnMode.Manhunter);
+            context.Check("a manhunter is an active threat", GenHostility.AnyHostileActiveThreatToPlayer(context.Map));
+            component.Check();
+            context.Check($"the grazing post recalled for the threat: grazing {grazing.Grazing}, reason {grazing.AutoRecalled}", !grazing.Grazing && grazing.AutoRecalled == RecallReason.Threat);
+            context.Check("the inspect string says why", grazing.CompInspectStringExtra().Contains("threat"));
+
+            muffalo.Destroy();
+            component.Check();
+            context.Check($"with the threat gone, it grazes again: grazing {grazing.Grazing}, reason {grazing.AutoRecalled}", grazing.Grazing && grazing.AutoRecalled == RecallReason.None);
+            context.Check("the post the player recalled stays recalled", !recalledByPlayer.Grazing);
+
+            settings.recallOnThreat = false;
+            var second = context.Spawn("Muffalo", -14, 14, PawnMode.Manhunter);
+            component.Check();
+            context.Check("with the setting off, a threat doesn't recall", grazing.Grazing);
+            second.Destroy();
+        }
+        finally
+        {
+            settings.recallOnThreat = wasOn;
+        }
+        return Task.CompletedTask;
+    }
+
+    // The post's own state saves and loads: recall and its reason, capacity and filter
+    private static Task SettingsSurviveSave(ScenarioContext context)
+    {
+        var post = (Thing)ThingMaker.MakeThing(GrazingDefOf.Ordo_GrazingPost);
+        var comp = post.TryGetComp<CompGrazingPost>();
+        comp.AnimalFilter.CopyAllowancesFrom(AnimalPenUtility.GetFixedAnimalFilter());
+        comp.AnimalFilter.SetAllow(Def("Pig"), false);
+        comp.Capacity = 9;
+        comp.AutoRecall(RecallReason.Threat);
+
+        var path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "ordo_animalgrazing_test.xml");
+        try
+        {
+            Scribe.saver.InitSaving(path, "test");
+            Scribe_Deep.Look(ref post, "thing");
+            Scribe.saver.FinalizeSaving();
+
+            Thing loaded = null;
+            Scribe.loader.InitLoading(path);
+            Scribe_Deep.Look(ref loaded, "thing");
+            Scribe.loader.FinalizeLoading();
+
+            var back = loaded?.TryGetComp<CompGrazingPost>();
+            context.Check("the post loads with its comp", back != null);
+            if (back == null)
+                return Task.CompletedTask;
+            context.Check($"recall and reason load: grazing {back.Grazing}, reason {back.AutoRecalled}", !back.Grazing && back.AutoRecalled == RecallReason.Threat);
+            context.Check($"capacity loads: {back.Capacity}", back.Capacity == 9);
+            context.Check("the filter loads: cows allowed, pigs not", back.AnimalFilter.Allows(ThingDefOf.Cow) && !back.AnimalFilter.Allows(Def("Pig")));
+            loaded.Destroy();
+        }
+        finally
+        {
+            System.IO.File.Delete(path);
+        }
+        return Task.CompletedTask;
+    }
+
+    // With a grav engine on the map, an animal tied to a post off the substructure raises the alert; one on it doesn't
+    private static Task AlertOffGravship(ScenarioContext context)
+    {
+        var onShipCell = context.Cell(6, 6);
+        try
+        {
+            context.Map.terrainGrid.SetFoundation(onShipCell, TerrainDefOf.Substructure);
+            var offShip = Post(context, 6, 0, 4);
+            var onShip = Post(context, 6, 6, 4);
+            var outside = TiedCow(context, offShip, 7, 0);
+            var aboard = TiedCow(context, onShip, 7, 6);
+            var alert = new Alert_AnimalsGrazingOffGravship();
+
+            context.Check("no alert without a grav engine", !alert.GetReport().active);
+
+            var engine = context.Place(Def("GravEngine"), -8, 8);
+            var report = alert.GetReport();
+            var culprits = report.AllCulprits.Select(target => target.Thing).ToList();
+            context.Check($"the alert names the cow off the ship: [{string.Join(", ", culprits)}]", report.active && culprits.Contains(outside));
+            context.Check("the alert leaves out the cow on the ship", !culprits.Contains(aboard));
+            context.Check("the explanation names the cow", alert.GetExplanation().ToString().Contains(outside.LabelShort));
+            engine.Destroy();
+        }
+        finally
+        {
+            context.Map.terrainGrid.RemoveFoundation(onShipCell, false);
+        }
+        return Task.CompletedTask;
     }
 }

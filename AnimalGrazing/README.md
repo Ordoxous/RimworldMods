@@ -53,13 +53,30 @@ It skips animals in a lord (caravan, ritual), animals marked for release, and an
 
 **Scope.** Only rope-managed livestock (`Roamer` animals such as cows, muffalo, horses, alpacas and chickens) use posts. Pets aren't rope-managed; they follow their allowed area as before. The work giver doesn't need `Map.IsPlayerHome`, but vanilla's pen roping does, so a recall on a map that isn't a home leaves the animals tied.
 
+**Food report** (`GrazingReport`, worked out at most once per 250 ticks and cached on the comp). It uses the cells within 8 of the post (`Pawn_RopeTracker.RopeLength`, the distance `FoodUtility` lets a roped animal eat at) that are walkable and reachable from the post. It's in the pen food tab's terms:
+- **standing food:** grown plants that pasture animals eat, valued as `Plant.IngestedCalculateAmounts` values them (growth times the Nutrition stat), plus loose feed such as hay
+- **regrowth per day:** `MapPastureNutritionCalculator.GetAverageNutritionPerDayToday` for each cell's terrain, skipping cells with a building other than the post, as `PenFoodCalculator` does
+- **eaten per day:** `SimplifiedPastureNutritionSimulator.NutritionConsumedPerDay` for each animal the post keeps or is having led to it
+- **days:** standing food divided by (eaten minus regrowth). It's infinite when regrowth keeps up or there's no herd.
+
+The inspect pane shows the animal count, the food in reach and its regrowth, and either "lasts about N days" or "regrows as fast as they eat". It also gives the reason when the post recalled by itself.
+
+**Reach ring.** The 8-cell reach is drawn while the post is selected (`PostDrawExtraSelectionOverlays`) and while it's being placed (`PlaceWorker_GrazingReach`).
+
+**Automatic recalls** (`GrazingMapComponent`, every 250 ticks, offset by map). Each post records why it recalled itself (`RecallReason`, saved). The player setting Graze, or Recall all, clears that reason, so a recall the player made is never undone automatically.
+- **Threat** (setting "Recall during threats", on by default): while `GenHostility.AnyHostileActiveThreatToPlayer` holds, every grazing post recalls with reason Threat. Once it no longer holds, those posts graze again. Each change gets one message.
+- **Grazed out** (setting "Recall when grazed out", on by default, threshold 0.5 days, adjustable from 0.25 to 3): a grazing post with a herd, whose regrowth doesn't keep up and whose food lasts less than the threshold, recalls with reason GrazedOut and a message. It stays recalled until the player switches it back on.
+
+**Alert** (`Alert_AnimalsGrazingOffGravship`, Odyssey only). On a map with a `Building_GravEngine`, it lists animals tied to posts whose cell has no substructure foundation (`TerrainGrid.FoundationAt(...).IsSubstructure`, the test `GravshipUtility` uses). Vanilla's own left-behind warning only shows once launch is pressed.
+
 ## Testing
 
 **Profiles:**
 - `animalgrazing`: Harmony, Core, RimBridgeServer and the mod.
 - `animalgrazing-headless`: the same with no window.
+- `animalgrazing-odyssey` and its `-headless` twin: the same plus Odyssey, for the `alert` suite.
 
-**Scenarios** (`tools/BridgeTools/Scenarios/AnimalGrazingScenarios.cs`). Each builds a fenced pen with a gate on the left of the site, posts on the right, and a handler who does only Handling.
+**Scenarios** (`tools/BridgeTools/Scenarios/AnimalGrazingScenarios.cs`). The `ai` scenarios build a fenced pen with a gate on the left of the site, posts on the right, and a handler who does only Handling. The others tie cows to posts directly with `RopeToSpot`, and call `GrazingMapComponent.Check` rather than wait for its interval. Scenarios that change a setting put it back in a `finally`.
 
 | Suite | Scenario | What it checks |
 |---|---|---|
@@ -68,30 +85,37 @@ It skips animals in a lord (caravan, ritual), animals marked for release, and an
 | | `ai_post_filter_keeps_others_penned` | A post that won't take pigs leads the cow out and leaves the pig in the pen |
 | | `ai_recall_returns_to_pen` | Switching the post to recall: the cow is led back into the pen and the post no longer lists it |
 | | `ai_removing_post_unties` | Destroying the post unties its cow |
+| `food` | `food_report_counts_reach_and_herd` | With the plants cleared: standing food is exactly the four grown grasses and the hay in reach, not the hay out of reach. No herd means no end date. A tied cow makes a herd of one eating its daily need. The inspect string shows the food |
+| `food`, `recall` | `food_grazed_out_recalls` | On concrete with nothing to eat: with the setting off the post keeps grazing; on, it recalls as grazed out, the cow is no longer kept, the inspect string says why, and the post stays recalled |
+| `recall` | `recall_threat_and_resume` | A manhunter recalls the grazing post with reason Threat; once it's gone the post grazes again, while a post the player recalled stays recalled. With the setting off a threat doesn't recall |
+| `state` | `state_settings_survive_save` | A post's recall and reason, capacity and filter save and load |
+| `alert` | `alert_off_gravship` (Odyssey) | No alert without a grav engine. With one, the cow tied off the substructure is named and the cow tied on it isn't |
 
-**Results**, 2026-12-20, `animalgrazing-headless`: 5 of 5 pass, with no warnings or errors in the log. One cow led out, tied, recalled and led back took 1,380 ticks.
+**Results**, 2026-12-20:
+- `animalgrazing-headless`: 9 pass, and `alert_off_gravship` is skipped because Odyssey isn't loaded.
+- `animalgrazing-odyssey-headless`: 10 of 10 pass.
+- No warnings or errors in either log.
+- In phase 1, one cow led out, tied, recalled and led back took 1,380 ticks.
 
 **Not tested yet:**
-- saving and reloading with animals tied to a post
+- saving and reloading with animals tied to a post (the save scenario covers the post's own state only)
 - the user's gravship and whole mod list (Giddy-up, Companion Mounts and MultiFloors patch the same roping methods)
 - a landed gravship map
+- how the food readout's numbers look on a real biome
 
 ## History
 
 - 2026-12-20: designed, and phase 1 built: the post, Graze/Recall, capacity, filter, the work giver and the pen override.
+- 2026-12-20: phase 2: the food report and readout, the reach ring, recall during threats and when grazed out (with settings), and the off-gravship alert.
 
 ## Plan
 
 1. **Done.** Post, comp, Graze/Recall, work giver, pen override.
-2. **Grazing information and safety:**
-   - a readout on the post, "Grazing: N days for M animals" (edible plant nutrition in reach divided by the herd's daily need)
-   - the 8-cell reach drawn as a ring while selected
-   - recall on threat (raid or manhunters), as a setting
-   - recall when grazed out, as a setting
-   - an alert, "N animals grazing outside the gravship"
+2. **Done.** Food readout, reach ring, threat and grazed-out recalls, off-gravship alert.
 3. **Optional:** reach set per post. 8 cells is hard-coded in `FoodUtility`, `JobGiver_WanderRoped`, `CellFinderLoose` and `Pawn_PathFollower`, so it needs transpilers.
 
 ## Open questions
 
 - The post needs its own texture.
 - Should a recalled post with nobody tied to it remove itself?
+- The days estimate treats all standing food as equally reachable and the season's regrowth as steady; it may need tuning once seen in a real game.
