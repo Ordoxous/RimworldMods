@@ -471,6 +471,12 @@
                 <defaultValue>true</defaultValue>
                 <label>Mecha Weapon Changer: minifiable *</label>
               </li>
+              <li Class="XmlExtensions.Setting.Checkbox">
+                <key>CompactMechaWeaponChanger</key>
+                <defaultValue>true</defaultValue>
+                <label>Mecha Weapon Changer: compact 1x1 version *</label>
+                <tooltip>Adds a one-tile Mecha Weapon Changer to the Biotech tab. It works like the original and costs the same, but holds 10 weapons instead of 30. Turning this off removes any you've built when the save loads.</tooltip>
+              </li>
             </settings>
           </li>
           <li Class="Ordo.Tweaks.RequiresMods">

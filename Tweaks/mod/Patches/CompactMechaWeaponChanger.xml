@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<Patch>
+
+  <!-- Off with the "Mod compatibility" category toggle -->
+  <Operation Class="XmlExtensions.OptionalPatch">
+    <modId>Ordo.Tweaks</modId>
+    <key>ModCompatibility</key>
+    <defaultValue>true</defaultValue>
+    <caseTrue>
+
+      <Operation Class="XmlExtensions.FindMod">
+        <mods>
+          <li>drilledhead.MechaWeaponChanger</li>
+        </mods>
+        <packageId>true</packageId>
+        <caseTrue>
+          <Operation Class="XmlExtensions.OptionalPatch">
+            <modId>Ordo.Tweaks</modId>
+            <key>CompactMechaWeaponChanger</key>
+            <defaultValue>true</defaultValue>
+            <caseTrue>
+              <!-- The compact one inherits the original, so upstream changes (and MinifiableMechaWeaponChanger) carry over -->
+              <Operation Class="PatchOperationAttributeAdd">
+                <xpath>Defs/ThingDef[defName="MechaWeaponChanger"]</xpath>
+                <attribute>Name</attribute>
+                <value>Ordo_MechaWeaponChangerBase</value>
+              </Operation>
+              <!-- Everything in the mod's code works per building class, not per def. Its only def lookup by name,
+                   JobGiver_GetWeapon, is used by no think tree, and its work giver never has a job -->
+              <Operation Class="PatchOperationAdd">
+                <xpath>Defs</xpath>
+                <value>
+                  <ThingDef ParentName="Ordo_MechaWeaponChangerBase">
+                    <defName>Ordo_CompactMechaWeaponChanger</defName>
+                    <label>Compact Mecha Weapon Changer</label>
+                    <description>A one-tile mecha weapon changer. It equips a mechanoid with a weapon when none is equipped, or swaps in a desired one. Store the weapon in it before use.</description>
+                    <!-- Its own art, drawn by tools/CompactMechaWeaponChangerArt.cs: the body fills the middle tile of the
+                         2x2 canvas, the front tanks bulge a little past it -->
+                    <graphicData>
+                      <texPath>Things/Building/Misc/Ordo_CompactMechaWeaponChanger</texPath>
+                      <drawSize>(2,2)</drawSize>
+                      <shadowData>
+                        <volume>(0.9, 0.6, 0.85)</volume>
+                      </shadowData>
+                    </graphicData>
+                    <size>(1,1)</size>
+                    <interactionCellOffset>(0,0,1)</interactionCellOffset>
+                    <building>
+                      <!-- Capacity is maxItemsInCell x area: 10 matches the 10 queued assignments (the original holds 30) -->
+                      <maxItemsInCell>10</maxItemsInCell>
+                    </building>
+                  </ThingDef>
+                </value>
+              </Operation>
+            </caseTrue>
+          </Operation>
+        </caseTrue>
+      </Operation>
+
+    </caseTrue>
+  </Operation>
+
+</Patch>

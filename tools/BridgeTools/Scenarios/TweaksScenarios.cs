@@ -29,7 +29,7 @@ public static partial class TweaksScenarios
         "LargeMechGestator", "MU_BasicUpgradesAssembler", "MU_AdvancedUpgradesAssembler", "MU_MechUpgrader", "Mech_Lifter",
         "VR_Construct_Lifter", "Mech_Constructoid", "VR_Construct_Constructoid", "FSFMerge", "FSFDeliver", "WorkType_Improving",
         "VSE_Critical", "AMT_Handwear_BlacksmithGloves", "VFE_PortableWoodFiredGenerator", "VFE_PortableChemfuelPoweredGenerator",
-        "VFE_IndustrialWoodFiredGenerator", "VFE_IndustrialChemfuelPoweredGenerator", "MechaWeaponChanger", "RS_GeneCentrifuge",
+        "VFE_IndustrialWoodFiredGenerator", "VFE_IndustrialChemfuelPoweredGenerator", "MechaWeaponChanger", "Ordo_CompactMechaWeaponChanger", "Ordo_MechaWeaponChangerBase", "RS_GeneCentrifuge",
         "RS_XenoGermDuplicator", "VFE_ComponentFabricationBench", "VFE_FabricationCabinet", "VTE_WallMountedHeater",
         "VTE_WallMountedCooler", "VTE_WallMountedVent", "WaterWellInlet", "DeepWaterWellInlet", "Ordo_ToolWork", "ToolWorkDef", "JobGiver_FetchTool", "MainColonistBehaviorCore"
     };
@@ -53,6 +53,8 @@ public static partial class TweaksScenarios
         new("patch_blacksmith_gloves", "patches", BlacksmithGloves, requiresMod: "Tinda.Medieval.Tailor.Continued"),
         new("patch_vfe_power_generators", "patches", VfePowerGenerators, requiresMod: "VanillaExpanded.VFEPower"),
         new("patch_mecha_weapon_changer_minifiable", "patches", context => Minifiable(context, "BuildingsProduction", "MechaWeaponChanger"), requiresMod: "drilledhead.MechaWeaponChanger"),
+        new("patch_compact_mecha_weapon_changer", "patches mecha_weapon_changer", CompactMechaWeaponChangerDef, requiresMod: "drilledhead.MechaWeaponChanger"),
+        new("compact_mecha_weapon_changer_swaps", "mecha_weapon_changer", CompactMechaWeaponChangerSwaps, requiresMod: "drilledhead.MechaWeaponChanger"),
         new("patch_resplice_minifiable", "patches", context => Minifiable(context, "BuildingsProduction", "RS_GeneCentrifuge", "RS_XenoGermDuplicator", "RS_GeneVault", "RS_GeneRepository"), requiresMod: "ReSplice.XOTR.Core"),
         new("patch_vfe_fabrication_bench", "patches", VfeFabricationBench, requiresMod: "VanillaExpanded.VFEProduction"),
         new("patch_vte_wall_units_minifiable", "patches", context => Minifiable(context, "BuildingsTemperature", "VTE_WallMountedHeater", "VTE_WallMountedCooler", "VTE_WallMountedVent"), requiresMod: "VanillaExpanded.Temperature"),
