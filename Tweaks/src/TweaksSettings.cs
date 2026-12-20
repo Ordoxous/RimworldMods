@@ -35,6 +35,8 @@ internal static class TweaksSettings
     public static bool RealFactionGuestKeepsNymphs => ModCompatibility && GetBool("RealFactionGuestKeepsNymphs", true);
     public static bool AutoSurgeryImmuneHediffs =>
         AutoSurgeryImmunity.Active && ModCompatibility && GetBool("AutoSurgeryImmuneHediffs", true);
+    public static bool AutoSurgeryPainRange =>
+        AutoSurgeryImmunity.Active && ModCompatibility && GetBool("AutoSurgeryPainRange", true);
     public static bool GiddyUpRidersFetchMounts =>
         GiddyUpMounts.Active && ModCompatibility && GetBool("GiddyUpRidersFetchMounts", true);
     public static bool EsmolasTickingContainers =>
@@ -43,6 +45,8 @@ internal static class TweaksSettings
         Tweaks.ImmersiveFilterGravship.Active && ModCompatibility && GetBool("ImmersiveFilterGravship", true);
     public static bool DiagonalLampsGravship =>
         Tweaks.DiagonalLampsGravship.Active && ModCompatibility && GetBool("DiagonalLampsGravship", true);
+    public static bool WorldMapInMotionGravship =>
+        Tweaks.WorldMapInMotionGravship.Active && ModCompatibility && GetBool("WorldMapInMotionGravship", true);
     public static bool NumbersInjuriesColumn =>
         Tweaks.NumbersInjuriesColumn.Active && ModCompatibility && GetBool("NumbersInjuriesColumn", true);
     public static bool SpoilTimeFilterReload =>

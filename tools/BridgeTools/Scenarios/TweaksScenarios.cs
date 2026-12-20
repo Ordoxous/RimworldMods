@@ -149,6 +149,8 @@ public static partial class TweaksScenarios
         new("real_faction_guest_nymphs_compatibility_off", "nymphs settings", context => RealFactionGuestNymphs(context, on: false, key: "ModCompatibility"), requiresMod: RealFactionGuestNymphMods),
         new("autosurgery_immune_not_treated", "autosurgery", context => AutoSurgeryImmunityScenario(context, on: true), requiresMod: AutoSurgeryId),
         new("autosurgery_immunity_off", "autosurgery settings", context => AutoSurgeryImmunityScenario(context, on: false), requiresMod: AutoSurgeryId),
+        new("autosurgery_pain_range", "autosurgery", context => AutoSurgeryPainScenario(context, on: true), requiresMod: AutoSurgeryId),
+        new("autosurgery_pain_range_off", "autosurgery settings", context => AutoSurgeryPainScenario(context, on: false), requiresMod: AutoSurgeryId),
         new("esmolas_ticking_container_ticks", "esmolas", context => EsmolasTickingContainersScenario(context, on: true), requiresMod: EsmolasId),
         new("esmolas_ticking_container_off", "esmolas settings", context => EsmolasTickingContainersScenario(context, on: false), requiresMod: EsmolasId),
         new("spoil_time_filter_half_cleared_world", "spoiltime", context => SpoilTimeFilterReloadScenario(context, on: true), requiresMod: SpoilTimeId),

@@ -461,6 +461,12 @@
                 <label>Auto Surgery Policy: no treatment once immune</label>
                 <tooltip>A "Req Hediff" condition on an infection or disease is no longer met once the pawn is fully immune to it, so a rule like "administer antibiotics, Req Hediff: infection" stops ordering doses at full immunity. Severity can't show this: it keeps its value when immunity is reached and only starts falling from there. "Forbid Hediff" is unchanged, and orders already queued stay.</tooltip>
               </li>
+              <li Class="XmlExtensions.Setting.Checkbox">
+                <key>AutoSurgeryPainRange</key>
+                <defaultValue>true</defaultValue>
+                <label>Auto Surgery Policy: pain range condition</label>
+                <tooltip>Adds "Pain Range" to the conditions a surgery rule can have, so a rule like "administer a painkiller" orders only while the pawn's pain (the figure on the health tab) is in the range. Pain isn't a hediff, so no "Req Hediff" can stand in for it. Painkillers lower it, so the rule stops once one works. Turning this off only takes it out of the menus: rules that already have one keep it.</tooltip>
+              </li>
             </settings>
           </li>
           <li Class="Ordo.Tweaks.RequiresMods">
@@ -577,6 +583,18 @@
                 <defaultValue>true</defaultValue>
                 <label>Directional Lights: diagonal wall lamps fly with the gravship</label>
                 <tooltip>A gravship takes wall lamps along with their wall, but Directional Lights' diagonal wall lamps (the diagonal wall floodlight and accent spotlight) don't count as wall lamps to the game. One hung on the outside of the hull was left behind and lost with the old map. With this on, they fly with the wall they hang on, upper decks included, and a lamp in a corner keeps to the wall it was on.</tooltip>
+              </li>
+            </settings>
+          </li>
+          <li Class="Ordo.Tweaks.RequiresMods">
+            <label>World Map in Motion</label>
+            <mods><li>choco.worldmapinmotion</li></mods>
+            <settings>
+              <li Class="XmlExtensions.Setting.Checkbox">
+                <key>WorldMapInMotionGravship</key>
+                <defaultValue>true</defaultValue>
+                <label>World Map in Motion: gravship effects stay on the ship</label>
+                <tooltip>World Map in Motion draws a flying gravship's glow, spark and trail high above the planet, while the gravship's own marker sits on the ground. Unless the camera looks straight down at the ship, the effects then float several tiles away from it. With this on, they're drawn at ground level, on the ship.</tooltip>
               </li>
             </settings>
           </li>

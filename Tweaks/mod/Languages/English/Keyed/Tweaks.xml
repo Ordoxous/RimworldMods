@@ -31,4 +31,7 @@
   <Ordo_Tweaks_NumbersInjuries_ClickTip>Click for surgeries on this part.</Ordo_Tweaks_NumbersInjuries_ClickTip>
   <Ordo_Tweaks_NumbersInjuries_OpenHealthTab>Open health tab</Ordo_Tweaks_NumbersInjuries_OpenHealthTab>
   <Ordo_Tweaks_NumbersInjuries_NoSurgery>No surgery for this part</Ordo_Tweaks_NumbersInjuries_NoSurgery>
+  <Ordo_Tweaks_AutoSurgeryPain_Range>Pain Range</Ordo_Tweaks_AutoSurgeryPain_Range>
+  <Ordo_Tweaks_AutoSurgeryPain_Prefix>Pain %:</Ordo_Tweaks_AutoSurgeryPain_Prefix>
+  <Ordo_Tweaks_AutoSurgeryPain_Tip>Met while the pawn's pain, as shown on the health tab, is in this range. Painkillers lower it.\n\nFor reference: the health tab reads medium pain from 15%, severe from 40% and extreme from 80%, where most pawns go into pain shock and collapse.\n\nAdded by Tweaks.</Ordo_Tweaks_AutoSurgeryPain_Tip>
 </LanguageData>
