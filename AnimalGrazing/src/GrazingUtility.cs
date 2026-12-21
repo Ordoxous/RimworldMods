@@ -63,8 +63,24 @@ public static class GrazingUtility
     ) => post.KeptCount(animal) + CountBeingLedTo(post.parent, animal) < post.Capacity;
 
     /// <summary>
-    /// The nearest grazing post that's grazing, accepts the animal, has room for it, and that both the
-    /// roper and the led animal can reach.
+    /// Whether the food in reach of <paramref name="post" /> can feed <paramref name="animal" /> on top of
+    /// the herd already there: something to eat now, lasting at least the grazed-out threshold (when that
+    /// recall is on). Without it a post would fill up and then recall everyone at its next check.
+    /// </summary>
+    public static bool HasFoodFor(
+        CompGrazingPost post,
+        Pawn animal
+    )
+    {
+        var settings = AnimalGrazingMod.Settings;
+        var minDays = settings.recallWhenGrazedOut ? settings.grazedOutDays : 0f;
+        var eaten = GrazingReport.HerdEatenPerDay(post, animal) + SimplifiedPastureNutritionSimulator.NutritionConsumedPerDay(animal);
+        return post.Report.CanFeed(eaten, minDays);
+    }
+
+    /// <summary>
+    /// The nearest grazing post that's grazing, accepts the animal, has room and food for it, and that
+    /// both the roper and the led animal can reach.
     /// </summary>
     public static Building BestPostFor(
         Pawn roper,
@@ -84,7 +100,7 @@ public static class GrazingUtility
             var distance = (animal.Position - building.Position).LengthManhattan;
             if (distance >= bestDistance)
                 continue;
-            if (!HasRoomFor(post, animal) || building.IsForbidden(roper))
+            if (!HasRoomFor(post, animal) || building.IsForbidden(roper) || !HasFoodFor(post, animal))
                 continue;
             if (!roper.CanReach(building, PathEndMode.Touch, Danger.Deadly))
                 continue;

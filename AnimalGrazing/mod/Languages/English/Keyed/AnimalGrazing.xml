@@ -27,5 +27,7 @@
   <Ordo_AnimalGrazing_SettingRecallWhenGrazedOutDesc>A grazing post recalls its animals when the food in its reach would run out soon, rather than let them go hungry. It stays recalled until you switch it back on.</Ordo_AnimalGrazing_SettingRecallWhenGrazedOutDesc>
   <Ordo_AnimalGrazing_SettingGrazedOutDays>Recall when less than {0} days of food is left</Ordo_AnimalGrazing_SettingGrazedOutDays>
   <Ordo_AnimalGrazing_TabAnimals>Animals</Ordo_AnimalGrazing_TabAnimals>
-  <Ordo_AnimalGrazing_NoRoom>No grazing post with room accepts this animal</Ordo_AnimalGrazing_NoRoom>
+  <Ordo_AnimalGrazing_NoRoom>No grazing post accepts this animal with room and enough food for it</Ordo_AnimalGrazing_NoRoom>
+  <Ordo_AnimalGrazing_NoFoodInReach>Nothing for animals to eat within reach</Ordo_AnimalGrazing_NoFoodInReach>
+  <Ordo_AnimalGrazing_InspectNoFood>Nothing to eat in reach: no animals will be brought here</Ordo_AnimalGrazing_InspectNoFood>
 </LanguageData>

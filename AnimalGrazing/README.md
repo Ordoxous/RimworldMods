@@ -59,7 +59,11 @@ It skips animals in a lord (caravan, ritual), animals marked for release, and an
 - **eaten per day:** `SimplifiedPastureNutritionSimulator.NutritionConsumedPerDay` for each animal the post keeps or is having led to it
 - **days:** standing food divided by (eaten minus regrowth). It's infinite when regrowth keeps up or there's no herd.
 
-The inspect pane shows the animal count, the food in reach and its regrowth, and either "lasts about N days" or "regrows as fast as they eat". It also gives the reason when the post recalled by itself.
+The inspect pane shows the animal count, the food in reach and its regrowth, and either "lasts about N days" or "regrows as fast as they eat". It also gives the reason when the post recalled by itself. With nothing to eat in reach, it says so in red, and that no animals will be brought.
+
+**Food checks.** A post must have food in reach before it gets animals:
+- **Placing:** `PlaceWorker_GrazingReach.AllowsPlacing` refuses a cell with no standing food in reach ("Nothing for animals to eat within reach"). It uses `GrazingReport.ForFood`, the report without a herd.
+- **Leading:** `GrazingUtility.HasFoodFor` is one of `BestPostFor`'s conditions. The post's food must feed the herd plus the new animal for at least the grazed-out threshold, or regrow faster than they eat. With grazed-out recall off, any standing food is enough. Without this, a post would fill up and then recall everyone at its next check. The food side comes from the cached report; the herd side (`GrazingReport.HerdEatenPerDay`) is worked out fresh, so animals sent in the same work scan are counted.
 
 **Reach ring.** The 8-cell reach is drawn while the post is selected (`PostDrawExtraSelectionOverlays`) and while it's being placed (`PlaceWorker_GrazingReach`).
 
@@ -87,15 +91,14 @@ The inspect pane shows the animal count, the food in reach and its regrowth, and
 | | `ai_removing_post_unties` | Destroying the post unties its cow |
 | `food` | `food_report_counts_reach_and_herd` | With the plants cleared: standing food is exactly the four grown grasses and the hay in reach, not the hay out of reach. No herd means no end date. A tied cow makes a herd of one eating its daily need. The inspect string shows the food |
 | `food`, `recall` | `food_grazed_out_recalls` | On concrete with nothing to eat: with the setting off the post keeps grazing; on, it recalls as grazed out, the cow is no longer kept, the inspect string says why, and the post stays recalled |
+| `food` | `food_placement_needs_food` | Placing a post is refused on bare concrete with no plants in reach, and allowed once there's grass in reach |
+| | `food_post_takes_only_what_it_can_feed` | On concrete, with hay for one cow for three-quarters of a day: the post takes the first cow but not a second; with grazed-out recall off, it takes the second too |
+| `ai`, `food` | `ai_no_food_no_animals` | A handler leaves the cow in the pen when the only post has nothing to eat in reach; the post isn't recalled, and its inspect string says there's nothing to eat |
 | `recall` | `recall_threat_and_resume` | A manhunter recalls the grazing post with reason Threat; once it's gone the post grazes again, while a post the player recalled stays recalled. With the setting off a threat doesn't recall |
 | `state` | `state_settings_survive_save` | A post's recall and reason, capacity and filter save and load |
 | `alert` | `alert_off_gravship` (Odyssey) | No alert without a grav engine. With one, the cow tied off the substructure is named and the cow tied on it isn't |
 
-**Results**, 2026-12-20:
-- `animalgrazing-headless`: 9 pass, and `alert_off_gravship` is skipped because Odyssey isn't loaded.
-- `animalgrazing-odyssey-headless`: 10 of 10 pass.
-- No warnings or errors in either log.
-- In phase 1, one cow led out, tied, recalled and led back took 1,380 ticks.
+**Results**, 2026-12-21, `animalgrazing-odyssey-headless`: 13 of 13 pass. The only warning in the log comes from the test kit's `Stage.Worker` discarding a generated colonist who can't do Handling. On 2026-12-20 `animalgrazing-headless` passed everything but the Odyssey-only `alert_off_gravship`, which it skips. In phase 1, one cow led out, tied, recalled and led back took 1,380 ticks.
 
 **Not tested yet:**
 - saving and reloading with animals tied to a post (the save scenario covers the post's own state only)
@@ -107,6 +110,7 @@ The inspect pane shows the animal count, the food in reach and its regrowth, and
 
 - 2026-12-20: designed, and phase 1 built: the post, Graze/Recall, capacity, filter, the work giver and the pen override.
 - 2026-12-20: phase 2: the food report and readout, the reach ring, recall during threats and when grazed out (with settings), and the off-gravship alert.
+- 2026-12-21: food checks: a post can't be placed with nothing to eat in reach, and handlers only lead an animal to a post whose food will feed it. Test posts now get grass planted around them, so the `ai` scenarios don't depend on the test map's plants.
 
 ## Plan
 

@@ -202,6 +202,11 @@ public class CompGrazingPost : CompHitchingSpot
         }
 
         var food = Report;
+        if (!food.HasFood)
+        {
+            lines.Add("Ordo_AnimalGrazing_InspectNoFood".Translate().Colorize(ColorLibrary.RedReadable));
+            return string.Join("\n", lines);
+        }
         lines.Add("Ordo_AnimalGrazing_InspectFood".Translate(
             PenFoodCalculator.NutritionToString(food.StandingNutrition, false),
             PenFoodCalculator.NutritionPerDayToString(food.RegrowthPerDay, false)

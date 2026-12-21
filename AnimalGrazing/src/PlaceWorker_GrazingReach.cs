@@ -3,7 +3,10 @@ using Verse;
 
 namespace Ordo.AnimalGrazing;
 
-/// <summary>Shows how far a tied animal reaches while the post is being placed.</summary>
+/// <summary>
+/// While a post is being placed: shows how far a tied animal reaches, and refuses a spot with nothing
+/// in reach for animals to eat.
+/// </summary>
 public class PlaceWorker_GrazingReach : PlaceWorker
 {
     public override void DrawGhost(
@@ -15,5 +18,19 @@ public class PlaceWorker_GrazingReach : PlaceWorker
     )
     {
         GenDraw.DrawRadiusRing(center, GrazingReport.Reach);
+    }
+
+    public override AcceptanceReport AllowsPlacing(
+        BuildableDef checkingDef,
+        IntVec3 loc,
+        Rot4 rot,
+        Map map,
+        Thing thingToIgnore = null,
+        Thing thing = null
+    )
+    {
+        if (!GrazingReport.ForFood(map, loc, null).HasFood)
+            return "Ordo_AnimalGrazing_NoFoodInReach".Translate();
+        return true;
     }
 }

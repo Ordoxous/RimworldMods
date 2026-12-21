@@ -22,6 +22,9 @@ public static class AnimalGrazingScenarios
         new("ai_removing_post_unties", "ai", RemovingPostUnties),
         new("food_report_counts_reach_and_herd", "food", ReportCountsReachAndHerd),
         new("food_grazed_out_recalls", "food recall", GrazedOutRecalls),
+        new("food_placement_needs_food", "food", PlacementNeedsFood),
+        new("food_post_takes_only_what_it_can_feed", "food", PostTakesOnlyWhatItCanFeed),
+        new("ai_no_food_no_animals", "ai food", NoFoodNoAnimals),
         new("recall_threat_and_resume", "recall", ThreatRecallsAndResumes),
         new("state_settings_survive_save", "state", SettingsSurviveSave),
         new("alert_off_gravship", "alert", AlertOffGravship, requiresMod: Odyssey)
@@ -51,16 +54,48 @@ public static class AnimalGrazingScenarios
         context.Place(Def("PenMarker"), -11, 0, ThingDefOf.WoodLog);
     }
 
+    // A post with grown grass planted around it, so whether handlers bring animals doesn't depend on the test map's plants
     private static CompGrazingPost Post(
         ScenarioContext context,
         int x,
         int z,
-        int capacity
+        int capacity,
+        bool pasture = true
     )
     {
         var post = context.Place(GrazingDefOf.Ordo_GrazingPost, x, z).TryGetComp<CompGrazingPost>();
         post.Capacity = capacity;
+        if (pasture)
+            Pasture(context, post.parent.Position, 4f);
         return post;
+    }
+
+    private static void Pasture(
+        ScenarioContext context,
+        IntVec3 center,
+        float radius
+    )
+    {
+        var grass = Def("Plant_Grass");
+        foreach (var cell in GenRadial.RadialCellsAround(center, radius, false))
+        {
+            if (!cell.InBounds(context.Map) || !cell.Standable(context.Map) || cell.GetPlant(context.Map) != null || cell.GetEdifice(context.Map) != null)
+                continue;
+            var plant = (Plant)ThingMaker.MakeThing(grass);
+            plant.Growth = 1f;
+            GenSpawn.Spawn(plant, cell, context.Map);
+        }
+    }
+
+    // Concrete and no plants within reach: nothing to eat and nothing regrowing
+    private static void BareGround(
+        ScenarioContext context,
+        IntVec3 center
+    )
+    {
+        ClearPlants(context, center);
+        foreach (var cell in GenRadial.RadialCellsAround(center, GrazingReport.Reach + 1f, true).Where(cell => cell.InBounds(context.Map)))
+            context.Map.terrainGrid.SetTerrain(cell, TerrainDefOf.Concrete);
     }
 
     private static Pawn Handler(ScenarioContext context) => context.Worker(0, -6, WorkTypeDefOf.Handling);
@@ -251,10 +286,8 @@ public static class AnimalGrazingScenarios
         var (wasOn, wasDays) = (settings.recallWhenGrazedOut, settings.grazedOutDays);
         try
         {
-            var post = Post(context, 6, 0, 4);
-            ClearPlants(context, post.parent.Position);
-            foreach (var cell in GenRadial.RadialCellsAround(post.parent.Position, GrazingReport.Reach + 1f, true).Where(cell => cell.InBounds(context.Map)))
-                context.Map.terrainGrid.SetTerrain(cell, TerrainDefOf.Concrete);
+            var post = Post(context, 6, 0, 4, pasture: false);
+            BareGround(context, post.parent.Position);
             var cow = TiedCow(context, post, 7, 1);
             var component = GrazingMapComponent.For(context.Map);
 
@@ -385,5 +418,79 @@ public static class AnimalGrazingScenarios
             context.Map.terrainGrid.RemoveFoundation(onShipCell, false);
         }
         return Task.CompletedTask;
+    }
+
+    // A post can't be placed with nothing to eat in reach, and can once there's grass
+    private static Task PlacementNeedsFood(ScenarioContext context)
+    {
+        var def = GrazingDefOf.Ordo_GrazingPost;
+        var worker = def.PlaceWorkers?.OfType<PlaceWorker_GrazingReach>().FirstOrDefault();
+        context.Check("the post has the reach place worker", worker != null);
+        if (worker == null)
+            return Task.CompletedTask;
+
+        var cell = context.Cell(6, 0);
+        BareGround(context, cell);
+        var bare = worker.AllowsPlacing(def, cell, Rot4.North, context.Map);
+        context.Check($"refused on bare ground: {bare.Accepted}, \"{bare.Reason}\"", !bare.Accepted && bare.Reason.Contains("Nothing for animals to eat"));
+
+        var plant = (Plant)context.Place(Def("Plant_Grass"), 9, 2);
+        plant.Growth = 1f;
+        context.Check("allowed with grass in reach", worker.AllowsPlacing(def, cell, Rot4.North, context.Map).Accepted);
+        return Task.CompletedTask;
+    }
+
+    // Hay for one cow for most of a day, on concrete where nothing regrows: the post takes the first cow and not a second
+    private static Task PostTakesOnlyWhatItCanFeed(ScenarioContext context)
+    {
+        var settings = AnimalGrazingMod.Settings;
+        var (wasOn, wasDays) = (settings.recallWhenGrazedOut, settings.grazedOutDays);
+        try
+        {
+            settings.recallWhenGrazedOut = true;
+            settings.grazedOutDays = 0.5f;
+            var post = Post(context, 6, 0, 4, pasture: false);
+            BareGround(context, post.parent.Position);
+            var first = context.Spawn("Cow", 2, 4, PawnMode.Tamed);
+            var second = context.Spawn("Cow", 2, -4, PawnMode.Tamed);
+            var roper = context.Colonist(0, 0);
+
+            var eats = SimplifiedPastureNutritionSimulator.NutritionConsumedPerDay(first);
+            var hayDef = Def("Hay");
+            var count = UnityEngine.Mathf.CeilToInt(eats * 0.75f / hayDef.GetStatValueAbstract(StatDefOf.Nutrition));
+            context.Place(hayDef, 8, -1, stackCount: count);
+            var report = post.RefreshReport();
+            context.Check($"one cow's food: {report.StandingNutrition:0.##} for {eats:0.##} a day, nothing regrowing ({report.RegrowthPerDay:0.###})", report.HasFood && report.RegrowthPerDay == 0f);
+
+            context.Check($"the post takes the first cow: {GrazingUtility.BestPostFor(roper, first)?.Position.ToString() ?? "none"}", GrazingUtility.BestPostFor(roper, first) == post.parent);
+            first.roping.RopeToSpot(post.parent.Position);
+            context.Check("the first cow grazes", GrazingUtility.IsGrazing(first));
+            context.Check($"but has no food for a second: {GrazingUtility.BestPostFor(roper, second)?.Position.ToString() ?? "none"}", GrazingUtility.BestPostFor(roper, second) == null);
+
+            settings.recallWhenGrazedOut = false;
+            context.Check("with grazed-out recall off, any food is enough for a second cow", GrazingUtility.BestPostFor(roper, second) == post.parent);
+        }
+        finally
+        {
+            settings.recallWhenGrazedOut = wasOn;
+            settings.grazedOutDays = wasDays;
+        }
+        return Task.CompletedTask;
+    }
+
+    // A handler leaves a cow in the pen when the only post has nothing to eat in reach, and the post doesn't recall
+    private static async Task NoFoodNoAnimals(ScenarioContext context)
+    {
+        BuildPen(context);
+        var post = Post(context, 6, 0, 4, pasture: false);
+        BareGround(context, post.parent.Position);
+        var cow = context.Spawn("Cow", -12, 0, PawnMode.Tamed);
+        Handler(context);
+
+        await context.Step(3000);
+        context.Check($"the cow stays in the pen: {Where(cow)}", InPen(cow));
+        context.Check($"the post is still set to graze: {post.Grazing}, {post.AutoRecalled}", post.Grazing && post.AutoRecalled == RecallReason.None);
+        var inspect = post.CompInspectStringExtra();
+        context.Check($"the inspect string says there's nothing to eat: {inspect}", inspect.Contains("Nothing to eat"));
     }
 }

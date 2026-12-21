@@ -30,21 +30,57 @@ public class GrazingReport
 
     public int Cells;
 
+    /// <summary>Whether anything in reach can be eaten now.</summary>
+    public bool HasFood => StandingNutrition > 0f;
+
     public bool Sustainable => RegrowthPerDay >= EatenPerDay;
 
     /// <summary>Days until the food in reach runs out, or infinity while regrowth keeps up or there's no herd.</summary>
-    public float Days => Herd == 0 || Sustainable ? float.PositiveInfinity : StandingNutrition / (EatenPerDay - RegrowthPerDay);
+    public float Days => Herd == 0 ? float.PositiveInfinity : DaysFor(EatenPerDay);
+
+    /// <summary>Days the food in reach lasts animals eating <paramref name="eatenPerDay" />.</summary>
+    public float DaysFor(float eatenPerDay)
+    {
+        if (RegrowthPerDay >= eatenPerDay)
+            return float.PositiveInfinity;
+        return StandingNutrition / (eatenPerDay - RegrowthPerDay);
+    }
+
+    /// <summary>
+    /// Whether the food in reach can feed animals eating <paramref name="eatenPerDay" />: there must be
+    /// something to eat now, lasting at least <paramref name="minDays" /> unless regrowth keeps up.
+    /// </summary>
+    public bool CanFeed(
+        float eatenPerDay,
+        float minDays
+    ) => HasFood && DaysFor(eatenPerDay) >= minDays;
 
     public static GrazingReport For(CompGrazingPost post)
     {
+        var report = ForFood(post.parent.Map, post.parent.Position, post.parent);
+        foreach (var animal in HerdOf(post))
+        {
+            report.Herd++;
+            report.EatenPerDay += SimplifiedPastureNutritionSimulator.NutritionConsumedPerDay(animal);
+        }
+        return report;
+    }
+
+    /// <summary>
+    /// The food within reach of <paramref name="origin" />, with no herd. Also used while placing a post,
+    /// when <paramref name="post" /> is null.
+    /// </summary>
+    public static GrazingReport ForFood(
+        Map map,
+        IntVec3 origin,
+        Thing post
+    )
+    {
         var report = new GrazingReport();
-        var building = post.parent;
-        var map = building.Map;
-        if (map == null)
+        if (map == null || !origin.InBounds(map))
             return report;
 
         PastureCalculator.Reset(map);
-        var origin = building.Position;
         var traverse = TraverseParms.For(TraverseMode.PassDoors);
         foreach (var cell in GenRadial.RadialCellsAround(origin, Reach, true))
         {
@@ -54,17 +90,11 @@ public class GrazingReport
                 continue;
             report.Cells++;
             var edifice = cell.GetEdifice(map);
-            if (edifice == null || edifice == building)
+            if (edifice == null || edifice == post)
                 report.RegrowthPerDay += PastureCalculator.GetAverageNutritionPerDayToday(cell.GetTerrain(map));
             var things = cell.GetThingList(map);
             for (var i = 0; i < things.Count; i++)
                 report.StandingNutrition += NutritionOf(things[i]);
-        }
-
-        foreach (var animal in HerdOf(post))
-        {
-            report.Herd++;
-            report.EatenPerDay += SimplifiedPastureNutritionSimulator.NutritionConsumedPerDay(animal);
         }
         return report;
     }
@@ -87,5 +117,21 @@ public class GrazingReport
                 yield return animal;
         foreach (var animal in GrazingUtility.AnimalsBeingLedTo(post.parent))
             yield return animal;
+    }
+
+    /// <summary>
+    /// What the herd eats per day without <paramref name="except" />, worked out fresh rather than from
+    /// the cached report, so animals sent in the same scan are counted.
+    /// </summary>
+    public static float HerdEatenPerDay(
+        CompGrazingPost post,
+        Pawn except
+    )
+    {
+        var eaten = 0f;
+        foreach (var animal in HerdOf(post))
+            if (animal != except)
+                eaten += SimplifiedPastureNutritionSimulator.NutritionConsumedPerDay(animal);
+        return eaten;
     }
 }
