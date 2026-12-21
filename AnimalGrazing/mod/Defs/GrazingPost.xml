@@ -1,24 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
 
-  <!-- Modelled on the caravan hitching spot: free, instant and left behind without a second thought -->
+  <!-- A single fence post, built like a fence: one unit of wood, metal or stone and a moment's work -->
   <ThingDef ParentName="BuildingBase">
     <defName>Ordo_GrazingPost</defName>
     <label>grazing post</label>
-    <description>A stake for grazing livestock. Handlers lead animals out of their pen and tie them here, where they eat the grass within reach and wander nearby. Set it to recall, and the animals are led back to their pen.\n\nThe post takes a set number of animals, and its animal filter says which ones.</description>
+    <description>A lone fence post for grazing livestock, built from wood, metal or stone like a fence. Handlers lead animals out of their pen and tie them here, where they eat the grass within reach and wander nearby. Set it to recall, and the animals are led back to their pen.\n\nThe post takes a set number of animals, and its animal filter says which ones.</description>
     <drawerType>MapMeshAndRealTime</drawerType>
+    <!-- The fence atlas, linking to nothing (no linkFlags), so it draws the lone-post piece in the material's look and colour, as a
+         fence of that material would -->
     <graphicData>
-      <!-- The hitching spot's texture, tinted green until the post has its own -->
-      <texPath>Things/Building/Misc/CaravanHitchingSpot</texPath>
-      <graphicClass>Graphic_Single</graphicClass>
-      <drawSize>(1,1)</drawSize>
-      <color>(150,210,120)</color>
+      <texPath>Things/Building/Linked/Fence</texPath>
+      <graphicClass>Graphic_Appearances</graphicClass>
+      <linkType>Asymmetric</linkType>
+      <shadowData>
+        <volume>(0.1, 0.5, 0.1)</volume>
+        <offset>(0,0,-0.23)</offset>
+      </shadowData>
     </graphicData>
-    <altitudeLayer>FloorEmplacement</altitudeLayer>
+    <uiIconPath>Things/Building/Linked/Fence_MenuIcon</uiIconPath>
+    <uiIconPathsStuff>
+      <li>
+        <appearance>Metal</appearance>
+        <iconPath>Things/Building/Linked/FenceMetal_MenuIcon</iconPath>
+      </li>
+    </uiIconPathsStuff>
+    <altitudeLayer>Building</altitudeLayer>
     <statBases>
-      <WorkToBuild>0</WorkToBuild>
+      <MaxHitPoints>40</MaxHitPoints>
+      <WorkToBuild>70</WorkToBuild>
+      <Flammability>1.0</Flammability>
     </statBases>
-    <useHitPoints>false</useHitPoints>
+    <stuffCategories>
+      <li>Metallic</li>
+      <li>Woody</li>
+      <li>Stony</li>
+    </stuffCategories>
+    <costStuffCount>1</costStuffCount>
+    <leaveResourcesWhenKilled>false</leaveResourcesWhenKilled>
+    <useStuffTerrainAffordance>true</useStuffTerrainAffordance>
+    <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
+    <rotatable>false</rotatable>
+    <tickerType>Never</tickerType>
     <scatterableOnMapGen>false</scatterableOnMapGen>
     <designationCategory>Misc</designationCategory>
     <uiOrder>2011</uiOrder>
@@ -29,6 +52,12 @@
       <ai_chillDestination>false</ai_chillDestination>
       <wakeDormantPawnsOnConstruction>false</wakeDormantPawnsOnConstruction>
       <artificialForMeditationPurposes>false</artificialForMeditationPurposes>
+      <ai_neverTrashThis>true</ai_neverTrashThis>
+      <paintable>true</paintable>
+      <blueprintGraphicData>
+        <texPath>Things/Building/Linked/Fence_Blueprint</texPath>
+        <graphicClass>Graphic_Appearances</graphicClass>
+      </blueprintGraphicData>
     </building>
     <placeWorkers>
       <li>Ordo.AnimalGrazing.PlaceWorker_GrazingReach</li>

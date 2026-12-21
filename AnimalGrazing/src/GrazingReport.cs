@@ -12,9 +12,6 @@ namespace Ordo.AnimalGrazing;
 /// </summary>
 public class GrazingReport
 {
-    /// <summary>A tied animal eats within this distance of its post (<c>FoodUtility</c>'s roped-animal check).</summary>
-    public const float Reach = Pawn_RopeTracker.RopeLength;
-
     private static readonly MapPastureNutritionCalculator PastureCalculator = new();
 
     /// <summary>Nutrition edible now: grown plants and loose animal feed such as hay.</summary>
@@ -57,7 +54,7 @@ public class GrazingReport
 
     public static GrazingReport For(CompGrazingPost post)
     {
-        var report = ForFood(post.parent.Map, post.parent.Position, post.parent);
+        var report = ForFood(post.parent.Map, post.parent.Position, post.parent, post.Reach);
         foreach (var animal in HerdOf(post))
         {
             report.Herd++;
@@ -67,13 +64,14 @@ public class GrazingReport
     }
 
     /// <summary>
-    /// The food within reach of <paramref name="origin" />, with no herd. Also used while placing a post,
-    /// when <paramref name="post" /> is null.
+    /// The food within <paramref name="reach" /> of <paramref name="origin" />, with no herd. Also used while
+    /// placing a post, when <paramref name="post" /> is null.
     /// </summary>
     public static GrazingReport ForFood(
         Map map,
         IntVec3 origin,
-        Thing post
+        Thing post,
+        float reach
     )
     {
         var report = new GrazingReport();
@@ -82,21 +80,52 @@ public class GrazingReport
 
         PastureCalculator.Reset(map);
         var traverse = TraverseParms.For(TraverseMode.PassDoors);
-        foreach (var cell in GenRadial.RadialCellsAround(origin, Reach, true))
+        var neighbours = GrazingNeighbours(map, post);
+        foreach (var cell in GenRadial.RadialCellsAround(origin, reach, true))
         {
             if (!cell.InBounds(map) || !cell.Walkable(map))
                 continue;
             if (cell != origin && !map.reachability.CanReach(origin, cell, PathEndMode.OnCell, traverse))
                 continue;
             report.Cells++;
+            // Food in reach of other grazing posts too is split evenly between them, so neighbouring posts don't both count it
+            var share = 1f / (1 + CountCovering(neighbours, cell));
             var edifice = cell.GetEdifice(map);
             if (edifice == null || edifice == post)
-                report.RegrowthPerDay += PastureCalculator.GetAverageNutritionPerDayToday(cell.GetTerrain(map));
+                report.RegrowthPerDay += PastureCalculator.GetAverageNutritionPerDayToday(cell.GetTerrain(map)) * share;
             var things = cell.GetThingList(map);
             for (var i = 0; i < things.Count; i++)
-                report.StandingNutrition += NutritionOf(things[i]);
+                report.StandingNutrition += NutritionOf(things[i]) * share;
         }
         return report;
+    }
+
+    /// <summary>The other grazing posts on the map that are grazing: where they are and the square of their reach.</summary>
+    private static List<(IntVec3 Position, float ReachSquared)> GrazingNeighbours(
+        Map map,
+        Thing post
+    )
+    {
+        var neighbours = new List<(IntVec3, float)>();
+        foreach (var building in map.listerBuildings.AllBuildingsColonistOfDef(GrazingDefOf.Ordo_GrazingPost))
+        {
+            if (building == post || building.GetComp<CompGrazingPost>() is not { Grazing: true } other)
+                continue;
+            neighbours.Add((building.Position, other.Reach * other.Reach));
+        }
+        return neighbours;
+    }
+
+    private static int CountCovering(
+        List<(IntVec3 Position, float ReachSquared)> neighbours,
+        IntVec3 cell
+    )
+    {
+        var count = 0;
+        foreach (var (position, reachSquared) in neighbours)
+            if ((cell - position).LengthHorizontalSquared <= reachSquared)
+                count++;
+        return count;
     }
 
     private static float NutritionOf(Thing thing)

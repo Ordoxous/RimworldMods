@@ -18,13 +18,13 @@
     <li>brrainz.harmony</li>
   </loadAfter>
   <packageId>Ordo.AnimalGrazing</packageId>
-  <description>Plant a grazing post on open ground and your handlers lead livestock out of their pen to graze around it. It's meant for a gravship full of animals landing somewhere safe, but works anywhere.
+  <description>Build a grazing post, a single fence post of wood, metal or stone, on open ground and your handlers lead livestock out of their pen to graze around it. It's meant for a gravship full of animals landing somewhere safe, but works anywhere.
 
-Each tied animal eats the grass within reach of the post and wanders nearby. A post takes a set number of animals (6 by default) and has an animal filter, like a pen's. Place several posts to spread a big herd out.
+Each tied animal eats the grass within reach of the post and wanders nearby. The reach is 8 cells by default, like the caravan hitching spot, and can be set from 3 to 15 for each post. A post can only be placed where there's something to eat in reach. A post takes a set number of animals (6 by default) and has an animal filter, like a pen's. Place several posts to spread a big herd out.
 
 Set a post to Recall, or use Recall all, and handlers lead the animals back to their pen. You never have to change the pen's own filter.
 
-Select a post to see its reach and how long the food there will last the animals tied to it. Posts recall their animals by themselves while raiders or manhunters threaten the map, and graze again once it's over. A post whose food is about to run out recalls its animals too. Both can be switched off in the mod settings. With Odyssey, an alert warns when animals are grazing off the gravship.
+Select a post to see its reach and how long the food there will last the animals tied to it. Posts recall their animals by themselves while raiders, manhunters or hunting predators come near them (or anywhere on the map, as you choose), in temperatures the animals can't stand, and in toxic fallout or similar weather, and graze again once it's over. A post whose food is about to run out recalls its animals too, and grazes again once the grass grows back. Posts next to each other share the grass between them. With Odyssey, opening the gravship launch dialog recalls every post off the ship and lists the animals not yet aboard, and an alert warns when animals are grazing off it. All of these can be changed in the mod settings.
 
 Only livestock that are kept in pens (cows, muffalo, horses, chickens and the like) use posts. Pets go where their allowed area lets them, as before.</description>
 </ModMetaData>

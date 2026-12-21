@@ -38,7 +38,7 @@ public class Alert_AnimalsGrazingOffGravship : Alert
             return;
         foreach (var building in posts)
         {
-            if (map.terrainGrid.FoundationAt(building.Position)?.IsSubstructure == true)
+            if (GrazingUtility.IsOnGravship(building))
                 continue;
             if (building.GetComp<CompGrazingPost>() is not { } post)
                 continue;

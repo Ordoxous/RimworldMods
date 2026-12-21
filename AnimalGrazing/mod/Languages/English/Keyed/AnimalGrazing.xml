@@ -17,12 +17,46 @@
   <Ordo_AnimalGrazing_InspectSustainable>{0} animals eat {1} per day: it regrows as fast as they eat</Ordo_AnimalGrazing_InspectSustainable>
   <Ordo_AnimalGrazing_InspectLasts>{0} animals eat {1} per day: lasts about {2} days</Ordo_AnimalGrazing_InspectLasts>
   <Ordo_AnimalGrazing_RecalledThreat>Grazing animals recalled to their pens: there's a threat.</Ordo_AnimalGrazing_RecalledThreat>
-  <Ordo_AnimalGrazing_ResumedAfterThreat>The threat is over: animals are led back out to graze.</Ordo_AnimalGrazing_ResumedAfterThreat>
+  <Ordo_AnimalGrazing_ResumedAfterDanger>The danger is over: animals are led back out to graze.</Ordo_AnimalGrazing_ResumedAfterDanger>
+  <Ordo_AnimalGrazing_RecalledTemperature>Grazing animals recalled to their pens: the temperature is more than they can stand.</Ordo_AnimalGrazing_RecalledTemperature>
+  <Ordo_AnimalGrazing_RecalledWeather>Grazing animals recalled to their pens: the weather would harm them in the open.</Ordo_AnimalGrazing_RecalledWeather>
+  <Ordo_AnimalGrazing_ResumedRegrown>The grass has grown back: a grazing post grazes again.</Ordo_AnimalGrazing_ResumedRegrown>
+  <Ordo_AnimalGrazing_InspectRecalledTemperature>Recalled: it's {0} here for the animals. Grazing resumes once it eases</Ordo_AnimalGrazing_InspectRecalledTemperature>
+  <Ordo_AnimalGrazing_InspectRecalledWeather>Recalled during {0}: grazing resumes once it's over</Ordo_AnimalGrazing_InspectRecalledWeather>
+  <Ordo_AnimalGrazing_InspectRecalledGrazedOutResumes>Recalled: the food in reach was running out. Grazing resumes once it grows back</Ordo_AnimalGrazing_InspectRecalledGrazedOutResumes>
+  <Ordo_AnimalGrazing_HarmfulWeather>harmful weather</Ordo_AnimalGrazing_HarmfulWeather>
+  <Ordo_AnimalGrazing_TooCold>too cold</Ordo_AnimalGrazing_TooCold>
+  <Ordo_AnimalGrazing_TooHot>too hot</Ordo_AnimalGrazing_TooHot>
+  <Ordo_AnimalGrazing_LaunchAllAboard>All grazing animals are back aboard.</Ordo_AnimalGrazing_LaunchAllAboard>
+  <Ordo_AnimalGrazing_LaunchNotAboard>{0} grazing animals aren't aboard yet and will be left behind: {1}</Ordo_AnimalGrazing_LaunchNotAboard>
+  <Ordo_AnimalGrazing_SettingRecallInBadTemperature>Recall in temperatures the animals can't stand</Ordo_AnimalGrazing_SettingRecallInBadTemperature>
+  <Ordo_AnimalGrazing_SettingRecallInBadTemperatureDesc>A post recalls its animals when the temperature there comes within 2°C of what any of them can safely stand, and handlers don't lead an animal out to a post within 6°C of its limit.</Ordo_AnimalGrazing_SettingRecallInBadTemperatureDesc>
+  <Ordo_AnimalGrazing_SettingRecallInBadWeather>Recall in harmful weather</Ordo_AnimalGrazing_SettingRecallInBadWeather>
+  <Ordo_AnimalGrazing_SettingRecallInBadWeatherDesc>Posts out in the open recall their animals during toxic fallout, noxious haze or blood rain.</Ordo_AnimalGrazing_SettingRecallInBadWeatherDesc>
+  <Ordo_AnimalGrazing_SettingResumeAfterRegrowth>Graze again once the grass grows back</Ordo_AnimalGrazing_SettingResumeAfterRegrowth>
+  <Ordo_AnimalGrazing_SettingResumeAfterRegrowthDesc>A post recalled because its food ran low grazes again once enough has grown back to feed the herd it had for at least a day.</Ordo_AnimalGrazing_SettingResumeAfterRegrowthDesc>
   <Ordo_AnimalGrazing_RecalledGrazedOut>A grazing post recalled its animals: the food in reach is running out.</Ordo_AnimalGrazing_RecalledGrazedOut>
   <Ordo_AnimalGrazing_AlertOffGravship>Animals grazing off the gravship</Ordo_AnimalGrazing_AlertOffGravship>
   <Ordo_AnimalGrazing_AlertOffGravshipDesc>These animals are tied to grazing posts off the gravship's substructure. They'll be left behind if the gravship launches now:\n\n{0}\n\nUse Recall all on a grazing post to lead them back to their pens.</Ordo_AnimalGrazing_AlertOffGravshipDesc>
-  <Ordo_AnimalGrazing_SettingRecallOnThreat>Recall during threats</Ordo_AnimalGrazing_SettingRecallOnThreat>
-  <Ordo_AnimalGrazing_SettingRecallOnThreatDesc>When raiders, manhunters or other hostiles threaten the map, every grazing post recalls its animals to their pens. Once the threat is over, those posts graze again.</Ordo_AnimalGrazing_SettingRecallOnThreatDesc>
+  <Ordo_AnimalGrazing_SettingThreats>Recall grazing animals during threats:</Ordo_AnimalGrazing_SettingThreats>
+  <Ordo_AnimalGrazing_SettingThreat_NearPosts>Near the posts</Ordo_AnimalGrazing_SettingThreat_NearPosts>
+  <Ordo_AnimalGrazing_SettingThreat_NearPostsDesc>A post recalls its animals while raiders, manhunters, other hostiles or a predator hunting your animals are within the distance below of it. Posts further away keep grazing.</Ordo_AnimalGrazing_SettingThreat_NearPostsDesc>
+  <Ordo_AnimalGrazing_SettingThreat_AnywhereOnMap>Anywhere on the map</Ordo_AnimalGrazing_SettingThreat_AnywhereOnMap>
+  <Ordo_AnimalGrazing_SettingThreat_AnywhereOnMapDesc>Every post recalls its animals while any hostile threatens the map, or a predator hunts any of your animals, however far away.</Ordo_AnimalGrazing_SettingThreat_AnywhereOnMapDesc>
+  <Ordo_AnimalGrazing_SettingThreat_Off>Never</Ordo_AnimalGrazing_SettingThreat_Off>
+  <Ordo_AnimalGrazing_SettingThreat_OffDesc>Threats don't recall grazing animals.</Ordo_AnimalGrazing_SettingThreat_OffDesc>
+  <Ordo_AnimalGrazing_SettingThreatRadius>Threat distance: {0} cells</Ordo_AnimalGrazing_SettingThreatRadius>
+  <Ordo_AnimalGrazing_SettingResumeAfterThreat>Graze again once the danger is over</Ordo_AnimalGrazing_SettingResumeAfterThreat>
+  <Ordo_AnimalGrazing_SettingResumeAfterThreatDesc>Posts recalled for a threat, the temperature or the weather switch back to grazing by themselves an hour after it's gone. A threat must be 10 cells beyond the threat distance to count as gone. Off, they stay recalled until you switch them back on.</Ordo_AnimalGrazing_SettingResumeAfterThreatDesc>
+  <Ordo_AnimalGrazing_SettingRecallBeforeLaunch>Recall before a gravship launch</Ordo_AnimalGrazing_SettingRecallBeforeLaunch>
+  <Ordo_AnimalGrazing_SettingRecallBeforeLaunchDesc>Opening the gravship launch dialog recalls every grazing post that isn't on the gravship, so handlers lead the animals back aboard. The posts stay recalled if you cancel.</Ordo_AnimalGrazing_SettingRecallBeforeLaunchDesc>
+  <Ordo_AnimalGrazing_SettingDefaultReach>Reach of new posts: {0} cells</Ordo_AnimalGrazing_SettingDefaultReach>
+  <Ordo_AnimalGrazing_SettingDefaultReachDesc>How far an animal tied to a new post can go from it to eat, wander or flee. The game's own hitching spot uses 8. Each post's reach can be changed on the post.</Ordo_AnimalGrazing_SettingDefaultReachDesc>
+  <Ordo_AnimalGrazing_Reach>Reach: {0}</Ordo_AnimalGrazing_Reach>
+  <Ordo_AnimalGrazing_ReachDesc>How far an animal tied to this post can go from it to eat, wander or flee. A longer reach covers more grass. The game's own hitching spot uses 8.</Ordo_AnimalGrazing_ReachDesc>
+  <Ordo_AnimalGrazing_ReachSlider>{0} cells</Ordo_AnimalGrazing_ReachSlider>
+  <Ordo_AnimalGrazing_InspectRecalledLaunch>Recalled for the gravship launch</Ordo_AnimalGrazing_InspectRecalledLaunch>
+  <Ordo_AnimalGrazing_RecalledForLaunch>Recalling {0} grazing posts off the gravship: wait for handlers to lead the animals aboard before launching.</Ordo_AnimalGrazing_RecalledForLaunch>
   <Ordo_AnimalGrazing_SettingRecallWhenGrazedOut>Recall when grazed out</Ordo_AnimalGrazing_SettingRecallWhenGrazedOut>
   <Ordo_AnimalGrazing_SettingRecallWhenGrazedOutDesc>A grazing post recalls its animals when the food in its reach would run out soon, rather than let them go hungry. It stays recalled until you switch it back on.</Ordo_AnimalGrazing_SettingRecallWhenGrazedOutDesc>
   <Ordo_AnimalGrazing_SettingGrazedOutDays>Recall when less than {0} days of food is left</Ordo_AnimalGrazing_SettingGrazedOutDays>

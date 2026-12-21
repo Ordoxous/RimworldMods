@@ -100,7 +100,7 @@ public static class GrazingUtility
             var distance = (animal.Position - building.Position).LengthManhattan;
             if (distance >= bestDistance)
                 continue;
-            if (!HasRoomFor(post, animal) || building.IsForbidden(roper) || !HasFoodFor(post, animal))
+            if (!HasRoomFor(post, animal) || building.IsForbidden(roper) || !GrazingHazards.SafeFor(post, animal) || !HasFoodFor(post, animal))
                 continue;
             if (!roper.CanReach(building, PathEndMode.Touch, Danger.Deadly))
                 continue;
@@ -120,6 +120,55 @@ public static class GrazingUtility
             if (posts[i].GetComp<CompGrazingPost>() is { Grazing: true })
                 return true;
         return false;
+    }
+
+    /// <summary>Whether a post stands on a gravship's substructure, the test GravshipUtility uses for what launches.</summary>
+    public static bool IsOnGravship(Thing post) =>
+        post.Map.terrainGrid.FoundationAt(post.Position)?.IsSubstructure == true;
+
+    /// <summary>
+    /// The player's animals still off the gravship from grazing: tied to a post off it, or being led by someone while off it
+    /// (back to a pen, or out to a post). Empty when the map has no grazing posts.
+    /// </summary>
+    public static List<Pawn> AnimalsNotAboard(Map map)
+    {
+        var animals = new List<Pawn>();
+        var posts = map.listerBuildings.AllBuildingsColonistOfDef(GrazingDefOf.Ordo_GrazingPost);
+        if (posts.Count == 0)
+            return animals;
+        foreach (var building in posts)
+        {
+            if (IsOnGravship(building) || building.GetComp<CompGrazingPost>() is not { } post)
+                continue;
+            foreach (var animal in post.TiedAnimals)
+                if (animal is { Spawned: true } && !animals.Contains(animal))
+                    animals.Add(animal);
+        }
+        foreach (var animal in map.mapPawns.SpawnedPawnsInFaction(Faction.OfPlayer))
+        {
+            if (!IsGrazer(animal) || animals.Contains(animal) || animal.roping?.RopedByPawn == null)
+                continue;
+            if (map.terrainGrid.FoundationAt(animal.Position)?.IsSubstructure != true)
+                animals.Add(animal);
+        }
+        return animals;
+    }
+
+    /// <summary>
+    /// Recalls every grazing post on the map that isn't on the gravship, so handlers lead the animals back
+    /// aboard before it launches. Returns how many it recalled.
+    /// </summary>
+    public static int RecallForLaunch(Map map)
+    {
+        var recalled = 0;
+        foreach (var building in map.listerBuildings.AllBuildingsColonistOfDef(GrazingDefOf.Ordo_GrazingPost))
+        {
+            if (IsOnGravship(building) || building.GetComp<CompGrazingPost>() is not { Grazing: true } post)
+                continue;
+            post.AutoRecall(RecallReason.Launch);
+            recalled++;
+        }
+        return recalled;
     }
 
     public static void RecallAll(Map map)

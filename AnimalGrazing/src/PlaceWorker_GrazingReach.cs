@@ -17,7 +17,7 @@ public class PlaceWorker_GrazingReach : PlaceWorker
         Thing thing = null
     )
     {
-        GenDraw.DrawRadiusRing(center, GrazingReport.Reach);
+        GenDraw.DrawRadiusRing(center, AnimalGrazingMod.Settings.defaultReach);
     }
 
     public override AcceptanceReport AllowsPlacing(
@@ -29,7 +29,7 @@ public class PlaceWorker_GrazingReach : PlaceWorker
         Thing thing = null
     )
     {
-        if (!GrazingReport.ForFood(map, loc, null).HasFood)
+        if (!GrazingReport.ForFood(map, loc, null, AnimalGrazingMod.Settings.defaultReach).HasFood)
             return "Ordo_AnimalGrazing_NoFoodInReach".Translate();
         return true;
     }
