@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <!-- Mod settings -->
+  <Ordo_DrugPolicyUi_SettingsCategory>Grouped Drug Policies</Ordo_DrugPolicyUi_SettingsCategory>
+  <Ordo_DrugPolicyUi_SettingsIntro>Groups are edited in the drug policy window (Assign tab, Manage drug policies). Changes made there are kept here and shared by every save. The groups as they stand:</Ordo_DrugPolicyUi_SettingsIntro>
+  <Ordo_DrugPolicyUi_NoMembersLoaded>(none of its drugs are loaded)</Ordo_DrugPolicyUi_NoMembersLoaded>
+  <Ordo_DrugPolicyUi_DeletedGroups>Deleted ready-made groups: {0}</Ordo_DrugPolicyUi_DeletedGroups>
+  <Ordo_DrugPolicyUi_ResetAll>Reset all groups to defaults</Ordo_DrugPolicyUi_ResetAll>
+  <Ordo_DrugPolicyUi_ResetAllConfirm>Put every ready-made group back as it ships, bring back deleted ones, and delete the groups you made? Each policy's group settings are kept.</Ordo_DrugPolicyUi_ResetAllConfirm>
+
+  <!-- Drug policy window: columns -->
+  <Ordo_DrugPolicyUi_TakeToInventoryDesc>How many to keep in inventory. For a group, how many of its drugs of any kind: pawns top it up with the group's first members first.</Ordo_DrugPolicyUi_TakeToInventoryDesc>
+  <Ordo_DrugPolicyUi_FrequencyDesc>How often a pawn takes the drug on schedule. For a group, a dose of any member counts: one confection every 3 days means one of any kind.</Ordo_DrugPolicyUi_FrequencyDesc>
+  <Ordo_DrugPolicyUi_ToleranceColumn>Only if tolerance below</Ordo_DrugPolicyUi_ToleranceColumn>
+  <Ordo_DrugPolicyUi_ToleranceDesc>Groups only: a pawn skips a member, on schedule and for recreation, while their tolerance to it is at or above this. They take another member instead if one is due.</Ordo_DrugPolicyUi_ToleranceDesc>
+
+  <!-- Drug policy window: toolbar -->
+  <Ordo_DrugPolicyUi_ExpandAll>Expand all</Ordo_DrugPolicyUi_ExpandAll>
+  <Ordo_DrugPolicyUi_CollapseAll>Collapse all</Ordo_DrugPolicyUi_CollapseAll>
+  <Ordo_DrugPolicyUi_NewGroup>New group</Ordo_DrugPolicyUi_NewGroup>
+  <Ordo_DrugPolicyUi_NewGroupDesc>Make an empty group. Add drugs to it with the + beside each drug not in a group. Groups are shared by every policy and every save.</Ordo_DrugPolicyUi_NewGroupDesc>
+  <Ordo_DrugPolicyUi_NewGroupLabel>new group</Ordo_DrugPolicyUi_NewGroupLabel>
+  <Ordo_DrugPolicyUi_NewGroupWith>New group with {0}</Ordo_DrugPolicyUi_NewGroupWith>
+
+  <!-- Drug policy window: rows -->
+  <Ordo_DrugPolicyUi_GroupTip>{0}: these settings apply to every member, and members share one schedule. Pawns take the first member that's due, in this order:\n{1}\n\nClick to show or hide the members.</Ordo_DrugPolicyUi_GroupTip>
+  <Ordo_DrugPolicyUi_Off>off</Ordo_DrugPolicyUi_Off>
+  <Ordo_DrugPolicyUi_RenameGroup>Rename this group. Shared by every save.</Ordo_DrugPolicyUi_RenameGroup>
+  <Ordo_DrugPolicyUi_DeleteGroup>Delete this group. Its drugs go back to being set one by one.</Ordo_DrugPolicyUi_DeleteGroup>
+  <Ordo_DrugPolicyUi_DeleteReadyGroup>Delete this group. Its drugs go back to being set one by one. Bring it back with "Reset all groups to defaults" in the mod's settings.</Ordo_DrugPolicyUi_DeleteReadyGroup>
+  <Ordo_DrugPolicyUi_DeleteGroupConfirm>Delete the group {0}? Its drugs keep their current settings and go back to being set one by one, in every save.</Ordo_DrugPolicyUi_DeleteGroupConfirm>
+  <Ordo_DrugPolicyUi_DeleteReadyGroupConfirm>Delete the group {0}? Its drugs keep their current settings and go back to being set one by one, in every save. It can be brought back from the mod's settings.</Ordo_DrugPolicyUi_DeleteReadyGroupConfirm>
+  <Ordo_DrugPolicyUi_DragTip>Drag to change the order pawns take the group's members in. Shared by every policy.</Ordo_DrugPolicyUi_DragTip>
+  <Ordo_DrugPolicyUi_MemberEnabledTip>Use this drug as part of the group in this policy. Off: never taken on schedule or for recreation, and not carried.</Ordo_DrugPolicyUi_MemberEnabledTip>
+  <Ordo_DrugPolicyUi_UsesGroupSettings>Uses the group's settings</Ordo_DrugPolicyUi_UsesGroupSettings>
+  <Ordo_DrugPolicyUi_MemberOff>Off in this policy</Ordo_DrugPolicyUi_MemberOff>
+  <Ordo_DrugPolicyUi_RemoveMember>Take this drug out of the group, in every policy. It keeps its current settings.</Ordo_DrugPolicyUi_RemoveMember>
+  <Ordo_DrugPolicyUi_Ungrouped>Not in a group</Ordo_DrugPolicyUi_Ungrouped>
+  <Ordo_DrugPolicyUi_AddToGroup>Put this drug in a group</Ordo_DrugPolicyUi_AddToGroup>
+
+  <!-- Assign tab readout -->
+  <Ordo_DrugPolicyUi_ReadoutTitle>{0}, scheduled groups:</Ordo_DrugPolicyUi_ReadoutTitle>
+  <Ordo_DrugPolicyUi_ReadoutNone>{0} schedules no drug groups.</Ordo_DrugPolicyUi_ReadoutNone>
+  <Ordo_DrugPolicyUi_ReadoutDueNow>due now</Ordo_DrugPolicyUi_ReadoutDueNow>
+  <Ordo_DrugPolicyUi_ReadoutDueTomorrow>due tomorrow</Ordo_DrugPolicyUi_ReadoutDueTomorrow>
+  <Ordo_DrugPolicyUi_ReadoutDueIn>due in {0} days</Ordo_DrugPolicyUi_ReadoutDueIn>
+  <Ordo_DrugPolicyUi_ReadoutToday>{0} of {1} today</Ordo_DrugPolicyUi_ReadoutToday>
+  <Ordo_DrugPolicyUi_ReadoutLast>(last: {0}, {1} ago)</Ordo_DrugPolicyUi_ReadoutLast>
+  <Ordo_DrugPolicyUi_ReadoutTolerance>{0} skipped: tolerance too high</Ordo_DrugPolicyUi_ReadoutTolerance>
+
+</LanguageData>

@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Ready-made drug groups. Members are listed by defName and resolved silently, so a group lists drugs from any mod without
+  MayRequire: drugs that aren't loaded are skipped, and a group with no loaded member doesn't show.
+    drugs:      members in the order pawns take them
+    chemicals:  ChemicalDef defNames; every other drug with one of these chemicals joins after the listed drugs
+    exclude:    drugs the chemicals would add that should stay out
+  A drug belongs to one group at most; the group with the lowest order claims it.
+-->
+<Defs>
+
+  <Ordo.DrugPolicyUi.DrugGroupDef>
+    <defName>Ordo_DrugGroup_Confections</defName>
+    <label>confections</label>
+    <order>10</order>
+    <drugs>
+      <li>VCE_SimpleConfection</li>
+      <li>VCE_FineConfection</li>
+      <li>VCE_LavishConfection</li>
+      <li>VCE_GourmetConfection</li>
+    </drugs>
+  </Ordo.DrugPolicyUi.DrugGroupDef>
+
+  <Ordo.DrugPolicyUi.DrugGroupDef>
+    <defName>Ordo_DrugGroup_Desserts</defName>
+    <label>desserts</label>
+    <order>20</order>
+    <drugs>
+      <li>VCE_SimpleDessert</li>
+      <li>VCE_FineDessert</li>
+      <li>VCE_LavishDessert</li>
+      <li>VCE_GourmetDessert</li>
+    </drugs>
+  </Ordo.DrugPolicyUi.DrugGroupDef>
+
+  <Ordo.DrugPolicyUi.DrugGroupDef>
+    <defName>Ordo_DrugGroup_Coffee</defName>
+    <label>coffee</label>
+    <order>30</order>
+    <!-- Not by chemical: VBE_Caffeine also covers the energy drink, a soft drink here -->
+    <drugs>
+      <li>VBE_HotCoffee</li>
+      <li>VBE_IceCoffee</li>
+      <li>VBE_LatteCoffee</li>
+      <li>VBE_MochaCoffee</li>
+      <li>VBE_LemonCoffee</li>
+      <li>VBE_MintCoffee</li>
+      <li>VBE_DalgonaCoffee</li>
+      <li>VBE_PumpkinCoffee</li>
+      <li>VBE_IrishCoffee</li>
+      <li>VBE_Yuenyeung</li>
+      <li>VBE_CannibalCoffee</li>
+    </drugs>
+  </Ordo.DrugPolicyUi.DrugGroupDef>
+
+  <Ordo.DrugPolicyUi.DrugGroupDef>
+    <defName>Ordo_DrugGroup_Tea</defName>
+    <label>tea</label>
+    <order>40</order>
+    <!-- The VBE teas have no chemical. Psychite tea is a hard-ish drug of its own and stays out. -->
+    <drugs>
+      <li>VBE_Tea</li>
+      <li>VBE_BlackTea</li>
+      <li>VBE_GreenTea</li>
+      <li>VBE_EarlGreyTea</li>
+      <li>VBE_LemonTea</li>
+      <li>VBE_MintTea</li>
+      <li>VBE_MasalaChai</li>
+      <li>VBE_NoonChai</li>
+      <li>VBE_Kombucha</li>
+      <li>AC_ArtisanalKombucha</li>
+      <li>AC_FlavouredKombucha</li>
+    </drugs>
+  </Ordo.DrugPolicyUi.DrugGroupDef>
+
+  <Ordo.DrugPolicyUi.DrugGroupDef>
+    <defName>Ordo_DrugGroup_SoftDrinks</defName>
+    <label>soft drinks</label>
+    <order>50</order>
+    <drugs>
+      <li>VBE_Soda</li>
+      <li>VBE_Lemonade</li>
+      <li>VBE_Cider</li>
+      <li>VBE_EnergyDrink</li>
+    </drugs>
+  </Ordo.DrugPolicyUi.DrugGroupDef>
+
+  <Ordo.DrugPolicyUi.DrugGroupDef>
+    <defName>Ordo_DrugGroup_Cocktails</defName>
+    <label>cocktails</label>
+    <order>55</order>
+    <!-- Tiered like the confections, and far more recreation than other alcohol (0.35 to 0.95 against beer's 0.17), so
+         they're scheduled apart. Before Alcohol, which would otherwise take them by chemical. -->
+    <drugs>
+      <li>VBE_SimpleCocktail</li>
+      <li>VBE_FineCocktail</li>
+      <li>VBE_LavishCocktail</li>
+      <li>VBE_GourmetCocktail</li>
+    </drugs>
+  </Ordo.DrugPolicyUi.DrugGroupDef>
+
+  <Ordo.DrugPolicyUi.DrugGroupDef>
+    <defName>Ordo_DrugGroup_Alcohol</defName>
+    <label>alcohol</label>
+    <order>60</order>
+    <!-- Beer first as the everyday drink; every other alcohol joins by chemical, from any mod -->
+    <drugs>
+      <li>Beer</li>
+    </drugs>
+    <chemicals>
+      <li>Alcohol</li>
+    </chemicals>
+    <!-- Alpha Memes' corpse rums are for cannibal ideoligions; left to be set on their own -->
+    <exclude>
+      <li>AM_CorpseRumBasic</li>
+      <li>AM_CorpseRumFine</li>
+    </exclude>
+  </Ordo.DrugPolicyUi.DrugGroupDef>
+
+  <Ordo.DrugPolicyUi.DrugGroupDef>
+    <defName>Ordo_DrugGroup_Tobacco</defName>
+    <label>tobacco</label>
+    <order>70</order>
+    <drugs>
+      <li>VBE_Cigarettes</li>
+      <li>VBE_Cigars</li>
+      <li>AC_PipeTobacco</li>
+    </drugs>
+    <chemicals>
+      <li>VBE_Tobacco</li>
+    </chemicals>
+  </Ordo.DrugPolicyUi.DrugGroupDef>
+
+  <Ordo.DrugPolicyUi.DrugGroupDef>
+    <defName>Ordo_DrugGroup_LightDrugs</defName>
+    <label>light drugs</label>
+    <order>80</order>
+    <!-- Drugs taken for a high, where one should rule out the others that day. Each but psychite tea builds its own
+         tolerance, so rotating keeps them low; psychite tea shares psychite tolerance with flake and yayo, which the group's
+         tolerance limit covers. Ambrosia stays out: rare, and kept rather than scheduled. -->
+    <drugs>
+      <li>SmokeleafJoint</li>
+      <li>Drug_Psilocap</li>
+      <li>AB_PsychotropicFungus</li>
+      <li>DA_RedTear</li>
+      <li>PsychiteTea</li>
+    </drugs>
+  </Ordo.DrugPolicyUi.DrugGroupDef>
+
+</Defs>

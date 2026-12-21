@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Grouped Drug Policies</name>
+  <author>Ordoxous</author>
+  <url>https://github.com/Ordoxous/RimworldMods/tree/master/DrugPolicyUi</url>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <modDependencies>
+    <li>
+      <packageId>brrainz.harmony</packageId>
+      <displayName>Harmony</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+      <downloadUrl>https://github.com/pardeike/HarmonyRimWorld/releases/latest</downloadUrl>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>brrainz.harmony</li>
+  </loadAfter>
+  <packageId>Ordo.DrugPolicyUi</packageId>
+  <description>Groups similar drugs in the drug policy window, so a schedule like "one confection every 3 days" is set once for the whole group and counts any member.
+
+- Members share one cooldown: a pawn who ate a simple confection today won't also eat a fine one.
+- Pawns take members in the order you set (drag to reorder), and each member can be switched off per policy.
+- A group can be limited to pawns whose tolerance is below a threshold, for scheduled and recreational use.
+- A group can have one carry limit: keep 2 confections of any kind in inventory.
+- Hover a pawn's drug policy on the Assign tab to see when each group is next due.
+
+Ready-made groups (each appears only when its drugs are loaded): Alcohol, Cocktails, Coffee, Tea, Soft drinks, Tobacco, Light drugs, Desserts, Confections. Add, remove and reorder members, rename, create and delete groups right in the drug policy window. Group changes are kept in the mod's settings and shared by every save.
+
+Safe to add to a save. Safe to remove: each drug keeps the settings its group last gave it.</description>
+</ModMetaData>

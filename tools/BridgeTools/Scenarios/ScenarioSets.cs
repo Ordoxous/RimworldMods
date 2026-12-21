@@ -22,6 +22,7 @@ public static class ScenarioSets
         ("Ordo.ImproveTab", () => ImproveTabScenarios.All),
         ("Ordo.OutfitPlanner", () => OutfitPlannerScenarios.All),
         ("Ordo.DisallowedZone", () => DisallowedZoneScenarios.All),
+        ("Ordo.DrugPolicyUi", () => DrugPolicyUiScenarios.All),
         ("Ordo.TabGroups", () => TabGroupsScenarios.All),
         ("Ordo.IngredientStaging", () => IngredientStagingScenarios.All),
         ("Ordo.WorkbenchUpgrades", () => WorkbenchUpgradesScenarios.All),
