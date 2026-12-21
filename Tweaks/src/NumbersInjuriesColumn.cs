@@ -18,7 +18,7 @@ namespace Ordo.Tweaks;
 /// health tab's "Add bill" builds them, through <c>HealthCardUtility.GenerateSurgeryOption</c>, so confirmations,
 /// Royalty implant checks and missing ingredients behave the same). Unlike the health tab, a part install whose part
 /// isn't on the map is listed, greyed out with what's missing, after the ones that can be ordered, so you can see what
-/// would fix it. A surgery already queued on the part shows as its icon at the end of the chip, and in the tooltip.
+/// would fix it. With MultiFloors, ingredients on any level of the base count. A surgery already queued on the part shows as its icon at the end of the chip, and in the tooltip.
 /// Numbers' Health menu is a fixed list (<c>MainTabWindow_Numbers.HealthStats</c>, a private getter), so a postfix adds
 /// the column to it. Nothing references Numbers' types: the worker derives from the game's own column worker.
 /// </summary>
@@ -193,6 +193,8 @@ public class PawnColumnWorker_Injuries : PawnColumnWorker
         var available = new List<FloatMenuOption>();
         var unavailable = new List<FloatMenuOption>();
         var index = 0;
+        var map = pawn.MapHeld;
+        List<Map> levels = map == null ? [null] : ToolsLevels.Stack(map);
         foreach (var recipe in pawn.def.AllRecipes)
         {
             if (!recipe.targetsBodyPart || !recipe.AvailableNow)
@@ -206,7 +208,7 @@ public class PawnColumnWorker_Injuries : PawnColumnWorker
             if (target == null)
                 continue;
 
-            var missing = recipe.PotentiallyMissingIngredients(null, pawn.MapHeld).ToList();
+            var missing = MissingIngredients(recipe, levels);
             if (missing.Any(def => def.IsDrug) || (missing.Count > 0 && recipe.dontShowIfAnyIngredientMissing && !missing.Any(def => def.isTechHediff)))
                 continue;
 
@@ -216,6 +218,20 @@ public class PawnColumnWorker_Injuries : PawnColumnWorker
 
         available.AddRange(unavailable);
         return available;
+    }
+
+    // The ingredients the recipe lacks: with MultiFloors, each level of the base is its own map and doctors fetch from
+    // any of them, so only what no level has is missing
+    private static List<ThingDef> MissingIngredients(RecipeDef recipe, List<Map> levels)
+    {
+        var missing = recipe.PotentiallyMissingIngredients(null, levels[0]).ToList();
+        for (var i = 1; i < levels.Count && missing.Count > 0; i++)
+        {
+            var onLevel = recipe.PotentiallyMissingIngredients(null, levels[i]).ToHashSet();
+            missing.RemoveAll(def => !onLevel.Contains(def));
+        }
+
+        return missing;
     }
 
     // The part a surgery would be done on for this chip: the part itself, or for a replacement part (one adding a
