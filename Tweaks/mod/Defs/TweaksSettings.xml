@@ -245,6 +245,12 @@
         <text>Colonists</text>
         <font>Medium</font>
       </li>
+      <li Class="XmlExtensions.Setting.Checkbox">
+        <key>GearForPsycastersAndMechanitors</key>
+        <defaultValue>true</defaultValue>
+        <label>Only psycasters and mechanitors use their gear</label>
+        <tooltip>Psycaster gear (eltex apparel and staffs, and anything else that raises neural heat limit or recovery, or psyfocus gain, prestige armor included) can only be worn or equipped by psycasters. Mechanitor gear (headsets, mechanitor packs, the mechlord suit, and anything else that raises bandwidth, control groups or another mechanitor stat, such as mech repair speed) only by mechanitors. Applies to orders, outfit policies and outfit stands. Gear already worn stays on.</tooltip>
+      </li>
       <li Class="Ordo.Tweaks.RequiresMods">
         <label>Ideology</label>
         <mods><li>Ludeon.RimWorld.Ideology</li></mods>

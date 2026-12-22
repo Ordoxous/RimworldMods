@@ -2,6 +2,9 @@
 <LanguageData>
   <Ordo_Tweaks_NeedsMods>Needs {0}, which isn't active.</Ordo_Tweaks_NeedsMods>
 
+  <Ordo_Tweaks_GearPsycastersOnly>only psycasters can use this</Ordo_Tweaks_GearPsycastersOnly>
+  <Ordo_Tweaks_GearMechanitorsOnly>only mechanitors can use this</Ordo_Tweaks_GearMechanitorsOnly>
+
   <Ordo_Tweaks_UnreachableConstruction>Unreachable build</Ordo_Tweaks_UnreachableConstruction>
   <Ordo_Tweaks_UnreachableConstructionMany>Unreachable builds ({0})</Ordo_Tweaks_UnreachableConstructionMany>
   <Ordo_Tweaks_UnreachableConstructionDesc>No builder can get to these to build them, so builders keep taking the job, failing to get there and standing around:\n\n{0}\n\nClear the way, or cancel them and place them somewhere else.</Ordo_Tweaks_UnreachableConstructionDesc>
