@@ -79,25 +79,25 @@
         <key>TradeDragAcrossRows</key>
         <defaultValue>true</defaultValue>
         <label>Drag across the count arrows</label>
-        <tooltip>In the trade, caravan and transport pod dialogs, press a count arrow and drag up or down: the same arrow is pressed on every row you pass over, once each. Dragging down the "&gt;" column of the trade dialog sells one of each. Near the top or bottom of the list it scrolls. A plain click works as before.</tooltip>
+        <tooltip>In the trade, caravan, shuttle and transport pod windows, press a count arrow and drag up or down: an arrow on the same side is pressed on every row you pass over, once each, the single or the double one, whichever the mouse is on. Dragging down the "&gt;" column of the trade dialog sells one of each. Near the top or bottom of the list it scrolls. A plain click works as before.</tooltip>
       </li>
       <li Class="XmlExtensions.Setting.Checkbox">
         <key>TradeListFilters</key>
         <defaultValue>true</defaultValue>
-        <label>Trade dialog filters</label>
-        <tooltip>Adds a Filters button beside Cancel: only items with changes, only the colony's or only the trader's items, hiding what the trader won't trade, and grouping the variants of each item (qualities, hit points, materials) under one row with arrows for the whole group. Click a group to open it.</tooltip>
+        <label>Trade and transfer filters</label>
+        <tooltip>Adds a Filters button beside the trade dialog's Cancel: only items with changes, only the colony's or only the trader's items, hiding what the trader won't trade, and grouping the variants of each item (qualities, hit points, materials) under one row with arrows for the whole group. Click a group to open it.\n\nThe caravan, shuttle, transport pod and portal windows get one right of their search box, with only selected and the same grouping.</tooltip>
       </li>
       <li Class="XmlExtensions.Setting.Checkbox">
         <key>TradeHighlightChanges</key>
         <defaultValue>true</defaultValue>
-        <label>Tint changed trade rows</label>
-        <tooltip>Rows with a count set are tinted green when selling and blue when buying, so a long list shows what's in the deal.</tooltip>
+        <label>Tint changed trade and transfer rows</label>
+        <tooltip>Trade rows with a count set are tinted green when selling and blue when buying, so a long list shows what's in the deal. In the caravan, shuttle, transport pod and portal windows, selected rows are tinted gold.</tooltip>
       </li>
       <li Class="XmlExtensions.Setting.Checkbox">
         <key>TradeTotals</key>
         <defaultValue>true</defaultValue>
-        <label>Show trade totals</label>
-        <tooltip>The silver row shows the value of everything being sold, under the colony's prices, and bought, under the trader's. Hover them for the number of items and their mass.</tooltip>
+        <label>Show trade and transfer totals</label>
+        <tooltip>The silver row shows the value of everything being sold, under the colony's prices, and bought, under the trader's. Hover them for the number of items and their mass.\n\nIn the caravan, shuttle, transport pod and portal windows, the top of each list shows how many are selected and their value and mass, and each section title ("Colonists", "Animals") how many of its rows are selected.</tooltip>
       </li>
       <li Class="XmlExtensions.Setting.GapLine"><spacing>12</spacing></li>
 

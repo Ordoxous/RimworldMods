@@ -361,7 +361,7 @@ public static class HarmonyInfixProbePatch
 public static partial class TweaksScenarios
 {
     // A window that, on its first repaint, runs a list of made-up mouse events through TradeDrag.Button for five rows
-    // of two arrows each (a single "<" left of the middle, a single ">" right of it), as the dialogs draw them, and keeps
+    // of four arrows each ("<<" and "<" left of the middle, ">" and ">>" right of it), as the dialogs draw them, and keeps
     // which rows each event pressed. The events stand in for Event.current one after another, inside a real draw, so
     // GUI.Button behaves as it does in the game. Waylith reports a mouse event as "ignore" while the real mouse is
     // outside the current clip and no control is hot, and the real mouse is on another screen, so a dummy hot control
@@ -398,10 +398,11 @@ public static partial class TweaksScenarios
                     for (var row = 0; row < 5; row++)
                     {
                         var y = row * 30f;
-                        if (Tweaks.TradeDrag.Button(new UnityEngine.Rect(0f, y, 30f, 30f), "<", Rows[row], 100f))
-                            pressed.Add($"{row}<");
-                        if (Tweaks.TradeDrag.Button(new UnityEngine.Rect(170f, y, 30f, 30f), ">", Rows[row], 100f))
-                            pressed.Add($"{row}>");
+                        foreach (var (x, label) in Arrows)
+                        {
+                            if (Tweaks.TradeDrag.Button(new UnityEngine.Rect(x, y, 30f, 30f), label, Rows[row], 100f))
+                                pressed.Add($"{row}{label}");
+                        }
                     }
 
                     Results.Add((name, pressed));
@@ -415,13 +416,18 @@ public static partial class TweaksScenarios
         }
 
         private static readonly object[] Rows = [new(), new(), new(), new(), new()];
+
+        // Each row's arrows, in the order DoCountAdjustInterfaceInternal draws them: the doubles outside, the singles
+        // inside, around a middle at 100
+        private static readonly (float X, string Label)[] Arrows = [(0f, "<<"), (30f, "<"), (140f, ">"), (170f, ">>")];
     }
 
     private static Event MouseEvent(EventType type, float x, float y) =>
         new() { type = type, rawType = type, button = 0, mousePosition = new UnityEngine.Vector2(x, y) };
 
-    // Pressing "<" on row 0 and dragging down presses "<" on each row passed over, once each, and not the ">" arrows;
-    // a small wobble before that is still a click; with the setting off, a drag presses nothing; a plain click still
+    // Pressing "<" on row 0 and dragging down presses whichever left arrow ("<" or "<<") the mouse is over on each row
+    // passed over, once each, and never a right one; the starting row gets the arrow it started on; a small wobble
+    // before that is still a click; with the setting off, a drag presses nothing; a plain click still
     // works. Needs a window: headless, nothing draws, so this passes without testing anything.
     private static Task TradeDragEventsScenario(
         ScenarioContext context,
@@ -437,17 +443,19 @@ public static partial class TweaksScenarios
 
             var events = new List<(string, Event)>
             {
-                ("down on row 0 <", MouseEvent(EventType.MouseDown, 15f, 15f)),
-                ("wobble 4 px", MouseEvent(EventType.MouseDrag, 15f, 19f)),
-                ("drag to row 1", MouseEvent(EventType.MouseDrag, 15f, 45f)),
-                ("drag to row 2", MouseEvent(EventType.MouseDrag, 15f, 75f)),
-                ("back over row 1", MouseEvent(EventType.MouseDrag, 15f, 45f)),
-                ("over row 3 >", MouseEvent(EventType.MouseDrag, 185f, 105f)),
-                ("drag to row 3 <", MouseEvent(EventType.MouseDrag, 15f, 105f)),
+                ("down on row 0 <", MouseEvent(EventType.MouseDown, 45f, 15f)),
+                ("wobble 4 px", MouseEvent(EventType.MouseDrag, 45f, 19f)),
+                ("drag to row 1 <", MouseEvent(EventType.MouseDrag, 45f, 45f)),
+                ("drag to row 2 <<", MouseEvent(EventType.MouseDrag, 15f, 75f)),
+                ("back over row 1 <<", MouseEvent(EventType.MouseDrag, 15f, 45f)),
+                ("over row 3 >", MouseEvent(EventType.MouseDrag, 155f, 105f)),
+                ("over row 3 >>", MouseEvent(EventType.MouseDrag, 185f, 105f)),
+                ("drag to row 3 <", MouseEvent(EventType.MouseDrag, 45f, 105f)),
+                ("on to row 3 <<", MouseEvent(EventType.MouseDrag, 15f, 105f)),
                 ("up on row 3", MouseEvent(EventType.MouseUp, 15f, 105f)),
-                ("move over row 4, no button", MouseEvent(EventType.MouseDrag, 15f, 135f)),
-                ("down on row 4 >", MouseEvent(EventType.MouseDown, 185f, 135f)),
-                ("up on row 4 >", MouseEvent(EventType.MouseUp, 185f, 135f))
+                ("move over row 4, no button", MouseEvent(EventType.MouseDrag, 45f, 135f)),
+                ("down on row 4 >", MouseEvent(EventType.MouseDown, 155f, 135f)),
+                ("up on row 4 >", MouseEvent(EventType.MouseUp, 155f, 135f))
             };
             var window = new DragProbeWindow(events);
             Find.WindowStack.Add(window);
@@ -471,11 +479,14 @@ public static partial class TweaksScenarios
                 {
                     ["down on row 0 <"] = "",
                     ["wobble 4 px"] = "",
-                    ["drag to row 1"] = "0< 1<",
-                    ["drag to row 2"] = "2<",
-                    ["back over row 1"] = "",
+                    // Row 0 gets the "<" it started on, not the "<<" drawn before it
+                    ["drag to row 1 <"] = "0< 1<",
+                    ["drag to row 2 <<"] = "2<<",
+                    ["back over row 1 <<"] = "",
                     ["over row 3 >"] = "",
+                    ["over row 3 >>"] = "",
                     ["drag to row 3 <"] = "3<",
+                    ["on to row 3 <<"] = "",
                     ["up on row 3"] = "",
                     ["move over row 4, no button"] = "",
                     ["down on row 4 >"] = "",
@@ -483,8 +494,8 @@ public static partial class TweaksScenarios
                 }
                 : new Dictionary<string, string>
                 {
-                    ["drag to row 1"] = "",
-                    ["drag to row 2"] = "",
+                    ["drag to row 1 <"] = "",
+                    ["drag to row 2 <<"] = "",
                     ["drag to row 3 <"] = "",
                     ["up on row 3"] = "",
                     ["up on row 4 >"] = "4>"

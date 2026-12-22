@@ -27,6 +27,11 @@
   <Ordo_Tweaks_TradeBought>buy {0}</Ordo_Tweaks_TradeBought>
   <Ordo_Tweaks_TradeSoldTip>Selling {0} items worth {1}.\nMass: {2}</Ordo_Tweaks_TradeSoldTip>
   <Ordo_Tweaks_TradeBoughtTip>Buying {0} items worth {1}.\nMass: {2}</Ordo_Tweaks_TradeBoughtTip>
+  <Ordo_Tweaks_TransferFiltersTip>Narrow the list, or group the variants of each item. Filters apply when the list is rebuilt: on opening, searching, sorting or changing a filter. Grouping holds in every trade and transfer window.</Ordo_Tweaks_TransferFiltersTip>
+  <Ordo_Tweaks_TransferChangesOnly>Only selected</Ordo_Tweaks_TransferChangesOnly>
+  <Ordo_Tweaks_TransferGroupTip>Click to show or hide the {0} kinds of {1}, which differ in quality, hit points or material.\n\nThe arrows move every kind at once: "&gt;&gt;" selects all of them, "0" none.</Ordo_Tweaks_TransferGroupTip>
+  <Ordo_Tweaks_TransferTotals>{0} selected, {1}, {2}</Ordo_Tweaks_TransferTotals>
+  <Ordo_Tweaks_TransferSectionCount>{0} ({1}/{2})</Ordo_Tweaks_TransferSectionCount>
   <Ordo_Tweaks_NumbersInjuries_Missing>Missing: {0}</Ordo_Tweaks_NumbersInjuries_Missing>
   <Ordo_Tweaks_NumbersInjuries_NeedsTending>Needs tending</Ordo_Tweaks_NumbersInjuries_NeedsTending>
   <Ordo_Tweaks_NumbersInjuries_Untended>Untended injuries on {0}:</Ordo_Tweaks_NumbersInjuries_Untended>

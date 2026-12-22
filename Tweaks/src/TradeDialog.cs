@@ -187,6 +187,9 @@ public static class TradeDialog
     private static bool Groupable(Tradeable tradeable) =>
         tradeable.IsThing && !tradeable.IsCurrency && tradeable.ThingDef != null && tradeable.AnyThing is not Pawn;
 
+    /// <summary>Whether a group is open. The open groups are shared by the trade and transfer dialogs, for the session.</summary>
+    public static bool IsExpanded(ThingDef def) => Expanded.Contains(def);
+
     public static void SetExpanded(ThingDef def, bool expanded)
     {
         if (expanded)
@@ -212,8 +215,8 @@ public static class TradeDialog
     }
 
     // While an arrow is dragged, holding the mouse near or past the top or bottom of the list scrolls it, faster the
-    // further out it is, so a drag can run on past the rows in view
-    private static void ScrollWhileDragging(ref Vector2 scrollPosition, Rect mainRect, float viewHeight)
+    // further out it is, so a drag can run on past the rows in view. The transfer dialogs' lists too (TransferDialog).
+    public static void ScrollWhileDragging(ref Vector2 scrollPosition, Rect mainRect, float viewHeight)
     {
         if (Event.current.type != EventType.Repaint)
             return;
@@ -334,10 +337,17 @@ public static class TradeDialog
         Widgets.EndGroup();
     }
 
-    // The group's counts between a left and a right arrow: the total set each way, both when some rows sell and others buy
-    // ("-2 +1"), where a net count would hide what's happening. An arrow moves every row in the group that way at once, as
-    // a row's double arrow does: first back to 0, for rows set the other way, then all the way.
-    private static bool DrawGroupArrows(Rect rect, TradeGroup group, int negative, int positive)
+    private static bool DrawGroupArrows(Rect rect, TradeGroup group, int negative, int positive) =>
+        DrawGroupArrows(rect, group.Members, group, negative, positive);
+
+    /// <summary>
+    /// A group's counts between a left and a right arrow: the total set each way, both when some rows sell and others buy
+    /// ("-2 +1"), where a net count would hide what's happening. An arrow moves every row in the group that way at once, as
+    /// a row's double arrow does: first back to 0, for rows set the other way, then all the way. For the trade and the
+    /// transfer dialogs' group headers.
+    ///   dragKey: what a drag across the arrows presses once (the group)
+    /// </summary>
+    public static bool DrawGroupArrows(Rect rect, IReadOnlyList<Transferable> members, object dragKey, int negative, int positive)
     {
         rect = rect.Rounded();
         var countRect = new Rect(rect.center.x - 45f, rect.center.y - 12.5f, 90f, 25f).Rounded();
@@ -353,14 +363,14 @@ public static class TradeDialog
         var changed = false;
         foreach (var side in new[] { -1, 1 })
         {
-            if (!GroupMove(group, side, apply: false, out var label))
+            if (!GroupMove(members, side, apply: false, out var label))
                 continue;
             var buttonRect = side < 0
                 ? new Rect(countRect.x - 60f, rect.y, 60f, rect.height)
                 : new Rect(countRect.xMax, rect.y, 60f, rect.height);
-            if (!TradeDrag.Button(buttonRect, label, group, rect.center.x))
+            if (!TradeDrag.Button(buttonRect, label, dragKey, rect.center.x))
                 continue;
-            GroupMove(group, side, apply: true, out _);
+            GroupMove(members, side, apply: true, out _);
             (side < 0 ? SoundDefOf.Tick_High : SoundDefOf.Tick_Low).PlayOneShotOnCamera();
             changed = true;
         }
@@ -375,16 +385,23 @@ public static class TradeDialog
     ///   apply: false only works out whether there's anything to do, and the arrow's label ("0", or "&lt;&lt;" or
     ///     "&gt;&gt;")
     /// </summary>
-    public static bool GroupMove(TradeGroup group, int side, bool apply, out string label)
+    public static bool GroupMove(TradeGroup group, int side, bool apply, out string label) =>
+        GroupMove(group.Members, side, apply, out label);
+
+    /// <summary>
+    /// The same for any rows: a trade group's, or a transfer dialog's, where the count runs from 0 to what's there and the
+    /// left arrow lowers it.
+    /// </summary>
+    public static bool GroupMove(IReadOnlyList<Transferable> members, int side, bool apply, out string label)
     {
         // As TransferableUIUtility: the left arrow raises the count when the positive direction is the source
-        int LeftSign(Tradeable t) => t.PositiveCountDirection == TransferablePositiveCountDirection.Source ? 1 : -1;
-        bool Movable(Tradeable t) => t.Interactive && t.TraderWillTrade;
+        int LeftSign(Transferable t) => t.PositiveCountDirection == TransferablePositiveCountDirection.Source ? 1 : -1;
+        bool Movable(Transferable t) => t.Interactive && t is not Tradeable { TraderWillTrade: false };
 
-        var towardsZero = group.Members.Any(t => Movable(t) && t.CountToTransfer * LeftSign(t) * -side < 0);
+        var towardsZero = members.Any(t => Movable(t) && t.CountToTransfer * LeftSign(t) * -side < 0);
         label = towardsZero ? "0" : side < 0 ? "<<" : ">>";
         var any = false;
-        foreach (var member in group.Members)
+        foreach (var member in members)
         {
             if (!Movable(member))
                 continue;

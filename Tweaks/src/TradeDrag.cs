@@ -8,10 +8,12 @@ namespace Ordo.Tweaks;
 
 /// <summary>
 /// Pressing one of a row's count arrows (<c>&lt;</c>, <c>&lt;&lt;</c>, <c>&gt;</c>, <c>&gt;&gt;</c>, or the <c>0</c> that
-/// stands in for a double arrow) and dragging up or down presses the same arrow on every row the mouse passes over, once
-/// per row. This works in every dialog that draws its rows with
-/// <see cref="TransferableUIUtility.DoCountAdjustInterface"/>: trade, caravan forming, transport pods. "The same arrow"
-/// is the one on the same side of the count box, single or double, so a drag down the "sell one" column sells one of each.
+/// stands in for a double arrow) and dragging up or down presses an arrow on the same side of the count box on every row
+/// the mouse passes over, once per row. This works in every dialog that draws its rows with
+/// <see cref="TransferableUIUtility.DoCountAdjustInterface"/>: trade, caravan forming, transport pods. The arrow the drag
+/// started on fixes the side; on each row passed over, the arrow pressed is whichever one on that side the mouse is over,
+/// single or double. So a drag down the "sell one" column sells one of each, and sliding across to the double arrows on
+/// the way sells all of those rows instead. The row the drag started on gets the arrow it started on.
 /// <para>
 /// While a row is being drawn, <see cref="Widgets.ButtonText(Rect, string, bool, bool, bool, TextAnchor?)"/> hands its
 /// arrows to <see cref="Button"/>. That draws and clicks the button as before, and follows the drag through IMGUI's own
@@ -35,16 +37,15 @@ public static class TradeDrag
     // True while Button draws its own ButtonText, so the prefix lets that one through
     private static bool _drawing;
 
-    // The arrow the mouse went down on, until it comes up: its row, side and kind, and where (on screen, so the same
+    // The arrow the mouse went down on, until it comes up: its row, side and label, and where (on screen, so the same
     // point whichever group or scroll view the button is in)
     private static object _downRow;
     private static int _downSide;
-    private static bool _downSingle;
+    private static string _downLabel;
     private static Vector2 _downAt;
 
-    // The arrow being dragged: its side (-1 left, 1 right, 0 no drag) and whether it's a single step
+    // The side being dragged: -1 left, 1 right, 0 no drag
     private static int _side;
-    private static bool _single;
     private static readonly HashSet<object> Pressed = [];
 
     // How far the mouse moves with the button held before it's a drag rather than a click, in UI pixels
@@ -132,7 +133,6 @@ public static class TradeDrag
     {
         var ev = Event.current;
         var side = rect.center.x < rowCenterX ? -1 : 1;
-        var single = label is "<" or ">";
         var enabled = TweaksSettings.TradeDragAcrossRows;
 
         if (ev.rawType == EventType.MouseUp)
@@ -149,7 +149,7 @@ public static class TradeDrag
             {
                 _downRow = row;
                 _downSide = side;
-                _downSingle = single;
+                _downLabel = label;
                 _downAt = UI.GUIToScreenPoint(ev.mousePosition);
             }
         }
@@ -161,7 +161,6 @@ public static class TradeDrag
             && (UI.GUIToScreenPoint(ev.mousePosition) - _downAt).sqrMagnitude > DragDistance * DragDistance)
         {
             _side = _downSide;
-            _single = _downSingle;
             Pressed.Clear();
             CancelButtonDown();
         }
@@ -179,14 +178,22 @@ public static class TradeDrag
 
         if (clicked)
             return true;
-        if (!enabled || !active || _side != side || _single != single || Pressed.Contains(row))
+        if (!enabled || !active || _side != side || Pressed.Contains(row))
             return false;
 
-        // The arrow it started on, wherever the mouse is now; then any matching arrow the mouse is over while it moves
-        // (or, where Input reports the button, on every frame, so rows scrolling under a still mouse count too)
-        var over = Mouse.IsOver(rect) && (moving || ev.type == EventType.Repaint && Input.GetMouseButton(0));
-        if (row != _downRow && !over)
+        // On the row it started on, the arrow it started on, wherever the mouse is now (not the other arrow on that side,
+        // even if the mouse has slid onto it). On any other row, whichever arrow on the dragged side the mouse is over
+        // while it moves (or, where Input reports the button, on every frame, so rows scrolling under a still mouse count
+        // too), single or double.
+        if (row == _downRow)
+        {
+            if (label != _downLabel)
+                return false;
+        }
+        else if (!(Mouse.IsOver(rect) && (moving || ev.type == EventType.Repaint && Input.GetMouseButton(0))))
+        {
             return false;
+        }
         Pressed.Add(row);
         return true;
     }
