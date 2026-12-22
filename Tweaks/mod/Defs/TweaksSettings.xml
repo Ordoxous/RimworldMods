@@ -269,6 +269,12 @@
       <li Class="XmlExtensions.Setting.Text">
         <text>Tools</text>
         <font>Medium</font>
+      <li Class="XmlExtensions.Setting.Checkbox">
+        <key>SplitSurgeryWork</key>
+        <defaultValue>true</defaultValue>
+        <label>Split surgery into Surgery and Operations *</label>
+        <tooltip>Adds an Operations work type beside Surgery (Complex Jobs) or Doctor, for operations that can't fail, so skill makes no difference to them: blood transfusions, hemogen extraction, administering drugs and the like. Surgeries that can fail, where the surgeon's Medicine skill sets the chance of success, stay in Surgery. The first time a save loads with this on, everyone gets their Surgery priority for Operations.</tooltip>
+      </li>
       </li>
       <li Class="XmlExtensions.Setting.Checkbox">
         <key>ToolsCategory</key>
