@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <!-- Bill window button and menu, bill row tag -->
+  <Ordo_BillPolicies_NoPolicy>No crafting policy</Ordo_BillPolicies_NoPolicy>
+  <Ordo_BillPolicies_PolicyButton>Policy: {0}</Ordo_BillPolicies_PolicyButton>
+  <Ordo_BillPolicies_NoPolicyTip>Give this bill a crafting policy to share its settings with other bills. Editing any bill under a policy changes that setting on all of them, except the settings the policy keeps per bill.</Ordo_BillPolicies_NoPolicyTip>
+  <Ordo_BillPolicies_PolicyTip>This bill uses the crafting policy {0}, shared with {1} other bills. Changing a shared setting here changes it on all of them.</Ordo_BillPolicies_PolicyTip>
+  <Ordo_BillPolicies_TagTip>Crafting policy: {0}, shared with {1} other bills. Click to change.</Ordo_BillPolicies_TagTip>
+  <Ordo_BillPolicies_NoPolicyOption>None</Ordo_BillPolicies_NoPolicyOption>
+  <Ordo_BillPolicies_NewFromBill>New policy from this bill...</Ordo_BillPolicies_NewFromBill>
+  <Ordo_BillPolicies_Manage>Manage crafting policies...</Ordo_BillPolicies_Manage>
+  <Ordo_BillPolicies_NewPolicyName>Crafting policy {0}</Ordo_BillPolicies_NewPolicyName>
+  <Ordo_BillPolicies_PolicyFromBill>{0} policy</Ordo_BillPolicies_PolicyFromBill>
+
+  <!-- Bills that can't take a setting -->
+  <Ordo_BillPolicies_MismatchTip>Some of the policy's settings don't apply to this bill, so it keeps its own:</Ordo_BillPolicies_MismatchTip>
+  <Ordo_BillPolicies_Reason_CantCount>"{0}" needs a product it can count, and this recipe's can't be counted</Ordo_BillPolicies_Reason_CantCount>
+  <Ordo_BillPolicies_Reason_Surplus>"{0}" needs a recipe with one ingredient</Ordo_BillPolicies_Reason_Surplus>
+  <Ordo_BillPolicies_Reason_OtherMap>{0} is on another map</Ordo_BillPolicies_Reason_OtherMap>
+  <Ordo_BillPolicies_Reason_NoStockpile>the policy names no stockpile</Ordo_BillPolicies_Reason_NoStockpile>
+  <Ordo_BillPolicies_Reason_Differs>the bill has {0}, the policy {1}</Ordo_BillPolicies_Reason_Differs>
+  <Ordo_BillPolicies_Reapply>Re-apply</Ordo_BillPolicies_Reapply>
+  <Ordo_BillPolicies_ReapplyAll>Re-apply to all</Ordo_BillPolicies_ReapplyAll>
+  <Ordo_BillPolicies_ReapplyTip>Give the bill every shared setting of its policy again. Settings that can't apply to it stay as they are.</Ordo_BillPolicies_ReapplyTip>
+
+  <!-- Manage window -->
+  <Ordo_BillPolicies_ManageTitle>Manage crafting policies</Ordo_BillPolicies_ManageTitle>
+  <Ordo_BillPolicies_ManageTip>Bill settings shared by several bills. Edit them here or from any bill that uses the policy.</Ordo_BillPolicies_ManageTip>
+  <Ordo_BillPolicies_PageSettings>Settings</Ordo_BillPolicies_PageSettings>
+  <Ordo_BillPolicies_PageBills>Bills ({0})</Ordo_BillPolicies_PageBills>
+  <Ordo_BillPolicies_PageNewBills>New bills</Ordo_BillPolicies_PageNewBills>
+  <Ordo_BillPolicies_SettingHeader>Setting</Ordo_BillPolicies_SettingHeader>
+  <Ordo_BillPolicies_ValueHeader>Value</Ordo_BillPolicies_ValueHeader>
+  <Ordo_BillPolicies_SharedHeader>Shared</Ordo_BillPolicies_SharedHeader>
+  <Ordo_BillPolicies_PerBill>set per bill</Ordo_BillPolicies_PerBill>
+  <Ordo_BillPolicies_SharedTip>Shared: every bill under this policy has this value, and changing it on one changes it on all.</Ordo_BillPolicies_SharedTip>
+  <Ordo_BillPolicies_PerBillTip>Per bill: each bill keeps its own value.</Ordo_BillPolicies_PerBillTip>
+  <Ordo_BillPolicies_NoBills>No bills use this policy yet. Add some with "Add bills...", or pick the policy from a bill's policy button.</Ordo_BillPolicies_NoBills>
+  <Ordo_BillPolicies_BillRowTip>Click to open this bill.</Ordo_BillPolicies_BillRowTip>
+  <Ordo_BillPolicies_RemoveBillTip>Take this bill off the policy. It keeps its current settings.</Ordo_BillPolicies_RemoveBillTip>
+  <Ordo_BillPolicies_AddBills>Add bills...</Ordo_BillPolicies_AddBills>
+  <Ordo_BillPolicies_AddBillsTip>Pick bills from every workbench to put under this policy, or take off it.</Ordo_BillPolicies_AddBillsTip>
+  <Ordo_BillPolicies_CounterDefault>Everybody Gets One's default</Ordo_BillPolicies_CounterDefault>
+  <Ordo_BillPolicies_CounterCustom>Custom ({0} filters)</Ordo_BillPolicies_CounterCustom>
+  <Ordo_BillPolicies_CounterEditTip>Edit who counts as a person, in Everybody Gets One's editor. When it closes, every bill under the policy takes the change, each counting on its own map.</Ordo_BillPolicies_CounterEditTip>
+  <Ordo_BillPolicies_CounterNeedsBill>Add a bill to the policy first: the counter starts from a bill's.</Ordo_BillPolicies_CounterNeedsBill>
+
+  <!-- Add bills window -->
+  <Ordo_BillPolicies_AddBillsTitle>Bills under {0}</Ordo_BillPolicies_AddBillsTitle>
+  <Ordo_BillPolicies_OnlyWithoutPolicy>Hide bills under other policies</Ordo_BillPolicies_OnlyWithoutPolicy>
+  <Ordo_BillPolicies_CurrentPolicy>(now {0})</Ordo_BillPolicies_CurrentPolicy>
+  <Ordo_BillPolicies_NoBillsFound>No production bills found.</Ordo_BillPolicies_NoBillsFound>
+
+  <!-- New bills page -->
+  <Ordo_BillPolicies_NewBillsIntro>New bills start under this policy when they match. A workbench beats what the bill makes, which beats "Any new bill". Each choice belongs to one policy; ticking one here takes it from the other. Copied and pasted bills keep their own policy.</Ordo_BillPolicies_NewBillsIntro>
+  <Ordo_BillPolicies_ByProduct>By what the bill makes</Ordo_BillPolicies_ByProduct>
+  <Ordo_BillPolicies_ByBench>By workbench</Ordo_BillPolicies_ByBench>
+  <Ordo_BillPolicies_ScopeAny>Any new bill</Ordo_BillPolicies_ScopeAny>
+  <Ordo_BillPolicies_ScopeOwner>(now {0})</Ordo_BillPolicies_ScopeOwner>
+  <Ordo_BillPolicies_Kind_Apparel>Apparel</Ordo_BillPolicies_Kind_Apparel>
+  <Ordo_BillPolicies_Kind_Weapons>Weapons</Ordo_BillPolicies_Kind_Weapons>
+  <Ordo_BillPolicies_Kind_Meals>Meals</Ordo_BillPolicies_Kind_Meals>
+  <Ordo_BillPolicies_Kind_Drugs>Drugs</Ordo_BillPolicies_Kind_Drugs>
+  <Ordo_BillPolicies_Kind_Medicine>Medicine</Ordo_BillPolicies_Kind_Medicine>
+  <Ordo_BillPolicies_Kind_Furniture>Furniture and buildings</Ordo_BillPolicies_Kind_Furniture>
+  <Ordo_BillPolicies_Kind_Other>Everything else (materials, butchering, smelting...)</Ordo_BillPolicies_Kind_Other>
+
+  <!-- Library -->
+  <Ordo_BillPolicies_SettingsCategory>Crafting Policies</Ordo_BillPolicies_SettingsCategory>
+  <Ordo_BillPolicies_LibraryIntro>Policies saved from the manage window, shared by every save. Stockpiles and named colonists aren't kept, since they belong to one game. Ticked ones are added to every new game.</Ordo_BillPolicies_LibraryIntro>
+  <Ordo_BillPolicies_LibraryEmpty>The library is empty. Save a policy to it from the manage window.</Ordo_BillPolicies_LibraryEmpty>
+  <Ordo_BillPolicies_AddToNewGames>Add to new games</Ordo_BillPolicies_AddToNewGames>
+  <Ordo_BillPolicies_LibraryDeleteTip>Delete from the library. Games that have this policy keep it.</Ordo_BillPolicies_LibraryDeleteTip>
+  <Ordo_BillPolicies_LibraryNewBills>new bills: {0}</Ordo_BillPolicies_LibraryNewBills>
+  <Ordo_BillPolicies_SaveToLibrary>Save to library</Ordo_BillPolicies_SaveToLibrary>
+  <Ordo_BillPolicies_SaveToLibraryTip>Keep this policy in the library, shared by every save. One of the same name is replaced. Manage the library in the mod's settings.</Ordo_BillPolicies_SaveToLibraryTip>
+  <Ordo_BillPolicies_SavedToLibrary>{0} saved to the crafting policy library.</Ordo_BillPolicies_SavedToLibrary>
+  <Ordo_BillPolicies_AddFromLibrary>Add from library...</Ordo_BillPolicies_AddFromLibrary>
+  <Ordo_BillPolicies_AddFromLibraryTip>Make a new policy from one in the library. Its new-bill choices are taken only where no policy here has them.</Ordo_BillPolicies_AddFromLibraryTip>
+
+  <!-- Settings -->
+  <Ordo_BillPolicies_Field_RepeatMode>Repeat mode</Ordo_BillPolicies_Field_RepeatMode>
+  <Ordo_BillPolicies_Field_RepeatCount>Repeat count</Ordo_BillPolicies_Field_RepeatCount>
+  <Ordo_BillPolicies_Field_TargetCount>Target count</Ordo_BillPolicies_Field_TargetCount>
+  <Ordo_BillPolicies_Field_PersonCounter>Who counts as a person</Ordo_BillPolicies_Field_PersonCounter>
+  <Ordo_BillPolicies_Field_PauseWhenSatisfied>Pause when satisfied</Ordo_BillPolicies_Field_PauseWhenSatisfied>
+  <Ordo_BillPolicies_Field_UnpauseWhenYouHave>Unpause at</Ordo_BillPolicies_Field_UnpauseWhenYouHave>
+  <Ordo_BillPolicies_Field_CountEquipped>Count equipped</Ordo_BillPolicies_Field_CountEquipped>
+  <Ordo_BillPolicies_Field_CountTainted>Count tainted</Ordo_BillPolicies_Field_CountTainted>
+  <Ordo_BillPolicies_Field_HitPoints>Hit points</Ordo_BillPolicies_Field_HitPoints>
+  <Ordo_BillPolicies_Field_Quality>Quality</Ordo_BillPolicies_Field_Quality>
+  <Ordo_BillPolicies_Field_LookIn>Count in</Ordo_BillPolicies_Field_LookIn>
+  <Ordo_BillPolicies_Field_CountAway>Count when away</Ordo_BillPolicies_Field_CountAway>
+  <Ordo_BillPolicies_Field_StoreMode>Store in</Ordo_BillPolicies_Field_StoreMode>
+  <Ordo_BillPolicies_Field_Worker>Worker</Ordo_BillPolicies_Field_Worker>
+  <Ordo_BillPolicies_Field_SkillRange>Allowed skill</Ordo_BillPolicies_Field_SkillRange>
+  <Ordo_BillPolicies_Field_IngredientRadius>Ingredient radius</Ordo_BillPolicies_Field_IngredientRadius>
+
+  <Ordo_BillPolicies_FieldTip_RepeatMode>Repeat a number of times, forever, or until there are enough. A bill whose product can't be counted keeps its own mode when the policy says "Do until X" or a per-person mode.</Ordo_BillPolicies_FieldTip_RepeatMode>
+  <Ordo_BillPolicies_FieldTip_RepeatCount>How many times to repeat. When shared, finishing one bill doesn't lower the count of the others.</Ordo_BillPolicies_FieldTip_RepeatCount>
+  <Ordo_BillPolicies_FieldTip_TargetCount>For "Do until X", how many to keep. With Everybody Gets One's modes, how many per person, or how many more than the people.</Ordo_BillPolicies_FieldTip_TargetCount>
+  <Ordo_BillPolicies_FieldTip_PersonCounter>Everybody Gets One: who counts as a person for "X per person" and "Do until X plus per person". Shared, one policy can say "one per colonist" for every bill; each bill counts the people on its own map.</Ordo_BillPolicies_FieldTip_PersonCounter>
+  <Ordo_BillPolicies_FieldTip_PauseWhenSatisfied>For "Do until X", pause once the target is reached, until the count falls to the unpause value.</Ordo_BillPolicies_FieldTip_PauseWhenSatisfied>
+  <Ordo_BillPolicies_FieldTip_UnpauseWhenYouHave>For "Do until X" with pause when satisfied, the count at which the bill starts again.</Ordo_BillPolicies_FieldTip_UnpauseWhenYouHave>
+  <Ordo_BillPolicies_FieldTip_CountEquipped>Count weapons and apparel that colonists are carrying or wearing.</Ordo_BillPolicies_FieldTip_CountEquipped>
+  <Ordo_BillPolicies_FieldTip_CountTainted>Count apparel worn by someone who died.</Ordo_BillPolicies_FieldTip_CountTainted>
+  <Ordo_BillPolicies_FieldTip_HitPoints>Only count items within this hit point range.</Ordo_BillPolicies_FieldTip_HitPoints>
+  <Ordo_BillPolicies_FieldTip_Quality>Only count items within this quality range.</Ordo_BillPolicies_FieldTip_Quality>
+  <Ordo_BillPolicies_FieldTip_LookIn>Where to count products: everywhere, or one stockpile. A stockpile on another map leaves bills there counting where they did.</Ordo_BillPolicies_FieldTip_LookIn>
+  <Ordo_BillPolicies_FieldTip_CountAway>Better Workbench Management: count products carried by colonists away from the map.</Ordo_BillPolicies_FieldTip_CountAway>
+  <Ordo_BillPolicies_FieldTip_StoreMode>Where to take products. A stockpile on another map leaves bills there storing where they did.</Ordo_BillPolicies_FieldTip_StoreMode>
+  <Ordo_BillPolicies_FieldTip_Worker>Who may do the bill: anyone, one colonist, slaves, mechs or non-mechs.</Ordo_BillPolicies_FieldTip_Worker>
+  <Ordo_BillPolicies_FieldTip_SkillRange>The skill range of workers allowed to do the bill.</Ordo_BillPolicies_FieldTip_SkillRange>
+  <Ordo_BillPolicies_FieldTip_IngredientRadius>How far from the bench to look for ingredients.</Ordo_BillPolicies_FieldTip_IngredientRadius>
+
+</LanguageData>

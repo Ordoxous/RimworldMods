@@ -82,6 +82,23 @@ public class WorkGiver_RepairAttachments : WorkGiver_Scanner
 {
     public override PathEndMode PathEndMode => PathEndMode.Touch;
 
+    // With no component on the bench's level, one on another level is marked to be hauled to it (MultiFloors). Whether one
+    // is on its way.
+    private static bool BringComponent(
+        Thing bench
+    )
+    {
+        if (MultiFloorsLevels.OnItsWay(bench, thing => thing.def == ThingDefOf.ComponentIndustrial))
+        {
+            return true;
+        }
+
+        var component = MultiFloorsLevels.OtherLevels(bench.Map)
+            .SelectMany(level => level.listerThings.ThingsOfDef(ThingDefOf.ComponentIndustrial))
+            .FirstOrDefault(part => part.Spawned && !part.IsForbidden(Faction.OfPlayer));
+        return component != null && MultiFloorsLevels.BringTo(component, bench, 1);
+    }
+
     public override IEnumerable<Thing> PotentialWorkThingsGlobal(
         Pawn pawn
     )
@@ -126,7 +143,7 @@ public class WorkGiver_RepairAttachments : WorkGiver_Scanner
             PathEndMode.ClosestTouch, TraverseParms.For(pawn), 9999f, part => !part.IsForbidden(pawn) && pawn.CanReserve(part, 1, 1, null, forced));
         if (component == null)
         {
-            JobFailReason.Is("NoComponentsToRepair".Translate());
+            JobFailReason.Is(BringComponent(thing) ? "Ordo_WorkbenchUpgrades_OnItsWay".Translate() : "NoComponentsToRepair".Translate());
             return null;
         }
 

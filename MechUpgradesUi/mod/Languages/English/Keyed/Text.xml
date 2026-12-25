@@ -21,13 +21,31 @@
   <MU_Upgrades_Ui_Settings_NotInStockAlert_Tip>Lists the upgrades your mechs' policies want and no usable auto mech upgrader has in its linked storages, and which mechs want them. Turn it off if your policies deliberately allow more than you stock.</MU_Upgrades_Ui_Settings_NotInStockAlert_Tip>
   <MU_Upgrades_Ui_Settings_BlockedAlert>Alert when a policy can't be applied</MU_Upgrades_Ui_Settings_BlockedAlert>
   <MU_Upgrades_Ui_Settings_BlockedAlert_Tip>Warns about mechs whose policy wants changes when there's no auto mech upgrader they can use: none built, or none both powered and reachable.</MU_Upgrades_Ui_Settings_BlockedAlert_Tip>
+  <MU_Upgrades_Ui_Library_Heading>Policy library: {0} policies</MU_Upgrades_Ui_Library_Heading>
+  <MU_Upgrades_Ui_Library_Heading_Tip>Upgrade policies kept outside your saves, to use in every game. Save policies to it from the policy editor's "Load or share..." menu.</MU_Upgrades_Ui_Library_Heading_Tip>
+  <MU_Upgrades_Ui_Settings_StartWithLibrary>Start new games with the policy library's policies</MU_Upgrades_Ui_Settings_StartWithLibrary>
+  <MU_Upgrades_Ui_Settings_StartWithLibrary_Tip>A new game starts with a copy of every policy in the library, in its order, so the first is the default policy, and with the library's mech type defaults. A save you add this mod to gets the policies too, but not the mech type defaults, so no mech loses upgrades it already has. Games that already have policies aren't changed.</MU_Upgrades_Ui_Settings_StartWithLibrary_Tip>
+  <MU_Upgrades_Ui_Library_Empty>The library is empty. Save policies to it from the policy editor's "Load or share..." menu.</MU_Upgrades_Ui_Library_Empty>
+  <MU_Upgrades_Ui_Library_First>{0} (default policy)</MU_Upgrades_Ui_Library_First>
+  <MU_Upgrades_Ui_Library_Remove>Remove from the library. Games that have a copy keep it.</MU_Upgrades_Ui_Library_Remove>
+  <MU_Upgrades_Ui_Library_Remove_Confirm>Remove "{0}" from the policy library? Games that already have a copy of it keep theirs.</MU_Upgrades_Ui_Library_Remove_Confirm>
   <MU_Upgrades_Ui_Manage_Policies>Manage Upgrade Policies</MU_Upgrades_Ui_Manage_Policies>
 
   <!-- The policy dialog -->
   <MU_Upgrades_Ui_Policy_LoadSet>Load upgrade set...</MU_Upgrades_Ui_Policy_LoadSet>
   <MU_Upgrades_Ui_Policy_LoadSet_Tip>Make this policy allow exactly the upgrades in one of your saved upgrade sets. Upgrade sets are saved from the mech upgrader's configure dialog.</MU_Upgrades_Ui_Policy_LoadSet_Tip>
   <MU_Upgrades_Ui_Policy_LoadAndShare>Load or share...</MU_Upgrades_Ui_Policy_LoadAndShare>
-  <MU_Upgrades_Ui_Policy_LoadAndShare_Tip>Load one of your saved upgrade sets into this policy, or copy policies as text to paste into another save or share with someone.</MU_Upgrades_Ui_Policy_LoadAndShare_Tip>
+  <MU_Upgrades_Ui_Policy_LoadAndShare_Tip>Load one of your saved upgrade sets into this policy, copy policies as text to paste into another save or share with someone, or save policies to your policy library, which every game can use.</MU_Upgrades_Ui_Policy_LoadAndShare_Tip>
+  <MU_Upgrades_Ui_Library_SaveOne>Save "{0}" to the policy library</MU_Upgrades_Ui_Library_SaveOne>
+  <MU_Upgrades_Ui_Library_Update>Update "{0}" in the policy library</MU_Upgrades_Ui_Library_Update>
+  <MU_Upgrades_Ui_Library_SaveAll>Save all {0} policies to the policy library</MU_Upgrades_Ui_Library_SaveAll>
+  <MU_Upgrades_Ui_Library_Save_Tip>The policy library is kept outside your saves, in the mod's settings, so every game can use it. A policy replaces the library's policy of the same name. The mech types it's the default for in this game are saved with it.</MU_Upgrades_Ui_Library_Save_Tip>
+  <MU_Upgrades_Ui_Library_Saved>Saved {0} upgrade policies to the policy library, which now has {1}.</MU_Upgrades_Ui_Library_Saved>
+  <MU_Upgrades_Ui_Library_AddFrom>Add from the policy library...</MU_Upgrades_Ui_Library_AddFrom>
+  <MU_Upgrades_Ui_Library_AddFrom_Tip>Add a copy of policies from your policy library to this game, as new policies. No existing policy or mech changes, and the library's mech type defaults aren't applied: set those here yourself.</MU_Upgrades_Ui_Library_AddFrom_Tip>
+  <MU_Upgrades_Ui_Library_AddAll>All {0} policies</MU_Upgrades_Ui_Library_AddAll>
+  <MU_Upgrades_Ui_Library_Added>Added {0} upgrade policies from the policy library: {1}.</MU_Upgrades_Ui_Library_Added>
+  <MU_Upgrades_Ui_Library_Empty_Short>empty</MU_Upgrades_Ui_Library_Empty_Short>
   <MU_Upgrades_Ui_Share_CopyOne>Copy "{0}" to the clipboard</MU_Upgrades_Ui_Share_CopyOne>
   <MU_Upgrades_Ui_Share_CopyAll>Copy all {0} policies to the clipboard</MU_Upgrades_Ui_Share_CopyAll>
   <MU_Upgrades_Ui_Share_Paste>Paste policies from the clipboard</MU_Upgrades_Ui_Share_Paste>
@@ -40,6 +58,11 @@
   <MU_Upgrades_Ui_Policy_UsedBy>Used by {0}: {1}.</MU_Upgrades_Ui_Policy_UsedBy>
   <MU_Upgrades_Ui_Policy_UsedByNone>No mech is assigned this policy.</MU_Upgrades_Ui_Policy_UsedByNone>
   <MU_Upgrades_Ui_Policy_UsedByDefault>{0} more without a policy follow it as the default.</MU_Upgrades_Ui_Policy_UsedByDefault>
+  <MU_Upgrades_Ui_Policy_TypeDefaultFor>Default for: {0}.</MU_Upgrades_Ui_Policy_TypeDefaultFor>
+  <MU_Upgrades_Ui_Policy_TypeDefault>Default for every {0} without a policy</MU_Upgrades_Ui_Policy_TypeDefault>
+  <MU_Upgrades_Ui_Policy_TypeDefault_Tip>Every {0} without a policy of its own follows this one, including new ones. A mech type's default comes before the default policy, and works whether or not "use the default policy for mechs without one" is on in the mod settings.</MU_Upgrades_Ui_Policy_TypeDefault_Tip>
+  <MU_Upgrades_Ui_Policy_TypeDefault_Replaces>Ticking this replaces "{1}" as the {0} default.</MU_Upgrades_Ui_Policy_TypeDefault_Replaces>
+  <MU_Upgrades_Ui_Policy_TypeDefault_Confirm>Make "{0}" the default for every {1} without a policy? An auto mech upgrader will remove the upgrades it doesn't allow from: {2}.</MU_Upgrades_Ui_Policy_TypeDefault_Confirm>
   <MU_Upgrades_Ui_Preview_ThisMech>{0} under this policy</MU_Upgrades_Ui_Preview_ThisMech>
   <MU_Upgrades_Ui_Preview_NewMech>A new {0} with no upgrades</MU_Upgrades_Ui_Preview_NewMech>
   <MU_Upgrades_Ui_Policy_Replace>Replace lower-ranked upgrades</MU_Upgrades_Ui_Policy_Replace>

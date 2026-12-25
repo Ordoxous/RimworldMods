@@ -31,11 +31,21 @@ public class CompUpgradableMechWithPolicy : CompUpgradableMechanoid
     }
 
     /// <summary>The policy to act on. Null means the mech's upgrades are left alone.</summary>
-    public UpgradePolicy EffectiveUpgradePolicy =>
-        _currentUpgradePolicy
-        ?? (MechUpgradesUiMod.Settings.UseDefaultPolicyForUnassigned
-            ? Find.World.GetComponent<WorldComponent_UpgradeDatabase>().DefaultPolicy()
-            : null);
+    public UpgradePolicy EffectiveUpgradePolicy => _currentUpgradePolicy ?? DefaultUpgradePolicy;
+
+    /// <summary>
+    /// The policy the mech follows while it has none of its own: its type's default, otherwise the default policy when the "use
+    /// the default policy for unassigned" setting is on, otherwise null.
+    /// </summary>
+    public UpgradePolicy DefaultUpgradePolicy => DefaultFor(Mech.def);
+
+    /// <inheritdoc cref="DefaultUpgradePolicy"/>
+    public static UpgradePolicy DefaultFor(ThingDef mechDef)
+    {
+        var database = Find.World.GetComponent<WorldComponent_UpgradeDatabase>();
+        return database.TypeDefault(mechDef)
+               ?? (MechUpgradesUiMod.Settings.UseDefaultPolicyForUnassigned ? database.DefaultPolicy() : null);
+    }
 
     private static readonly CachedTexture CheckNowIcon = new("UI/Gizmos/MU_InsertMechanoid");
 

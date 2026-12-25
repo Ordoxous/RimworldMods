@@ -264,6 +264,8 @@ The work givers scan `UpgradeTracker`'s benches whose wanted state differs from 
 
 Fitting, restocking and replacing are the same job. A used-up consumable or a worn-out tool is destroyed, its slot is left empty, and a hauler fills it. A tool below the slot's minimum condition is swapped for a better spare. Tools are never repaired.
 
+With MultiFloors, the jobs still look on the bench's level only, and MultiFloors' haulers don't fetch for them as they do for bills. So when a bench's level has no material for a modification, no item for a slot or no component for a repair, the best one on another level is marked with MultiFloors' "haul to level" designation for the bench's level (`src/MultiFloorsLevels.cs`), once, and the job says "Being brought from another level" until it arrives. Added 2026-12-24, not yet tested in game.
+
 ### Build order
 
 1. **Core:** defs, the comp, the container, saving, StatParts for speed and research, a dev-mode gizmo that fits upgrades directly, and three defs to test with: hammer set, anvil and chalkboard.

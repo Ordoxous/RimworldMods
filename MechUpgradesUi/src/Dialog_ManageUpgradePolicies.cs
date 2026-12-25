@@ -120,12 +120,14 @@ public class Dialog_ManageUpgradePolicies(
                 CommonestFirst(assigned).Select(g => g.Count() > 1 ? $"{g.Key.LabelCap} ×{g.Count()}" : g.Key.LabelCap.ToString()).ToCommaList()
             );
 
-        if (MechUpgradesUiMod.Settings.UseDefaultPolicyForUnassigned && policy == Database.DefaultPolicy())
-        {
-            var unassigned = mechs.Count(c => c.CurrentUpgradePolicy == null);
-            if (unassigned > 0)
-                text += " " + "MU_Upgrades_Ui_Policy_UsedByDefault".Translate(unassigned);
-        }
+        // Mechs without a policy that follow this one as their type's default, or as the default policy
+        var following = mechs.Count(c => c.CurrentUpgradePolicy == null && c.DefaultUpgradePolicy == policy);
+        if (following > 0)
+            text += " " + "MU_Upgrades_Ui_Policy_UsedByDefault".Translate(following);
+
+        var types = Database.TypesDefaultingTo(policy);
+        if (types.Count > 0)
+            text += " " + "MU_Upgrades_Ui_Policy_TypeDefaultFor".Translate(types.Select(d => d.LabelCap.ToString()).ToCommaList());
 
         return text;
     }
@@ -254,7 +256,52 @@ public class Dialog_ManageUpgradePolicies(
                 if (PolicySharing.PasteFromClipboard(Database) is { } pasted)
                     SelectedPolicy = pasted;
             }),
+            new FloatMenuOption(
+                (PolicyLibrary.Contains(policy.label) ? "MU_Upgrades_Ui_Library_Update" : "MU_Upgrades_Ui_Library_SaveOne").Translate(policy.label),
+                () => SaveToLibrary([policy])
+            )
+            {
+                tooltip = "MU_Upgrades_Ui_Library_Save_Tip".Translate(),
+            },
+            new FloatMenuOption("MU_Upgrades_Ui_Library_SaveAll".Translate(GetPolicies().Count), () => SaveToLibrary(GetPolicies().ToList()))
+            {
+                tooltip = "MU_Upgrades_Ui_Library_Save_Tip".Translate(),
+            },
+            PolicyLibrary.Count == 0
+                ? new FloatMenuOption("MU_Upgrades_Ui_Library_AddFrom".Translate() + " (" + "MU_Upgrades_Ui_Library_Empty_Short".Translate() + ")", null)
+                : new FloatMenuOption("MU_Upgrades_Ui_Library_AddFrom".Translate(), () => Find.WindowStack.Add(new FloatMenu(LibraryOptions())))
+                {
+                    tooltip = "MU_Upgrades_Ui_Library_AddFrom_Tip".Translate(),
+                },
         ];
+    }
+
+    private static void SaveToLibrary(List<UpgradePolicy> policies)
+    {
+        PolicyLibrary.Save(policies, Database);
+        Messages.Message(
+            "MU_Upgrades_Ui_Library_Saved".Translate(policies.Count, PolicyLibrary.Count),
+            MessageTypeDefOf.NeutralEvent,
+            false
+        );
+    }
+
+    /// <summary>The library's policies to add to this game: all of them, then each one.</summary>
+    public List<FloatMenuOption> LibraryOptions()
+    {
+        var options = new List<FloatMenuOption>
+        {
+            new("MU_Upgrades_Ui_Library_AddAll".Translate(PolicyLibrary.Count), () => AddFromLibrary(PolicyLibrary.Entries.ToList()))
+        };
+        foreach (var entry in PolicyLibrary.Entries.ToList())
+            options.Add(new FloatMenuOption(PolicySharing.LabelOf(entry), () => AddFromLibrary([entry])));
+        return options;
+    }
+
+    private void AddFromLibrary(List<string> entries)
+    {
+        if (PolicyLibrary.AddToGame(Database, entries) is { } added)
+            SelectedPolicy = added;
     }
 
     /// <summary>The mech whose upgrade points the preview uses: the one the dialog was opened for, or any of that type.</summary>
@@ -324,6 +371,20 @@ public class Dialog_ManageUpgradePolicies(
 
         inner.yMin += 30f;
 
+        // The default for the chosen mech type, which its mechs without a policy follow
+        if (_mechDef != null)
+        {
+            var typeDefaultRect = inner with { height = 24f };
+            var isDefault = Database.TypeDefault(_mechDef) == SelectedPolicy;
+            var wantDefault = isDefault;
+            Widgets.CheckboxLabeled(typeDefaultRect, "MU_Upgrades_Ui_Policy_TypeDefault".Translate(_mechDef.label), ref wantDefault);
+            TooltipHandler.TipRegion(typeDefaultRect, () => TypeDefaultTip(_mechDef), 0x4D55_7100);
+            if (wantDefault != isDefault)
+                ToggleTypeDefault(_mechDef, SelectedPolicy, wantDefault);
+
+            inner.yMin += 30f;
+        }
+
         const string footerKey = "MU_Upgrades_Ui_Preview_Footer";
         float footerHeight;
         using (new TextBlock(GameFont.Tiny))
@@ -357,6 +418,42 @@ public class Dialog_ManageUpgradePolicies(
         {
             Widgets.Label(inner with { yMin = inner.yMax - footerHeight }, footerKey.Translate());
         }
+    }
+
+    private string TypeDefaultTip(ThingDef mechDef)
+    {
+        string tip = "MU_Upgrades_Ui_Policy_TypeDefault_Tip".Translate(mechDef.label);
+        var current = Database.TypeDefault(mechDef);
+        if (current != null && current != SelectedPolicy)
+            tip += "\n\n" + "MU_Upgrades_Ui_Policy_TypeDefault_Replaces".Translate(mechDef.label, current.label);
+        return tip;
+    }
+
+    /// <summary>
+    /// Makes a policy the default for a mech type, or stops it being. Making it the default asks first when it would remove
+    /// upgrades from mechs of that type without a policy.
+    /// </summary>
+    public static void ToggleTypeDefault(ThingDef mechDef, UpgradePolicy policy, bool on)
+    {
+        if (!on)
+        {
+            Database.SetTypeDefault(mechDef, null);
+            return;
+        }
+
+        var affected = CompUpgradableMechWithPolicy.PlayerMechs().Where(c => c.Mech.def == mechDef && c.CurrentUpgradePolicy == null);
+        var losing = MechUpgradesUiMod.LosingUpgrades(policy, affected);
+        if (losing.Count == 0)
+        {
+            Database.SetTypeDefault(mechDef, policy);
+            return;
+        }
+
+        Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
+            "MU_Upgrades_Ui_Policy_TypeDefault_Confirm".Translate(policy.label, mechDef.label, losing.ToCommaList()),
+            () => Database.SetTypeDefault(mechDef, policy),
+            destructive: true
+        ));
     }
 
     // What the selected policy would do to this mech, from what it has now and what's in stock

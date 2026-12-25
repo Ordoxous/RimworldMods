@@ -48,6 +48,7 @@
     <li>biotechpatch.1trickPwnyta</li>
     <li>vanillaexpanded.skills</li>
     <li>drilledhead.MechaWeaponChanger</li>
+    <li>keyz182.keyzallowutilities</li>
     <li>Mehni.Numbers</li>
     <li>ReSplice.XOTR.Core</li>
     <li>VanillaExpanded.VFEProduction</li>
@@ -69,8 +70,10 @@
     <li>Og.Immersive.Filter</li>
     <li>choco.worldmapinmotion</li>
     <li>Sugarcube.DirectionalLights.Framework</li>
+    <li>jaeger972.factionterritories</li>
     <li>HellRevenger.QuickArea</li>
     <li>weefbellington.disconnectedzones</li>
+    <li>als.biotechgravship</li>
   </loadAfter>
   <packageId>Ordo.Tweaks</packageId>
   <description>Various configurable tweaks</description>

@@ -16,6 +16,7 @@
   </modDependencies>
   <loadAfter>
     <li>brrainz.harmony</li>
+    <li>telardo.MultiFloors</li>
   </loadAfter>
   <packageId>Ordo.WorkbenchUpgrades</packageId>
   <description>Workbenches get slots for tools, attachments and modifications. Each one fitted gives that bench a bonus: faster work, better quality, more yield, or less fuel and mess.

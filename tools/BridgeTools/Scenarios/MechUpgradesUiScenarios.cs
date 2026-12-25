@@ -43,6 +43,7 @@ public static class MechUpgradesUiScenarios
         new("ai_no_policy_no_trip", "ai", NoPolicyNoTrip),
         new("ai_unpowered_no_trip", "ai", UnpoweredNoTrip),
         new("ai_default_for_unassigned", "ai settings", DefaultForUnassigned),
+        new("ai_type_default", "ai policy settings", TypeDefault),
         new("ai_interval", "ai settings", Interval),
         new("ai_end_to_end", "ai end_to_end", EndToEnd),
         new("ai_stock_gone_on_arrival", "ai", StockGoneOnArrival),
@@ -57,6 +58,7 @@ public static class MechUpgradesUiScenarios
         new("ui_preview_skips", "ui", PreviewSkips),
         new("ui_load_upgrade_set", "ui", LoadUpgradeSet),
         new("ui_share_policies", "ui policy", SharePolicies),
+        new("policy_library", "policy settings", Library),
         new("ui_mech_gizmos", "ui settings", MechGizmos),
         new("ui_upgrades_status", "ui", UpgradesStatus),
         new("ui_upgrader_inspect", "ui", UpgraderInspect),
@@ -346,6 +348,123 @@ public static class MechUpgradesUiScenarios
             // The filter first: DefaultPolicy() would make a new policy once the list is empty again
             defaultPolicy.Filter.CopyAllowancesFrom(defaultFilter);
             Restore(database, before);
+        }
+    }
+
+    // A policy made the default for the lifter's type: asked first when it would remove upgrades, followed by the type's
+    // unassigned mechs ahead of the default policy, shown in the labels, cleared on delete, saved, and acted on by the think tree
+    private static async Task TypeDefault(
+        ScenarioContext context
+    )
+    {
+        var site = Site.Set(context);
+        var (a, b) = TwoCompatible(context, site.Mech);
+        if (a == null)
+        {
+            return;
+        }
+
+        var database = Database;
+        var mechDef = site.Mech.def;
+        var otherDef = DefDatabase<ThingDef>.AllDefs.First(def => def != mechDef && def.race is { IsMechanoid: true } && def.comps.Any(c => c is CompProperties_UpgradableMechanoid));
+
+        // Taken before the default policy is made, if there was none, so the restore takes it away again
+        var before = database.GetPolicies().ToList();
+        try
+        {
+            await WithSettings(
+                false,
+                null,
+                async () =>
+                {
+                    var forType = database.TryCreate();
+                    forType.Filter.SetDisallowAll();
+                    forType.Filter.SetAllow(a.linkedThingDef, true);
+                    context.Check("with no type default and the setting off, the unassigned mech is left alone", site.Comp.EffectiveUpgradePolicy == null);
+
+                    // The mech has B, which the policy would remove, so it asks first
+                    site.Comp.AddUpgrade(b);
+                    Dialog_ManageUpgradePolicies.ToggleTypeDefault(mechDef, forType, true);
+                    var confirm = Find.WindowStack.WindowOfType<Dialog_MessageBox>();
+                    context.Check($"making it the default asks first, naming the mech: {confirm?.text}", confirm != null && confirm.text.ToString().Contains(site.Mech.LabelShort) && database.TypeDefault(mechDef) == null);
+                    if (confirm != null)
+                    {
+                        Find.WindowStack.TryRemove(confirm, doCloseSound: false);
+                    }
+
+                    forType.Filter.SetAllow(b.linkedThingDef, true);
+                    Dialog_ManageUpgradePolicies.ToggleTypeDefault(mechDef, forType, true);
+                    context.Check("once nothing would be removed, it's set without asking", database.TypeDefault(mechDef) == forType && Find.WindowStack.WindowOfType<Dialog_MessageBox>() == null);
+                    forType.Filter.SetAllow(b.linkedThingDef, false);
+                    site.Comp.RemoveUpgrade(site.Comp.upgrades.First(upgrade => upgrade.def == b));
+
+                    context.Check("the unassigned mech follows its type's default with the setting off", site.Comp.EffectiveUpgradePolicy == forType);
+                    context.Check($"another type has no default: {CompUpgradableMechWithPolicy.DefaultFor(otherDef)?.label}", CompUpgradableMechWithPolicy.DefaultFor(otherDef) == null);
+                    var label = UpgradePolicyMenu.LabelFor(site.Comp);
+                    context.Check($"the mech is labelled with the default it follows: {label}", label.Contains(forType.label));
+                    var usedBy = Dialog_ManageUpgradePolicies.UsedBy(forType);
+                    context.Check($"\"used by\" counts it and names the type: {usedBy}", usedBy.Contains(mechDef.LabelCap) && usedBy.Contains("1"));
+
+                    MechUpgradesUiMod.Settings.UseDefaultPolicyForUnassigned = true;
+                    var global = database.DefaultPolicy();
+                    context.Check("with the setting on, the type default comes before the default policy", site.Comp.EffectiveUpgradePolicy == forType && (global == forType || CompUpgradableMechWithPolicy.DefaultFor(otherDef) == global));
+                    MechUpgradesUiMod.Settings.UseDefaultPolicyForUnassigned = false;
+
+                    var own = database.TryCreate();
+                    site.Comp.CurrentUpgradePolicy = own;
+                    context.Check("a mech's own policy comes before its type's default", site.Comp.EffectiveUpgradePolicy == own);
+                    site.Comp.CurrentUpgradePolicy = null;
+
+                    var deleted = database.TryCreate();
+                    database.SetTypeDefault(otherDef, deleted);
+                    database.TryDelete(deleted);
+                    context.Check("deleting a policy clears it as a type default", database.TypeDefault(otherDef) == null);
+
+                    SaveAndLoad(context, mechDef);
+
+                    Stock(site.Storage, new[] { a });
+                    Due(site.Mech);
+                    await context.Until($"the unassigned mech heads for the upgrader under its type's default: {Stage.Describe(site.Mech)}", () => HeadingIn(site), TripTicks);
+                }
+            );
+        }
+        finally
+        {
+            database.SetTypeDefault(mechDef, null);
+            database.SetTypeDefault(otherDef, null);
+            site.Comp.CurrentUpgradePolicy = null;
+            Restore(database, before);
+        }
+    }
+
+    // A database with a type default, through Scribe to a temporary file and back
+    private static void SaveAndLoad(
+        ScenarioContext context,
+        ThingDef mechDef
+    )
+    {
+        var saved = new WorldComponent_UpgradeDatabase(Find.World);
+        saved.TryCreate();
+        var policy = saved.TryCreate();
+        saved.SetTypeDefault(mechDef, policy);
+
+        var path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "ordo_type_default_test.xml");
+        try
+        {
+            Scribe.saver.InitSaving(path, "test");
+            Scribe_Deep.Look(ref saved, "database", Find.World);
+            Scribe.saver.FinalizeSaving();
+
+            WorldComponent_UpgradeDatabase loaded = null;
+            Scribe.loader.InitLoading(path);
+            Scribe_Deep.Look(ref loaded, "database", Find.World);
+            Scribe.loader.FinalizeLoading();
+            var loadedDefault = loaded?.TypeDefault(mechDef);
+            context.Check($"the type default is saved and loaded: {loadedDefault?.label}", loadedDefault != null && loadedDefault.label == policy.label && loaded.GetPolicies().Contains(loadedDefault));
+        }
+        finally
+        {
+            System.IO.File.Delete(path);
         }
     }
 
@@ -711,6 +830,95 @@ public static class MechUpgradesUiScenarios
         return Task.CompletedTask;
     }
 
+    // The policy library: saved with type defaults and replaced by label, unknown upgrades kept, added to a game without its
+    // type defaults, and filling a new game (with them), a save the mod was added to (without), once, and only with the setting
+    private static Task Library(
+        ScenarioContext context
+    )
+    {
+        var site = Site.Set(context);
+        var (a, b) = TwoCompatible(context, site.Mech);
+        if (a == null)
+        {
+            return Task.CompletedTask;
+        }
+
+        var settings = MechUpgradesUiMod.Settings;
+        var libraryBefore = settings.Library.ToList();
+        var startBefore = settings.StartWithLibrary;
+        var before = Database.GetPolicies().ToList();
+        var mechDef = site.Mech.def;
+        try
+        {
+            settings.Library.Clear();
+            var source = Database.TryCreate();
+            source.label = "Library test";
+            source.Filter.SetDisallowAll();
+            source.Filter.SetAllow(a.linkedThingDef, true);
+            source.Ranking = [a];
+            source.ReplaceLowerRanked = true;
+            Database.SetTypeDefault(mechDef, source);
+
+            PolicyLibrary.Save([source], Database);
+            context.Check($"saved with its type default: {PolicyLibrary.Entries.FirstOrDefault()}", PolicyLibrary.Count == 1 && PolicyLibrary.Contains(source.label) && PolicyLibrary.Entries[0].EndsWith("|" + mechDef.defName));
+
+            source.Filter.SetAllow(b.linkedThingDef, true);
+            PolicyLibrary.Save([source], Database);
+            var read = PolicyLibrary.Read(out _).Single();
+            context.Check($"saving again replaces the entry of the same label: {PolicyLibrary.Count} entries, allowing {read.Allowed.Count}", PolicyLibrary.Count == 1 && read.Allowed.Count == 2 && read.ReplaceLowerRanked && read.DefaultFor.SequenceEqual(new[] { mechDef }));
+
+            const string ghost = "Ghost|0|Ordo_NoSuchUpgrade|Ordo_NoSuchUpgrade";
+            settings.Library.Add(ghost);
+            PolicyLibrary.Read(out var unknown);
+            PolicyLibrary.Save([source], Database);
+            context.Check($"an upgrade that isn't loaded is counted and kept in the library: unknown={unknown}", unknown == 1 && PolicyLibrary.Entries.Contains(ghost));
+            PolicyLibrary.Remove("Ghost");
+            context.Check("removing takes the entry out", PolicyLibrary.Count == 1 && !PolicyLibrary.Contains("Ghost"));
+
+            var added = PolicyLibrary.AddToGame(Database, PolicyLibrary.Entries);
+            context.Check(
+                $"added to a game as a new policy, without its type default: {added?.label}",
+                added != null && added != source && added.Filter.Allows(b.linkedThingDef) && Database.TypeDefault(mechDef) == source
+            );
+
+            var dialog = new Dialog_ManageUpgradePolicies(source, null);
+            context.Check($"the library menu has all, then each policy: {dialog.LibraryOptions().Count}", dialog.LibraryOptions().Count == PolicyLibrary.Count + 1);
+
+            var second = new UpgradePolicy(9997, "Library second");
+            second.Filter.SetAllow(a.linkedThingDef, true);
+            settings.Library.Add(PolicySharing.ExportOne(second));
+            settings.StartWithLibrary = true;
+
+            var newGame = new WorldComponent_UpgradeDatabase(Find.World);
+            newGame.FinalizeInit(false);
+            var labels = string.Join(", ", newGame.GetPolicies().Select(policy => policy.label));
+            context.Check($"a new game starts with the library, in order: {labels}", newGame.GetPolicies().Count == 2 && newGame.DefaultPolicy().label == source.label);
+            context.Check("with the library's type defaults", newGame.TypeDefault(mechDef) == newGame.GetPolicies()[0]);
+            newGame.FinalizeInit(false);
+            context.Check("only once", newGame.GetPolicies().Count == 2);
+
+            var addedTo = new WorldComponent_UpgradeDatabase(Find.World);
+            addedTo.FinalizeInit(true);
+            context.Check("a save the mod was added to gets the policies but no type defaults", addedTo.GetPolicies().Count == 2 && addedTo.TypeDefault(mechDef) == null);
+
+            settings.StartWithLibrary = false;
+            var off = new WorldComponent_UpgradeDatabase(Find.World);
+            off.FinalizeInit(false);
+            context.Check("with the setting off, a new game starts with none", off.GetPolicies().Count == 0);
+        }
+        finally
+        {
+            Database.SetTypeDefault(mechDef, null);
+            settings.Library.Clear();
+            settings.Library.AddRange(libraryBefore);
+            settings.StartWithLibrary = startBefore;
+            MechUpgradesUiMod.Instance.WriteSettings();
+            Restore(Database, before);
+        }
+
+        return Task.CompletedTask;
+    }
+
     // Policies copied as text come back as new policies with the same upgrades, ranking and switch; nothing existing changes
     private static Task SharePolicies(
         ScenarioContext context
@@ -778,7 +986,7 @@ public static class MechUpgradesUiScenarios
 
             var dialog = new Dialog_ManageUpgradePolicies(source, null);
             var options = dialog.LoadAndShareOptions();
-            context.Check($"the dialog's menu loads a set, copies one, copies all and pastes: [{string.Join(" / ", options.Select(option => option.Label))}]", options.Count == 4);
+            context.Check($"the dialog's menu loads a set, copies one, copies all, pastes, and saves one, saves all and adds from the library: [{string.Join(" / ", options.Select(option => option.Label))}]", options.Count == 7);
 
             UnityEngine.GUIUtility.systemCopyBuffer = "probe";
             if (UnityEngine.GUIUtility.systemCopyBuffer != "probe")

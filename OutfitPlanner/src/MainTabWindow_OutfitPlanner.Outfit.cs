@@ -903,7 +903,7 @@ public partial class MainTabWindow_OutfitPlanner
         Outfit outfit
     )
     {
-        var options = MultiFloorsLevels.WithLevels(Find.CurrentMap)
+        var options = MultiFloorsStack.WithLevels(Find.CurrentMap)
             .SelectMany(m => m.listerBuildings.allBuildingsColonist)
             .OfType<Building_WorkTable>()
             .Select(b => (bench: b, missing: OutfitBills.MissingAt(outfit, b).Count))

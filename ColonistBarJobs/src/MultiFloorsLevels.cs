@@ -11,7 +11,7 @@ namespace Ordo.ColonistBarJobs;
 // it's active, so they're never resolved without it.
 public static class MultiFloorsLevels
 {
-    private static readonly bool Active = ModsConfig.IsActive("telardo.MultiFloors");
+    private static bool Active => MultiFloorsStack.Active;
 
     private static JobDef _stairJob;
     private static bool _looked;

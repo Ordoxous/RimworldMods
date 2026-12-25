@@ -6,7 +6,6 @@ Ideas not yet planned or built. The README holds the design, the plan and the op
 
 ### Policies
 
-- **Default policy for each mech type** (S). Lifters get one policy, militors another.
 - **Policy from a mech** (S). A menu entry that makes a policy from a mech's installed upgrades.
 - **Control groups** (S). Assign a policy to every mech in a mechanitor's control group at once.
 - **Points in the editor** (S). The preview shows points used and left for the chosen mech type as the policy changes.

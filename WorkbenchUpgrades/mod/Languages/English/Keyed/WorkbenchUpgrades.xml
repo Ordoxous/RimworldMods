@@ -60,6 +60,7 @@
   <Ordo_WorkbenchUpgrades_NoFilth>No filth from bills</Ordo_WorkbenchUpgrades_NoFilth>
   <Ordo_WorkbenchUpgrades_Materials>materials {0}</Ordo_WorkbenchUpgrades_Materials>
   <Ordo_WorkbenchUpgrades_NoMaterials>No {0} to build with</Ordo_WorkbenchUpgrades_NoMaterials>
+  <Ordo_WorkbenchUpgrades_OnItsWay>Being brought from another level</Ordo_WorkbenchUpgrades_OnItsWay>
 
   <Ordo_WorkbenchUpgrades_WornOut>The {0} at the {1} has worn out.</Ordo_WorkbenchUpgrades_WornOut>
   <Ordo_WorkbenchUpgrades_UsedUp>The {0} at the {1} is used up.</Ordo_WorkbenchUpgrades_UsedUp>

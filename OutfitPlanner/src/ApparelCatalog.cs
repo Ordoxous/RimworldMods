@@ -130,7 +130,7 @@ public static class ApparelCatalog
             return null;
         }
 
-        var levels = MultiFloorsLevels.WithLevels(Find.CurrentMap).ToList();
+        var levels = MultiFloorsStack.WithLevels(Find.CurrentMap).ToList();
         return recipes.FirstOrDefault(r => r.AvailableNow && r.AllRecipeUsers.Any(u => levels.Any(m => m.listerThings.ThingsOfDef(u).Any())))
             ?? recipes.FirstOrDefault(r => r.AvailableNow)
             ?? recipes.FirstOrDefault();

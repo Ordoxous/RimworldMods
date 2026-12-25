@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- SplitWeaponPolicies: the weapon policy column goes right after the apparel policy column. It hides itself while the setting
+     is off, leaving only an extra 4px gap. Append puts each node straight after the target in turn, so they're listed in
+     reverse. -->
+<Patch>
+    <Operation Class="PatchOperationInsert">
+        <success>Always</success>
+        <order>Append</order>
+        <xpath>/Defs/PawnTableDef[defName="Assign"]/columns/li[text()="Outfit"]</xpath>
+        <value>
+            <li MayRequire="Snues.AutoArm">Ordo_WeaponPolicy</li>
+            <li MayRequire="Snues.AutoArm">GapTiny</li>
+        </value>
+    </Operation>
+</Patch>

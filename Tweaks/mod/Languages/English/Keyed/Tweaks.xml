@@ -42,4 +42,12 @@
   <Ordo_Tweaks_AutoSurgeryPain_Range>Pain Range</Ordo_Tweaks_AutoSurgeryPain_Range>
   <Ordo_Tweaks_AutoSurgeryPain_Prefix>Pain %:</Ordo_Tweaks_AutoSurgeryPain_Prefix>
   <Ordo_Tweaks_AutoSurgeryPain_Tip>Met while the pawn's pain, as shown on the health tab, is in this range. Painkillers lower it.\n\nFor reference: the health tab reads medium pain from 15%, severe from 40% and extreme from 80%, where most pawns go into pain shock and collapse.\n\nAdded by Tweaks.</Ordo_Tweaks_AutoSurgeryPain_Tip>
+
+  <Ordo_Tweaks_WeaponPolicy>Weapon policy</Ordo_Tweaks_WeaponPolicy>
+  <Ordo_Tweaks_WeaponPolicyTitle>Manage weapon policies</Ordo_Tweaks_WeaponPolicyTitle>
+  <Ordo_Tweaks_WeaponPolicyTip>Weapon policies set which weapons colonists pick up and keep with Auto Arm. Apparel policies no longer list weapons.</Ordo_Tweaks_WeaponPolicyTip>
+  <Ordo_Tweaks_ManageWeaponPolicies>Manage weapon policies</Ordo_Tweaks_ManageWeaponPolicies>
+  <Ordo_Tweaks_WeaponPolicyInUse>Weapon policy is in use by {0}.</Ordo_Tweaks_WeaponPolicyInUse>
+  <Ordo_Tweaks_ClearForcedWeapons>Clear forced</Ordo_Tweaks_ClearForcedWeapons>
+  <Ordo_Tweaks_ForcedWeapons>Forced weapons</Ordo_Tweaks_ForcedWeapons>
 </LanguageData>

@@ -251,6 +251,54 @@ public static partial class TweaksScenarios
         return Task.CompletedTask;
     }
 
+    // A sorter chosen in one dialog is there in the next one of its kind (TradeSortMemory): trade and transfer each keep their
+    // own pair, and with the setting off a new dialog starts from vanilla's category, then market value
+    private static async Task TradeSortMemoryScenario(
+        ScenarioContext context
+    )
+    {
+        var settings = Tweaks.TweaksMod.Settings;
+        var saved = (settings.TradeSorter1, settings.TradeSorter2, settings.TransferSorter1, settings.TransferSorter2);
+        var stack = DefDatabase<TransferableSorterDef>.GetNamed("Ordo_StackValue");
+        var perMass = DefDatabase<TransferableSorterDef>.GetNamed("Ordo_ValuePerMass");
+        ResetTradeFilters();
+        try
+        {
+            using (var first = new TradeStage(context))
+            {
+                first.Dialog.sorter1 = stack;
+                first.Dialog.sorter2 = perMass;
+                first.Dialog.CacheTradeables();
+            }
+
+            using (var second = new TradeStage(context))
+                context.Check($"the next trade dialog sorts by {second.Dialog.sorter1.defName}, then {second.Dialog.sorter2.defName}",
+                    second.Dialog.sorter1 == stack && second.Dialog.sorter2 == perMass);
+
+            var widget = new TransferableOneWayWidget([], null, null, null);
+            widget.sorter1 = perMass;
+            widget.CacheTransferables();
+            var next = new TransferableOneWayWidget([], null, null, null);
+            context.Check($"the next transfer list sorts by {next.sorter1.defName}, then {next.sorter2.defName}",
+                next.sorter1 == perMass && next.sorter2 == TransferableSorterDefOf.MarketValue);
+            context.Check($"the trade dialog's pair is its own ({settings.TradeSorter1}, {settings.TradeSorter2})",
+                settings.TradeSorter1 == stack.defName && settings.TradeSorter2 == perMass.defName);
+
+            await WithSetting("TradeRememberSort", "false", () =>
+            {
+                var vanilla = new TransferableOneWayWidget([], null, null, null);
+                context.Check($"with the setting off, a new list sorts by {vanilla.sorter1.defName}, then {vanilla.sorter2.defName}",
+                    vanilla.sorter1 == TransferableSorterDefOf.Category && vanilla.sorter2 == TransferableSorterDefOf.MarketValue);
+                return Task.CompletedTask;
+            });
+        }
+        finally
+        {
+            (settings.TradeSorter1, settings.TradeSorter2, settings.TransferSorter1, settings.TransferSorter2) = saved;
+            settings.Write();
+        }
+    }
+
     // The arrows reach TradeDrag: a prefix and finalizer on DoCountAdjustInterfaceInternal, which mark the row being drawn,
     // and a prefix on the ButtonText its arrows call. Also lists every other patch on the two, infixes (such as Drag
     // Select's) included, which Harmony keeps in their own lists.
@@ -557,5 +605,62 @@ public static partial class TweaksScenarios
                 stage.Dialog.Close(false);
                 Tweaks.TradeDialog.SetExpanded(stage.Knife, false);
             }
+        });
+
+    // TradeFromTransporters: a transport pod in the beacon's range, holding 300 silver and a steel knife, and one out of range
+    // holding a knife too. On, the trader sees the near pod's things and not the far one's, a sale takes the knife out of the
+    // pod, and a fee bigger than the 500 silver on the beacon's cells takes the rest from the pod. Off, the pod is ignored.
+    private static Task TradeFromTransportersScenario(
+        ScenarioContext context,
+        bool on
+    ) =>
+        WithSetting("TradeFromTransporters", on ? "true" : "false", () =>
+        {
+            ResetTradeFilters();
+            using var stage = new TradeStage(context);
+            var podDef = DefDatabase<ThingDef>.GetNamed("TransportPod");
+            var near = context.Build(podDef, 3, 2).GetComp<CompTransporter>();
+            var far = context.Build(podDef, 14, 14).GetComp<CompTransporter>();
+            var podSilver = ThingMaker.MakeThing(ThingDefOf.Silver);
+            podSilver.stackCount = 300;
+            near.innerContainer.TryAdd(podSilver);
+            var podKnife = ThingMaker.MakeThing(stage.Knife, ThingDefOf.Steel);
+            near.innerContainer.TryAdd(podKnife);
+            var farKnife = ThingMaker.MakeThing(stage.Knife, ThingDefOf.Steel);
+            far.innerContainer.TryAdd(farKnife);
+
+            var launchable = TradeUtility.AllLaunchableThingsForTrade(context.Map, stage.Ship).ToList();
+            if (!on)
+            {
+                context.Check("off, the pod's silver and knife aren't offered", !launchable.Contains(podSilver) && !launchable.Contains(podKnife));
+                return Task.CompletedTask;
+            }
+
+            context.Check("the near pod's silver and knife are offered", launchable.Contains(podSilver) && launchable.Contains(podKnife));
+            context.Check("the far pod's knife isn't", !launchable.Contains(farKnife));
+
+            TradeSession.deal.Reset();
+            var row = TradeSession.deal.AllTradeables.FirstOrDefault(t => t.thingsColony.Contains(podKnife));
+            context.Check("the deal has a row for the pod's knife", row != null);
+            if (row != null)
+            {
+                foreach (var other in TradeSession.deal.AllTradeables)
+                    other.AdjustTo(0);
+                row.AdjustTo(-row.thingsColony.Sum(t => t.stackCount));
+                TradeSession.deal.TryExecute(out var traded);
+                context.Check($"selling it trades ({traded}), and it's now the ship's, out of the pod",
+                    traded && !near.innerContainer.Contains(podKnife) && stage.Ship.Goods.Any(t => t.def == stage.Knife && t.Stuff == ThingDefOf.Steel));
+            }
+
+            var podSilverBefore = near.innerContainer.TotalStackCountOfDef(ThingDefOf.Silver);
+            var cellSilver = context.Map.listerThings.ThingsOfDef(ThingDefOf.Silver).Where(t => t.Spawned).Sum(t => t.stackCount);
+            var fee = cellSilver + 200;
+            context.Check($"the colony has enough silver for a {fee} fee", TradeUtility.ColonyHasEnoughSilver(context.Map, fee));
+            TradeUtility.LaunchSilver(context.Map, fee);
+            var podSilverAfter = near.innerContainer.TotalStackCountOfDef(ThingDefOf.Silver);
+            var cellSilverAfter = context.Map.listerThings.ThingsOfDef(ThingDefOf.Silver).Where(t => t.Spawned).Sum(t => t.stackCount);
+            context.Check($"the fee took {cellSilver - cellSilverAfter} of {cellSilver} lying silver and {podSilverBefore - podSilverAfter} from the pod",
+                cellSilverAfter == 0 && podSilverBefore - podSilverAfter == 200);
+            return Task.CompletedTask;
         });
 }

@@ -79,7 +79,7 @@ public static class SimpleImproveAdapter
             return;
         SimpleImproveSettings settings = SimpleImproveMod.Settings;
         int required = settings.GetSkillRequirement(target.Value);
-        bool anyCan = map.mapPawns.FreeColonistsSpawned.Any(pawn =>
+        bool anyCan = MultiFloorsStack.WithLevels(map).SelectMany(level => level.mapPawns.FreeColonistsSpawned).Any(pawn =>
             pawn.workSettings != null && pawn.workSettings.WorkIsActive(SimpleImproveDefOf.WorkType_Improving)
             && pawn.skills?.GetSkill(SkillDefOf.Construction).Level >= settings.GetSkillRequirement(target.Value, pawn));
         if (anyCan)

@@ -17,5 +17,6 @@
   </modDependencies>
   <loadAfter>
     <li>Zei33.SimpleImprove</li>
+    <li>telardo.MultiFloors</li>
   </loadAfter>
 </ModMetaData>

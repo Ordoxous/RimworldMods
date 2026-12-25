@@ -448,7 +448,7 @@ public partial class MainTabWindow_OutfitPlanner
             Add("Ordo.OutfitPlanner.NeedsResearch".Translate(missing.Select(r => r.label).ToCommaList()), -1);
         }
 
-        var levels = MultiFloorsLevels.WithLevels(Find.CurrentMap).ToList();
+        var levels = MultiFloorsStack.WithLevels(Find.CurrentMap).ToList();
         if (levels.Count > 0 && recipe != null && !recipe.AllRecipeUsers.Any(u => levels.Any(m => m.listerThings.ThingsOfDef(u).Any())))
         {
             c.lines.Add(("Ordo.OutfitPlanner.NoBenchBuilt".Translate(recipe.AllRecipeUsers.Select(u => u.label).ToCommaList(useAnd: false)), ColorLibrary.Gold));

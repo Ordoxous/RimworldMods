@@ -6,11 +6,12 @@
         <!-- Optional: its types are only touched from methods that run when the mod is active -->
         <WorkshopReference Include="BiotechPatch" WorkshopId="3461060466" />
         <!-- Optional, as above: MultiFloors (1.6 only), for shutdown zones on other levels -->
-        <WorkshopReference Include="MultiFloors" WorkshopId="3384660931" />
         <!-- Optional, as above: Giddy-Up 2 - Continued, for riders taking their mounts back -->
         <WorkshopReference Include="GiddyUpCore" WorkshopId="3674332861" />
         <!-- Optional, as above: Auto Surgery Policy (its 1.6 folder serves 1.7 too), for immunity on Req Hediff -->
         <WorkshopReference Include="AutoSurgeryPolicy" WorkshopId="3729953863" />
+        <!-- Optional, as above: Faction Territories and Vassalage, for its faster territory rebuild -->
+        <WorkshopReference Include="FactionTerritories" WorkshopId="3626725895" />
     </ItemGroup>
 
     <!-- tools/ holds scripts run on their own (dotnet run tools/X.cs), not the mod's code -->

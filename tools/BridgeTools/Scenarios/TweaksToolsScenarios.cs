@@ -40,6 +40,12 @@ public static partial class TweaksScenarios
         {
             policy.filter.SetAllow(ThingCategoryDefOf.Weapons, true);
         }
+
+        // With SplitWeaponPolicies on, Auto Arm reads weapon policies, copied from those apparel policies before this ran
+        foreach (var policy in GameComponent_WeaponPolicies.Instance?.AllPolicies ?? new List<WeaponPolicy>())
+        {
+            policy.filter.SetAllow(ThingCategoryDefOf.Weapons, true);
+        }
     }
 
     // A knife in hand, remembered by Simple Sidearms as the pawn's preferred melee weapon
@@ -410,13 +416,19 @@ public static partial class TweaksScenarios
             Stockpile(context, 6, 0);
             var pickaxe = PlaceTool(context, "DA_MeleeWeapon_Pickaxe", 6, 0);
             var miner = context.Worker(0, 0, WorkTypeDefOf.Mining);
+            // The policy Auto Arm reads for weapons: a weapon policy with SplitWeaponPolicies on, else an apparel policy
+            var split = WeaponPolicies.Enabled;
             var was = miner.outfits.CurrentApparelPolicy;
-            var policy = Current.Game.outfitDatabase.MakeNewOutfit();
+            var wasWeapons = split ? WeaponPolicies.Get(miner.outfits) : null;
+            ApparelPolicy policy = split ? GameComponent_WeaponPolicies.Instance.MakeNewPolicy() : Current.Game.outfitDatabase.MakeNewOutfit();
             // Set up for weapons, as Auto Arm sets up a new game's policies, except tools
             policy.filter.SetAllow(ThingCategoryDefOf.Weapons, true);
             policy.filter.SetAllow(DefDatabase<ThingCategoryDef>.GetNamed("Ordo_Tools"), false);
             context.Check("the policy bans the pickaxe", !policy.filter.Allows(pickaxe.def));
-            miner.outfits.CurrentApparelPolicy = policy;
+            if (split)
+                WeaponPolicies.Set(miner.outfits, (WeaponPolicy)policy);
+            else
+                miner.outfits.CurrentApparelPolicy = policy;
             try
             {
                 Assignments(context).Refresh();
@@ -426,8 +438,16 @@ public static partial class TweaksScenarios
             }
             finally
             {
-                miner.outfits.CurrentApparelPolicy = was;
-                Current.Game.outfitDatabase.TryDelete(policy);
+                if (split)
+                {
+                    WeaponPolicies.Set(miner.outfits, wasWeapons);
+                    GameComponent_WeaponPolicies.Instance.TryDelete((WeaponPolicy)policy);
+                }
+                else
+                {
+                    miner.outfits.CurrentApparelPolicy = was;
+                    Current.Game.outfitDatabase.TryDelete(policy);
+                }
             }
         });
     }

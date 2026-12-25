@@ -10,9 +10,9 @@ namespace Ordo.BridgeTools.Scenarios;
 // Bill counts: the cache for drawing them
 public static partial class TweaksScenarios
 {
-    // A "Do until you have 8" simple meal bill with 2 meals stockpiled. Counted again at once, outside a tick, after 3 more
-    // arrive, the cache still answers 2; inside a tick, after a change to the bill's options, or with the setting off,
-    // the count is fresh.
+    // A "Do until you have 8" simple meal bill with 2 meals stockpiled. Counted again at once after 3 more arrive, the cache
+    // still answers 2, outside a tick and inside one (game time hasn't moved); after a finished item, a change to the
+    // bill's options, or with the setting off, the count is fresh.
     private static async Task BillsCountCache(
         ScenarioContext context
     )
@@ -41,14 +41,20 @@ public static partial class TweaksScenarios
         try
         {
             var inTick = counter.CountProducts(bill);
-            context.Check($"inside a tick the count is fresh: {inTick}", inTick == 5);
+            context.Check($"inside a tick at the same game time, the cache answers 2: {inTick}", inTick == 2);
+            // What the postfix on Bill.Notify_IterationCompleted does; the real call needs a pawn and a finished job
+            Ordo.Tweaks.BillCountCache.Postfix_IterationCompleted();
+            var finished = counter.CountProducts(bill);
+            context.Check($"after an item is finished, the count is fresh: {finished}", finished == 5);
         }
         finally
         {
             Ordo.Tweaks.BillCountCache.Finalizer_DoSingleTick();
         }
 
-        context.Check($"outside the tick, the cache still answers its 2: {counter.CountProducts(bill)}", counter.CountProducts(bill) == 2);
+        context.Check($"outside the tick, the cache answers the 5 counted in it: {counter.CountProducts(bill)}", counter.CountProducts(bill) == 5);
+        var completed = Harmony.GetPatchInfo(AccessTools.Method(typeof(Bill), nameof(Bill.Notify_IterationCompleted)));
+        context.Check("Bill.Notify_IterationCompleted has the cache's postfix", completed != null && completed.Postfixes.Any(p => p.owner == ModId));
         // Tainted, as it keeps meals on the resource counter: hit points, quality or equipped count stack by stack
         bill.includeTainted = !bill.includeTainted;
         var changed = counter.CountProducts(bill);

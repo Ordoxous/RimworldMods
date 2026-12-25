@@ -18,31 +18,16 @@ namespace Ordo.Tweaks;
 /// </summary>
 public static class ToolsLevels
 {
-    public static readonly bool Active = ModsConfig.IsActive("telardo.MultiFloors");
+    public static bool Active => MultiFloorsStack.Active;
 
     // Reach across levels runs MultiFloors' stair path finder, so only this many tools are tried per pawn and work type
     public const int MaxReachChecks = 8;
 
     // A level is a pocket map, so its own IsPlayerHome is false
-    public static bool IsHome(Map map) => map.IsPlayerHome || (Active && IsLevelOfHome(map));
-
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static bool IsLevelOfHome(Map map) => map.MapIsPlayerHomeOrTileIsPlayerHome();
+    public static bool IsHome(Map map) => MultiFloorsStack.IsHome(map);
 
     // The map's whole stack, itself first; just the map without MultiFloors or levels
-    public static List<Map> Stack(Map map) => Active ? StackInt(map) : [map];
-
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static List<Map> StackInt(Map map)
-    {
-        var maps = new List<Map> { map };
-        if (map.TryGetLevelControllerOnCurrentTile(out var controller))
-        {
-            maps.AddRange(controller.GetAllLevelMaps(except: map).Where(level => !level.Disposed));
-        }
-
-        return maps;
-    }
+    public static List<Map> Stack(Map map) => MultiFloorsStack.WithLevels(map).ToList();
 
     // The level that assigns for the stack
     public static Map Assigner(Map map) => Active ? Stack(map).OrderBy(level => level.uniqueID).First() : map;

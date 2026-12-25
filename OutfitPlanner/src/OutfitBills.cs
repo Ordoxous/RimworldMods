@@ -140,7 +140,7 @@ public static class OutfitBills
     )
     {
         var bills = new Dictionary<RecipeDef, List<(Building_WorkTable, Bill_Production)>>();
-        foreach (var bench in MultiFloorsLevels.WithLevels(map).SelectMany(m => m.listerBuildings.allBuildingsColonist).OfType<Building_WorkTable>())
+        foreach (var bench in MultiFloorsStack.WithLevels(map).SelectMany(m => m.listerBuildings.allBuildingsColonist).OfType<Building_WorkTable>())
         {
             foreach (var bill in bench.BillStack.Bills.OfType<Bill_Production>())
             {

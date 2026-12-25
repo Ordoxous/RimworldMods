@@ -30,13 +30,16 @@ public static class UpgradePolicyMenu
 
     private static WorldComponent_UpgradeDatabase Database => Find.World.GetComponent<WorldComponent_UpgradeDatabase>();
 
-    /// <summary>What a mech without a policy is shown as, which depends on the "use the default policy" setting.</summary>
-    public static string NoPolicyLabel() =>
-        MechUpgradesUiMod.Settings.UseDefaultPolicyForUnassigned
-            ? "MU_Upgrades_Ui_Policy_Default".Translate(Database.DefaultPolicy().label)
+    /// <summary>
+    /// What a mech without a policy is shown as: the default it follows (its type's, or the default policy with the "use the
+    /// default policy" setting on), or none.
+    /// </summary>
+    public static string NoPolicyLabel(CompUpgradableMechWithPolicy comp) =>
+        comp.DefaultUpgradePolicy is { } fallback
+            ? "MU_Upgrades_Ui_Policy_Default".Translate(fallback.label)
             : "MU_Upgrades_Ui_Policy_None".Translate();
 
-    public static string LabelFor(CompUpgradableMechWithPolicy comp) => comp.CurrentUpgradePolicy?.label ?? NoPolicyLabel();
+    public static string LabelFor(CompUpgradableMechWithPolicy comp) => comp.CurrentUpgradePolicy?.label ?? NoPolicyLabel(comp);
 
     /// <summary>A tooltip id unique to a mech and a menu position, so each option's tooltip is its own.</summary>
     public static int TipId(CompUpgradableMechWithPolicy comp, int index) => Gen.HashCombineInt(comp.Mech.thingIDNumber, 0x4D55_7000 + index);
@@ -53,11 +56,11 @@ public static class UpgradePolicyMenu
     {
         yield return new Option
         {
-            Label = NoPolicyLabel(),
+            Label = NoPolicyLabel(comp),
             Policy = null,
             Action = () => assign(null),
-            Tooltip = () => MechUpgradesUiMod.Settings.UseDefaultPolicyForUnassigned
-                ? UpgradeStatus.Describe(comp, Database.DefaultPolicy())
+            Tooltip = () => comp.DefaultUpgradePolicy is { } fallback
+                ? UpgradeStatus.Describe(comp, fallback)
                 : "MU_Upgrades_Ui_Status_Unmanaged".Translate().ToString()
         };
 

@@ -11,12 +11,15 @@ namespace Ordo.Tweaks;
 /// <summary>
 /// Reuses a bill's "Do until you have X" count for a quarter of a second when the count is asked for outside a game tick,
 /// which is the bill tab and the bill dialog drawing their "54/60" labels. Those redraw every frame, and a bill tab like
-/// Nice Bill Tab asks for each bill's count several times a frame.
+/// Nice Bill Tab asks for each bill's count several times a frame. During a tick, where pawns decide whether to work a
+/// bill, a count is reused for <see cref="MaxAgeTicks"/> of game time: with MultiFloors, an idle pawn's work search counts
+/// every bill on every level, and those counts were about 60% of the search (up to 570 ms) in the author's colony.
 /// - A count is cheap in vanilla, but mods add to it. Better Workbench Management counts every extra product a bill's
 ///   "count additional items" filter allows, one full count each (60 for a meal bill that counts every meal), and the MultiFloors
 ///   fork's BillsAcrossLevels counts each level again. Four such meal bills took the bill tab from 72 to 12 FPS.
-/// - Counts asked for during a tick (pawns deciding whether to work a bill) are always fresh, so the colony's behaviour
-///   doesn't change. Only what's drawn can be up to 0.25 s old.
+/// - Every cached count is dropped when any bill finishes an item (<c>Bill.Notify_IterationCompleted</c>), so a bill
+///   can't make more than its target because of a stale count, even one counting another bill's products. Products used up elsewhere are seen up to <see cref="MaxAgeTicks"/> late, so a bill can restart
+///   that much later than vanilla's would.
 /// - A cached count is dropped when the bill's own counting options change (equipped, tainted, hit points, quality,
 ///   stuff, stockpile), so the bill dialog shows the new count at once.
 /// - It covers every counter's <c>CountProducts</c>, vanilla and modded. Only the outermost call is cached: a counter
@@ -30,6 +33,10 @@ public static class BillCountCache
 {
     private const float MaxAgeSeconds = 0.25f;
 
+    // How long a count asked for during a tick is reused, in game ticks (about 20 in-game seconds). A bill's own count is
+    // dropped when it finishes an item, so it can't overshoot its target; products used up are seen up to this late
+    private const int MaxAgeTicks = 1250;
+
     private const string BetterWorkbenchesCounter = "ImprovedWorkbenches.RecipeWorkerCounter_CountProducts_Detour";
 
     // The MultiFloors fork's cross-level bill count, found by name: Tweaks may run with the Workshop MultiFloors or none
@@ -40,6 +47,7 @@ public static class BillCountCache
     {
         public int Count;
         public float Time;
+        public int Tick;
         public CountOptions Options;
     }
 
@@ -84,7 +92,7 @@ public static class BillCountCache
     [ThreadStatic] private static bool storing;
     [ThreadStatic] private static int answer;
 
-    // Inside TickManager.DoSingleTick, where counts must be fresh
+    // Inside TickManager.DoSingleTick, where a count's age is game time
     private static int ticking;
 
     // Whether the fork counts bills across levels, read from its settings; always false without the fork
@@ -129,6 +137,14 @@ public static class BillCountCache
             finalizer: new HarmonyMethod(typeof(BillCountCache), nameof(Finalizer_DoSingleTick))
         );
 
+        // A finished item changes counts; Bill_ProductionWithUft and the others call the base
+        harmony.TryPatch(
+            AccessTools.Method(typeof(Bill), nameof(Bill.Notify_IterationCompleted)),
+            "Bill.Notify_IterationCompleted",
+            "cached bill counts aren't dropped when an item is finished, so a bill can make one more than its target",
+            postfix: new HarmonyMethod(typeof(BillCountCache), nameof(Postfix_IterationCompleted))
+        );
+
         // The fork's cross-level count runs every other level's count again; skip it when the cache answered
         var levelsBills = GenTypes.GetTypeInAnyAssembly(LevelsBillsType);
         if (levelsBills != null)
@@ -169,7 +185,7 @@ public static class BillCountCache
         }
 
         var options = new CountOptions(bill);
-        if (Counts.TryGetValue(bill, out var entry) && Time.realtimeSinceStartup - entry.Time < MaxAgeSeconds && entry.Options.SameAs(options))
+        if (Counts.TryGetValue(bill, out var entry) && Fresh(entry) && entry.Options.SameAs(options))
         {
             answer = entry.Count;
             answered = true;
@@ -202,10 +218,32 @@ public static class BillCountCache
             return;
         }
 
-        var entry = Counts.GetValue(bill, _ => new Entry());
+        // No lambda here, so the method can be hot reloaded into a running game (see reload-and-debug.md)
+        if (!Counts.TryGetValue(bill, out var entry))
+        {
+            entry = new Entry();
+            Counts.AddOrUpdate(bill, entry);
+        }
+
         entry.Count = __result;
         entry.Time = Time.realtimeSinceStartup;
+        entry.Tick = Find.TickManager?.TicksGame ?? 0;
         entry.Options = new CountOptions(bill);
+    }
+
+    // During a tick a count is reused for MaxAgeTicks of game time, so pawns searching for work in the same couple of
+    // seconds don't each count every bill again; outside a tick (the bill tab), for MaxAgeSeconds of real time
+    private static bool Fresh(
+        Entry entry
+    )
+    {
+        if (ticking > 0)
+        {
+            var age = (Find.TickManager?.TicksGame ?? 0) - entry.Tick;
+            return age >= 0 && age < MaxAgeTicks;
+        }
+
+        return Time.realtimeSinceStartup - entry.Time < MaxAgeSeconds;
     }
 
     public static void Finalizer_CountProducts()
@@ -220,13 +258,17 @@ public static class BillCountCache
 
     public static bool Prefix_SkipWhenAnswered() => !answered;
 
+    // Every count, not just the bill's: bills can count each other's products (two meal bills that each count every meal
+    // through Better Workbench Management). Items are finished minutes apart, so this costs little
+    public static void Postfix_IterationCompleted() => Counts.Clear();
+
     public static void Prefix_DoSingleTick() => ticking++;
 
     public static void Finalizer_DoSingleTick() => ticking--;
 
     private static bool Cacheable(
         Bill_Production bill
-    ) => bill != null && ticking == 0 && UnityData.IsInMainThread && TweaksSettings.CacheBillCounts
+    ) => bill != null && UnityData.IsInMainThread && TweaksSettings.CacheBillCounts
          && (tickPatched || Find.TickManager is { Paused: true });
 
     /// <summary>Drops every cached count, for tests that change what's on the map and count again at once.</summary>

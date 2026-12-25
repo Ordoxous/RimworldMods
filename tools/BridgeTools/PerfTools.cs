@@ -28,13 +28,14 @@ public sealed class PerfTools
     public static object PerfTimer(
         [ToolParameter(Description = "start, read or stop")] string action,
         [ToolParameter(Description = "For start: Type:Method targets separated by ';', ',' or newlines. Every overload of each is timed. Verse.TickManager:DoSingleTick gives per-tick figures.")] string targets = null,
-        [ToolParameter(Description = "For read: start counting again afterwards")] bool reset = false
+        [ToolParameter(Description = "For read: start counting again afterwards")] bool reset = false,
+        [ToolParameter(Description = "For start: also record each main-thread call of a target that takes at least this many ms (0, the default, records none): when, the timed calls it was inside, its instance and arguments, and the timed calls under it by time. read returns the slowest 40 as slow. Costs an argument array per timed call while on.")] double slowMs = 0
     )
     {
         switch (action)
         {
             case "start":
-                return string.IsNullOrWhiteSpace(targets) ? new { success = false, message = "start needs targets" } : StopwatchTimer.Start(targets);
+                return string.IsNullOrWhiteSpace(targets) ? new { success = false, message = "start needs targets" } : StopwatchTimer.Start(targets, slowMs);
             case "read":
                 return StopwatchTimer.Read(reset);
             case "stop":
@@ -161,13 +162,15 @@ internal static class StopwatchTimer
     private static long frames;
 
     public static object Start(
-        string targets
+        string targets,
+        double slowMs = 0
     )
     {
         Stop();
+        slowTicks = slowMs > 0 ? (long)(slowMs * Stopwatch.Frequency / 1000.0) : 0;
         var harmony = new Harmony(HarmonyId);
-        var prefix = new HarmonyMethod(typeof(StopwatchTimer).GetMethod(nameof(Prefix), BindingFlags.NonPublic | BindingFlags.Static));
-        var postfix = new HarmonyMethod(typeof(StopwatchTimer).GetMethod(nameof(Postfix), BindingFlags.NonPublic | BindingFlags.Static));
+        var prefix = new HarmonyMethod(typeof(StopwatchTimer).GetMethod(slowTicks > 0 ? nameof(PrefixSlow) : nameof(Prefix), BindingFlags.NonPublic | BindingFlags.Static));
+        var postfix = new HarmonyMethod(typeof(StopwatchTimer).GetMethod(slowTicks > 0 ? nameof(PostfixSlow) : nameof(Postfix), BindingFlags.NonPublic | BindingFlags.Static));
         var frame = new HarmonyMethod(typeof(StopwatchTimer).GetMethod(nameof(CountFrame), BindingFlags.NonPublic | BindingFlags.Static));
         harmony.Patch(AccessTools.Method(typeof(Root_Play), "Update"), prefix: frame);
 
@@ -225,6 +228,8 @@ internal static class StopwatchTimer
             stats.Clear();
         }
 
+        open.Clear();
+        slow.Clear();
         frames = 0;
         startTick = Find.TickManager?.TicksGame ?? 0;
         startedAt = Stopwatch.GetTimestamp();
@@ -265,7 +270,8 @@ internal static class StopwatchTimer
             frameMs = frames > 0 ? Math.Round(elapsedMs / frames, 2) : 0,
             ticks,
             tps = elapsedMs > 0 ? Math.Round(ticks * 1000.0 / elapsedMs) : 0,
-            rows
+            rows,
+            slow = SlowRows()
         };
         if (reset)
         {
@@ -284,6 +290,205 @@ internal static class StopwatchTimer
     private static void CountFrame()
     {
         frames++;
+    }
+
+    // Slow calls (slowMs): the main thread's open timed calls, innermost last, each adding up the timed calls under it
+    private sealed class Frame
+    {
+        public MethodBase Method;
+        public long Start;
+        public readonly Dictionary<MethodBase, long[]> Children = new();
+    }
+
+    private sealed class SlowCall
+    {
+        public string Key, Instance, Args, Path, Children;
+        public double Ms;
+        public int Tick;
+    }
+
+    private const int SlowKept = 40;
+    private static long slowTicks;
+    private static readonly List<Frame> open = new();
+    private static readonly Stack<Frame> spare = new();
+    private static readonly List<SlowCall> slow = new();
+
+    private static string Key(
+        MethodBase method
+    ) => method.DeclaringType?.FullName + ":" + method.Name;
+
+    private static void PrefixSlow(
+        out long __state,
+        MethodBase __originalMethod
+    )
+    {
+        __state = Stopwatch.GetTimestamp();
+        if (!UnityData.IsInMainThread)
+        {
+            return;
+        }
+
+        var frame = spare.Count > 0 ? spare.Pop() : new Frame();
+        frame.Method = __originalMethod;
+        frame.Start = __state;
+        frame.Children.Clear();
+        open.Add(frame);
+    }
+
+    private static void PostfixSlow(
+        long __state,
+        MethodBase __originalMethod,
+        object __instance,
+        object[] __args
+    )
+    {
+        Postfix(__state, __originalMethod);
+        if (!UnityData.IsInMainThread)
+        {
+            return;
+        }
+
+        var elapsed = Stopwatch.GetTimestamp() - __state;
+        // Find this call's frame; frames above it are calls that threw past their postfix
+        var index = open.Count - 1;
+        while (index >= 0 && !(open[index].Method == __originalMethod && open[index].Start == __state))
+        {
+            index--;
+        }
+
+        if (index < 0)
+        {
+            return;
+        }
+
+        var frame = open[index];
+        for (var i = open.Count - 1; i >= index; i--)
+        {
+            spare.Push(open[i]);
+        }
+
+        open.RemoveRange(index, open.Count - index);
+        if (index > 0)
+        {
+            var parent = open[index - 1].Children;
+            if (!parent.TryGetValue(__originalMethod, out var child))
+            {
+                child = new long[2];
+                parent[__originalMethod] = child;
+            }
+
+            child[0]++;
+            child[1] += elapsed;
+        }
+
+        if (elapsed < slowTicks)
+        {
+            return;
+        }
+
+        var ms = elapsed * 1000.0 / Stopwatch.Frequency;
+        if (slow.Count >= SlowKept && ms <= slow[slow.Count - 1].Ms)
+        {
+            return;
+        }
+
+        var path = new List<string>();
+        for (var i = 0; i < index; i++)
+        {
+            path.Add(Key(open[i].Method));
+        }
+
+        var children = new List<KeyValuePair<MethodBase, long[]>>(frame.Children);
+        children.Sort(ByTimeDescending);
+        var childText = new List<string>();
+        for (var i = 0; i < children.Count && i < 10; i++)
+        {
+            childText.Add($"{Key(children[i].Key)} x{children[i].Value[0]} {children[i].Value[1] * 1000.0 / Stopwatch.Frequency:F1} ms");
+        }
+
+        var args = new List<string>();
+        if (__args != null)
+        {
+            foreach (var arg in __args)
+            {
+                args.Add(Describe(arg));
+            }
+        }
+
+        slow.Add(new SlowCall
+        {
+            Key = Key(__originalMethod),
+            Ms = Math.Round(ms, 2),
+            Tick = Find.TickManager?.TicksGame ?? 0,
+            Path = string.Join(" > ", path),
+            Instance = Describe(__instance),
+            Args = string.Join(", ", args),
+            Children = string.Join("; ", childText)
+        });
+        slow.Sort(BySlowest);
+        if (slow.Count > SlowKept)
+        {
+            slow.RemoveAt(slow.Count - 1);
+        }
+    }
+
+    private static int ByTimeDescending(
+        KeyValuePair<MethodBase, long[]> a,
+        KeyValuePair<MethodBase, long[]> b
+    ) => b.Value[1].CompareTo(a.Value[1]);
+
+    private static int BySlowest(
+        SlowCall a,
+        SlowCall b
+    ) => b.Ms.CompareTo(a.Ms);
+
+    private static List<object> SlowRows()
+    {
+        var rows = new List<object>();
+        foreach (var call in slow)
+        {
+            rows.Add(new { key = call.Key, ms = call.Ms, tick = call.Tick, path = call.Path, instance = call.Instance, args = call.Args, children = call.Children });
+        }
+
+        return rows;
+    }
+
+    // Short enough to read in a list: what a thing, pawn, def, work giver, bill or map is, else its type
+    private static string Describe(
+        object value
+    )
+    {
+        try
+        {
+            switch (value)
+            {
+                case null:
+                    return "null";
+                case Pawn pawn:
+                    return $"{pawn.LabelShort} ({pawn.MapHeld?.uniqueID.ToString() ?? "-"})";
+                case Thing thing:
+                    return $"{thing.def.defName} {thing.PositionHeld} ({thing.MapHeld?.uniqueID.ToString() ?? "-"})";
+                case Def def:
+                    return def.defName;
+                case WorkGiver giver:
+                    return giver.def.defName;
+                case Bill bill:
+                    return $"{bill.recipe?.defName} at {(bill.billStack?.billGiver as Thing)?.def.defName ?? "?"}";
+                case Map map:
+                    return "map " + map.uniqueID;
+                case string text:
+                    return text.Length > 60 ? text.Substring(0, 60) : text;
+                case ValueType:
+                    var shown = value.ToString();
+                    return shown.Length > 60 ? shown.Substring(0, 60) : shown;
+                default:
+                    return value.GetType().Name;
+            }
+        }
+        catch (Exception e)
+        {
+            return value?.GetType().Name + " (" + e.GetType().Name + ")";
+        }
     }
 
     private static void Prefix(

@@ -50,6 +50,12 @@
         <label>Keep the open tab when selecting on another map</label>
         <tooltip>Selecting a pawn on another map, such as from the colonist bar, keeps the tab that was open (Gear, Needs and so on), as selecting one on the same map does. Without this, switching maps closes it.</tooltip>
       </li>
+      <li Class="XmlExtensions.Setting.Checkbox">
+        <key>UnskilledWorkBoxes</key>
+        <defaultValue>true</defaultValue>
+        <label>Plain work tab cells for work with no skill</label>
+        <tooltip>In the work tab, work that no skill affects is drawn as the same flat grey box for every colonist. That's work with no skill, such as firefighting, hauling and cleaning, and work whose listed skill changes nothing: childcare (Social), Complex Jobs' nurse (Medicine; feeding and visiting patients) and refine (Crafting; refinery bills go at general labor speed), and Allow Utilities' finish off (Melee; it always kills). Without this, the game shades those boxes by a skill that doesn't matter, or as a very low skill.</tooltip>
+      </li>
       <li Class="Ordo.Tweaks.RequiresMods">
         <label>TD Enhancement Pack</label>
         <mods><li>MemeGoddess.TDPack</li></mods>
@@ -66,7 +72,13 @@
         <key>CacheBillCounts</key>
         <defaultValue>true</defaultValue>
         <label>Faster bill tab</label>
-        <tooltip>The bill tab redraws each bill's "54/60" count every frame, and mods such as Better Workbench Management make each count slow. This reuses a bill's count for a quarter of a second while it's only being drawn. Colonists deciding whether to work a bill always get a fresh count.</tooltip>
+        <tooltip>The bill tab redraws each bill's "54/60" count every frame, and mods such as Better Workbench Management make each count slow. This reuses a bill's count for a quarter of a second while it's only being drawn, and for about 20 seconds of game time when colonists decide whether to work a bill. Finishing any item clears every reused count, so a bill never makes more than its target; it can restart up to 20 seconds late after its products are used.</tooltip>
+      </li>
+      <li Class="XmlExtensions.Setting.Checkbox">
+        <key>CacheUnspawnedPawns</key>
+        <defaultValue>true</defaultValue>
+        <label>Faster pawn lists</label>
+        <tooltip>Many checks ask for every pawn on a map, which includes those inside things: carried, in caskets, beds, transporters, corpses. Finding them searches every container on the map, hundreds of times a second. This remembers who is inside what until something holding pawns or a pawn goes in or out of a container, spawns or despawns, and for at most a second.</tooltip>
       </li>
       <li Class="XmlExtensions.Setting.GapLine"><spacing>12</spacing></li>
 
@@ -99,6 +111,18 @@
         <label>Show trade and transfer totals</label>
         <tooltip>The silver row shows the value of everything being sold, under the colony's prices, and bought, under the trader's. Hover them for the number of items and their mass.\n\nIn the caravan, shuttle, transport pod and portal windows, the top of each list shows how many are selected and their value and mass, and each section title ("Colonists", "Animals") how many of its rows are selected.</tooltip>
       </li>
+      <li Class="XmlExtensions.Setting.Checkbox">
+        <key>TradeRememberSort</key>
+        <defaultValue>true</defaultValue>
+        <label>Remember trade and transfer sorting</label>
+        <tooltip>The "Sort by" buttons keep what you last chose, instead of going back to category and market value each time. The trade dialog keeps one pair and the caravan, shuttle, transport pod and portal windows another, and both last across restarts.</tooltip>
+      </li>
+      <li Class="XmlExtensions.Setting.Checkbox">
+        <key>TradeFromTransporters</key>
+        <defaultValue>true</defaultValue>
+        <label>Trade beacons reach loaded shuttles and pods</label>
+        <tooltip>Items loaded in your shuttle or transport pods count as in range of an orbital trade beacon when the shuttle or pod stands in the beacon's range or right next to it. Orbital traders can buy them, silver loaded there pays for what you buy and for fees, and they leave straight from the shuttle or pod. Bought items still arrive by drop pod near the beacon.</tooltip>
+      </li>
       <li Class="XmlExtensions.Setting.GapLine"><spacing>12</spacing></li>
 
       <!-- Mechs -->
@@ -129,6 +153,12 @@
             <tooltip>With MultiFloors, when a mech's level has no free shutdown zone cell, haulers carry downed and unpowered mechs up or down the stairs to a zone on another level, and mechs in a shutdown work mode walk there. A zone on the mech's own level is always used first.</tooltip>
           </li>
         </settings>
+      </li>
+      <li Class="XmlExtensions.Setting.Checkbox">
+        <key>MechsKeepWorkPriorities</key>
+        <defaultValue>true</defaultValue>
+        <label>Resurrected mechs keep their work priorities</label>
+        <tooltip>A colony mech brought back by a mech gestator or a mechanitor's resurrect ability gets back the work priorities it had when it died, instead of every work type at the default.</tooltip>
       </li>
       <li Class="XmlExtensions.Setting.Checkbox">
         <key>LightMechsUseStandardChargers</key>
@@ -263,18 +293,30 @@
           </li>
         </settings>
       </li>
-      <li Class="XmlExtensions.Setting.GapLine"><spacing>12</spacing></li>
-
-      <!-- Tools -->
-      <li Class="XmlExtensions.Setting.Text">
-        <text>Tools</text>
-        <font>Medium</font>
+      <li Class="Ordo.Tweaks.RequiresMods">
+        <label>Auto Arm</label>
+        <mods><li>Snues.AutoArm</li></mods>
+        <settings>
+          <li Class="XmlExtensions.Setting.Checkbox">
+            <key>SplitWeaponPolicies</key>
+            <defaultValue>true</defaultValue>
+            <label>Separate weapon policies</label>
+            <tooltip>Auto Arm's weapons move out of apparel policies into weapon policies of their own, managed and assigned in a Weapon policy column of the Assign tab, next to Apparel. The first time, each apparel policy gets a weapon policy of the same name allowing the same weapons, and each colonist the one matching their apparel policy, so nothing changes until you change it. Turned off, apparel policies go back to deciding weapons, as they did before.</tooltip>
+          </li>
+        </settings>
+      </li>
       <li Class="XmlExtensions.Setting.Checkbox">
         <key>SplitSurgeryWork</key>
         <defaultValue>true</defaultValue>
         <label>Split surgery into Surgery and Operations *</label>
         <tooltip>Adds an Operations work type beside Surgery (Complex Jobs) or Doctor, for operations that can't fail, so skill makes no difference to them: blood transfusions, hemogen extraction, administering drugs and the like. Surgeries that can fail, where the surgeon's Medicine skill sets the chance of success, stay in Surgery. The first time a save loads with this on, everyone gets their Surgery priority for Operations.</tooltip>
       </li>
+      <li Class="XmlExtensions.Setting.GapLine"><spacing>12</spacing></li>
+
+      <!-- Tools -->
+      <li Class="XmlExtensions.Setting.Text">
+        <text>Tools</text>
+        <font>Medium</font>
       </li>
       <li Class="XmlExtensions.Setting.Checkbox">
         <key>ToolsCategory</key>
@@ -482,6 +524,18 @@
             </settings>
           </li>
           <li Class="Ordo.Tweaks.RequiresMods">
+            <label>Better Workbench Management</label>
+            <mods><li>falconne.BWM</li></mods>
+            <settings>
+              <li Class="XmlExtensions.Setting.Checkbox">
+                <key>BwmCountUniqueAndUnfinished</key>
+                <defaultValue>true</defaultValue>
+                <label>Better Workbench Management: bills count unique and unfinished forms</label>
+                <tooltip>A "Do until you have X" bill also counts, for its product and each item "Count additional items" allows, the unique form of a weapon (a unique revolver for a revolver bill) and the unfinished ones being made. Unfinished items stop new ones being started but never stop one being finished: its maker can still come back to it when the bill would otherwise be done.</tooltip>
+              </li>
+            </settings>
+          </li>
+          <li Class="Ordo.Tweaks.RequiresMods">
             <label>Dubs Bad Hygiene</label>
             <mods><li>dubwise.dubsbadhygiene</li></mods>
             <settings>
@@ -489,6 +543,18 @@
                 <key>DubsWellsOnGravships</key>
                 <defaultValue>true</defaultValue>
                 <label>Dubs Bad Hygiene: water wells can be placed on gravships *</label>
+              </li>
+            </settings>
+          </li>
+          <li Class="Ordo.Tweaks.RequiresMods">
+            <label>Keyz' Allow Utilities and MultiFloors</label>
+            <mods><li>keyz182.keyzallowutilities</li><li>telardo.MultiFloors</li></mods>
+            <settings>
+              <li Class="XmlExtensions.Setting.Checkbox">
+                <key>NoStorageAlertLevels</key>
+                <defaultValue>true</defaultValue>
+                <label>Keyz' Allow Utilities: no storage alert covers every level</label>
+                <tooltip>The "items with no storage" alert also lists items on the other MultiFloors levels of your base, and no longer lists an item that storage on another level accepts, since haulers take it there through the stairs.</tooltip>
               </li>
             </settings>
           </li>
@@ -595,6 +661,18 @@
                 <defaultValue>true</defaultValue>
                 <label>Directional Lights: diagonal wall lamps fly with the gravship</label>
                 <tooltip>A gravship takes wall lamps along with their wall, but Directional Lights' diagonal wall lamps (the diagonal wall floodlight and accent spotlight) don't count as wall lamps to the game. One hung on the outside of the hull was left behind and lost with the old map. With this on, they fly with the wall they hang on, upper decks included, and a lamp in a corner keeps to the wall it was on.</tooltip>
+              </li>
+            </settings>
+          </li>
+          <li Class="Ordo.Tweaks.RequiresMods">
+            <label>Biotech for Gravship</label>
+            <mods><li>als.biotechgravship</li></mods>
+            <settings>
+              <li Class="XmlExtensions.Setting.Checkbox">
+                <key>BandNodeWallMount</key>
+                <defaultValue>true</defaultValue>
+                <label>Biotech for Gravship: only band nodes on a wall become mounted band nodes</label>
+                <tooltip>Each time a save loads, Biotech for Gravship turns a band node into a mounted band node if anything else is on its cell: a power conduit, an item, filth or a pawn will do. With this on, only a band node on a wall is turned. Biotech for Gravship's own "Auto conversion" setting still turns it off altogether.</tooltip>
               </li>
             </settings>
           </li>

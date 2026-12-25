@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!-- The Assign tab's weapon policy column, shown while Tweaks' "Separate weapon policies" is on; the worker is in
+       src/WeaponPolicies.cs, and Patches/WeaponPolicies.xml puts it after the apparel policy column -->
+  <PawnColumnDef MayRequire="Snues.AutoArm">
+    <defName>Ordo_WeaponPolicy</defName>
+    <label>weapon policy</label>
+    <workerClass>Ordo.Tweaks.PawnColumnWorker_WeaponPolicy</workerClass>
+    <sortable>true</sortable>
+  </PawnColumnDef>
+
+</Defs>

@@ -5,6 +5,7 @@ Shows "Improve Tab" in game, package ID `Ordo.ImproveTab`. It adds an **Improve*
 ## Dependencies
 
 - **Hard:** Simple Improve (`Zei33.SimpleImprove`, Workshop 3538863870). It does the improving: the designation, the Improving work type, the jobs and the target quality. This mod only lists things and marks them.
+- **Optional:** MultiFloors, for counting every level's colonists.
 - **No Harmony:** the mod has no patches. Simple Improve needs Harmony itself.
 - Simple Improve ships only a 1.6 folder, with its DLL in `1.6\Assemblies\net472`. The project's `WorkshopReference` passes `Subfolder="net472"`, which `Directory.Build.targets` added for it. It loads and works on 1.7, as the scenarios show.
 
@@ -65,6 +66,7 @@ With a group open, its pieces sort by the sort column's own value where it has o
 ## History
 
 - 2026-12-06: first version.
+- 2026-12-24: with MultiFloors (optional), the "nobody can improve to this quality" warning counts the colonists of every level of the stack, since MultiFloors sends them between levels to work (`src/MultiFloorsLevels.cs`). Not yet tested in game.
 
 ## Open questions
 

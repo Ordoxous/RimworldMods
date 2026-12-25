@@ -30,7 +30,7 @@ public sealed class OutfitStatus
     {
         this.map = map;
         builtAt = Time.realtimeSinceStartup;
-        levels = MultiFloorsLevels.WithLevels(map).ToList();
+        levels = MultiFloorsStack.WithLevels(map).ToList();
         bills = OutfitBills.BillsOnMap(map);
         foreach (var pawn in levels.SelectMany(m => m.mapPawns.FreeColonistsSpawned))
         {

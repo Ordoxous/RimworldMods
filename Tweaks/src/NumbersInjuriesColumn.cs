@@ -193,8 +193,6 @@ public class PawnColumnWorker_Injuries : PawnColumnWorker
         var available = new List<FloatMenuOption>();
         var unavailable = new List<FloatMenuOption>();
         var index = 0;
-        var map = pawn.MapHeld;
-        List<Map> levels = map == null ? [null] : ToolsLevels.Stack(map);
         foreach (var recipe in pawn.def.AllRecipes)
         {
             if (!recipe.targetsBodyPart || !recipe.AvailableNow)
@@ -208,7 +206,7 @@ public class PawnColumnWorker_Injuries : PawnColumnWorker
             if (target == null)
                 continue;
 
-            var missing = MissingIngredients(recipe, levels);
+            var missing = SurgeryIngredientsAcrossLevels.MissingIngredients(recipe, pawn.MapHeld);
             if (missing.Any(def => def.IsDrug) || (missing.Count > 0 && recipe.dontShowIfAnyIngredientMissing && !missing.Any(def => def.isTechHediff)))
                 continue;
 
@@ -218,20 +216,6 @@ public class PawnColumnWorker_Injuries : PawnColumnWorker
 
         available.AddRange(unavailable);
         return available;
-    }
-
-    // The ingredients the recipe lacks: with MultiFloors, each level of the base is its own map and doctors fetch from
-    // any of them, so only what no level has is missing
-    private static List<ThingDef> MissingIngredients(RecipeDef recipe, List<Map> levels)
-    {
-        var missing = recipe.PotentiallyMissingIngredients(null, levels[0]).ToList();
-        for (var i = 1; i < levels.Count && missing.Count > 0; i++)
-        {
-            var onLevel = recipe.PotentiallyMissingIngredients(null, levels[i]).ToHashSet();
-            missing.RemoveAll(def => !onLevel.Contains(def));
-        }
-
-        return missing;
     }
 
     // The part a surgery would be done on for this chip: the part itself, or for a replacement part (one adding a

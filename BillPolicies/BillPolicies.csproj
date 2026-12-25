@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <ItemGroup>
+        <!-- Optional: Better Workbench Management's "Count when away" is a policy setting when it's loaded -->
+        <WorkshopReference Include="ImprovedWorkbenches" WorkshopId="3819555998" />
+        <!-- Optional: Everybody Gets One's person counter is a policy setting when it's loaded; TD Find Lib holds the
+             counter's search type -->
+        <WorkshopReference Include="Everybody_Gets_One" WorkshopId="3530806680" />
+        <WorkshopReference Include="TD_Find_Lib" WorkshopId="3529443295" />
+    </ItemGroup>
+</Project>

@@ -16,15 +16,14 @@ namespace Ordo.MechUpgradesUi;
 /// </summary>
 public static class MultiFloorsLevels
 {
-    public static readonly bool Active = ModsConfig.IsActive("telardo.MultiFloors");
+    public static bool Active => MultiFloorsStack.Active;
 
     /// <summary>The other levels of the map's stack, or none without MultiFloors.</summary>
-    public static IEnumerable<Map> OtherLevels(Map map) =>
-        Active && map != null ? OtherLevelsInt(map) : Enumerable.Empty<Map>();
+    public static IEnumerable<Map> OtherLevels(Map map) => MultiFloorsStack.OtherLevels(map);
 
     /// <summary>The other levels a pawn may go to by itself: none when MultiFloors' "stay on this level" is set.</summary>
     public static IEnumerable<Map> OtherLevelsFor(Pawn pawn) =>
-        Active && pawn.MapHeld != null && !StaysOnLevel(pawn) ? OtherLevelsInt(pawn.MapHeld) : Enumerable.Empty<Map>();
+        Active && pawn.MapHeld != null && !StaysOnLevel(pawn) ? MultiFloorsStack.OtherLevels(pawn.MapHeld) : Enumerable.Empty<Map>();
 
     /// <summary>Whether a pawn can walk to a thing on another level, through the stairs.</summary>
     public static bool CanReach(Pawn pawn, Thing thing) => Active && CanReachInt(pawn, thing);
@@ -38,10 +37,6 @@ public static class MultiFloorsLevels
     /// <summary>Whether a pawn is on the stairs on its way to a thing on another level (the stair job's targetC).</summary>
     public static bool IsTakingStairsTo(Pawn pawn, Thing thing) =>
         Active && pawn.CurJobDef?.defName == "MF_ChangeLevelThroughStair" && pawn.CurJob.targetC.Thing == thing;
-
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static List<Map> OtherLevelsInt(Map map) =>
-        map.TryGetLevelControllerOnCurrentTile(out var controller) ? controller.GetAllLevelMaps(except: map).ToList() : [];
 
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static bool StaysOnLevel(Pawn pawn) => pawn.StayOnCurrentMap();

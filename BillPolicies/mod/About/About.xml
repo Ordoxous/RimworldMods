@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Crafting Policies</name>
+  <author>Ordoxous</author>
+  <url>https://github.com/Ordoxous/RimworldMods/tree/master/BillPolicies</url>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <modDependencies>
+    <li>
+      <packageId>brrainz.harmony</packageId>
+      <displayName>Harmony</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+      <downloadUrl>https://github.com/pardeike/HarmonyRimWorld/releases/latest</downloadUrl>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>brrainz.harmony</li>
+    <li>falconne.BWM</li>
+    <li>Andromeda.NiceBillTab</li>
+    <li>Memegoddess.TDFindLib</li>
+    <li>Memegoddess.EverybodyGetsOne</li>
+    <li>telardo.MultiFloors</li>
+  </loadAfter>
+  <packageId>Ordo.BillPolicies</packageId>
+  <description>Reusable crafting policies for bills, like apparel and drug policies. Set up "Do until X, normal to legendary, count equipped, best stockpile, crafting 6 to 20" once and give it to every bill that should work that way.
+
+- Pick a policy at the bottom left of any production bill's window, or make one from the bill you're on. The policy's name shows on each bill's row in the Bills tab; click it to change.
+- Editing a bill that uses a policy edits the policy: the change goes to every bill that uses it, on every bench and map.
+- Each setting can be shared or set per bill. The target count is per bill by default, so a power saw can be "do until 3" and a helmet "do until 10" under the same policy.
+- Ingredient filters always stay with each bill.
+- The manage window edits a policy's values directly, lists its bills, adds many bills at once from every bench, and flags bills that can't take a setting (a stockpile on another map, "Do until X" on a recipe that can't count) with the reason.
+- Choose which new bills start under a policy: any bill, by what they make (apparel, weapons, meals, drugs, medicine, furniture), or by workbench.
+- Save policies to a library shared by every save, and have chosen ones added to every new game.
+
+With Better Workbench Management, "Count when away" is a policy setting too. With Everybody Gets One, so is the person counter behind its "X per person" modes, so one policy can say "one per colonist" for every bill. Bill rows show the policy with Nice Bill Tab as well.
+
+Safe to add to a save. Safe to remove: each bill keeps the settings it has.</description>
+</ModMetaData>

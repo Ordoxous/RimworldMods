@@ -80,6 +80,8 @@ public static partial class TweaksScenarios
         new("haul_unpowered_mech_near_charger", "haul_mechs", HaulUnpoweredMechNearCharger),
         new("haul_unpowered_mech_charger_free", "haul_mechs", HaulUnpoweredMechChargerFree),
         new("haul_unpowered_mech_off", "haul_mechs settings", HaulUnpoweredMechOff),
+        new("mech_work_priorities_kept", "mech_priorities", context => MechWorkPrioritiesScenario(context, on: true)),
+        new("mech_work_priorities_off", "mech_priorities settings", context => MechWorkPrioritiesScenario(context, on: false)),
         new("levels_downed_mech_carried_upstairs", "haul_mechs levels", LevelsDownedMechCarriedUpstairs, requiresMod: MultiFloorsId),
         new("levels_unpowered_mech_carried_upstairs", "haul_mechs levels", LevelsUnpoweredMechCarriedUpstairs, requiresMod: MultiFloorsId),
         new("levels_own_level_first", "haul_mechs levels", LevelsOwnLevelFirst, requiresMod: MultiFloorsId),
@@ -90,6 +92,9 @@ public static partial class TweaksScenarios
         new("levels_hauler_fetches_mech_upstairs", "haul_mechs levels", context => LevelsHaulerFetchesMech(context, zoneUpstairs: true), requiresMod: MultiFloorsId),
         new("levels_hauler_fetches_mech_down", "haul_mechs levels", context => LevelsHaulerFetchesMech(context, zoneUpstairs: false), requiresMod: MultiFloorsId),
         new("bills_count_cache", "bills settings", BillsCountCache),
+        new("bwm_count_unique_and_unfinished", "bills bwm_count", context => BwmCountUniqueAndUnfinishedScenario(context, on: true), requiresMod: BwmCountMods),
+        new("bwm_count_unique_and_unfinished_off", "bills bwm_count settings", context => BwmCountUniqueAndUnfinishedScenario(context, on: false), requiresMod: BwmCountMods),
+        new("levels_bwm_count_unfinished", "bills bwm_count levels", BwmCountUnfinishedLevelsScenario, requiresMod: BwmCountMods + "," + MultiFloorsId),
         new("substructure_replace_transparent", "substructure", context => ReplaceSubstructureScenario(context, on: true), requiresMod: TransparentSubstructureId),
         new("substructure_replace_off", "substructure settings", context => ReplaceSubstructureScenario(context, on: false), requiresMod: TransparentSubstructureId),
         new("substructure_under_low_walls", "substructure", context => SubstructureUnderLowWallsScenario(context, on: true), requiresMod: "Ludeon.RimWorld.Odyssey"),
@@ -151,15 +156,22 @@ public static partial class TweaksScenarios
         new("autosurgery_immunity_off", "autosurgery settings", context => AutoSurgeryImmunityScenario(context, on: false), requiresMod: AutoSurgeryId),
         new("autosurgery_pain_range", "autosurgery", context => AutoSurgeryPainScenario(context, on: true), requiresMod: AutoSurgeryId),
         new("autosurgery_pain_range_off", "autosurgery settings", context => AutoSurgeryPainScenario(context, on: false), requiresMod: AutoSurgeryId),
-        new("esmolas_ticking_container_ticks", "esmolas", context => EsmolasTickingContainersScenario(context, on: true), requiresMod: EsmolasId),
-        new("esmolas_ticking_container_off", "esmolas settings", context => EsmolasTickingContainersScenario(context, on: false), requiresMod: EsmolasId),
         new("surgery_split_wiring", "surgery setup", SurgerySplitWiring),
         new("surgery_split_bills", "surgery", SurgerySplitBills),
         new("surgery_split_priorities", "surgery", SurgerySplitPriorities),
+        new("esmolas_ticking_container_ticks", "esmolas", context => EsmolasTickingContainersScenario(context, on: true), requiresMod: EsmolasId),
+        new("esmolas_ticking_container_off", "esmolas settings", context => EsmolasTickingContainersScenario(context, on: false), requiresMod: EsmolasId),
+        new("faction_territories_fast_ownership", "territories", FactionTerritoriesFastOwnershipScenario, requiresMod: FactionTerritoriesId),
+        new("faction_territories_world_map_gui", "territories", FactionTerritoriesWorldMapGuiScenario, requiresMod: FactionTerritoriesId),
+        new("unspawned_pawns_cache", "pawnlists", context => UnspawnedPawnsCacheScenario(context, on: true)),
+        new("unspawned_pawns_cache_off", "pawnlists settings", context => UnspawnedPawnsCacheScenario(context, on: false)),
         new("spoil_time_filter_half_cleared_world", "spoiltime", context => SpoilTimeFilterReloadScenario(context, on: true), requiresMod: SpoilTimeId),
         new("spoil_time_filter_reload_off", "spoiltime settings", context => SpoilTimeFilterReloadScenario(context, on: false), requiresMod: SpoilTimeId),
         new("gear_psycasters_mechanitors_only", "gear", context => GearForPsycastersAndMechanitorsScenario(context, on: true)),
         new("gear_psycasters_mechanitors_off", "gear settings", context => GearForPsycastersAndMechanitorsScenario(context, on: false)),
+        new("weapon_policies_split", "weapon_policies", context => WeaponPoliciesScenario(context, on: true), requiresMod: AutoArmId),
+        new("weapon_policies_off", "weapon_policies settings", context => WeaponPoliciesScenario(context, on: false), requiresMod: AutoArmId),
+        new("weapon_policies_copied", "weapon_policies", WeaponPoliciesCopyScenario, requiresMod: AutoArmId),
         new("biosculpter_strips_unlocked_apparel", "biosculpter", context => BiosculpterStripApparelScenario(context, on: true), requiresMod: IdeologyId),
         new("biosculpter_strip_off", "biosculpter settings", context => BiosculpterStripApparelScenario(context, on: false), requiresMod: IdeologyId),
         new("biosculpter_nmm_dressed_can_enter", "biosculpter", context => BiosculpterNudityMattersMoreScenario(context, on: true), requiresMod: IdeologyId + "," + NudityMattersMoreId),
@@ -169,6 +181,9 @@ public static partial class TweaksScenarios
         new("trade_groups", "trade", TradeGroupsScenario),
         new("trade_totals", "trade", TradeTotalsScenario),
         new("trade_sorters", "trade", TradeSortersScenario),
+        new("trade_from_transporters", "trade", context => TradeFromTransportersScenario(context, on: true)),
+        new("trade_from_transporters_off", "trade settings", context => TradeFromTransportersScenario(context, on: false)),
+        new("trade_sort_memory", "trade transfer", TradeSortMemoryScenario),
         new("trade_drag_patched", "trade setup", TradeDragPatchedScenario),
         new("harmony_infix_probe", "trade setup", HarmonyInfixProbeScenario),
         new("trade_dialog_draws", "trade visuals", TradeDialogDrawsScenario),
@@ -281,8 +296,10 @@ public static partial class TweaksScenarios
             ["DeteriorationAlertSkipTainted"] = "true",
             ["TatteredApparelAlertItems"] = "true",
             ["KeepInspectTabAcrossMaps"] = "true",
+            ["UnskilledWorkBoxes"] = "true",
             ["HaulDownedMechs"] = "true",
             ["HaulUnpoweredMechs"] = "true",
+            ["MechsKeepWorkPriorities"] = "true",
             ["ShutdownZonesAcrossLevels"] = "true",
             ["ToolsCategory"] = "true",
             ["LimitHemogenFarming"] = "true",
@@ -1062,6 +1079,36 @@ public static partial class TweaksScenarios
         {
             zone.Delete();
         }
+    }
+
+    // A lifter set to haul at priority 1 is killed and resurrected. With the tweak, it hauls at 1 again; without, vanilla's
+    // EnableAndInitialize resets it to the default (3, or Work Tab's default priority)
+    private static async Task MechWorkPrioritiesScenario(
+        ScenarioContext context,
+        bool on
+    )
+    {
+        await WithSetting("MechsKeepWorkPriorities", on ? "true" : "false", async () =>
+        {
+            var mechanitor = context.Mechanitor(-12, 6);
+            var mech = context.ControlledMech("Mech_Lifter", mechanitor, 0, 0);
+            var hauling = WorkTypeDefOf.Hauling;
+            context.Check($"the lifter can haul: {Stage.Describe(mech)}", mech.workSettings != null && !mech.WorkTypeIsDisabled(hauling));
+            mech.workSettings.SetPriority(hauling, 1);
+
+            mech.Kill(null);
+            context.Check($"the lifter died: {Stage.Describe(mech)}", mech.Dead && mech.Corpse != null && mech.workSettings == null);
+            await context.Step(60);
+
+            context.Check("the lifter came back", ResurrectionUtility.TryResurrect(mech));
+            var priority = mech.workSettings?.GetPriority(hauling) ?? -1;
+            if (on)
+                context.Check($"it hauls at priority 1 again: {priority}", priority == 1);
+            else
+                context.Check($"with the setting off, its priority was reset: {priority}", priority is > 1 and <= 4);
+            var stored = Current.Game.GetComponent<Ordo.Tweaks.GameComponent_MechWorkPriorities>()?.Take(mech);
+            context.Check("no copy of its priorities is left behind", stored == null);
+        });
     }
 
     private static async Task HaulUnpoweredMechOff(

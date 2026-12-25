@@ -15,11 +15,20 @@
         <SharedSourceDirectory>$(MSBuildThisFileDirectory)shared\</SharedSourceDirectory>
         <!-- About.xml says whether the mod needs Harmony, so it also decides whether the Harmony helpers are compiled in -->
         <ModUsesHarmony Condition="'$(IsRimWorldMod)' == 'true' AND Exists('$(ModAboutFile)') AND $([System.IO.File]::ReadAllText('$(ModAboutFile)').Contains('brrainz.harmony'))">true</ModUsesHarmony>
+        <!-- And whether it works with MultiFloors (telardo.MultiFloors in its load order), for the level stack helpers; not the
+             MultiFloors fork itself -->
+        <ModUsesMultiFloors Condition="'$(IsRimWorldMod)' == 'true' AND '$(MSBuildProjectName)' != 'MultiFloors' AND Exists('$(ModAboutFile)') AND $([System.IO.File]::ReadAllText('$(ModAboutFile)').Contains('telardo.MultiFloors'))">true</ModUsesMultiFloors>
     </PropertyGroup>
 
     <!-- Source files shared by the mods, compiled into each as internal types; see shared/ -->
     <ItemGroup Condition="'$(ModUsesHarmony)' == 'true'">
         <Compile Include="$(SharedSourceDirectory)Harmony\*.cs" Link="shared\%(Filename)%(Extension)" Shared="true" />
+    </ItemGroup>
+    <!-- The level stack helpers (shared/MultiFloors), with the reference to MultiFloors they need: the Workshop copy, or the
+         local fork, which the ItemGroup below swaps in -->
+    <ItemGroup Condition="'$(ModUsesMultiFloors)' == 'true'">
+        <Compile Include="$(SharedSourceDirectory)MultiFloors\*.cs" Link="shared\%(Filename)%(Extension)" Shared="true" />
+        <WorkshopReference Include="MultiFloors" WorkshopId="3384660931" Condition="'@(WorkshopReference->WithMetadataValue('WorkshopId', '3384660931'))' == ''" />
     </ItemGroup>
 
     <!--
@@ -57,6 +66,10 @@
             </_WorkshopReference>
             <_WorkshopReference Condition="!Exists('%(HintPath)')">
                 <HintPath>%(FallbackHintPath)</HintPath>
+            </_WorkshopReference>
+            <!-- Mods with no version folders keep Assemblies at their root -->
+            <_WorkshopReference Condition="!Exists('%(HintPath)')">
+                <HintPath>$(WorkshopDirectory)\%(WorkshopId)\%(AssemblyFolder)\%(Identity).dll</HintPath>
             </_WorkshopReference>
         </ItemGroup>
 

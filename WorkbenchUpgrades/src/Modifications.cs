@@ -200,10 +200,41 @@ public static class ModificationWork
                 }
             }
 
-            JobFailReason.Is("Ordo_WorkbenchUpgrades_NoMaterials".Translate(string.Join(", ", missing.Select(entry => entry.thingDef.label))));
+            JobFailReason.Is(BringFromOtherLevels(comp, slot, missing)
+                ? "Ordo_WorkbenchUpgrades_OnItsWay".Translate()
+                : "Ordo_WorkbenchUpgrades_NoMaterials".Translate(string.Join(", ", missing.Select(entry => entry.thingDef.label))));
         }
 
         return null;
+    }
+
+    // With none on the bench's level, the materials stored on other levels are marked to be hauled to it (MultiFloors).
+    // Whether any are on their way.
+    private static bool BringFromOtherLevels(
+        CompUpgradeSlots comp,
+        UpgradeSlot slot,
+        List<ThingDefCountClass> missing
+    )
+    {
+        var bench = comp.parent;
+        var coming = false;
+        foreach (var entry in missing)
+        {
+            if (MultiFloorsLevels.OnItsWay(bench, thing => thing.def == entry.thingDef))
+            {
+                coming = true;
+                continue;
+            }
+
+            var stack = MultiFloorsLevels.OtherLevels(bench.Map)
+                .SelectMany(level => level.listerThings.ThingsOfDef(entry.thingDef))
+                .Where(thing => thing.Spawned && !thing.IsForbidden(Faction.OfPlayer))
+                .OrderByDescending(thing => thing.stackCount)
+                .FirstOrDefault();
+            coming |= stack != null && MultiFloorsLevels.BringTo(stack, bench, Needed(slot, entry.thingDef));
+        }
+
+        return coming;
     }
 
     public static UpgradeSlot SlotToBuild(

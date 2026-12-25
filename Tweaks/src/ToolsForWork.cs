@@ -360,10 +360,10 @@ internal static class AutoArmForced
     }
 
     // As Auto Arm's own outfit check (Scoring.OutfitDisallows). Only with Auto Arm: it adds weapons to apparel policies, and
-    // without it they don't list weapons at all.
+    // without it they don't list weapons at all. With weapon policies split off, the pawn's weapon policy.
     public static bool OutfitAllows(Pawn pawn, ThingWithComps tool)
     {
-        var filter = pawn.outfits?.CurrentApparelPolicy?.filter;
+        var filter = pawn.outfits == null ? null : WeaponPolicies.ForWeapons(pawn.outfits)?.filter;
         if (!Active || filter == null)
         {
             return true;

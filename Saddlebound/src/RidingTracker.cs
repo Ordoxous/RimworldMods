@@ -140,7 +140,7 @@ public class RidingTracker : GameComponent
         if (rider.Spawned)
         {
             // With MultiFloors, an animal on another level of the base counts too
-            candidates = MultiFloorsLevels.OtherLevels(rider.Map)
+            candidates = MultiFloorsStack.OtherLevels(rider.Map)
                 .Prepend(rider.Map)
                 .SelectMany(map => map.mapPawns.SpawnedPawnsInFaction(rider.Faction));
         }

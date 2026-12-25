@@ -14,24 +14,30 @@ internal static class TweaksSettings
     public static bool DeteriorationAlertSkipTainted => GetBool("DeteriorationAlertSkipTainted", true);
     public static bool TatteredApparelAlertItems => GetBool("TatteredApparelAlertItems", true);
     public static bool KeepInspectTabAcrossMaps => GetBool("KeepInspectTabAcrossMaps", true);
+    public static bool UnskilledWorkBoxes => GetBool("UnskilledWorkBoxes", true);
     public static bool HaulDownedMechs => GetBool("HaulDownedMechs", true);
     public static bool HaulUnpoweredMechs => GetBool("HaulUnpoweredMechs", true);
+    public static bool MechsKeepWorkPriorities => GetBool("MechsKeepWorkPriorities", true);
     public static bool LimitHemogenFarming => GetBool("LimitHemogenFarming", true);
     public static int HemogenPackCap => Mathf.RoundToInt(GetFloat("HemogenPackCap", 30f));
     public static bool ToolsCategory => GetBool("ToolsCategory", true);
     public static bool CacheBillCounts => GetBool("CacheBillCounts", true);
+    public static bool CacheUnspawnedPawns => GetBool("CacheUnspawnedPawns", true);
     public static bool ReplaceSubstructure => GetBool("ReplaceSubstructure", true);
     public static bool SubstructureUnderLowWalls => GetBool("SubstructureUnderLowWalls", true);
     public static bool AttachmentBlueprintsGravship => GetBool("AttachmentBlueprintsGravship", true);
     public static bool UnreachableConstructionAlert => GetBool("UnreachableConstructionAlert", true);
     public static bool MergeReachableTargets => GetBool("MergeReachableTargets", true);
     public static bool BiosculpterStripApparel => GetBool("BiosculpterStripApparel", true);
-    public static bool GearForPsycastersAndMechanitors => GetBool("GearForPsycastersAndMechanitors", true);
     public static bool SplitSurgeryWork => GetBool("SplitSurgeryWork", true);
+    public static bool GearForPsycastersAndMechanitors => GetBool("GearForPsycastersAndMechanitors", true);
+    public static bool SplitWeaponPolicies => GetBool("SplitWeaponPolicies", true);
     public static bool TradeDragAcrossRows => GetBool("TradeDragAcrossRows", true);
     public static bool TradeListFilters => GetBool("TradeListFilters", true);
     public static bool TradeHighlightChanges => GetBool("TradeHighlightChanges", true);
     public static bool TradeTotals => GetBool("TradeTotals", true);
+    public static bool TradeRememberSort => GetBool("TradeRememberSort", true);
+    public static bool TradeFromTransporters => GetBool("TradeFromTransporters", true);
     // The "Mod compatibility" category toggle; each compatibility setting is on only with it on too
     public static bool ModCompatibility => GetBool("ModCompatibility", true);
     public static bool RealFactionGuestKeepsNymphs => ModCompatibility && GetBool("RealFactionGuestKeepsNymphs", true);
@@ -47,12 +53,18 @@ internal static class TweaksSettings
         Tweaks.ImmersiveFilterGravship.Active && ModCompatibility && GetBool("ImmersiveFilterGravship", true);
     public static bool DiagonalLampsGravship =>
         Tweaks.DiagonalLampsGravship.Active && ModCompatibility && GetBool("DiagonalLampsGravship", true);
+    public static bool BandNodeWallMount =>
+        Tweaks.BandNodeWallMount.Active && ModCompatibility && GetBool("BandNodeWallMount", true);
     public static bool WorldMapInMotionGravship =>
         Tweaks.WorldMapInMotionGravship.Active && ModCompatibility && GetBool("WorldMapInMotionGravship", true);
     public static bool NumbersInjuriesColumn =>
         Tweaks.NumbersInjuriesColumn.Active && ModCompatibility && GetBool("NumbersInjuriesColumn", true);
     public static bool SpoilTimeFilterReload =>
         Tweaks.SpoilTimeFilterReload.Active && ModCompatibility && GetBool("SpoilTimeFilterReload", true);
+    public static bool BwmCountUniqueAndUnfinished =>
+        Tweaks.BwmCountUniqueAndUnfinished.Active && ModCompatibility && GetBool("BwmCountUniqueAndUnfinished", true);
+    public static bool NoStorageAlertLevels =>
+        Tweaks.NoStorageAlertLevels.Active && ModCompatibility && GetBool("NoStorageAlertLevels", true);
 
     // Off without MultiFloors, so nothing reaches its types
     public static bool ShutdownZonesAcrossLevels => MultiFloorsActive && GetBool("ShutdownZonesAcrossLevels", true);

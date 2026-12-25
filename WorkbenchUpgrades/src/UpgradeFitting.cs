@@ -67,7 +67,18 @@ public static class UpgradeFitting
             return null;
         }
 
-        var map = comp.parent.Map;
+        return BestOn(comp.parent.Map, comp, slot, pawn, forced);
+    }
+
+    // The best item for the slot on the map, as FindItemFor
+    private static Thing BestOn(
+        Map map,
+        CompUpgradeSlots comp,
+        UpgradeSlot slot,
+        Pawn pawn,
+        bool forced
+    )
+    {
         Thing best = null;
         var bestScore = float.MinValue;
         foreach (var upgrade in WantedDefs(comp, slot))
@@ -139,8 +150,39 @@ public static class UpgradeFitting
                 job.count = 1;
                 return job;
             }
+
+            if (BringFromOtherLevels(comp, slot))
+            {
+                JobFailReason.Is("Ordo_WorkbenchUpgrades_OnItsWay".Translate());
+            }
         }
 
         return null;
+    }
+
+    // With nothing for the slot on the bench's level, the best item on another level is marked to be hauled to it
+    // (MultiFloors). Whether one is on its way.
+    private static bool BringFromOtherLevels(
+        CompUpgradeSlots comp,
+        UpgradeSlot slot
+    )
+    {
+        if (slot.Satisfied || slot.WantsEmpty || slot.kind == UpgradeKind.Modification)
+        {
+            return false;
+        }
+
+        var bench = comp.parent;
+        if (MultiFloorsLevels.OnItsWay(bench, thing => slot.Acceptable(thing) && Improves(slot, thing)))
+        {
+            return true;
+        }
+
+        var best = MultiFloorsLevels.OtherLevels(bench.Map)
+            .Select(level => BestOn(level, comp, slot, null, false))
+            .Where(item => item != null)
+            .OrderByDescending(Score)
+            .FirstOrDefault();
+        return best != null && MultiFloorsLevels.BringTo(best, bench, 1);
     }
 }

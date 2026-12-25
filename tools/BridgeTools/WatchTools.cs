@@ -16,6 +16,8 @@ namespace Ordo.BridgeTools;
 // - thing: where a thing is (map, cell, spawned or held) and its designations
 // - pawn: a pawn's map, cell and job
 // - count: the stack count of things whose def matches a regex, on each map
+// - temp: the temperature and size of the room at a thing or a cell; for a cooler, its target, whether it's working
+//   and both sides' rooms (a freezer swinging, say)
 public sealed class WatchTools
 {
     private sealed class Watch
@@ -34,15 +36,18 @@ public sealed class WatchTools
     private static int nextId = 1;
     private static bool patched;
 
-    [Tool("ordo/watch", Description = "Start sampling a value every few ticks while the game runs; read it with ordo/watch_read. kind: power (a building's output and on/off, and its net's production, use and storage), thing (map, cell, spawned or held, designations), pawn (map, cell, job) or count (stack count of defs matching a regex, per map). Ticks pass only while the game is unpaused.")]
+    [Tool("ordo/watch", Description = "Start sampling a value every few ticks while the game runs; read it with ordo/watch_read. kind: power (a building's output and on/off, and its net's production, use and storage), thing (map, cell, spawned or held, designations), pawn (map, cell, job), count (stack count of defs matching a regex, per map) or temp (room temperature and size at a thing or a cell; a cooler adds its target, whether it's working and both sides' rooms). Ticks pass only while the game is unpaused.")]
     public static object Start(
-        [ToolParameter(Description = "power, thing, pawn or count")] string kind,
-        [ToolParameter(Description = "A thing id for power or thing, a pawn's name for pawn, a def regex for count")] string target,
+        [ToolParameter(Description = "power, thing, pawn, count or temp")] string kind,
+        [ToolParameter(Description = "A thing id for power, thing or temp, a pawn's name for pawn, a def regex for count, or a cell as map@x,z for temp (Map-69@160,91)")] string target,
         [ToolParameter(Description = "Ticks between samples (60 is a second at normal speed)")] int every = 60,
         [ToolParameter(Description = "Samples to keep; older ones are dropped")] int keep = 600
     )
     {
-        var sample = Sampler(kind?.ToLowerInvariant(), target, out var error);
+        string error;
+        var sample = string.Equals(kind, "temp", StringComparison.OrdinalIgnoreCase)
+            ? TempWatch.Create(target, out error)
+            : Sampler(kind?.ToLowerInvariant(), target, out error);
         if (sample == null)
         {
             return new { success = false, message = error };
@@ -220,7 +225,7 @@ public sealed class WatchTools
                 return () => Find.Maps.ToDictionary(m => m.ToString(), m => (object)(double)m.listerThings.AllThings.Where(t => regex.IsMatch(t.def.defName)).Sum(t => t.stackCount));
             }
             default:
-                error = "kind is power, thing, pawn or count";
+                error = "kind is power, thing, pawn, count or temp";
                 return null;
         }
     }
@@ -259,6 +264,140 @@ public sealed class WatchTools
         ["destroyed"] = thing.Destroyed,
         ["designations"] = thing.MapHeld == null ? null : string.Join(", ", thing.MapHeld.designationManager.AllDesignationsOn(thing).Select(d => d.def.defName))
     };
+
+    // kind temp. Kept free of lambdas and LINQ delegates so it can be hot reloaded into a running game: Harmony's JIT
+    // hook breaks re-emitted lambdas (see the skill's reload-and-debug.md).
+    private sealed class TempWatch
+    {
+        private Thing thing;
+        private Map map;
+        private IntVec3 cell;
+
+        public static Func<Dictionary<string, object>> Create(
+            string target,
+            out string error
+        )
+        {
+            error = null;
+            var watch = new TempWatch();
+            if (target?.Contains('@') == true)
+            {
+                if (!TryParseCell(target, out watch.map, out watch.cell, out error))
+                {
+                    return null;
+                }
+            }
+            else
+            {
+                watch.thing = FindThing(target);
+                if (watch.thing == null)
+                {
+                    error = $"No thing with id '{target}' on any map, and no cell as map@x,z";
+                    return null;
+                }
+            }
+
+            return watch.Sample;
+        }
+
+        // "Map-69-PlayerHome@160,91", "Map-69@160,91" or "69@160,91"
+        private static bool TryParseCell(
+            string target,
+            out Map map,
+            out IntVec3 cell,
+            out string error
+        )
+        {
+            map = null;
+            cell = IntVec3.Invalid;
+            error = null;
+            var parts = target.Split('@');
+            var coords = parts.Length == 2 ? parts[1].Split(',') : Array.Empty<string>();
+            if (coords.Length != 2 || !int.TryParse(coords[0].Trim(), out var x) || !int.TryParse(coords[1].Trim(), out var z))
+            {
+                error = "A cell is map@x,z, such as Map-69@160,91";
+                return false;
+            }
+
+            var name = parts[0].Trim();
+            var names = new List<string>();
+            foreach (var candidate in Find.Maps)
+            {
+                var label = candidate.ToString();
+                names.Add(label);
+                if (candidate.uniqueID.ToString() == name || string.Equals(label, name, StringComparison.OrdinalIgnoreCase)
+                    || label.StartsWith(name + "-", StringComparison.OrdinalIgnoreCase))
+                {
+                    map = candidate;
+                    break;
+                }
+            }
+
+            if (map == null)
+            {
+                error = $"No map '{name}'; maps: {string.Join(", ", names)}";
+                return false;
+            }
+
+            cell = new IntVec3(x, 0, z);
+            if (!cell.InBounds(map))
+            {
+                error = $"{cell} is outside {map}";
+                return false;
+            }
+
+            return true;
+        }
+
+        // The room at the cell or thing; for a cooler, its target, whether it's working, and both sides' rooms (a
+        // thing in a wall has no room of its own, so it reports only its sides). A room's cell count changing shows
+        // it was rebuilt.
+        private Dictionary<string, object> Sample()
+        {
+            var at = thing?.MapHeld ?? map;
+            var values = new Dictionary<string, object> { ["map"] = at?.ToString() };
+            if (at == null)
+            {
+                return values;
+            }
+
+            values["outdoor"] = Math.Round((double)at.mapTemperature.OutdoorTemp, 1);
+            AddRoom(values, "room", (thing?.PositionHeld ?? cell).GetRoom(at));
+            var control = thing?.TryGetComp<CompTempControl>();
+            if (control != null)
+            {
+                values["target"] = Math.Round((double)control.TargetTemperature, 1);
+                values["highPower"] = control.operatingAtHighPower;
+            }
+
+            if (thing is Building_Cooler && thing.Spawned)
+            {
+                AddRoom(values, "cold", (thing.Position + IntVec3.South.RotatedBy(thing.Rotation)).GetRoom(at));
+                AddRoom(values, "hot", (thing.Position + IntVec3.North.RotatedBy(thing.Rotation)).GetRoom(at));
+            }
+
+            return values;
+        }
+
+        private static void AddRoom(
+            Dictionary<string, object> values,
+            string name,
+            Room room
+        )
+        {
+            if (room == null)
+            {
+                return;
+            }
+
+            values[name] = Math.Round((double)room.Temperature, 1);
+            values[name + "Cells"] = (double)room.CellCount;
+            if (room.UsesOutdoorTemperature)
+            {
+                values[name + "Outdoors"] = true;
+            }
+        }
+    }
 
     private static Thing FindThing(
         string id
