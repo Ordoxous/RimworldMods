@@ -24,8 +24,6 @@ public static class ScenarioSets
         ("Ordo.DisallowedZone", () => DisallowedZoneScenarios.All),
         ("Ordo.DrugPolicyUi", () => DrugPolicyUiScenarios.All),
         ("Ordo.TabGroups", () => TabGroupsScenarios.All),
-        ("Ordo.IngredientStaging", () => IngredientStagingScenarios.All),
-        ("Ordo.WorkbenchUpgrades", () => WorkbenchUpgradesScenarios.All),
         ("Ordo.BioFuelFertilizer", () => BioFuelFertilizerScenarios.All),
         ("Ordo.AnimalGrazing", () => AnimalGrazingScenarios.All),
         ("Ordo.BillPolicies", () => BillPoliciesScenarios.All),

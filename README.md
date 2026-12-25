@@ -29,8 +29,6 @@ On hold since 2026-12-13 and unloaded from the solution in Rider. Their READMEs 
 
 | Folder | Name in game | Package ID | What it does | Needs | In-game tests |
 |---|---|---|---|---|---|
-| [IngredientStaging](IngredientStaging/README.md) | Ingredient Staging | `Ordo.IngredientStaging` | Haulers deliver a bill's ingredients into the workbench ahead of time, so the crafter starts at once; the bench holds exactly one batch for one opted-in bill. A per-bill "Pre-stage ingredients" checkbox, a hauling job with an exact-count guard, staged stacks drawn on the bench, staged items still counted as the colony's; tested in the user's whole mod list | Harmony | 24 scenarios |
-| [WorkbenchUpgrades](WorkbenchUpgrades/README.md) | Workbench Upgrades | `Ordo.WorkbenchUpgrades` | Workbenches get slots for tools, attachments and modifications that give that bench bonuses to speed, quality and yield; tools wear out, powered attachments break down, consumables run out. All 10 build steps done: 65 tools, attachments and modifications for every vanilla bench, raising speed, research, quality, yield, HP, food safety and gestation, lowering skill requirements, ingredient costs and fuel, power and filth use; an Upgrades tab to choose what each slot holds; colonists fitting, swapping, building and repairing them; tools that wear, consumables that run out, powered attachments that break down | Harmony (Biotech optional) | 50 scenarios, tested in the user's whole mod list |
 
 ## Layout
 

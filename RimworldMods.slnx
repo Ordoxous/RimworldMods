@@ -9,7 +9,6 @@
   <Project Path="ImproveTab/ImproveTab.csproj" />
   <Project Path="NatureTab/NatureTab.csproj" />
   <Project Path="OutfitPlanner/OutfitPlanner.csproj" />
-  <Project Path="IngredientStaging/IngredientStaging.csproj" />
   <Project Path="LegendaryIsUnique/LegendaryIsUnique.csproj" />
   <Project Path="MechUpgradesUi\MechUpgradesUi.csproj" />
   <!-- The MultiFloors fork: a separate private repo, git-ignored here. Shows as not loaded without it. -->
@@ -19,5 +18,4 @@
   <Project Path="SillyAnimalThings/SillyAnimalThings.csproj" />
   <Project Path="tools/BridgeTools/BridgeTools.csproj" />
   <Project Path="Tweaks\Tweaks.csproj" />
-  <Project Path="WorkbenchUpgrades/WorkbenchUpgrades.csproj" />
 </Solution>
