@@ -69,6 +69,8 @@
     <li>Og.Immersive.Filter</li>
     <li>choco.worldmapinmotion</li>
     <li>Sugarcube.DirectionalLights.Framework</li>
+    <li>HellRevenger.QuickArea</li>
+    <li>weefbellington.disconnectedzones</li>
   </loadAfter>
   <packageId>Ordo.Tweaks</packageId>
   <description>Various configurable tweaks</description>
