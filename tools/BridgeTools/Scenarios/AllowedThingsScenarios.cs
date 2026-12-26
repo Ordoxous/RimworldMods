@@ -1,0 +1,690 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using HarmonyLib;
+using Ordo.AllowedThings;
+using RimWorld;
+using UnityEngine;
+using Verse;
+using Rules = Ordo.AllowedThings.ConditionRules;
+
+namespace Ordo.BridgeTools.Scenarios;
+
+// How the panel looks is checked by eye in a windowed profile; these check what it lists and what its buttons change.
+public static class AllowedThingsScenarios
+{
+    // Suites: "setup" for the patch and defs, "items" for the item list, "conditions" for the toggles, "stock" for the counts,
+    // "history" for undo, "presets" for those and the clipboard, "stored" for what a stockpile no longer allows, "resize" for the tabs, "autoarm" for its weapons in apparel policies,
+    // "mods" for the others that use the panel, "levels" for MultiFloors
+    public static readonly List<Scenario> All = new()
+    {
+        new("setup_patch_and_groups", "setup", PatchAndGroups),
+        new("items_match_the_original", "items", ItemsMatchOriginal),
+        new("items_bulk_edit_notifies_once", "items", BulkEditNotifiesOnce),
+        new("items_category_leaves_conditions", "items conditions", CategoryLeavesConditions),
+        new("items_search_by_category", "items", SearchByCategory),
+        new("conditions_fresh_off_hides_food", "conditions", FreshOffHidesFood),
+        new("conditions_all_states_off_hides_corpses", "conditions", AllStatesOffHidesCorpses),
+        new("stock_counts_the_map", "stock", StockCountsTheMap),
+        new("history_undo_and_redo", "history", UndoAndRedo),
+        new("history_a_drag_is_one_step", "history", DragIsOneStep),
+        new("presets_paste_between_screens", "presets", PasteBetweenScreens),
+        new("presets_file", "presets", PresetsFile),
+        new("stored_not_allowed_any_more", "stored", StoredNotAllowed),
+        new("resize_sizes_stay_in_bounds", "resize", SizesStayInBounds),
+        new("resize_not_with_the_original_panel", "resize", NotWithOriginalPanel),
+        new("autoarm_weapons_in_apparel_policies", "autoarm", WeaponsInApparelPolicies, requiresMod: "Snues.AutoArm"),
+        new("autoarm_weapons_only_when_it_lists_them", "autoarm", WeaponsOnlyWhenListed, requiresMod: "Snues.AutoArm"),
+        new("mods_no_game_loaded", "mods", NoGameLoaded),
+        new("mods_item_row_patches_kept", "mods", ItemRowPatchesKept, requiresMod: "Dubwise.DubsMintMenus,VanillaExpanded.Ranching"),
+        new("mods_storage_tabs_resize", "mods resize", ModStorageTabsResize, requiresMod: "telardo.MultiFloors,VanillaExpanded.VFEFactory"),
+        new("mods_workbench_output_filter", "mods", WorkbenchOutputFilter, requiresMod: "falconne.BWM"),
+        new("mods_spoil_time_slider", "mods conditions", SpoilTimeSlider, requiresMod: "SimplePhysics.PerishableSpoilTimeFilter"),
+        new("levels_stock_counts_other_levels", "levels stock", StockCountsOtherLevels, requiresMod: "telardo.MultiFloors")
+    };
+
+    private static ThingFilter Storable => StorageSettings.EverStorableFixedSettings().filter;
+
+    private static FilterModel Model(
+        ThingFilter filter
+    )
+    {
+        var model = new FilterModel(new FilterContext { Filter = filter, Parent = Storable, State = new ThingFilterUI.UIState() });
+        model.Refresh();
+        return model;
+    }
+
+    private static ThingFilter Everything()
+    {
+        var filter = new ThingFilter();
+        filter.SetAllowAll(Storable);
+        return filter;
+    }
+
+    private static SpecialThingFilterDef Toggle(
+        string defName
+    ) => DefDatabase<SpecialThingFilterDef>.GetNamed(defName);
+
+    private static ThingDef HumanCorpse => ThingDefOf.Human.race.corpseDef;
+
+    private static Task PatchAndGroups(
+        ScenarioContext context
+    )
+    {
+        var target = AccessTools.Method(typeof(ThingFilterUI), nameof(ThingFilterUI.DoThingFilterConfigWindow));
+        context.Check("the panel's prefix is on ThingFilterUI.DoThingFilterConfigWindow",
+            Harmony.GetPatchInfo(target)?.Prefixes.Any(patch => patch.owner == "Ordo.AllowedThings") == true);
+        context.Check($"no screen has failed: {string.Join(", ", Ordo.AllowedThings.Patches.Failed)}", Ordo.AllowedThings.Patches.Failed.Count == 0);
+
+        var freshness = Rules.Groups.FirstOrDefault(group => group.defName == "Ordo_Condition_Freshness");
+        context.Check("the freshness group holds fresh and rotten",
+            freshness?.members.Count(member => member.Def == Toggle("AllowFresh") || member.Def == Toggle("AllowRotten")) == 2);
+        return Task.CompletedTask;
+    }
+
+    // Against the original panel's own rule for which items it shows
+    private static Task ItemsMatchOriginal(
+        ScenarioContext context
+    )
+    {
+        var filter = Everything();
+        var listed = Model(filter).Root.All;
+        var original = new Listing_TreeThingFilter(filter, Storable, null, null, null, new QuickSearchFilter());
+        var expected = Storable.DisplayRootCategory.catDef.DescendantThingDefs.Where(def => original.Visible(def)).ToHashSet();
+        context.Check($"lists the original's {expected.Count} items: {listed.Count}", expected.Count > 100 && listed.SetEquals(expected));
+        return Task.CompletedTask;
+    }
+
+    private static Task BulkEditNotifiesOnce(
+        ScenarioContext context
+    )
+    {
+        var calls = 0;
+        var filter = new ThingFilter(() => calls++);
+        var model = Model(filter);
+        var foods = model.Find(ThingCategoryDefOf.Foods);
+        FilterEditor.SetCategory(model, foods, true, false);
+        context.Check($"allowed all {foods.All.Count} foods", foods.All.Count > 5 && foods.All.All(filter.Allows));
+        context.Check($"told the owner once: {calls}", calls == 1);
+
+        FilterEditor.SetCategory(model, foods, true, false);
+        context.Check($"and not at all when nothing changed: {calls}", calls == 1);
+        filter.SetAllow(foods.All.First(), false);
+        context.Check($"the filter's own changes still tell it: {calls}", calls == 2);
+        return Task.CompletedTask;
+    }
+
+    private static Task CategoryLeavesConditions(
+        ScenarioContext context
+    )
+    {
+        var filter = Everything();
+        var tainted = Toggle("AllowDeadmansApparel");
+        var model = Model(filter);
+        FilterEditor.SetCategory(model, model.Find(ThingCategoryDefOf.Apparel), false, false);
+        context.Check("forbidding Apparel leaves tainted on", filter.Allows(tainted));
+        context.Check("and forbids every apparel", !model.Find(ThingCategoryDefOf.Apparel).All.Any(filter.Allows));
+
+        filter.SetAllow(tainted, false);
+        FilterEditor.SetCategory(model, model.Root, true, false);
+        context.Check("allowing everything leaves tainted off", !filter.Allows(tainted));
+        return Task.CompletedTask;
+    }
+
+    private static Task SearchByCategory(
+        ScenarioContext context
+    )
+    {
+        var model = Model(Everything());
+        var list = new ItemList();
+        list.Update(model, model.Root, "", false);
+        var all = list.Found.Count;
+        var leathers = model.Find(ThingCategoryDefOf.Leathers);
+        list.Update(model, model.Root, leathers.Label, false);
+        context.Check($"searching {leathers.Label} finds its {leathers.Items.Count} items: {list.Found.Count} of {all}",
+            leathers.Items.Count > 0 && leathers.Items.All(list.Found.Contains) && list.Found.Count < all);
+        list.Update(model, model.Root, "steel", false);
+        context.Check("searching steel finds steel", list.Found.Contains(ThingDefOf.Steel));
+        list.Update(model, model.Root, "no such item", false);
+        context.Check("a search with no match is empty", list.Empty);
+        return Task.CompletedTask;
+    }
+
+    private static Task FreshOffHidesFood(
+        ScenarioContext context
+    )
+    {
+        var filter = Everything();
+        var model = Model(filter);
+        var meal = ThingDefOf.MealSimple;
+        context.Check("a meal shows with fresh on", !model.Blocked(meal));
+
+        filter.SetAllow(Toggle("AllowFresh"), false);
+        model.MarkDirty();
+        model.Refresh();
+        context.Check("with fresh off, a meal is hidden", model.Blocked(meal));
+        context.Check("steel, which has no freshness, isn't", !model.Blocked(ThingDefOf.Steel));
+        context.Check("nor is a corpse, which can still be rotten", !model.Blocked(HumanCorpse));
+        context.Check("the meal keeps its tick", filter.Allows(meal));
+        context.Check($"the reason given is fresh: {model.BlockedBy()}", model.BlockedBy() == "fresh");
+
+        filter.SetAllow(Toggle("AllowFresh"), true);
+        model.MarkDirty();
+        model.Refresh();
+        context.Check("with fresh on again, it shows", !model.Blocked(meal));
+        return Task.CompletedTask;
+    }
+
+    private static Task AllStatesOffHidesCorpses(
+        ScenarioContext context
+    )
+    {
+        var filter = Everything();
+        foreach (var member in Rules.Groups.First(group => group.defName == "Ordo_Condition_Freshness").members)
+        {
+            if (member.Def != null)
+                filter.SetAllow(member.Def, false);
+        }
+
+        var model = Model(filter);
+        context.Check("with every freshness off, corpses are hidden", model.Blocked(HumanCorpse));
+        context.Check("steel isn't", !model.Blocked(ThingDefOf.Steel));
+
+        var apparel = model.Find(ThingCategoryDefOf.Apparel).All.First(def => def.apparel.careIfWornByCorpse);
+        filter.SetAllow(Toggle("AllowDeadmansApparel"), false);
+        model.MarkDirty();
+        model.Refresh();
+        context.Check($"with only tainted off, {apparel.defName} shows", !model.Blocked(apparel));
+
+        filter.SetAllow(ThingDefOf.Steel, false);
+        FilterEditor.SetItems(filter, model.Root.All.Where(def => !model.Blocked(def)), false);
+        model.MarkDirty();
+        model.Refresh();
+        context.Check("with only hidden items ticked, it says it accepts nothing", model.AcceptsNothing);
+        return Task.CompletedTask;
+    }
+
+    // On the floor, where ResourceCounter doesn't look, and things it never counts
+    private static Task StockCountsTheMap(
+        ScenarioContext context
+    )
+    {
+        StockCounter.Clear();
+        var steel = StockCounter.Count(ThingDefOf.Steel, context.Map);
+        var parkas = StockCounter.Count(ThingDefOf.Apparel_Parka, context.Map);
+
+        var stack = ThingMaker.MakeThing(ThingDefOf.Steel);
+        stack.stackCount = 40;
+        GenSpawn.Spawn(stack, context.Cell(0, 0), context.Map);
+        GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.Apparel_Parka, ThingDefOf.Cloth), context.Cell(1, 0), context.Map);
+        StockCounter.Clear();
+        context.Check("40 steel on the floor adds 40", StockCounter.Count(ThingDefOf.Steel, context.Map) == steel + 40);
+        context.Check("a parka adds 1", StockCounter.Count(ThingDefOf.Apparel_Parka, context.Map) == parkas + 1);
+        context.Check("no map means the current one", StockCounter.Count(ThingDefOf.Steel, null) == steel + 40);
+        return Task.CompletedTask;
+    }
+
+    private static Task UndoAndRedo(
+        ScenarioContext context
+    )
+    {
+        var calls = 0;
+        var filter = new ThingFilter(() => calls++);
+        var model = Model(filter);
+        var history = FilterHistory.For(filter);
+        var foods = model.Find(ThingCategoryDefOf.Foods).All;
+        filter.SetAllow(ThingDefOf.MealSimple, true);
+        history.Record(() => FilterEditor.SetCategory(model, model.Find(ThingCategoryDefOf.Foods), true, false));
+        history.Record(() => filter.AllowedHitPointsPercents = new FloatRange(0.5f, 1f));
+        // By something other than the panel
+        filter.SetAllow(ThingDefOf.Steel, true);
+
+        calls = 0;
+        history.Undo();
+        context.Check("undoes the hit points first", filter.AllowedHitPointsPercents == FloatRange.ZeroToOne && foods.All(filter.Allows));
+        history.Undo();
+        context.Check("then the foods, but not the meal allowed before them", foods.Count(filter.Allows) == 1 && filter.Allows(ThingDefOf.MealSimple));
+        context.Check("and leaves another change alone", filter.Allows(ThingDefOf.Steel));
+        context.Check($"told the owner once for each: {calls}", calls == 2);
+        context.Check("nothing is left to undo", history.NextUndo == null);
+
+        history.Redo();
+        context.Check("redo allows the foods again", foods.All(filter.Allows) && filter.AllowedHitPointsPercents == FloatRange.ZeroToOne);
+        history.Record(() => filter.SetAllow(ThingDefOf.Steel, false));
+        context.Check("a new change drops what could be redone", history.NextRedo == null && history.NextUndo != null);
+        history.Record(() => { });
+        history.Undo();
+        context.Check("a click that changes nothing is no step", filter.Allows(ThingDefOf.Steel));
+        return Task.CompletedTask;
+    }
+
+    // The events the panel gets while ticks are painted, or a slider dragged
+    private static Task DragIsOneStep(
+        ScenarioContext context
+    )
+    {
+        var filter = Everything();
+        var history = FilterHistory.For(filter);
+        history.Watch(EventType.layout, false);
+        history.Watch(EventType.mouseDown, true);
+        filter.SetAllow(ThingDefOf.Steel, false);
+        history.Watch(EventType.layout, true);
+        history.Watch(EventType.repaint, true);
+        filter.SetAllow(ThingDefOf.WoodLog, false);
+        history.Watch(EventType.mouseUp, false);
+        context.Check("no step until the button is up", history.NextUndo == null);
+        history.Watch(EventType.layout, false);
+        context.Check("then one", history.NextUndo != null);
+
+        // The click on the undo button is watched too
+        history.Watch(EventType.mouseDown, true);
+        history.Watch(EventType.mouseUp, false);
+        history.Undo();
+        history.Watch(EventType.layout, false);
+        context.Check("that undoes both", filter.Allows(ThingDefOf.Steel) && filter.Allows(ThingDefOf.WoodLog));
+        context.Check("and is no step itself", history.NextUndo == null && history.NextRedo != null);
+        return Task.CompletedTask;
+    }
+
+    private static Task PasteBetweenScreens(
+        ScenarioContext context
+    )
+    {
+        // As a bill that takes only food, with no quality slider
+        var ingredients = new ThingFilter();
+        ingredients.SetAllow(ThingCategoryDefOf.Foods, true);
+        var billFilter = new ThingFilter();
+        billFilter.SetAllow(ThingDefOf.MealSimple, true);
+        billFilter.SetAllow(Toggle("AllowRotten"), false);
+        billFilter.AllowedHitPointsPercents = new FloatRange(0.25f, 1f);
+        billFilter.AllowedQualityLevels = new QualityRange(QualityCategory.Good, QualityCategory.Legendary);
+        var bill = new FilterModel(new FilterContext { Filter = billFilter, Parent = ingredients, State = new ThingFilterUI.UIState(), HitPoints = true });
+        bill.Refresh();
+
+        var stockpile = Everything();
+        var target = new FilterModel(new FilterContext
+        {
+            Filter = stockpile, Parent = Storable, State = new ThingFilterUI.UIState(), HitPoints = true, Quality = true
+        });
+        target.Refresh();
+        var copied = FilterSnapshot.Of(bill);
+        context.Check("fits a stockpile", copied.Fits(target));
+        FilterMenu.Apply(target, copied);
+        var foods = bill.Root.All;
+        context.Check($"of {foods.Count} foods only the meal is allowed", foods.Count > 5 && foods.Where(stockpile.Allows).SequenceEqual(new[] { ThingDefOf.MealSimple }));
+        context.Check("steel, which the bill doesn't list, stays", stockpile.Allows(ThingDefOf.Steel));
+        context.Check("the rotten toggle comes along", !stockpile.Allows(Toggle("AllowRotten")));
+        context.Check("so do the hit points", stockpile.AllowedHitPointsPercents == new FloatRange(0.25f, 1f));
+        context.Check("but not the quality, which the bill doesn't show", stockpile.AllowedQualityLevels == QualityRange.All);
+
+        FilterHistory.For(stockpile).Undo();
+        context.Check("one undo takes it all back", target.Root.All.All(stockpile.Allows) && stockpile.Allows(Toggle("AllowRotten")) &&
+                                                    stockpile.AllowedHitPointsPercents == FloatRange.ZeroToOne);
+
+        var apparel = new ThingFilter();
+        apparel.SetAllow(ThingCategoryDefOf.Apparel, true);
+        var policy = new FilterModel(new FilterContext { Filter = new ThingFilter(), Parent = apparel, State = new ThingFilterUI.UIState() });
+        context.Check("isn't offered where none of its items are listed", !copied.Fits(policy));
+        return Task.CompletedTask;
+    }
+
+    // In a file of its own, not the player's
+    private static Task PresetsFile(
+        ScenarioContext context
+    )
+    {
+        var path = Path.Combine(GenFilePaths.TempFolderPath, "AllowedThings_PresetsTest.xml");
+        try
+        {
+            var filter = new ThingFilter();
+            filter.SetAllow(ThingDefOf.Steel, true);
+            filter.AllowedQualityLevels = new QualityRange(QualityCategory.Good, QualityCategory.Masterwork);
+            var source = new FilterModel(new FilterContext { Filter = filter, Parent = Storable, State = new ThingFilterUI.UIState(), Quality = true });
+            source.Refresh();
+            Presets.Write(path, new List<FilterPreset> { new() { Name = "Steel & \"more\"", Snapshot = FilterSnapshot.Of(source) } });
+            // An item of a mod that isn't loaded now
+            File.WriteAllText(path, File.ReadAllText(path).Replace("<allowed>Steel</allowed>", "<allowed>MissingModItem,Steel</allowed>"));
+
+            var read = Presets.Read(path);
+            context.Check($"reads it back: {read.Count}, {read.FirstOrDefault()?.Name}", read.Count == 1 && read[0].Name == "Steel & \"more\"");
+            if (read.Count == 0)
+                return Task.CompletedTask;
+            var stockpile = Everything();
+            var target = new FilterModel(new FilterContext { Filter = stockpile, Parent = Storable, State = new ThingFilterUI.UIState(), Quality = true });
+            target.Refresh();
+            read[0].Snapshot.Apply(target);
+            context.Check("leaves only steel allowed", target.Root.All.Where(stockpile.Allows).SequenceEqual(new[] { ThingDefOf.Steel }));
+            context.Check("and the quality", stockpile.AllowedQualityLevels == filter.AllowedQualityLevels);
+            Presets.Write(path, read);
+            context.Check("keeps the name of a missing mod's item", File.ReadAllText(path).Contains("MissingModItem"));
+            context.Check($"in {new FileInfo(path).Length / 1024} KB", new FileInfo(path).Length < 1024 * 1024);
+            context.Check("no file is no presets", Presets.Read(path + ".none").Count == 0);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private static Task StoredNotAllowed(
+        ScenarioContext context
+    )
+    {
+        var zone = new Zone_Stockpile(StorageSettingsPreset.DefaultStockpile, context.Map.zoneManager);
+        context.Map.zoneManager.RegisterZone(zone);
+        try
+        {
+            zone.AddCell(context.Cell(0, 0));
+            zone.AddCell(context.Cell(1, 0));
+            var steel = ThingMaker.MakeThing(ThingDefOf.Steel);
+            steel.stackCount = 30;
+            GenSpawn.Spawn(steel, context.Cell(0, 0), context.Map);
+            var meal = ThingMaker.MakeThing(ThingDefOf.MealSimple);
+            GenSpawn.Spawn(meal, context.Cell(1, 0), context.Map);
+            zone.settings.filter.SetAllowAll(Storable);
+
+            Dictionary<ThingDef, int> Counts()
+            {
+                var counts = new Dictionary<ThingDef, int>();
+                StoredHere.Count(zone.GetSlotGroup(), counts);
+                return counts;
+            }
+
+            context.Check("nothing is marked while all of it is allowed", Counts().Count == 0);
+            zone.settings.filter.SetAllow(ThingDefOf.Steel, false);
+            context.Check("marks 30 steel once it's forbidden", Counts() is { Count: 1 } one && one.GetValueOrDefault(ThingDefOf.Steel) == 30);
+            zone.settings.filter.SetAllow(Toggle("AllowFresh"), false);
+            context.Check("and a meal that a condition rules out", Counts() is { Count: 2 } two && two.GetValueOrDefault(ThingDefOf.MealSimple) == 1);
+
+            Find.Selector.ClearSelection();
+            context.Check("no storage selected, none found", StoredHere.SelectedWith(zone.settings.filter) == null);
+            Find.Selector.Select(zone, false, false);
+            context.Check("finds the selected stockpile by its filter", StoredHere.SelectedWith(zone.settings.filter) == zone.GetSlotGroup());
+            context.Check("but not for another filter", StoredHere.SelectedWith(Everything()) == null);
+        }
+        finally
+        {
+            Find.Selector.ClearSelection();
+            zone.Delete();
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private static Task SizesStayInBounds(
+        ScenarioContext context
+    )
+    {
+        context.Check($"all four tabs were patched: {string.Join(", ", TabResizer.Resizable.Select(type => type.Name))}", TabResizer.Resizable.Count == 4);
+        context.Check("storage opens 640 wide", TabResizer.DefaultSize(new ITab_Storage()) == new UnityEngine.Vector2(640f, 480f));
+        context.Check("a pen opens at its own size", TabResizer.DefaultSize(new ITab_PenAnimals()) == TabResizer.VanillaSize);
+
+        var room = new UnityEngine.Vector2(1280f, 500f);
+        CheckFit(context, "a size that fits is kept", new(700f, 450f), room, new(700f, 450f));
+        CheckFit(context, "too small", new(10f, 10f), room, new(300f, 320f));
+        CheckFit(context, "too large", new(9000f, 9000f), room, room);
+        CheckFit(context, "no room at all", new(640f, 480f), UnityEngine.Vector2.zero, new(300f, 320f));
+        return Task.CompletedTask;
+    }
+
+    private static void CheckFit(
+        ScenarioContext context,
+        string name,
+        UnityEngine.Vector2 size,
+        UnityEngine.Vector2 room,
+        UnityEngine.Vector2 expected
+    ) => context.Check($"{name}: {size} in {room} gives {TabResizer.Fit(size, room)}", TabResizer.Fit(size, room) == expected);
+
+    private static Task NotWithOriginalPanel(
+        ScenarioContext context
+    )
+    {
+        var tab = new ITab_Storage();
+        var classic = AllowedThingsMod.Settings.classicScreens;
+        var was = classic.Contains(TabResizer.ScreenOf(tab));
+        try
+        {
+            classic.Remove(TabResizer.ScreenOf(tab));
+            TabResizer.Prefix_SetSize(tab);
+            context.Check($"resized with the new panel: {tab.size}", tab.size == TabResizer.SizeOf(tab));
+            classic.Add(TabResizer.ScreenOf(tab));
+            TabResizer.Prefix_SetSize(tab);
+            context.Check($"back to its own size with the original: {tab.size}", tab.size == TabResizer.VanillaSize);
+        }
+        finally
+        {
+            if (!was)
+                classic.Remove(TabResizer.ScreenOf(tab));
+        }
+
+        return Task.CompletedTask;
+    }
+
+    // As the apparel policy window calls the panel
+    private static FilterModel ApparelPolicyModel(
+        ThingFilter filter
+    )
+    {
+        var model = new FilterModel(new FilterContext
+        {
+            Filter = filter,
+            Parent = Dialog_ManageApparelPolicies.ApparelGlobalFilter,
+            State = new ThingFilterUI.UIState(),
+            Beside = new List<ThingCategoryDef> { ThingCategoryDefOf.Weapons }
+        });
+        model.Refresh();
+        return model;
+    }
+
+    private static Task WeaponsInApparelPolicies(
+        ScenarioContext context
+    )
+    {
+        var filter = new ThingFilter();
+        filter.SetAllowAll(Dialog_ManageApparelPolicies.ApparelGlobalFilter);
+        var model = ApparelPolicyModel(filter);
+        var weapons = model.Find(ThingCategoryDefOf.Weapons);
+        var apparel = model.Find(ThingCategoryDefOf.Apparel);
+        context.Check($"the trees are apparel, then weapons: {string.Join(", ", model.Root.Children.Select(child => child.Label))}",
+            model.Root.Children.Count == 2 && model.Root.Children[0] == apparel && model.Root.Children[1] == weapons);
+
+        // Auto Arm draws its category with no parent filter
+        var original = new Listing_TreeThingFilter(filter, null, null, null, null, new QuickSearchFilter());
+        var expected = ThingCategoryDefOf.Weapons.DescendantThingDefs.Where(def => original.Visible(def)).ToHashSet();
+        context.Check($"lists Auto Arm's {expected.Count} weapons: {weapons?.All.Count}", expected.Count > 5 && weapons?.All.SetEquals(expected) == true);
+        context.Check("no toggle that's only for weapons is offered",
+            !model.Conditions.Any(condition => ThingCategoryDefOf.Weapons.ThisAndChildCategoryDefs.Contains(condition.parentCategory)));
+
+        FilterEditor.SetCategory(model, weapons, true, false);
+        model.MarkDirty();
+        model.Refresh();
+        context.Check($"ticking Weapons allows them all: {model.Summary}", expected.All(filter.Allows) && weapons.State == MultiCheckboxState.On);
+        FilterEditor.SetCategory(model, apparel, false, false);
+        context.Check("and forbidding Apparel leaves them", expected.All(filter.Allows) && !apparel.All.Except(expected).Any(filter.Allows));
+
+        var list = new ItemList();
+        list.Update(model, model.Root, expected.First().label, false);
+        context.Check($"a search finds {expected.First().label}", list.Found.Contains(expected.First()));
+        return Task.CompletedTask;
+    }
+
+    private static Task WeaponsOnlyWhenListed(
+        ScenarioContext context
+    )
+    {
+        var integration = AccessTools.TypeByName("AutoArm.UI.ApparelWeaponsIntegration");
+        var settings = AccessTools.Field("AutoArm.AutoArmMod:settings").GetValue(null);
+        var enabled = AccessTools.Field(settings.GetType(), "modEnabled");
+        var was = enabled.GetValue(settings);
+        var splits = ModsConfig.IsActive("Ordo.Tweaks") &&
+                     (bool)AccessTools.PropertyGetter("Ordo.Tweaks.WeaponPolicies:Enabled").Invoke(null, null);
+        context.Check("Auto Arm's state can be read", Ordo.AllowedThings.Compat.AutoArm.Supported);
+        context.Check("no weapons outside the apparel policy window", !Listed(ThingCategoryDefOf.Apparel));
+        AccessTools.Method(integration, "DoContentsRect_Prefix").Invoke(null, null);
+        try
+        {
+            enabled.SetValue(settings, true);
+            context.Check($"weapons in it, unless Tweaks splits the policies ({splits})", Listed(ThingCategoryDefOf.Apparel) == !splits);
+            context.Check("not in a panel of something else", !Listed(ThingCategoryDefOf.Foods));
+            enabled.SetValue(settings, false);
+            context.Check("not with Auto Arm turned off in its settings", !Listed(ThingCategoryDefOf.Apparel));
+        }
+        finally
+        {
+            enabled.SetValue(settings, was);
+            AccessTools.Method(integration, "DoContentsRect_Finalizer").Invoke(null, null);
+        }
+
+        return Task.CompletedTask;
+
+        static bool Listed(
+            ThingCategoryDef root
+        ) => Ordo.AllowedThings.Compat.AutoArm.CategoriesBeside(root)?.Contains(ThingCategoryDefOf.Weapons) == true;
+    }
+
+    // Defaults and Adaptive Storage Global Settings show the panel from the main menu. All of this runs in one frame, so
+    // nothing else sees the game gone.
+    private static Task NoGameLoaded(
+        ScenarioContext context
+    )
+    {
+        var game = Current.Game;
+        var state = Current.ProgramState;
+        FilterModel withParent;
+        FilterModel withoutParent;
+        int stock;
+        string screen;
+        try
+        {
+            Current.Game = null;
+            Current.ProgramState = ProgramState.Entry;
+            withParent = Model(Everything());
+            // As Adaptive Storage Global Settings calls it
+            withoutParent = new FilterModel(new FilterContext { Filter = Everything(), State = new ThingFilterUI.UIState() });
+            withoutParent.Refresh();
+            FilterEditor.SetCategory(withoutParent, withoutParent.Find(ThingCategoryDefOf.Foods), false, false);
+            stock = StockCounter.Count(ThingDefOf.Steel, null);
+            screen = FilterContext.CurrentScreen();
+        }
+        finally
+        {
+            Current.ProgramState = state;
+            Current.Game = game;
+        }
+
+        context.Check($"lists items with a parent filter: {withParent.Root.All.Count}", withParent.Root.All.Count > 100);
+        context.Check($"and with none: {withoutParent.Root.All.Count}", withoutParent.Root.All.Count > 100);
+        context.Check("and edits them", !withoutParent.Filter.Allows(ThingDefOf.MealSimple) && withoutParent.Filter.Allows(ThingDefOf.Steel));
+        context.Check($"counts no stock: {stock}", stock == 0);
+        context.Check($"names the screen: \"{screen}\"", screen != null);
+        return Task.CompletedTask;
+    }
+
+    // The panel calls this method for each row in the list, so what they add to it shows there too
+    private static Task ItemRowPatchesKept(
+        ScenarioContext context
+    )
+    {
+        var patches = Harmony.GetPatchInfo(AccessTools.Method(typeof(Listing_TreeThingFilter), nameof(Listing_TreeThingFilter.DoThingDef)));
+        var from = patches?.Prefixes.Concat(patches.Postfixes).Select(patch => patch.PatchMethod.DeclaringType?.Assembly.GetName().Name).ToHashSet() ?? new HashSet<string>();
+        context.Check($"Mint Menus and Vanilla Ranching patch the row: {string.Join(", ", from)}", from.Contains("DubsMintMenus") && from.Contains("VanillaRanchingExpanded"));
+        context.Check("pens stay a list, for the animals under each kind",
+            !FilterPanel.CanShowIcons(new FilterContext { Screen = typeof(ITab_PenAnimals).FullName }));
+        context.Check("storage can show icons", FilterPanel.CanShowIcons(new FilterContext { Screen = typeof(ITab_Storage).FullName }));
+        return Task.CompletedTask;
+    }
+
+    private static Task ModStorageTabsResize(
+        ScenarioContext context
+    )
+    {
+        foreach (var name in new[] { "MultiFloors.ITab_StairTransferSetting", "VanillaFurnitureExpandedFactory.ITab_SplitterFilter" })
+        {
+            var tab = (InspectTabBase)System.Activator.CreateInstance(AccessTools.TypeByName(name));
+            context.Check($"{name} is resized, and opens as wide as storage", TabResizer.Resizes(tab) && TabResizer.DefaultSize(tab).x == 640f);
+            context.Check($"{name} keeps a size of its own", TabResizer.ScreenOf(tab) == name);
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private static Task WorkbenchOutputFilter(
+        ScenarioContext context
+    )
+    {
+        var dialog = AccessTools.TypeByName("ImprovedWorkbenches.Dialog_ThingFilter");
+        var parent = (ThingFilter)AccessTools.Field(dialog, "baseFilter").GetValue(null);
+        var filterContext = new FilterContext
+        {
+            Filter = new ThingFilter(),
+            Parent = parent,
+            HiddenFilters = (List<SpecialThingFilterDef>)AccessTools.Field(dialog, "specialThingDefs").GetValue(null),
+            State = new ThingFilterUI.UIState()
+        };
+        var model = new FilterModel(filterContext);
+        model.Refresh();
+        context.Check($"lists items: {model.Root.All.Count}", model.Root.All.Count > 100);
+        context.Check($"with no conditions, as it hides them all: {model.Conditions.Count}", model.Conditions.Count == 0);
+        context.Check("and no bar for them", !FilterPanel.HasConditions(filterContext, model));
+        context.Check($"an empty filter accepts nothing: {model.Summary}", model.Root.Allowed == 0);
+        return Task.CompletedTask;
+    }
+
+    private static Task SpoilTimeSlider(
+        ScenarioContext context
+    )
+    {
+        var type = AccessTools.TypeByName("PerishableSpoilTimeFilter.MyWorldComponent");
+        var component = Find.World.GetComponent(type);
+        var filter = Everything();
+        context.Check("a full range doesn't limit the filter", !Ordo.AllowedThings.Compat.SpoilTime.IsLimited(filter));
+        var ranges = (System.Collections.IDictionary)AccessTools.Field(type, "filterSpoilTimes").GetValue(component);
+        AccessTools.Field(ranges[filter].GetType(), "value").SetValue(ranges[filter], new IntRange(5, 30));
+        context.Check("a narrower one does, so its slider shows", Ordo.AllowedThings.Compat.SpoilTime.IsLimited(filter));
+        filter.SetAllow(ThingDefOf.Steel, true);
+        FilterHistory.For(filter).Record(() => Ordo.AllowedThings.Compat.SpoilTime.Set(filter, new IntRange(10, 20)));
+        context.Check("the range can be set", Ordo.AllowedThings.Compat.SpoilTime.Get(filter) == new IntRange(10, 20));
+        FilterHistory.For(filter).Undo();
+        context.Check("and undone", Ordo.AllowedThings.Compat.SpoilTime.Get(filter) == new IntRange(5, 30));
+        ranges.Remove(filter);
+        context.Check("its slider draws in a game", !Ordo.AllowedThings.Compat.SpoilTime.SliderThrows);
+
+        var game = Current.Game;
+        bool throws;
+        try
+        {
+            Current.Game = null;
+            throws = Ordo.AllowedThings.Compat.SpoilTime.SliderThrows;
+        }
+        finally
+        {
+            Current.Game = game;
+        }
+
+        context.Check("with no game, the plain hit points slider is used instead", throws);
+        return Task.CompletedTask;
+    }
+
+    private static Task StockCountsOtherLevels(
+        ScenarioContext context
+    )
+    {
+        using var level = new UpperLevel(context);
+        if (level.Map == null)
+            return Task.CompletedTask;
+
+        StockCounter.Clear();
+        var before = StockCounter.Count(ThingDefOf.Steel, context.Map);
+        var steel = ThingMaker.MakeThing(ThingDefOf.Steel);
+        steel.stackCount = 30;
+        GenSpawn.Spawn(steel, context.Cell(10, 10), level.Map);
+        level.Map.fogGrid.Unfog(steel.Position);
+        StockCounter.Clear();
+        context.Check("30 steel on the level above counts below", StockCounter.Count(ThingDefOf.Steel, context.Map) == before + 30);
+        context.Check("and the count is the same seen from there", StockCounter.Count(ThingDefOf.Steel, level.Map) == before + 30);
+        return Task.CompletedTask;
+    }
+}

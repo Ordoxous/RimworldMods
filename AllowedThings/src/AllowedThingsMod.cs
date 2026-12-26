@@ -1,0 +1,72 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using Verse;
+
+namespace Ordo.AllowedThings;
+
+// Screens are named by their window's or inspect tab's type name (FilterContext.CurrentScreen)
+public class AllowedThingsSettings : ModSettings
+{
+    public HashSet<string> classicScreens = new();
+    public HashSet<string> allConditionsScreens = new();
+    public HashSet<string> iconScreens = new();
+    public Dictionary<string, Vector2> sizes = new();
+
+    public override void ExposeData()
+    {
+        Scribe_Collections.Look(ref classicScreens, "classicScreens", LookMode.Value);
+        Scribe_Collections.Look(ref allConditionsScreens, "allConditionsScreens", LookMode.Value);
+        Scribe_Collections.Look(ref iconScreens, "iconScreens", LookMode.Value);
+        Scribe_Collections.Look(ref sizes, "sizes", LookMode.Value, LookMode.Value);
+        classicScreens ??= new HashSet<string>();
+        allConditionsScreens ??= new HashSet<string>();
+        iconScreens ??= new HashSet<string>();
+        sizes ??= new Dictionary<string, Vector2>();
+    }
+}
+
+public class AllowedThingsMod : Mod
+{
+    public static AllowedThingsSettings Settings;
+
+    public AllowedThingsMod(
+        ModContentPack content
+    ) : base(content)
+    {
+        Settings = GetSettings<AllowedThingsSettings>();
+    }
+
+    public override string SettingsCategory() => "Allowed Things";
+
+    // Saved at once, so a crash doesn't lose it
+    public static void Set(
+        HashSet<string> screens,
+        string screen,
+        bool on
+    )
+    {
+        if (on ? screens.Add(screen) : screens.Remove(screen))
+            Settings.Write();
+    }
+
+    public override void DoSettingsWindowContents(
+        Rect inRect
+    )
+    {
+        var listing = new Listing_Standard();
+        listing.Begin(inRect);
+        listing.Label("Ordo_AllowedThings_ClassicHeader".Translate());
+        if (Settings.classicScreens.Count == 0)
+            listing.Label("Ordo_AllowedThings_ClassicEmpty".Translate());
+        foreach (var screen in Settings.classicScreens.OrderBy(name => name).ToList())
+        {
+            var classic = true;
+            listing.CheckboxLabeled(screen, ref classic);
+            if (!classic)
+                Set(Settings.classicScreens, screen, false);
+        }
+
+        listing.End();
+    }
+}

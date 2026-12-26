@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Allowed Things</name>
+  <author>Ordoxous</author>
+  <url>https://github.com/Ordoxous/RimworldMods/tree/master/AllowedThings</url>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <modDependencies>
+    <li>
+      <packageId>brrainz.harmony</packageId>
+      <displayName>Harmony</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+      <downloadUrl>https://github.com/pardeike/HarmonyRimWorld/releases/latest</downloadUrl>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>brrainz.harmony</li>
+    <li>SimplePhysics.PerishableSpoilTimeFilter</li>
+    <li>Snues.AutoArm</li>
+    <li>Ordo.Tweaks</li>
+    <li>telardo.MultiFloors</li>
+    <li>VanillaExpanded.Ranching</li>
+  </loadAfter>
+  <packageId>Ordo.AllowedThings</packageId>
+  <description>A new panel for choosing what's allowed, in stockpiles, bills, policies and everywhere else the game uses its item filter.
+
+Browse by category, search by item, category or mod, and see in one line what the filter accepts. Switch between a list and icons, and see how much of each item is on the map. The storage, pen and wind turbine tabs can be resized by their edges. Conditions such as fresh, rotten or tainted sit apart from the items, and turning one off hides the items it rules out.
+
+It only changes the window. Filters are the game's own, so it can be added or removed at any time.</description>
+</ModMetaData>

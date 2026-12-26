@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Puts related "allow ..." toggles (SpecialThingFilterDefs) side by side. Members are defNames resolved silently, so a group
+  can list other mods' toggles without MayRequire; a toggle in no group is shown on its own.
+    exhaustive: a thing that can match any member always matches one of them, so an item is ruled out once every member it
+                can match is off
+-->
+<Defs>
+
+  <Ordo.AllowedThings.ConditionGroupDef>
+    <defName>Ordo_Condition_Freshness</defName>
+    <label>freshness</label>
+    <order>10</order>
+    <exhaustive>true</exhaustive>
+    <members>
+      <li><filter>AllowFresh</filter><label>fresh</label></li>
+      <li><filter>AllowRotten</filter><label>rotten</label></li>
+      <!-- Butcher Rotten -->
+      <li><filter>AllowDessicated</filter><label>dessicated</label></li>
+    </members>
+  </Ordo.AllowedThings.ConditionGroupDef>
+
+  <Ordo.AllowedThings.ConditionGroupDef>
+    <defName>Ordo_Condition_Taint</defName>
+    <label>apparel</label>
+    <order>20</order>
+    <exhaustive>true</exhaustive>
+    <members>
+      <li><filter>AllowNonDeadmansApparel</filter><label>clean</label></li>
+      <li><filter>AllowDeadmansApparel</filter><label>tainted</label></li>
+    </members>
+  </Ordo.AllowedThings.ConditionGroupDef>
+
+  <Ordo.AllowedThings.ConditionGroupDef>
+    <defName>Ordo_Condition_BiocodedApparel</defName>
+    <label>apparel</label>
+    <order>30</order>
+    <exhaustive>true</exhaustive>
+    <members>
+      <li><filter>AllowNonBiocodedApparel</filter><label>not biocoded</label></li>
+      <li><filter>AllowBiocodedApparel</filter><label>biocoded</label></li>
+    </members>
+  </Ordo.AllowedThings.ConditionGroupDef>
+
+  <Ordo.AllowedThings.ConditionGroupDef>
+    <defName>Ordo_Condition_BiocodedWeapons</defName>
+    <label>weapons</label>
+    <order>40</order>
+    <exhaustive>true</exhaustive>
+    <members>
+      <li><filter>AllowNonBiocodedWeapons</filter><label>not biocoded</label></li>
+      <li><filter>AllowBiocodedWeapons</filter><label>biocoded</label></li>
+    </members>
+  </Ordo.AllowedThings.ConditionGroupDef>
+
+  <Ordo.AllowedThings.ConditionGroupDef>
+    <defName>Ordo_Condition_SmeltableApparel</defName>
+    <label>apparel</label>
+    <order>50</order>
+    <exhaustive>true</exhaustive>
+    <members>
+      <li><filter>AllowSmeltableApparel</filter><label>smeltable</label></li>
+      <li><filter>AllowNonSmeltableApparel</filter><label>not smeltable</label></li>
+    </members>
+  </Ordo.AllowedThings.ConditionGroupDef>
+
+  <Ordo.AllowedThings.ConditionGroupDef>
+    <defName>Ordo_Condition_SmeltableWeapons</defName>
+    <label>weapons</label>
+    <order>60</order>
+    <exhaustive>true</exhaustive>
+    <members>
+      <li><filter>AllowSmeltable</filter><label>smeltable</label></li>
+      <li><filter>AllowNonSmeltableWeapons</filter><label>not smeltable</label></li>
+    </members>
+  </Ordo.AllowedThings.ConditionGroupDef>
+
+  <Ordo.AllowedThings.ConditionGroupDef>
+    <defName>Ordo_Condition_BurnableApparel</defName>
+    <label>apparel</label>
+    <order>70</order>
+    <exhaustive>true</exhaustive>
+    <members>
+      <li><filter>AllowBurnableApparel</filter><label>burnable</label></li>
+      <li><filter>AllowNonBurnableApparel</filter><label>not burnable</label></li>
+    </members>
+  </Ordo.AllowedThings.ConditionGroupDef>
+
+  <Ordo.AllowedThings.ConditionGroupDef>
+    <defName>Ordo_Condition_BurnableWeapons</defName>
+    <label>weapons</label>
+    <order>80</order>
+    <exhaustive>true</exhaustive>
+    <members>
+      <li><filter>AllowBurnableWeapons</filter><label>burnable</label></li>
+      <li><filter>AllowNonBurnableWeapons</filter><label>not burnable</label></li>
+    </members>
+  </Ordo.AllowedThings.ConditionGroupDef>
+
+  <!-- Not exhaustive: an unnatural corpse, or an animal with no gender, matches no member -->
+  <Ordo.AllowedThings.ConditionGroupDef>
+    <defName>Ordo_Condition_HumanCorpses</defName>
+    <label>human corpses</label>
+    <order>90</order>
+    <members>
+      <li><filter>AllowCorpsesColonist</filter><label>colonists</label></li>
+      <li><filter>AllowCorpsesSlave</filter><label>slaves</label></li>
+      <li><filter>AllowCorpsesStranger</filter><label>strangers</label></li>
+    </members>
+  </Ordo.AllowedThings.ConditionGroupDef>
+
+  <Ordo.AllowedThings.ConditionGroupDef>
+    <defName>Ordo_Condition_Gender</defName>
+    <label>animals</label>
+    <order>100</order>
+    <members>
+      <li><filter>AllowFemaleGender</filter><label>female</label></li>
+      <li><filter>AllowMaleGender</filter><label>male</label></li>
+    </members>
+  </Ordo.AllowedThings.ConditionGroupDef>
+
+</Defs>

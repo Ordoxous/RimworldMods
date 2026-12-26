@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <Ordo_AllowedThings_All>All</Ordo_AllowedThings_All>
+  <Ordo_AllowedThings_None>None</Ordo_AllowedThings_None>
+  <Ordo_AllowedThings_AllTip>Allow every item shown. Conditions aren't changed.</Ordo_AllowedThings_AllTip>
+  <Ordo_AllowedThings_NoneTip>Forbid every item, hidden ones included. Conditions aren't changed.</Ordo_AllowedThings_NoneTip>
+  <Ordo_AllowedThings_AllowResults>Allow these</Ordo_AllowedThings_AllowResults>
+  <Ordo_AllowedThings_ForbidResults>Forbid these</Ordo_AllowedThings_ForbidResults>
+  <Ordo_AllowedThings_ResultsTip>Changes the {0} items the search found.</Ordo_AllowedThings_ResultsTip>
+  <Ordo_AllowedThings_AllItems>All items</Ordo_AllowedThings_AllItems>
+  <Ordo_AllowedThings_NoResults>Nothing here matches.</Ordo_AllowedThings_NoResults>
+  <Ordo_AllowedThings_AllHidden>Everything here is hidden. Off: {0}</Ordo_AllowedThings_AllHidden>
+  <Ordo_AllowedThings_Everything>Everything</Ordo_AllowedThings_Everything>
+  <Ordo_AllowedThings_Nothing>Nothing</Ordo_AllowedThings_Nothing>
+  <Ordo_AllowedThings_Accepts>Accepts: {0}</Ordo_AllowedThings_Accepts>
+  <Ordo_AllowedThings_Except>{0} except {1}</Ordo_AllowedThings_Except>
+  <Ordo_AllowedThings_More>{0} and {1} more</Ordo_AllowedThings_More>
+  <Ordo_AllowedThings_Conditions>Conditions</Ordo_AllowedThings_Conditions>
+  <Ordo_AllowedThings_ShowAllConditions>Show all</Ordo_AllowedThings_ShowAllConditions>
+  <Ordo_AllowedThings_OnlyActiveConditions>Only active</Ordo_AllowedThings_OnlyActiveConditions>
+  <Ordo_AllowedThings_HiddenItems>{0} hidden, off: {1}</Ordo_AllowedThings_HiddenItems>
+  <Ordo_AllowedThings_BlockedAll>Accepts nothing! Off: {0}</Ordo_AllowedThings_BlockedAll>
+  <Ordo_AllowedThings_HiddenTip>These items can never be accepted, because every state they can be in is turned off: {0}.\n\nThey keep their ticks for when it's turned back on.</Ordo_AllowedThings_HiddenTip>
+  <Ordo_AllowedThings_Show>Show</Ordo_AllowedThings_Show>
+  <Ordo_AllowedThings_Hide>Hide</Ordo_AllowedThings_Hide>
+  <Ordo_AllowedThings_UseClassic>Use the original panel here</Ordo_AllowedThings_UseClassic>
+  <Ordo_AllowedThings_ClassicHeader>Screens using the original panel. Untick one to use the new panel there again. To add one, use the menu button in its panel.</Ordo_AllowedThings_ClassicHeader>
+  <Ordo_AllowedThings_ClassicEmpty>None</Ordo_AllowedThings_ClassicEmpty>
+  <Ordo_AllowedThings_ShowIcons>Show icons</Ordo_AllowedThings_ShowIcons>
+  <Ordo_AllowedThings_ShowList>Show a list</Ordo_AllowedThings_ShowList>
+  <Ordo_AllowedThings_OnMap>On the map: {0}</Ordo_AllowedThings_OnMap>
+  <Ordo_AllowedThings_IconTip>Click or drag to allow or forbid. Right-click for information.</Ordo_AllowedThings_IconTip>
+  <Ordo_AllowedThings_ResizeTip>Drag to resize. Double-click for the default size.</Ordo_AllowedThings_ResizeTip>
+  <Ordo_AllowedThings_ItemCount>{0} items</Ordo_AllowedThings_ItemCount>
+  <Ordo_AllowedThings_ConditionCount>{0} conditions</Ordo_AllowedThings_ConditionCount>
+  <Ordo_AllowedThings_Undo>Undo: {0}</Ordo_AllowedThings_Undo>
+  <Ordo_AllowedThings_Redo>Redo: {0}</Ordo_AllowedThings_Redo>
+  <Ordo_AllowedThings_Presets>Presets</Ordo_AllowedThings_Presets>
+  <Ordo_AllowedThings_PresetsMenu>Presets...</Ordo_AllowedThings_PresetsMenu>
+  <Ordo_AllowedThings_SavePresetOption>Save as a preset...</Ordo_AllowedThings_SavePresetOption>
+  <Ordo_AllowedThings_SavePreset>Save as a preset</Ordo_AllowedThings_SavePreset>
+  <Ordo_AllowedThings_RenamePreset>Rename the preset</Ordo_AllowedThings_RenamePreset>
+  <Ordo_AllowedThings_ReplacePreset>Replace the preset</Ordo_AllowedThings_ReplacePreset>
+  <Ordo_AllowedThings_DeletePreset>Delete the preset</Ordo_AllowedThings_DeletePreset>
+  <Ordo_AllowedThings_ConfirmDelete>Delete the preset "{0}"? This can't be undone. Filters it was used on keep their settings.</Ordo_AllowedThings_ConfirmDelete>
+  <Ordo_AllowedThings_NameTaken>Another preset has this name.</Ordo_AllowedThings_NameTaken>
+  <Ordo_AllowedThings_PresetTip>Sets the items and conditions saved in this preset. Anything it wasn't saved with stays as it is.\n\nPresets are shared by all your saves.</Ordo_AllowedThings_PresetTip>
+  <Ordo_AllowedThings_Copy>Copy items and conditions</Ordo_AllowedThings_Copy>
+  <Ordo_AllowedThings_Paste>Paste items and conditions</Ordo_AllowedThings_Paste>
+  <Ordo_AllowedThings_PasteOther>Paste (what was copied has no items listed here)</Ordo_AllowedThings_PasteOther>
+  <Ordo_AllowedThings_PasteTip>Works between screens, such as from a bill to a stockpile. Items the copied screen didn't list stay as they are, and so does the priority.</Ordo_AllowedThings_PasteTip>
+  <Ordo_AllowedThings_Copied>Copied the items and conditions.</Ordo_AllowedThings_Copied>
+  <Ordo_AllowedThings_Here>{0} here</Ordo_AllowedThings_Here>
+  <Ordo_AllowedThings_HereTip>{0} stored here, but not allowed any more. Colonists only move them when other storage accepts them.</Ordo_AllowedThings_HereTip>
+  <Ordo_AllowedThings_Stored>Still here, not allowed: {0}</Ordo_AllowedThings_Stored>
+  <Ordo_AllowedThings_StoredNone>Everything stored here is allowed.</Ordo_AllowedThings_StoredNone>
+  <Ordo_AllowedThings_StoredTip>Stored here, but this storage doesn't accept them any more. Colonists only move them when other storage accepts them.</Ordo_AllowedThings_StoredTip>
+  <Ordo_AllowedThings_Back>Back</Ordo_AllowedThings_Back>
+</LanguageData>
