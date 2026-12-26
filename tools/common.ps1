@@ -1,11 +1,10 @@
-# Shared by the scripts in tools/: where things are, which build is where, and who has the test slot. Dot-source it.
+# Shared by the scripts in tools/: where things are, which build is where, and who has which test slot. Dot-source it.
 
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 $GabsDir = Join-Path $env:USERPROFILE '.gabs'
 $StateDir = Join-Path $GabsDir 'rimworld'
 # Every deployed build, by project and module version id (MVID), with its source: what hot_reload.ps1 makes deltas against
 $BuildsDir = Join-Path $StateDir 'builds'
-$SlotFile = Join-Path $StateDir 'slot.json'
 
 # The same overrides the build reads, from the git-ignored Directory.Build.local.props
 function Get-BuildSetting([string]$name, [string]$default) {
@@ -19,7 +18,9 @@ function Get-BuildSetting([string]$name, [string]$default) {
 
 $SteamLibrary = Get-BuildSetting 'SteamLibraryDirectory' 'D:\SteamLibrary'
 $LiveGameDir = Get-BuildSetting 'RimWorldDirectory' "$SteamLibrary\steamapps\common\RimWorld"
-$TestGameDir = Get-BuildSetting 'RimWorldTestDirectory' 'D:\RimWorldTest'
+# The first test slot's install; the others are beside it, with -2, -3 (see Slots below). $TestGameDir is the one this session uses.
+$TestRoot = Get-BuildSetting 'RimWorldTestDirectory' 'D:\RimWorldTest'
+$TestGameDir = $TestRoot
 
 # Mods whose packageId isn't Ordo.<folder>
 $PackageIds = @{ MultiFloors = 'telardo.multifloors' }
@@ -148,16 +149,40 @@ function Sync-Folder([string]$source, [string]$target) {
 
 # --- Games ---
 
-# The running test game, from GABS's claim, or nothing
-function Get-TestGame {
-    $file = Join-Path $StateDir 'runtime.json'
+# Every running test game, in any slot, however it was started
+function Get-TestGames {
+    foreach ($process in Get-CimInstance Win32_Process -Filter "Name='RimWorld.exe'") {
+        $slot = Get-Slots | Where-Object { "$($process.ExecutablePath)" -like "$($_.Dir)\*" }
+        if (-not $slot) { continue }
+        $data = if ($process.CommandLine -match '-savedatafolder=([^"]+?)"?(\s+-|\s*$)') { $Matches[1].Trim() }
+        [pscustomobject]@{ Id = $process.ProcessId; Slot = $slot.Number; Data = $data; Profile = $data ? (Split-Path -Leaf $data) : 'unknown'; Started = $process.CreationDate }
+    }
+}
+
+# The test game GABS runs in this session's slot, with its bridge, or nothing
+function Get-TestGame($slot = (Get-Slot $script:SlotNumber)) {
+    $file = Join-Path $GabsDir "$($slot.GameId)\runtime.json"
     if (-not (Test-Path -LiteralPath $file)) { return $null }
     try { $state = Get-Content -LiteralPath $file -Raw | ConvertFrom-Json } catch { return $null }  # GABS is writing it
     if (-not $state.gamePid) { return $null }
     $process = Get-Process -Id $state.gamePid -ErrorAction SilentlyContinue
-    if (-not $process -or $process.Path -notlike "$TestGameDir\*") { return $null }
+    if (-not $process -or $process.Path -notlike "$($slot.Dir)\*") { return $null }
     return [pscustomobject]@{ Id = $process.Id; Profile = $state.profile; Port = $state.endpoint.port; Token = $state.endpoint.token; Started = $process.StartTime }
 }
+
+# Why another test game can't start now, or nothing. Ask and start within one Invoke-Exclusive.
+function Get-GameProblem([string]$data) {
+    $games = @(Get-TestGames)
+    if ($data -and ($same = $games | Where-Object Data -eq $data | Select-Object -First 1)) { return "profile folder $($same.Profile) is in use by the test game in slot $($same.Slot) (pid $($same.Id))" }
+    # Starts through GABS whose game isn't there yet
+    $starting = @(Get-Slots | Where-Object { $slot = $_; ($games.Slot -notcontains $slot.Number) -and (Get-SlotHolder $slot).Starting }).Count
+    $limit = Get-GameLimit
+    if ($games.Count + $starting -ge $limit) { return "$($games.Count + $starting) test games are running, of $limit at most$($limit -lt $MaxGames ? " while the player's own game runs" : '')" }
+    if ($games.Count -and (Get-CimInstance Win32_OperatingSystem -Property FreePhysicalMemory).FreePhysicalMemory -lt 3MB) { return 'less than 3 GB of memory is free' }
+    return $null
+}
+
+function Get-GameLimit { (Get-Process -Name RimWorld -ErrorAction SilentlyContinue | Where-Object Path -like "$LiveGameDir\*") ? 1 : $MaxGames }
 
 # The player's own game when its bridge can be reached: started from Steam (the bridge runs standalone and BridgeTools saves its
 # port and token), or through GABS as rimworld-main
@@ -181,18 +206,31 @@ function Get-LiveGame {
     return $null
 }
 
-# --- The test slot ---
-# Sessions share one test install and GABS's one RimWorld slot. slot.json says who used it last and for what; the slot is held
-# while that session's script or test game runs. Work that must not be interleaved goes through Invoke-Exclusive.
+# --- Slots ---
+# A slot is a test install with a GABS game of its own, so sessions can deploy and test different builds at the same time. A
+# session gets one when it first deploys or starts a game, and keeps it while a game or script of its runs there, and for
+# $SlotMinutes after. Then another session may take it, and the first gets another one, with other builds in it.
+# ~/.gabs/rimworld/slots/<n>.json says who used each last. All slots together run at most $MaxGames games.
+
+$SlotCount = 3
+$MaxGames = 4
+$SlotMinutes = 10
+
+function Get-Slot([int]$number) {
+    $suffix = $number -eq 1 ? '' : "-$number"
+    [pscustomobject]@{ Number = $number; Dir = "$TestRoot$suffix"; GameId = "rimworld$suffix"; File = (Join-Path $StateDir "slots\$number.json") }
+}
+function Get-Slots { 1..$SlotCount | ForEach-Object { Get-Slot $_ } }
 
 function Get-Me { $env:CLAUDE_CODE_SESSION_ID ? $env:CLAUDE_CODE_SESSION_ID : 'user' }
 
-function Invoke-Exclusive([scriptblock]$body) {
-    $mutex = [Threading.Mutex]::new($false, 'Local\RimWorldTestInstall')
+# For what must not be interleaved with other sessions: the slots and starting games, or with a name, one slot's files
+function Invoke-Exclusive([scriptblock]$body, [string]$name = '') {
+    $mutex = [Threading.Mutex]::new($false, "Local\RimWorldTestInstall$name")
     $held = $false
     try {
         try { $held = $mutex.WaitOne(60000) } catch [Threading.AbandonedMutexException] { $held = $true }
-        if (-not $held) { throw 'Another session has been changing the test install for over a minute' }
+        if (-not $held) { throw 'Another session has been changing the test installs for over a minute' }
         & $body
     } finally {
         if ($held) { $mutex.ReleaseMutex() }
@@ -200,45 +238,102 @@ function Invoke-Exclusive([scriptblock]$body) {
     }
 }
 
-# Who holds the slot, or nothing when it's free
-function Get-SlotHolder {
-    $slot = if (Test-Path -LiteralPath $SlotFile) { try { Get-Content -LiteralPath $SlotFile -Raw | ConvertFrom-Json } catch { } }
-    if ($slot.pid) {
-        $process = Get-Process -Id $slot.pid -ErrorAction SilentlyContinue
-        if ($process -and $process.StartTime.ToUniversalTime().Ticks -eq $slot.pidStarted) { return [pscustomobject]@{ Owner = $slot.owner; Id = $slot.id; What = $slot.what; Script = $true } }
+function Read-Slot($slot) { if (Test-Path -LiteralPath $slot.File) { try { Get-Content -LiteralPath $slot.File -Raw | ConvertFrom-Json } catch { } } }
+
+function Write-Slot($slot, $note) {
+    [void](New-Item -ItemType Directory -Force -Path (Split-Path -Parent $slot.File))
+    [IO.File]::WriteAllText($slot.File, ($note | ConvertTo-Json))
+}
+
+# Who holds a slot, or nothing when anyone may take it
+function Get-SlotHolder($slot) {
+    $note = Read-Slot $slot
+    if ($note.pid) {
+        $process = Get-Process -Id $note.pid -ErrorAction SilentlyContinue
+        if ($process -and $process.StartTime.ToUniversalTime().Ticks -eq $note.pidStarted) { return [pscustomobject]@{ Owner = $note.owner; What = $note.what; Script = $note.id; Starting = $false } }
     }
-    $game = Get-TestGame
-    if ($game) {
-        # A game older than the note was started by something that leaves none
-        $known = $slot -and $game.Started -gt ([datetime]$slot.at).ToLocalTime().AddSeconds(-5)
-        return [pscustomobject]@{ Owner = $known ? $slot.owner : 'unknown'; Id = $null; What = "test game $($game.Profile), pid $($game.Id), since $($game.Started.ToString('HH:mm'))"; Script = $false }
-    }
-    # GABS is still starting the game
-    if ($slot -and -not $slot.pid -and $slot.starting -and ((Get-Date).ToUniversalTime() - ([datetime]$slot.at).ToUniversalTime()).TotalSeconds -lt 45) {
-        return [pscustomobject]@{ Owner = $slot.owner; Id = $null; What = $slot.what; Script = $false }
-    }
+    $game = Get-Process -Name RimWorld -ErrorAction SilentlyContinue | Where-Object Path -like "$($slot.Dir)\*" | Select-Object -First 1
+    if ($game) { return [pscustomobject]@{ Owner = $note ? $note.owner : 'unknown'; What = "a test game, pid $($game.Id), since $($game.StartTime.ToString('HH:mm'))"; Script = $null; Starting = $false } }
+    if (-not $note) { return $null }
+    $idle = ((Get-Date).ToUniversalTime() - ([datetime]$note.at).ToUniversalTime()).TotalSeconds
+    if ($note.starting -and $idle -lt 45) { return [pscustomobject]@{ Owner = $note.owner; What = $note.what; Script = $null; Starting = $true } }
+    if ($idle -lt $SlotMinutes * 60) { return [pscustomobject]@{ Owner = $note.owner; What = "$($note.what), $([int]($idle / 60)) min ago"; Script = $null; Starting = $false } }
     return $null
 }
 
-# Why this session can't use the slot now, or nothing. A running script holds it against its own session too, but not against
-# what the script itself starts, which has its id in RIMWORLD_SLOT.
-function Get-SlotProblem([string]$me = (Get-Me)) {
-    $holder = Get-SlotHolder
-    if (-not $holder) { return $null }
-    if ($holder.Script) { if ($holder.Id -eq $env:RIMWORLD_SLOT) { return $null } }
-    elseif ($holder.Owner -eq $me) { return $null }
-    $who = $holder.Owner -eq $me ? 'this session' : $holder.Owner -eq 'unknown' ? 'an unknown session' : "another session ($($holder.Owner))"
-    return "The test slot is taken by ${who}: $($holder.What). Leave it alone, and wait until it's done."
+# The slot this session used last, unless another took it since
+function Get-MySlot([string]$me = (Get-Me)) { Get-Slots | Where-Object { (Read-Slot $_).owner -eq $me } | Select-Object -First 1 }
+
+# Makes this script work on a slot's install
+function Select-Slot($slot) { $script:SlotNumber = $slot.Number; $script:TestGameDir = $slot.Dir }
+
+function Show-Holder($slot, [string]$me) {
+    $holder = Get-SlotHolder $slot
+    "slot $($slot.Number): $($holder.Owner -eq $me ? 'this session' : $holder.Owner -eq 'user' ? 'the user' : $holder.Owner), $($holder.What)"
 }
 
-function Set-Slot([string]$what, [string]$me = (Get-Me), [switch]$Script, [switch]$Starting) {
-    $slot = [ordered]@{ owner = $me; what = $what; root = $RepoRoot; at = (Get-Date).ToUniversalTime().ToString('o'); starting = [bool]$Starting }
-    if ($Script) {
-        $slot.id = [guid]::NewGuid().ToString()
-        $slot.pid = $PID
-        $slot.pidStarted = (Get-Process -Id $PID).StartTime.ToUniversalTime().Ticks
-        $env:RIMWORLD_SLOT = $slot.id
+# Takes this session's slot, or a free one, and selects it. Returns why it can't, or nothing. -Script holds it until this process
+# ends, against its own session too, but not against what the script itself starts, which has its id in RIMWORLD_SLOT.
+function Use-Slot([string]$what, [string]$me = (Get-Me), [int]$only = 0, [switch]$Script, [switch]$Starting) {
+    Invoke-Exclusive {
+        $slot = Get-MySlot $me
+        if ($slot -and $only -and $slot.Number -ne $only) {
+            if (Get-SlotHolder $slot) { return "This session's builds and slot are $($slot.GameId) (slot $($slot.Number)), not slot $only. Use that game id; if GABS doesn't know it, its MCP server needs a restart." }
+            $slot = $null
+        }
+        if ($slot) {
+            $holder = Get-SlotHolder $slot
+            if ($holder.Script -and $holder.Script -ne $env:RIMWORLD_SLOT) { return "This session's own $($holder.What) is running in its slot ($($slot.Number)). Wait until it's done." }
+        } else {
+            # The user's Rider configurations launch the first install, so the user always gets that one, and others take it last
+            $order = $only ? @($only) : $me -eq 'user' ? @(1) : @(2..$SlotCount) + 1
+            $free = @($order | ForEach-Object { Get-Slot $_ } | Where-Object { -not (Get-SlotHolder $_) })
+            $slot = $free | Sort-Object { $note = Read-Slot $_; $note ? ([datetime]$note.at).ToUniversalTime().Ticks : 0 } -Stable | Select-Object -First 1
+            if (-not $slot) { return "No test slot is free. $(($order | ForEach-Object { Show-Holder (Get-Slot $_) $me }) -join '; '). Leave them alone and wait: a slot is free $SlotMinutes minutes after its last use." }
+        }
+        $note = [ordered]@{ owner = $me; what = $what; root = $RepoRoot; at = (Get-Date).ToUniversalTime().ToString('o'); starting = [bool]$Starting }
+        if ($Script) {
+            $note.id = [guid]::NewGuid().ToString()
+            $note.pid = $PID
+            $note.pidStarted = (Get-Process -Id $PID).StartTime.ToUniversalTime().Ticks
+            $env:RIMWORLD_SLOT = $note.id
+        }
+        # What a script starts leaves the script's note alone
+        if ($Script -or -not (Get-SlotHolder $slot).Script) { Write-Slot $slot $note }
+        Select-Slot $slot
     }
-    [void](New-Item -ItemType Directory -Force -Path $StateDir)
-    [IO.File]::WriteAllText($SlotFile, ($slot | ConvertTo-Json))
 }
+
+# Starts the slot's $SlotMinutes again, when its owner has just finished something
+function Update-Slot($slot) {
+    $note = Read-Slot $slot
+    if (-not $note) { return }
+    $note.at = (Get-Date).ToUniversalTime().ToString('o')
+    $note.starting = $false
+    Write-Slot $slot $note
+}
+
+# Builds of ours in the selected slot that this session didn't deploy from this checkout, among these mods and the bridge tools
+function Get-ForeignBuilds([string[]]$packageIds, [string]$me = (Get-Me)) {
+    foreach ($name in @(Get-RepoMods) + 'BridgeTools') {
+        if ($name -ne 'BridgeTools' -and $packageIds -notcontains (Get-ModId $name)) { continue }
+        $dir = Get-DeployDir $TestGameDir $name
+        if (-not (Test-Path -LiteralPath $dir) -or (Test-Link $dir) -or (Test-Link (Split-Path -Parent $dir))) { "${name}: the player's build (never deployed to this slot)"; continue }
+        $dll = Get-DeployedDll $TestGameDir $name
+        $note = Join-Path $StateDir "slots\$($script:SlotNumber)-deployed.json"
+        $by = if (Test-Path -LiteralPath $note) { (Get-Content -LiteralPath $note -Raw | ConvertFrom-Json).$name }
+        $build = if (Test-Path -LiteralPath $dll) { Get-BuildInfo $name (Get-Mvid $dll) }
+        if (-not $by) { $by = $build }
+        if ($by -and ($by.session -ne $me -or $by.root -ne $RepoRoot)) { "${name}: built in $($by.root) at commit $($build.commit)$($build.dirty ? ' with uncommitted changes' : '')$($by.session -ne $me ? ', by another session' : '')" }
+    }
+}
+
+# Who deployed a project to the selected slot. The archive only knows who first made that exact build.
+function Save-Deployer([string]$project) {
+    $file = Join-Path $StateDir "slots\$($script:SlotNumber)-deployed.json"
+    $notes = (Test-Path -LiteralPath $file) ? (Get-Content -LiteralPath $file -Raw | ConvertFrom-Json -AsHashtable) : @{}
+    $notes[$project] = @{ session = Get-Me; root = $RepoRoot; at = (Get-Date).ToUniversalTime().ToString('o') }
+    [IO.File]::WriteAllText($file, ($notes | ConvertTo-Json))
+}
+
+Select-Slot ((Get-MySlot) ?? (Get-Slot 1))

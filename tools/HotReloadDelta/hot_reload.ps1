@@ -36,8 +36,8 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot '..\common.ps1')
 
 $running = if ($Game -eq 'Live') { Get-LiveGame } else { Get-TestGame }
-if (-not $running) { throw $(if ($Game -eq 'Live') { "The player's game isn't running, or its bridge can't be reached" } else { 'No test game is running' }) }
-if ($Game -eq 'Test' -and ($problem = Get-SlotProblem)) { throw $problem }
+if (-not $running) { throw $(if ($Game -eq 'Live') { "The player's game isn't running, or its bridge can't be reached" } else { "GABS runs no test game in this session's slot" }) }
+if ($Game -eq 'Test' -and ($holder = Get-SlotHolder (Get-Slot $SlotNumber)) -and $holder.Owner -ne (Get-Me)) { throw "The running test game isn't this session's: $(Show-Holder (Get-Slot $SlotNumber) (Get-Me))" }
 
 function Invoke-Bridge([string]$tool, [hashtable]$arguments) {
     & (Join-Path $PSScriptRoot '..\gabp.ps1') $tool ($arguments | ConvertTo-Json -Compress) -Port $running.Port -Token $running.Token | Out-String | ConvertFrom-Json -Depth 100

@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-Puts a build into the test install, and archives it for hot reload. The build runs this: dotnet build <Mod> -t:CopyToRimworld.
+Puts a build into this session's test slot, and archives it for hot reload. The build runs this: dotnet build <Mod> -t:CopyToRimworld.
 
 .DESCRIPTION
 The player's own game isn't touched; tools/promote.ps1 copies a deployed build there.
@@ -9,7 +9,7 @@ Every build is archived in ~/.gabs/rimworld/builds/<project>/<mvid> with its DLL
 reports the MVID of the DLL it loaded, so hot_reload.ps1 finds the exact source of that build, whatever has been built, deployed,
 promoted or edited since.
 
-Refuses while another session has the test slot.
+Takes a test slot when this session has none (see Slots in common.ps1), and refuses when none is free.
 #>
 param(
     [Parameter(Mandatory)] [string]$Project,
@@ -36,7 +36,7 @@ function Save-Build {
         return $mvid
     }
 
-    $partial = "$target.partial"
+    $partial = "$target.partial$PID"   # Another session may be archiving the same build
     if (Test-Path -LiteralPath $partial) { Remove-Item -LiteralPath $partial -Recurse -Force }
     [void](New-Item -ItemType Directory -Force -Path (Join-Path $partial 'src'))
     Copy-Item -LiteralPath $Dll (Join-Path $partial 'loaded.dll')
@@ -78,17 +78,20 @@ function Save-Build {
         session = Get-Me
         at = (Get-Date).ToUniversalTime().ToString('o')
     } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $partial 'build.json')
-    if (Test-Path -LiteralPath $target) { Remove-Item -LiteralPath $target -Recurse -Force }
-    Move-Item -LiteralPath $partial $target
+    Invoke-Exclusive -name builds {
+        if (Test-Path -LiteralPath (Join-Path $target 'build.json')) { Remove-Item -LiteralPath $partial -Recurse -Force; return }
+        if (Test-Path -LiteralPath $target) { Remove-Item -LiteralPath $target -Recurse -Force }
+        Move-Item -LiteralPath $partial $target
+    }
     return $mvid
 }
 
 # Keeps the newest builds, and whatever either game has deployed or a running game may have loaded
 function Remove-OldBuilds {
-    $keep = @($LiveGameDir, $TestGameDir | ForEach-Object { Get-DeployedDll $_ $Project } | Where-Object { Test-Path -LiteralPath $_ } | ForEach-Object { Get-Mvid $_ })
+    $keep = @(@($LiveGameDir) + (Get-Slots).Dir | ForEach-Object { Get-DeployedDll $_ $Project } | Where-Object { Test-Path -LiteralPath $_ } | ForEach-Object { Get-Mvid $_ })
     $oldest = Get-Process RimWorld -ErrorAction SilentlyContinue | Sort-Object StartTime | Select-Object -First 1
     if ($oldest) { return }
-    Get-ChildItem -LiteralPath (Join-Path $BuildsDir $Project) -Directory -ErrorAction SilentlyContinue | Where-Object { $keep -notcontains $_.Name } |
+    Get-ChildItem -LiteralPath (Join-Path $BuildsDir $Project) -Directory -ErrorAction SilentlyContinue | Where-Object { $keep -notcontains $_.Name -and $_.Name -notlike '*.partial*' } |
         Sort-Object LastWriteTime -Descending | Select-Object -Skip 20 | ForEach-Object { Remove-Item -LiteralPath $_.FullName -Recurse -Force }
 }
 
@@ -115,11 +118,15 @@ function Write-ScenarioHashes([string]$to) {
     [IO.File]::WriteAllText($to, ($hashes | ConvertTo-Json))
 }
 
-Invoke-Exclusive {
-    $problem = Get-SlotProblem
-    # In the form MSBuild shows as an error of its own
-    if ($problem) { Write-Host "deploy.ps1 : error ORDO003: $problem"; exit 1 }
+$problem = Use-Slot "deploying $Project"
+# In the form MSBuild shows as an error of its own
+if ($problem) { Write-Host "deploy.ps1 : error ORDO003: $problem"; exit 1 }
+if (-not (Test-Path -LiteralPath (Join-Path $TestGameDir 'Mods'))) {
+    $log = & pwsh -NoProfile -File (Join-Path $PSScriptRoot 'test_install.ps1') -TestDir $TestGameDir 2>&1
+    if ($LASTEXITCODE -ne 0) { throw "Couldn't make the test install ${TestGameDir}: $log" }
+}
 
+Invoke-Exclusive -name (Split-Path -Leaf $TestGameDir) {
     $mvid = Save-Build
     $target = Get-DeployDir $TestGameDir $Project
     # Until its first deploy here, a mod in the test install is a link to the player's copy
@@ -131,6 +138,7 @@ Invoke-Exclusive {
     } else {
         Sync-Folder $Output $target
     }
+    Save-Deployer $Project
     Remove-OldBuilds
-    Write-Host "$Project -> $target (test install; tools/promote.ps1 puts it in your own game)"
+    Write-Host "$Project -> $target (test slot $SlotNumber; tools/promote.ps1 puts it in your own game)"
 }

@@ -8,7 +8,8 @@ using Verse;
 namespace Ordo.BridgeTools.Scenarios;
 
 // Writes what each scenario of the running mods needs to ~/.gabs/rimworld/requirements/<packageId>.json as a test game
-// starts, so tools/test_matrix.ps1 can choose the profiles before starting any, and name what no profile can run. A mod that
+// starts, so tools/test_matrix.ps1 can choose the profiles before starting any, and name what no profile can run. Also to
+// <packageId>@<hash of the scenario code>.json, since sessions with different scenarios test side by side. A mod that
 // isn't running is left as it was: its scenarios can't be listed without its types.
 public static class RequirementStore
 {
@@ -46,15 +47,33 @@ public static class RequirementStore
                         : DefDatabase<AbilityDef>.GetNamedSilentFail(scenario.RequiresAbility)?.modContentPack?.PackageId ?? known(scenario.RequiresAbility),
                     scenario.NeedsWindow
                 }).ToList();
-                var temporary = path + $".{Environment.ProcessId}.tmp";
-                File.WriteAllText(temporary, JsonSerializer.Serialize(new { Mod = packageId, Scenarios = list }, Json));
-                File.Move(temporary, path, true);
+                var text = JsonSerializer.Serialize(new { Mod = packageId, Scenarios = list }, Json);
+                Replace(path, text);
+                if (ResultStore.ScenarioCode(packageId) is { } code)
+                {
+                    foreach (var old in new DirectoryInfo(Directory).GetFiles($"{packageId.ToLowerInvariant()}@*.json").Where(file => file.LastWriteTimeUtc < DateTime.UtcNow.AddDays(-14)))
+                    {
+                        old.Delete();
+                    }
+
+                    Replace(Path.Combine(Directory, $"{packageId.ToLowerInvariant()}@{code}.json"), text);
+                }
             }
             catch (Exception exception)
             {
                 Log.Warning($"[BridgeTools] {packageId}'s scenario requirements weren't written: {exception.Message}");
             }
         }
+    }
+
+    private static void Replace(
+        string path,
+        string text
+    )
+    {
+        var temporary = path + $".{Environment.ProcessId}.tmp";
+        File.WriteAllText(temporary, text);
+        File.Move(temporary, path, true);
     }
 
     private static Func<string, string> AbilityMods(

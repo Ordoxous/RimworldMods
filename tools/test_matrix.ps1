@@ -11,22 +11,20 @@ most, and so on. A scenario runs where the fewest of our other mods are loaded, 
 that no headless profile can run are listed with what they need, and no game is started for them. As a game starts it brings
 the file up to date, so scenarios just added are planned too.
 
-Starting a game takes 15 to 45 s and most runs a few, so -Parallel games run at once (3, or 1 while the player's own game
-runs). They are started directly, not through GABS, each with its own port, profile and output file
-(~/.gabs/rimworld/logs/launch-<profile>.log), and end with this script even when it's killed.
+Starting a game takes 15 to 45 s and most runs a few, so up to 4 games run at once, over all sessions together (1 while the
+player's own game runs, and fewer when memory is short). Sessions running this at the same time share them. The games are started
+directly, not through GABS, each with its own port, profile and output file (~/.gabs/rimworld/logs/launch-<profile>.<slot>.log),
+and end with this script even when it's killed.
 
-BridgeTools records every scenario's last run and last pass in ~/.gabs/rimworld/results, from any GABS game, with the game
-version and a fingerprint of the mod's files. -Report reads those and starts nothing. A pass counts as current only when it
-was on the installed game version, the builds deployed to the test install now (the mod, and the mods the scenario needs), and the
-scenarios as they are now.
+BridgeTools records every scenario's last runs in ~/.gabs/rimworld/results, from any test game in any slot, one for each of the last
+builds. -Report reads those and starts nothing. A pass counts as current only when it was on the installed game version, the
+builds deployed to this slot now (the mod, and the mods the scenario needs), and the scenarios as they are now.
 
-It holds the test slot from start to end, between games too, so no other session can start a game or deploy meanwhile, and it stops
-only the games it started, by process id. Deploy the mod and BridgeTools first, or pass -Deploy to build and deploy both from this
-checkout once it has the slot, so nobody else's build gets in between.
+It uses this session's test slot (its own install; see Slots in common.ps1) and holds it from start to end. Two games can't share a
+profile's data folder, so a profile in use in another slot is run later. Deploy the mod and BridgeTools first, or pass -Deploy to
+build and deploy both from this checkout; it says which builds in the slot aren't from this session and checkout.
 
-Several of these can't run at once: the profiles' data folders and the installed builds are shared.
-
-Exit codes: 0 nothing failed, 1 a scenario failed or a run broke, 3 the slot was taken.
+Exit codes: 0 nothing failed, 1 a scenario failed or a run broke, 3 no slot was free.
 
 .EXAMPLE
 pwsh -NoProfile -File tools/test_matrix.ps1 -Mod NatureTab
@@ -55,7 +53,7 @@ param(
     [string]$FirstProfile,
     # Profiles with longer mod lists (the player's whole list) take minutes to start and are left out
     [int]$MaxMods = 100,
-    # Games at a time. Each takes one or two cores and under 1 GB
+    # At most this many games at a time, below the limit for all sessions. Each takes one or two cores and under 1 GB
     [int]$Parallel = 0,
     [int]$StartTimeoutSeconds = 300,
     [int]$RunTimeoutSeconds = 900
@@ -75,7 +73,7 @@ function Get-Profiles {
         $list = Join-Path ($data -replace '^-savedatafolder=', '') 'Config\ModsConfig.xml'
         if (-not (Test-Path -LiteralPath $list)) { continue }
         $mods = @(([xml][IO.File]::ReadAllText($list)).ModsConfigData.activeMods.li | ForEach-Object { ([string]$_).Trim().ToLowerInvariant() -replace '_steam$', '' })
-        [pscustomobject]@{ Name = $entry.Name; Mods = $mods; Args = @($entry.Value.args) }
+        [pscustomobject]@{ Name = $entry.Name; Mods = $mods; Args = @($entry.Value.args); Data = ($data -replace '^-savedatafolder=', '') }
     }
 }
 
@@ -89,7 +87,10 @@ function Test-Requires($profile, [string]$requires) {
 
 # What each scenario needs, from the last test game that ran the mod, or nothing when none has
 function Get-Requirements([string]$name) {
-    $file = Join-Path $StateDir "requirements\$(Get-ModId $name).json"
+    # As in the slot's bridge tools; before a game has run with those, as in the last that ran anywhere
+    $id = Get-ModId $name
+    $file = Join-Path $StateDir "requirements\$id@$((Get-Install).TestCode[$id]).json"
+    if (-not (Test-Path -LiteralPath $file)) { $file = Join-Path $StateDir "requirements\$id.json" }
     if (-not (Test-Path -LiteralPath $file)) { return }
     $current = if ($Stale) { $results = Get-Results $name; if ($results) { $results.Groups.current } }
     foreach ($scenario in (Get-Content -LiteralPath $file -Raw | ConvertFrom-Json).Scenarios) {
@@ -205,7 +206,7 @@ public static class GameJob
 function Get-FreePort {
     $used = @([Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners().Port) + @($script:running.Port)
     # Below the range Windows hands out by itself, and past the bridge's own 5174
-    5200..5400 | Where-Object { $used -notcontains $_ } | Select-Object -First 1
+    (5100 + 100 * $SlotNumber)..(5199 + 100 * $SlotNumber) | Where-Object { $used -notcontains $_ } | Select-Object -First 1
 }
 
 # Starts a profile the way GABS does: the bridge takes its port and token from these variables
@@ -214,9 +215,14 @@ function Start-Game($best) {
     $token = [guid]::NewGuid().ToString('N')
     $logs = Join-Path $StateDir 'logs'
     [void](New-Item -ItemType Directory -Force -Path $logs)
-    $log = Join-Path $logs "launch-$($best.Profile.Name).log"
-    $process = Start-Process (Join-Path $TestGameDir 'RimWorld.exe') -ArgumentList ($best.Profile.Args | ForEach-Object { "`"$_`"" }) -WorkingDirectory $TestGameDir -PassThru -WindowStyle Hidden `
-        -Environment @{ GABS_GAME_ID = 'rimworld'; GABP_SERVER_PORT = "$port"; GABP_TOKEN = $token } -RedirectStandardOutput $log -RedirectStandardError "$log.err"
+    $log = Join-Path $logs "launch-$($best.Profile.Name).$SlotNumber.log"
+    # Counted and started in one go, so sessions together stay within the limit
+    $process = Invoke-Exclusive {
+        $script:why = Get-GameProblem $best.Profile.Data
+        if (-not $why) { Start-Process (Join-Path $TestGameDir 'RimWorld.exe') -ArgumentList ($best.Profile.Args | ForEach-Object { "`"$_`"" }) -WorkingDirectory $TestGameDir -PassThru -WindowStyle Hidden `
+        -Environment @{ GABS_GAME_ID = 'rimworld'; GABP_SERVER_PORT = "$port"; GABP_TOKEN = $token } -RedirectStandardOutput $log -RedirectStandardError "$log.err" }
+    }
+    if (-not $process) { return $null }
     $game = [pscustomobject]@{ Process = $process; Profile = $best.Profile; Port = $port; Token = $token; Log = $log; Runs = @($best.Runs); Clock = [Diagnostics.Stopwatch]::StartNew(); Started = 0; Job = $null; Waiting = $true }
     try {
         [GameJob]::Add($process.Handle)
@@ -326,21 +332,39 @@ function Invoke-Matrix($profiles) {
     $clock = [Diagnostics.Stopwatch]::StartNew()
     $games = 0; $startSeconds = 0
     $look = $true   # whether there may be another game to start
+    $retry = [Diagnostics.Stopwatch]::StartNew(); $pause = 0   # when to look again after finding no room
+    $said = $null
     try {
         while ($true) {
-            while ($look -and $running.Count -lt $Parallel) {
-                # A second game only when there's memory to spare
-                if ($running.Count -and (Get-CimInstance Win32_OperatingSystem -Property FreePhysicalMemory).FreePhysicalMemory -lt 3MB) { break }
-                $next = if ($queue.Count) { $queue.Dequeue() } else {
-                    Get-Best @($profiles | Where-Object { -not $tried.Contains($_.Name) }) @($scenarios | Where-Object { -not $taken.Contains($_.Key) })
+            while ($look -and $running.Count -lt $Parallel -and $retry.Elapsed.TotalSeconds -ge $pause) {
+                $pause = 0
+                # Sessions running this at once share the games
+                $sharing = @(Get-Slots | Where-Object { (Get-SlotHolder $_).Script }).Count
+                if ($running.Count -and $running.Count -ge [math]::Ceiling((Get-GameLimit) / [math]::Max(1, $sharing))) { $retry.Restart(); $pause = 3; break }
+                # Profiles in use in another slot wait their turn
+                $busy = @((Get-TestGames).Data)
+                $next = if ($queue.Count -and $busy -notcontains $queue.Peek().Profile.Data) { $queue.Dequeue() } else {
+                    Get-Best @($profiles | Where-Object { -not $tried.Contains($_.Name) -and $busy -notcontains $_.Data }) @($scenarios | Where-Object { -not $taken.Contains($_.Key) })
                 }
-                if (-not $next) { $look = $false; break }
+                if (-not $next) {
+                    $waiting = $queue.Count -or (Get-Best @($profiles | Where-Object { -not $tried.Contains($_.Name) }) @($scenarios | Where-Object { -not $taken.Contains($_.Key) }))
+                    if (-not $waiting) { $look = $false } else { $retry.Restart(); $pause = 3 }
+                    break
+                }
+                $next.Runs = @($next.Runs | Where-Object { -not $taken.Contains($_.Key) })
+                $game = Start-Game $next
+                if (-not $game) {
+                    if ($next.Runs.Count -eq 0) { $queue.Enqueue($next) }
+                    if (-not $running.Count -and $said -ne $why) { Write-Host "  waiting: $why"; $said = $why }
+                    $retry.Restart(); $pause = 3
+                    break
+                }
                 [void]$tried.Add($next.Profile.Name)
-                $next.Runs = @($next.Runs | Where-Object { $taken.Add($_.Key) })
-                $running.Add((Start-Game $next))
+                $next.Runs | ForEach-Object { [void]$taken.Add($_.Key) }
+                $running.Add($game)
                 $games++
             }
-            if (-not $running.Count) { break }
+            if (-not $running.Count -and -not $look) { break }
 
             Start-Sleep -Milliseconds 200
             foreach ($game in @($running)) {
@@ -375,7 +399,7 @@ function Invoke-Matrix($profiles) {
         $own = @($scenarios | Where-Object Mod -eq $name)
         Show-Blocked @($profiles | Where-Object { $_.Mods -contains (Get-ModId $name) }) $own $name
     }
-    Write-Host ('{0} games in {1:0} s, {2} at a time; {3:0} s of starting them' -f $games, $clock.Elapsed.TotalSeconds, $Parallel, $startSeconds)
+    Write-Host ('{0} games in {1:0} s, {2:0} s of starting them' -f $games, $clock.Elapsed.TotalSeconds, $startSeconds)
     return $ok
 }
 
@@ -404,15 +428,15 @@ if ($Requirements) {
 $passed = $true
 $profiles = @(Get-Profiles | Where-Object { $_.Mods.Count -le $MaxMods })
 if ($FirstProfile -and $profiles.Name -notcontains $FirstProfile) { throw "$FirstProfile isn't a headless profile" }
-if (-not $Parallel) { $Parallel = (Get-Process -Name RimWorld -ErrorAction SilentlyContinue | Where-Object Path -like "$LiveGameDir\*") ? 1 : 3 }
+if (-not $Parallel) { $Parallel = $MaxGames }
 if (-not $Report) {
     if (-not $Mod) { throw 'Pass -Mod (All for every mod), or -Report.' }
     if (-not $PlanOnly) {
-        $problem = Invoke-Exclusive {
-            $taken = if (Get-TestGame) { Get-SlotHolder | ForEach-Object { "The test slot is taken: $($_.What), by $($_.Owner -eq (Get-Me) ? 'this session; stop it first' : 'another session, so it was left alone')." } } else { Get-SlotProblem }
-            if ($taken) { $taken } else { Set-Slot "test_matrix.ps1 -Mod $Mod" -Script }
-        }
+        # GABS's game in this slot has files open that a deploy replaces, and only one of the two can be tested
+        if ((Get-MySlot) -and ($mine = Get-TestGame (Get-MySlot))) { Write-Host "This session's test game ($($mine.Profile), pid $($mine.Id)) is running; stop it first."; exit 3 }
+        $problem = Use-Slot "test_matrix.ps1 -Mod $Mod" -Script
         if ($problem) { Write-Host $problem; exit 3 }
+        Write-Host "Test slot $SlotNumber, $TestGameDir"
     }
     if ($Deploy -and -not $PlanOnly) {
         $dotnet = Get-Dotnet
@@ -421,8 +445,7 @@ if (-not $Report) {
             $log = & $dotnet build (Join-Path $RepoRoot $project) -t:CopyToRimworld -nologo -v:q 2>&1
             if ($LASTEXITCODE -ne 0) { $log | Select-Object -Last 15 | ForEach-Object { Write-Host "  $_" }; exit 1 }
         }
-        # Read again what is deployed now
-        . (Join-Path $PSScriptRoot 'results.ps1')
+        $script:Installs = @{}   # Read again what is deployed now
     }
     if ($PlanOnly) {
         $scenarios = @(Get-Scenarios $profiles $names)
@@ -434,10 +457,12 @@ if (-not $Report) {
     $blocked = @(& pwsh -NoProfile -File (Join-Path $PSScriptRoot 'test_install.ps1') -Check ($profiles.Name -join ',') 2>&1 | ForEach-Object { "$_" } | Where-Object { $_ -like 'BLOCKED *' })
     if ($LASTEXITCODE -ne 0) { throw 'tools/test_install.ps1 failed; run it by itself to see why' }
     foreach ($line in $blocked) { Write-Host "  $line"; $name = ($line -split ' ')[1].TrimEnd(':'); $profiles = @($profiles | Where-Object Name -ne $name) }
-    $passed = Invoke-Matrix $profiles
+    $foreign = @(Get-ForeignBuilds @($names | ForEach-Object { Get-ModId $_ }))
+    if ($foreign) { Write-Host "Note: tested as they are in this slot, not deployed by this session from this checkout (-Deploy does): $($foreign -join '; ')" }
+    try { $passed = Invoke-Matrix $profiles } finally { Update-Slot (Get-Slot $SlotNumber) }
     Write-Host ''
 }
 
-Write-Host "Game $GameVersion"
+Write-Host "Game $GameVersion, builds in test slot $SlotNumber"
 foreach ($name in $names) { Show-Report $name -Full:($Mod -and $Mod -ne 'All') }
 exit ($passed ? 0 : 1)

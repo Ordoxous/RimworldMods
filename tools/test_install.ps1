@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-Keeps a test copy of RimWorld whose Mods folder holds the Workshop mods the test profiles use, so test games run without
+Keeps a test slot's copy of RimWorld whose Mods folder holds the Workshop mods the test profiles use, so test games run without
 the Steam client and the player's own game never sees those mods twice.
 
 .DESCRIPTION
@@ -21,9 +21,10 @@ The packageIds stay the same, so the profiles' mod lists need no change. With St
 linked mod gets a `_steam` postfix and the linked copy (the same files) is the one that loads.
 
 Run it with no arguments to sync. -Hook is the Claude Code PreToolUse hook for gabs games_start: it reads the tool call
-from stdin, blocks the launch while another session has the test slot, syncs, and when Steam isn't running, blocks a launch whose
-profile needs a mod the test install lacks. It then notes this session as the slot's owner, and tells Claude which of the profile's
-mods were last deployed by another session or checkout.
+from stdin and gives the session the slot of that game id (rimworld, rimworld-2, ...; see Slots in common.ps1), or blocks the launch
+when it's another session's, the session has another slot, the profile is in use, or enough games run already. It syncs, and when Steam
+isn't running, blocks a launch whose profile needs a mod the test install lacks. It tells Claude which of the profile's mods were last
+deployed by another session or checkout.
 #>
 param(
     # These three default to the build's settings (tools/common.ps1). Hardlinks only work on the game's volume.
@@ -208,34 +209,33 @@ function Test-SteamRunning { -not $AssumeNoSteam -and [bool](Get-Process -Name s
 if ($Hook) {
     $call = [Console]::In.ReadToEnd() | ConvertFrom-Json
     $gameId = "$($call.tool_input.gameId)"
-    if ($gameId -and $gameId -notmatch 'rimworld' -or $gameId -eq 'rimworld-main') { exit 0 }
+    $slot = Get-Slots | Where-Object { $_.GameId -eq $gameId -or $gameId -like "$($_.Dir)\*" } | Select-Object -First 1
+    if (-not $slot) { exit 0 }
     $Profile = $call.tool_input.profile
     $me = $call.session_id ?? (Get-Me)
-    $problem = Get-SlotProblem $me
+    $target = Get-ProfileModsConfig $Profile
+    $data = if ($target.Path) { Split-Path -Parent (Split-Path -Parent $target.Path) }
+    $problem = Invoke-Exclusive {
+        # Asking for a game that already runs is GABS's to answer
+        $why = if (-not (Get-TestGame $slot)) { Get-GameProblem $data }
+        $why ? "Not now: $why. Wait and try again." : (Use-Slot "starting $($target.Profile)" $me -Only $slot.Number -Starting)
+    }
     if ($problem) { [Console]::Error.WriteLine($problem); exit 2 }
+    $TestDir = $TestGameDir
 }
 
-# Tells GABS's hook which builds of ours the game would load that this session or checkout didn't deploy, and takes the slot
+# Tells Claude which builds of ours the game would load that this session or checkout didn't deploy
 function Complete-Hook($target) {
     if (-not $Hook) { return }
-    Set-Slot "test game $($target.Profile)" $me -Starting
     if (-not $target.Path -or -not (Test-Path -LiteralPath $target.Path)) { return }
-    $ids = @(Read-ModList $target.Path)
-    $notes = foreach ($name in @(Get-RepoMods) + 'BridgeTools') {
-        if ($name -ne 'BridgeTools' -and $ids -notcontains (Get-ModId $name)) { continue }
-        $dir = Get-DeployDir $TestDir $name
-        if (-not (Test-Path -LiteralPath $dir) -or (Test-Link $dir)) { "${name}: the player's build (never deployed to the test install)"; continue }
-        $dll = Get-DeployedDll $TestDir $name
-        $build = if (Test-Path -LiteralPath $dll) { Get-BuildInfo $name (Get-Mvid $dll) }
-        if ($build -and ($build.session -ne $me -or $build.root -ne $RepoRoot)) { "${name}: built in $($build.root) at commit $($build.commit)$($build.dirty ? ' with uncommitted changes' : '')$($build.session -ne $me ? ', by another session' : '')" }
-    }
+    $notes = @(Get-ForeignBuilds @(Read-ModList $target.Path) $me)
     if ($notes) {
-        @{ hookSpecificOutput = @{ hookEventName = 'PreToolUse'; additionalContext = "Builds in the test install that this session didn't deploy from this checkout: $($notes -join '; '). Deploy your own first if you're testing one of these." } } | ConvertTo-Json -Compress
+        @{ hookSpecificOutput = @{ hookEventName = 'PreToolUse'; additionalContext = "Builds in this slot that this session didn't deploy from this checkout: $($notes -join '; '). Deploy your own first if you're testing one of these." } } | ConvertTo-Json -Compress
     }
 }
 
 $files = $mods = $null
-Invoke-Exclusive {
+Invoke-Exclusive -name (Split-Path -Leaf $TestDir) {
     $script:files = Sync-GameFiles
     $script:files.Changed += Sync-Companions
     $script:mods = Sync-Mods

@@ -75,10 +75,10 @@ dotnet build <Mod>/<Mod>.csproj -t:CopyToRimworld    # build, then deploy to the
 pwsh -NoProfile -File tools/promote.ps1 -Mod <Mod>   # copy that build into your own game
 ```
 
-- Deploying goes to a test copy of the game (`RimWorldTestDirectory`, `D:\RimWorldTest`), so work in progress never reaches the game you play. `tools/promote.ps1` does that as a separate step.
+- Deploying goes to a test copy of the game (`RimWorldTestDirectory`, `D:\RimWorldTest`; Claude Code sessions also use `D:\RimWorldTest-2` and `-3`, one each), so work in progress never reaches the game you play. `tools/promote.ps1` does that as a separate step.
 - Mods load only at startup, so a deploy or promotion takes effect at the next start. Both work while a game runs. `tools/HotReloadDelta/hot_reload.ps1` changes one that is running.
 - The configuration defaults to Debug, which hot reload and the debugger need. Every configuration builds to `out/Assemblies`.
-- Building copies `mod/` into `out/` and removes files deleted from `mod/`. Deploying makes the mod's folder in the test install match `out/`. It fails with `ORDO003` while another session holds the test install.
+- Building copies `mod/` into `out/` and removes files deleted from `mod/`. Deploying makes the mod's folder in the test install match `out/`. It fails with `ORDO003` while other sessions hold every test copy.
 - Building checks `mod/About/About.xml` against the About.xml rules below, and fails with an `ORDO001` error on the line at fault. It also fails with `ORDO002` when the RimWorld reference package doesn't match the installed game; `-p:AllowRimWorldVersionMismatch=true` builds anyway.
 - Mods that depend on Workshop mods compile against the Workshop copies under `steamapps\workshop\content\294100` (see `WorkshopReference` below). When a dependency has no 1.7 folder, they fall back to its 1.6 one.
 

@@ -42,6 +42,10 @@ public static class ResultStore
         public Run LastRun { get; set; }
         public Run LastPass { get; set; }
 
+        // The last run on each of the last few builds, newest first. Sessions test different builds side by side, and one's
+        // runs shouldn't hide the other's.
+        public List<Run> Runs { get; set; } = new();
+
         // Why it was last skipped. Kept apart, since a skip in one profile says nothing about a pass in another.
         public string LastSkip { get; set; }
     }
@@ -52,8 +56,20 @@ public static class ResultStore
 
         // Every scenario the mod had at the last run, whether or not it ran, so removed ones drop out of the report
         public List<string> Scenarios { get; set; } = new();
+
+        // The same by the hash of the mod's scenario code, for sessions with different scenarios
+        public Dictionary<string, ScenarioList> ScenarioLists { get; set; } = new();
         public Dictionary<string, Entry> Results { get; set; } = new();
     }
+
+    public sealed class ScenarioList
+    {
+        public DateTime At { get; set; }
+        public List<string> Names { get; set; }
+    }
+
+    // Builds remembered per scenario, and scenario lists per mod
+    private const int BuildsKept = 8;
 
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
 
@@ -137,6 +153,17 @@ public static class ResultStore
         return Convert.ToHexString(hash.GetHashAndReset())[..16].ToLowerInvariant();
     }
 
+    // The hash of a mod's scenario code in this game's bridge tools, or null when they weren't deployed with one
+    public static string ScenarioCode(
+        string packageId
+    ) => testCode.GetValueOrDefault(packageId.ToLowerInvariant());
+
+    private static bool SameBuild(
+        Run a,
+        Run b
+    ) => a.Game == b.Game && a.Fingerprint == b.Fingerprint && a.Scenarios == b.Scenarios
+        && (a.Needs ?? new()).OrderBy(need => need.Key, StringComparer.Ordinal).SequenceEqual((b.Needs ?? new()).OrderBy(need => need.Key, StringComparer.Ordinal));
+
     // Adds a run's results to the mod's file. Results are only a record, so a problem here is reported and the run stands.
     public static string Save(
         ModContentPack mod,
@@ -162,7 +189,16 @@ public static class ResultStore
             var saved = File.Exists(path) ? JsonSerializer.Deserialize<ModResults>(File.ReadAllText(path)) : new ModResults();
             saved.Mod = mod.PackageId;
             saved.Scenarios = scenarios.Select(scenario => scenario.Name).ToList();
-            foreach (var gone in saved.Results.Keys.Except(saved.Scenarios).ToList())
+            if (ScenarioCode(mod.PackageId) is { } code)
+            {
+                saved.ScenarioLists[code] = new ScenarioList { At = DateTime.UtcNow, Names = saved.Scenarios };
+                foreach (var old in saved.ScenarioLists.OrderByDescending(list => list.Value.At).Skip(BuildsKept).Select(list => list.Key).ToList())
+                {
+                    saved.ScenarioLists.Remove(old);
+                }
+            }
+
+            foreach (var gone in saved.Results.Keys.Except(saved.Scenarios).Except(saved.ScenarioLists.Values.SelectMany(list => list.Names)).ToList())
             {
                 saved.Results.Remove(gone);
             }
@@ -194,6 +230,13 @@ public static class ResultStore
                     Failures = result.Failures,
                     NotChecked = result.NotChecked
                 };
+                entry.Runs.RemoveAll(run => SameBuild(run, entry.LastRun));
+                entry.Runs.Insert(0, entry.LastRun);
+                if (entry.Runs.Count > BuildsKept)
+                {
+                    entry.Runs.RemoveRange(BuildsKept, entry.Runs.Count - BuildsKept);
+                }
+
                 if (result.Status == ScenarioResult.Pass)
                 {
                     entry.LastPass = entry.LastRun;

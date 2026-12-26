@@ -13,7 +13,8 @@ Profiles in GABS that the manifest doesn't have are listed, and removed from con
 always left for you to delete. The config is backed up to config.json.bak before a change. GABS reads its config at startup, so
 restart its MCP server after adding a profile.
 
-The player's own game is a separate GABS game, rimworld-main, launching the real install.
+Each test slot is a GABS game with the same profiles (rimworld, rimworld-2, rimworld-3; see Slots in common.ps1), launching its own
+install. The player's own game is a separate one, rimworld-main, launching the real install.
 
 .EXAMPLE
 pwsh -NoProfile -File tools/profiles/sync_profiles.ps1 -Check
@@ -101,10 +102,20 @@ $main = [ordered]@{
 }
 $json = { param($value) $value | ConvertTo-Json -Depth 20 }
 $before = & $json $config
-$game.target = Join-Path $TestGameDir 'RimWorld.exe'
-$game.workingDir = $TestGameDir
+$game.target = Join-Path $TestRoot 'RimWorld.exe'
+$game.workingDir = $TestRoot
 $old = $game.profiles
 $game.profiles = [pscustomobject]$profiles
+foreach ($slot in Get-Slots | Where-Object Number -ne 1) {
+    $copy = $game | ConvertTo-Json -Depth 20 | ConvertFrom-Json
+    $copy.id = $slot.GameId
+    $copy.name = "RimWorld (test slot $($slot.Number))"
+    $copy.target = Join-Path $slot.Dir 'RimWorld.exe'
+    $copy.workingDir = $slot.Dir
+    if ($copy.PSObject.Properties['description']) { $copy.description = "Test slot $($slot.Number): the same profiles as rimworld, on its own test install." }
+    if (-not $config.games.($slot.GameId)) { $changes.Add("add game $($slot.GameId)") }
+    $config.games | Add-Member -NotePropertyName $slot.GameId -NotePropertyValue $copy -Force
+}
 $config.games | Add-Member -NotePropertyName 'rimworld-main' -NotePropertyValue ([pscustomobject]$main) -Force
 $after = & $json $config
 if ($before -ne $after) {

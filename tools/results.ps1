@@ -1,44 +1,55 @@
-# What the scenario results BridgeTools records say about the builds in the test install. Dot-source after common.ps1.
+# What the scenario results BridgeTools records say about the builds in the selected test slot. Dot-source after common.ps1.
 
-$GameVersion = (Get-Content -LiteralPath (Join-Path $TestGameDir 'Version.txt') -TotalCount 1).Trim()
-$script:ModDirs = $null
-$script:Prints = @{}
+$GameVersion = (Get-Content -LiteralPath (Join-Path $LiveGameDir 'Version.txt') -TotalCount 1).Trim()
+$script:Installs = @{}
 
 # The fingerprint a mod in the test install has now
 function Get-CurrentPrint([string]$packageId) {
-    if (-not $script:ModDirs) {
-        $script:ModDirs = @{}
-        # The deployed copy of one of ours wins over a Workshop one
-        foreach ($dir in Get-ChildItem -LiteralPath (Join-Path $TestGameDir 'Mods') -Directory | Sort-Object { $_.Name -like 'ws_*' }) {
-            $id = Get-PackageId $dir.FullName
-            if ($id -and -not $script:ModDirs[$id]) { $script:ModDirs[$id] = $dir.FullName }
-        }
+    $install = Get-Install
+    if (-not $install.Prints.ContainsKey($packageId)) {
+        $dir = $install.ModDirs[$packageId]
+        $install.Prints[$packageId] = if (-not $dir) { $null } elseif (Test-OurMod $packageId) { Get-Fingerprint $dir } else { Get-StampFingerprint $dir }
     }
-    if (-not $script:Prints.ContainsKey($packageId)) {
-        $dir = $script:ModDirs[$packageId]
-        $script:Prints[$packageId] = if (-not $dir) { $null } elseif (Test-OurMod $packageId) { Get-Fingerprint $dir } else { Get-StampFingerprint $dir }
-    }
-    return $script:Prints[$packageId]
+    return $install.Prints[$packageId]
 }
 
-$testCode = @{}
-$testCodeFile = Join-Path $TestGameDir 'BridgeTools\Ordo\scenarios.json'
-if (Test-Path -LiteralPath $testCodeFile) { $testCode = Get-Content -LiteralPath $testCodeFile -Raw | ConvertFrom-Json -AsHashtable }
+# What the selected slot holds, read once: where each mod is, their fingerprints, and hashes of the test code
+function Get-Install {
+    if (-not $script:Installs[$TestGameDir]) {
+        $dirs = @{}
+        # The deployed copy of one of ours wins over a Workshop one
+        foreach ($dir in Get-ChildItem -LiteralPath (Join-Path $TestGameDir 'Mods') -Directory -ErrorAction SilentlyContinue | Sort-Object { $_.Name -like 'ws_*' }) {
+            $id = Get-PackageId $dir.FullName
+            if ($id -and -not $dirs[$id]) { $dirs[$id] = $dir.FullName }
+        }
+        $file = Join-Path $TestGameDir 'BridgeTools\Ordo\scenarios.json'
+        $script:Installs[$TestGameDir] = @{ ModDirs = $dirs; Prints = @{}; TestCode = (Test-Path -LiteralPath $file) ? (Get-Content -LiteralPath $file -Raw | ConvertFrom-Json -AsHashtable) : @{} }
+    }
+    return $script:Installs[$TestGameDir]
+}
 
 # Each scenario's standing, grouped. A pass is current only on the installed game, the deployed mod, the deployed versions of the
 # mods it needs, and the scenarios as they are now. Changed shared helpers are only counted: they rarely change a result.
+# Every slot's games record here, so each scenario keeps its last run on each of several builds.
 function Get-Results([string]$name) {
     $id = Get-ModId $name
     $file = Join-Path $StateDir "results\$id.json"
     if (-not (Test-Path -LiteralPath $file)) { return $null }
     $saved = Get-Content -LiteralPath $file -Raw | ConvertFrom-Json -AsHashtable
     $deployed = Get-CurrentPrint $id
+    $testCode = (Get-Install).TestCode
+    $listed = $testCode[$id] -and $saved.ScenarioLists ? $saved.ScenarioLists[$testCode[$id]] : $null
+    $names = $listed ? $listed.Names : $saved.Scenarios
     $groups = [ordered]@{ current = @(); failing = @(); 'older game' = @(); 'older mod files' = @(); 'older scenarios' = @(); 'other mods changed' = @(); 'never run' = @() }
     $partial = @()
     $helpers = 0
-    foreach ($scenario in $saved.Scenarios) {
+    foreach ($scenario in $names) {
         $entry = $saved.Results[$scenario]
-        $run = $entry.LastRun
+        $run = $entry.Runs | Where-Object {
+            $one = $_
+            $one.Fingerprint -eq $deployed -and $one.Scenarios -eq $testCode[$id] -and $one.Game -eq $GameVersion -and -not ($one.Needs.Keys | Where-Object { $one.Needs[$_] -ne (Get-CurrentPrint $_) })
+        } | Select-Object -First 1
+        if (-not $run) { $run = $entry.LastRun }
         if (-not $run) { $groups['never run'] += "$scenario ($($entry.LastSkip ?? 'not reached'))"; continue }
         $when = "$(([datetime]$run.At).ToLocalTime().ToString('yyyy-MM-dd')), $($run.Profile)"
         $changed = if ($null -eq $run.Needs) { 'not recorded' } else { ($run.Needs.Keys | Where-Object { $run.Needs[$_] -ne (Get-CurrentPrint $_) } | Sort-Object) -join ', ' }
@@ -53,7 +64,7 @@ function Get-Results([string]$name) {
         else { $groups.current += $scenario; if ($run.Helpers -ne $testCode['shared']) { $helpers++ } }
         if ($run.NotChecked) { $partial += "$scenario ($($run.NotChecked -join '; '))" }
     }
-    return [pscustomobject]@{ Total = $saved.Scenarios.Count; Groups = $groups; Partial = $partial; Helpers = $helpers }
+    return [pscustomobject]@{ Total = @($names).Count; Groups = $groups; Partial = $partial; Helpers = $helpers }
 }
 
 function Format-Results([string]$name, $results) {
