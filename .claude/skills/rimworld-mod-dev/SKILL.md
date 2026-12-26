@@ -12,6 +12,7 @@ Each mod is a folder at the repo root (`SillyAnimalThings`, `Tweaks`, `MechUpgra
 | `tools/BridgeTools` | A RimBridgeServer companion DLL that adds the `ordo/*` tools: spawning, casting, scenarios, reloading, profiling, recording. Not a mod. |
 | `tools/BridgeTools/Scenarios` | The in-game regression suite: one `<Mod>Scenarios.cs` per mod, registered in `ScenarioSets.cs` |
 | `tools/BridgeTools/Showcase` | Records captioned clips with sound: one `<Mod>Showcase.cs` per mod, registered in `ShowcaseSets.cs` |
+| `tools/test_matrix.ps1` | Runs a mod's whole suite over the headless profiles it needs, and reports what has passed on the current game and mod builds |
 | `tools/HotReloadDelta` | Makes .NET hot reload deltas for a running game (`hot_reload.ps1 -Project <Mod>`) |
 | `tools/ProcessAudioCapture` | Records only the game's sound, for the showcase |
 
@@ -25,7 +26,7 @@ Each mod's `README.md` is its developer documentation: design, how to test it, t
    ```
    Do the same for `tools/BridgeTools/BridgeTools.csproj` when the tools changed. `dotnet` may not be on `PATH`; it's at `~/.dotnet/dotnet.exe`.
 2. **Start the game** through the `gabs` MCP server (`games_start`, game id `rimworld`, with the mod's profile), then `games_connect`. Profiles open straight into a blank 33x33 test map. Prefer a `-headless` profile unless you need to see the game. Before starting a windowed profile, start `pwsh -NoProfile -File tools/return_focus.ps1` in the background: the user works or plays while tests run, and it gives focus back if the game's window takes it. See [live-testing.md](references/live-testing.md).
-3. **Test** with `ordo/run_scenarios` (pass `suite` or `filter` to narrow it, and `mod` if several mods are loaded). Call bridge tools with `games_call_tool`; find them with `games_tool_names` (brief) and `games_tool_detail`.
+3. **Test** with `ordo/run_scenarios` (pass `suite` or `filter` to narrow it, and `mod` if several mods are loaded). Add `_rimBridgeTimeoutMs` to its arguments for a run over 60 s. For a mod's whole suite over every profile it needs, run `tools/test_matrix.ps1 -Mod <Mod>`; its `-Report` shows what has passed on the current builds. Call bridge tools with `games_call_tool`; find them with `games_tool_names` (brief) and `games_tool_detail`.
 4. **Change and retest without restarting**: XML via deploy + `ordo/hot_reload_defs`; C# via `tools/HotReloadDelta/hot_reload.ps1` + `ordo/apply_update`. See [reload-and-debug.md](references/reload-and-debug.md). The bridge tools hot reload the same way (`-Project BridgeTools`, `mod: BridgeTools`). Restart for Harmony patches, changed signatures, new bridge tools or tool parameters, and new scenarios or clips.
 5. **Stop** with `games_stop`, or `games_kill` for a headless game.
 

@@ -8,6 +8,7 @@ using System.Runtime.InteropServices;
 using System.Runtime.Loader;
 using System.Threading;
 using System.Threading.Tasks;
+using Ordo.BridgeTools.Scenarios;
 using RimBridgeServer.Sdk;
 using Verse;
 
@@ -174,6 +175,7 @@ public sealed class RuntimeTools
                 ilPath == null ? ReadOnlySpan<byte>.Empty : System.IO.File.ReadAllBytes(ilPath),
                 pdbPath == null ? ReadOnlySpan<byte>.Empty : System.IO.File.ReadAllBytes(pdbPath)
             );
+            ResultStore.MarkHotReloaded(assembly.GetName().Name);
             return new { success = true, mod = assembly.GetName().Name, applied = metadataPath != null };
         }
         catch (Exception exception)

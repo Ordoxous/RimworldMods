@@ -19,7 +19,7 @@ public static class BlueprintMaterialsScenarios
     public static readonly List<Scenario> All = new()
     {
         new("setup_where_the_gizmo_appears", "setup", WhereTheGizmoAppears),
-        new("visuals_gizmos_draw", "visuals setup", GizmosDraw),
+        new("visuals_gizmos_draw", "visuals setup", GizmosDraw, needsWindow: true),
 
         new("stuff_change", "stuff", StuffChange),
         new("stuff_only_the_gizmos_group", "stuff grouping", OnlyTheGizmosGroup),
@@ -307,7 +307,7 @@ public static class BlueprintMaterialsScenarios
     }
 
     // Keeps a wall's and a floor's gizmos on screen for some frames, so any error drawing them is logged and fails the scenario.
-    // Only windowed profiles draw: headless, this passes without testing anything. The mod's style overlay once loaded an
+    // Only windowed profiles draw, so it needs one. The mod's style overlay once loaded an
     // Ideology texture, which logged an error in every game without Ideology.
     private static async Task GizmosDraw(
         ScenarioContext context

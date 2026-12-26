@@ -56,6 +56,7 @@ The project name, assembly name and deployed folder under `RimWorld\Mods` are th
 | `tools/ProcessAudioCapture` | Records only the game's sound, for the showcase |
 | `tools/decompile_mods.ps1` | Keeps a decompiled copy of the game and every active mod at `C:\Users\Ben\RimWorldDecompiled`, redoing only changed DLLs, then runs `index_mods.ps1` |
 | `tools/index_mods.ps1` | Indexes every installed mod into tables beside the decompiled copy (`index\`): mods, defs, XML patches, types and Harmony targets |
+| `tools/test_matrix.ps1` | Runs a mod's whole scenario suite over every headless profile it needs; `-Report` shows what has passed on the current game and mod builds |
 | `tools/return_focus.ps1` | Gives keyboard focus back when a windowed test game takes it on launch; start it in the background before starting a windowed profile |
 | `.run/Deploy.ps1` | Builds and deploys one mod, or `All` |
 | `.claude/skills/rimworld-mod-dev` | How to build, deploy, test, reload, debug, profile and record any mod here. Written for coding agents, but it's the most complete guide to the workflow |

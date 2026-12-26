@@ -1039,8 +1039,10 @@ public static class NatureTabScenarios
         page.Survey(context.Map, null, 0);
         context.Check($"lists the tame muffalo: {page.Listed.Count}", page.Listed.Contains(tame));
         // A headless game has no real screen size, so the size is checked only with a window
-        if (UI.screenHeight >= 480)
+        if (ScenarioContext.HasWindow)
             context.Check($"its window is sized: {page.Width:F0} x {page.Height:F0}", page.Width > 200f && page.Height > 50f);
+        else
+            context.NotChecked("the hosted window's size, which needs a window");
 
         var filter = hosted!.GetType().GetProperty("Filter")!;
         var search = new QuickSearchFilter();

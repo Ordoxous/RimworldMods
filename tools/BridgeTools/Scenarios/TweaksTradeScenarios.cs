@@ -476,19 +476,13 @@ public static partial class TweaksScenarios
     // Pressing "<" on row 0 and dragging down presses whichever left arrow ("<" or "<<") the mouse is over on each row
     // passed over, once each, and never a right one; the starting row gets the arrow it started on; a small wobble
     // before that is still a click; with the setting off, a drag presses nothing; a plain click still
-    // works. Needs a window: headless, nothing draws, so this passes without testing anything.
+    // works. Needs a window: headless, nothing draws.
     private static Task TradeDragEventsScenario(
         ScenarioContext context,
         bool on
     ) =>
         WithSetting("TradeDragAcrossRows", on ? "true" : "false", async () =>
         {
-            if (UI.screenHeight < 480)
-            {
-                context.Check("headless: nothing draws, so this needs a windowed profile", true);
-                return;
-            }
-
             var events = new List<(string, Event)>
             {
                 ("down on row 0 <", MouseEvent(EventType.MouseDown, 45f, 15f)),
@@ -589,9 +583,6 @@ public static partial class TweaksScenarios
             try
             {
                 context.Check("the dialog lists the knives' group", Tweaks.TradeDialog.Entries?.Any(e => e.IsHeader && e.Group.Def == stage.Knife) == true);
-                if (UI.screenHeight < 480)
-                    return;
-
                 // A screenshot in the profile's Screenshots folder, to look at the layout
                 await Task.Delay(1500);
                 var suppress = ScreenshotTaker.suppressMessage;

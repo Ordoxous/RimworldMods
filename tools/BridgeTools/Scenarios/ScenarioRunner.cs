@@ -22,6 +22,10 @@ public sealed class Scenario
     // integrations. A skip shows in the results, so a profile missing the mod can't pass for one that has it.
     public readonly string RequiresMod;
 
+    // The scenario is skipped without a window, because all it checks is drawing or mouse events. One that also checks
+    // something else runs headless too, and calls ScenarioContext.NotChecked for the part it leaves out.
+    public readonly bool NeedsWindow;
+
     // The features it covers, so that ordo/run_scenarios can run just the suite for one of them
     public readonly string[] Suites;
 
@@ -30,7 +34,8 @@ public sealed class Scenario
         string suites,
         Func<ScenarioContext, Task> run,
         string requiresAbility = null,
-        string requiresMod = null
+        string requiresMod = null,
+        bool needsWindow = false
     )
     {
         Name = name;
@@ -38,6 +43,7 @@ public sealed class Scenario
         Run = run;
         RequiresAbility = requiresAbility;
         RequiresMod = requiresMod;
+        NeedsWindow = needsWindow;
     }
 
     public bool InAnySuite(
@@ -45,6 +51,73 @@ public sealed class Scenario
     )
     {
         return Suites.Any(suite => suites.Contains(suite, StringComparer.OrdinalIgnoreCase));
+    }
+}
+
+public sealed class ScenarioResult
+{
+    public const string Pass = "pass";
+    public const string Fail = "FAIL";
+    public const string Skip = "skip";
+
+    public string Name;
+    public string Status;
+    public List<string> Failures;
+    public List<string> Leaks;
+    public List<string> NotChecked;
+
+    // Why it was skipped, and what a profile needs to run it, for tools/test_matrix.ps1
+    public string Reason;
+    public string RequiresMod;
+    public string RequiresAbility;
+    public bool NeedsWindow;
+
+    // Whether it says more than the counts do
+    public bool Worth => Status == Fail || Leaks != null || NotChecked != null;
+
+    // The result of a scenario this game can't run, or null when it can
+    public static ScenarioResult SkipFor(
+        Scenario scenario
+    )
+    {
+        // Mods separated by commas are all needed; "a|b" needs either
+        var missingMod = scenario.RequiresMod?.Split(',').Select(id => id.Trim())
+            .FirstOrDefault(id => !id.Split('|').Any(alternative => ModsConfig.IsActive(alternative.Trim())));
+        var missingAbility = scenario.RequiresAbility != null && DefDatabase<AbilityDef>.GetNamedSilentFail(scenario.RequiresAbility) == null;
+        var reason = missingAbility ? $"{scenario.RequiresAbility} isn't loaded"
+            : missingMod != null ? $"{missingMod} isn't active"
+            : scenario.NeedsWindow && !ScenarioContext.HasWindow ? "it needs a window"
+            : null;
+        return reason == null
+            ? null
+            : new ScenarioResult
+            {
+                Name = scenario.Name,
+                Status = Skip,
+                Reason = reason,
+                RequiresMod = scenario.RequiresMod,
+                RequiresAbility = scenario.RequiresAbility,
+                NeedsWindow = scenario.NeedsWindow
+            };
+    }
+
+    // Only what applies, to keep long runs short
+    public Dictionary<string, object> Report()
+    {
+        var report = new Dictionary<string, object> { ["name"] = Name, ["status"] = Status };
+        foreach (var (key, value) in new (string, object)[]
+                 {
+                     ("failures", Failures), ("leaks", Leaks), ("notChecked", NotChecked), ("reason", Reason), ("requiresMod", RequiresMod),
+                     ("requiresAbility", RequiresAbility), ("needsWindow", NeedsWindow ? true : null)
+                 })
+        {
+            if (value != null)
+            {
+                report[key] = value;
+            }
+        }
+
+        return report;
     }
 }
 
@@ -80,13 +153,15 @@ public sealed class ScenarioRunner
 
     // One running game is the fixture for every run: each scenario sets up its own site and cleans it up, so runs can follow one
     // another without restarting. Restart only to load a new build of the mod.
-    [Tool("ordo/run_scenarios", Description = "Run the in-game scenarios of every running mod (or of mod) against the current map, cleaning up after each one, and report pass, fail or skip per scenario. Pass suite to test one feature; ordo/list_scenarios lists the suites. Removes every pawn on the map first and mutates the running game, so only use it on a test save and don't save afterwards.")]
+    [Tool("ordo/run_scenarios", Description = "Run the in-game scenarios of every running mod (or of mod) against the current map, cleaning up after each one, and report the counts, why scenarios were skipped, and each one that failed, leaked or left something unchecked. Pass suite to test one feature; ordo/list_scenarios lists the suites. Removes every pawn on the map first and mutates the running game, so only use it on a test save and don't save afterwards. The bridge stops it after 60 s unless the arguments include _rimBridgeTimeoutMs, such as 900000.")]
     public static async Task<object> RunScenarios(
         IRimBridgeContext bridge,
         CancellationToken cancellationToken,
         [ToolParameter(Description = "Only run this mod's scenarios, by packageId, name, folder or assembly name")] string mod = null,
         [ToolParameter(Description = "Only run scenarios in these suites, separated by spaces or commas, such as \"charge knockback\"")] string suite = null,
         [ToolParameter(Description = "Only run scenarios whose name contains this")] string filter = null,
+        [ToolParameter(Description = "Only run scenarios with exactly these names, separated by spaces or commas")] string names = null,
+        [ToolParameter(Description = "List every scenario's result, passes and skips too, instead of only those worth a look")] bool details = false,
         [ToolParameter(Description = "Time every method of the mods under test with Dubs Performance Analyzer and report the totals. Needs DPA loaded and a window: without rendering DPA logs an error, which fails the scenarios.")] bool profile = false
     )
     {
@@ -131,61 +206,67 @@ public sealed class ScenarioRunner
             return new { success = false, message = "No scenario matches; ordo/list_scenarios lists the suites" };
         }
 
-        var results = new List<object>();
-        var failed = 0;
-        var skipped = 0;
-        var leaked = 0;
-        var nextSite = 0;
-        foreach (var scenario in scenarios)
+        var wanted = names?.Split(new[] { ' ', ',' }, StringSplitOptions.RemoveEmptyEntries);
+        var unknown = wanted?.Where(name => scenarios.All(scenario => scenario.Name != name)).ToList();
+        if (wanted != null)
         {
-            if (scenario.RequiresAbility != null && DefDatabase<AbilityDef>.GetNamedSilentFail(scenario.RequiresAbility) == null)
-            {
-                skipped++;
-                results.Add(new { scenario.Name, status = "skip", reason = $"{scenario.RequiresAbility} isn't loaded" });
-                continue;
-            }
+            scenarios.RemoveAll(scenario => !wanted.Contains(scenario.Name));
+        }
 
-            // Mods separated by commas are all needed; "a|b" needs either
-            if (scenario.RequiresMod?.Split(',').Select(id => id.Trim())
-                    .FirstOrDefault(id => !id.Split('|').Any(alternative => ModsConfig.IsActive(alternative.Trim()))) is { } missingMod)
-            {
-                skipped++;
-                results.Add(new { scenario.Name, status = "skip", reason = $"{missingMod} isn't active" });
-                continue;
-            }
+        if (scenarios.Count == 0)
+        {
+            return new { success = false, message = "No scenario matches; ordo/list_scenarios lists the suites" };
+        }
 
-            if (profiler != null)
+        var results = new List<ScenarioResult>();
+        var nextSite = 0;
+        Dictionary<string, string> recorded;
+        try
+        {
+            foreach (var scenario in scenarios)
             {
-                await profiler.BeforeScenario();
-            }
+                if (ScenarioResult.SkipFor(scenario) is { } skip)
+                {
+                    results.Add(skip);
+                    continue;
+                }
 
-            var before = LeakCheck.Take(map);
-            var failures = await RunOne(scenario, bridge, map, sites[nextSite++ % sites.Count], cancellationToken);
-            if (profiler != null)
-            {
-                await profiler.AfterScenario(scenario.Name);
-            }
+                if (profiler != null)
+                {
+                    await profiler.BeforeScenario();
+                }
 
-            // Reported, not failed: some changes are the point of a scenario, but each one is seen by every later one
-            var leaks = LeakCheck.Take(map).ChangedSince(before);
-            if (leaks.Count > 0)
-            {
-                leaked++;
-            }
+                var before = LeakCheck.Take(map);
+                var context = await RunOne(scenario, bridge, map, sites[nextSite++ % sites.Count], cancellationToken);
+                if (profiler != null)
+                {
+                    await profiler.AfterScenario(scenario.Name);
+                }
 
-            if (failures.Count > 0)
-            {
-                failed++;
-                results.Add(leaks.Count > 0
-                    ? new { scenario.Name, status = "FAIL", failures, leaks }
-                    : (object)new { scenario.Name, status = "FAIL", failures });
+                results.Add(
+                    new ScenarioResult
+                    {
+                        Name = scenario.Name,
+                        Status = context.Failures.Count > 0 ? ScenarioResult.Fail : ScenarioResult.Pass,
+                        Failures = context.Failures.Count > 0 ? context.Failures : null,
+                        NotChecked = context.LeftOut.Count > 0 ? context.LeftOut : null,
+                        // Reported, not failed: some changes are the point of a scenario, but each one is seen by every later one
+                        Leaks = LeakCheck.Take(map).ChangedSince(before) is { Count: > 0 } leaks ? leaks : null
+                    }
+                );
             }
-            else
-            {
-                results.Add(leaks.Count > 0
-                    ? new { scenario.Name, status = "pass", leaks }
-                    : (object)new { scenario.Name, status = "pass" });
-            }
+        }
+        finally
+        {
+            // A run cut short by the bridge's timeout still records what it finished
+            recorded = sets.ToDictionary(
+                set => set.Mod.PackageId,
+                set => ResultStore.Save(
+                    set.Mod,
+                    set.Items.Select(scenario => scenario.Name),
+                    results.Where(result => set.Items.Any(scenario => scenario.Name == result.Name)).ToList()
+                )
+            );
         }
 
         if (profiler != null)
@@ -193,21 +274,30 @@ public sealed class ScenarioRunner
             await profiler.Stop();
         }
 
+        var failed = results.Count(result => result.Status == ScenarioResult.Fail);
+        var skipped = results.Count(result => result.Status == ScenarioResult.Skip);
         return new
         {
-            success = failed == 0,
+            // A run that skipped everything tested nothing, so it isn't a success
+            success = failed == 0 && skipped < results.Count,
             total = scenarios.Count,
-            passed = scenarios.Count - failed - skipped,
+            passed = results.Count - failed - skipped,
             failed,
             skipped,
-            leaked,
+            partial = results.Count(result => result.NotChecked != null),
+            leaked = results.Count(result => result.Leaks != null),
             siteCount = sites.Count,
-            results,
+            unknownNames = unknown is { Count: > 0 } ? unknown : null,
+            skippedBecause = results.Where(result => result.Status == ScenarioResult.Skip)
+                .GroupBy(result => result.Reason)
+                .ToDictionary(group => group.Key, group => group.Count()),
+            results = results.Where(result => details || result.Worth).Select(result => result.Report()),
+            recorded,
             profile = profiler?.Report()
         };
     }
 
-    private static async Task<List<string>> RunOne(
+    private static async Task<ScenarioContext> RunOne(
         Scenario scenario,
         IRimBridgeContext bridge,
         Map map,
@@ -246,7 +336,7 @@ public sealed class ScenarioRunner
             context.Fail($"logged {newErrors} error(s), the latest: {latest}");
         }
 
-        return context.Failures;
+        return context;
     }
 
     // Counts repeats, because the log merges an error that's the same as the one before it into a single entry
@@ -269,6 +359,16 @@ public sealed class ScenarioContext : Stage
     }
 
     private readonly List<Window> _windowsBefore;
+
+    // A headless game has no real screen: it draws nothing and handles no mouse events
+    public static bool HasWindow => UI.screenHeight >= 480;
+
+    public readonly List<string> LeftOut = new();
+
+    // Says that the scenario left something out here, such as drawing without a window, so its pass isn't taken for more
+    public void NotChecked(
+        string what
+    ) => LeftOut.Add(what);
 
     public override Task Step(
         int ticks

@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Threading;
+using Ordo.BridgeTools.Scenarios;
 using RimBridgeServer.Sdk;
 using Verse;
 
@@ -37,6 +38,13 @@ public sealed class BridgeConnection
             {
                 Log.Warning($"[BridgeTools] Couldn't start the job and origin history: {e.Message}");
             }
+
+            // Only test games run scenarios, so the player's own game isn't made to read every mod's files
+            if (UnderGabs())
+            {
+                ResultStore.Start();
+            }
+
             new Thread(WaitAndWrite) { IsBackground = true, Name = "Ordo bridge connection" }.Start();
         }
     }
