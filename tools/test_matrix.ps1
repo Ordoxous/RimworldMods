@@ -1,14 +1,19 @@
 <#
 .SYNOPSIS
-Runs a mod's whole scenario suite, over as many headless GABS profiles as it takes, and reports what has passed on the
-current builds.
+Runs the whole scenario suites of one or more mods, over as few headless profiles as it takes and several games at a time, and
+reports what has passed on the current builds.
 
 .DESCRIPTION
 No single profile runs a whole suite: scenarios for an optional mod or DLC skip without it. What each scenario needs is
 declared in its code, and every test game writes that for its mods to ~/.gabs/rimworld/requirements. This reads it to choose
-the fewest profiles before starting any: the one that can run the most, then the one that adds the most, and so on. Later
-profiles run only the scenarios still missing. Scenarios that no headless profile can run are listed first, with what they
-need, and no game is started for them. After the first start the file is current, so scenarios just added are planned too.
+the fewest profiles for all the mods asked for, before starting any: the one that can run the most, then the one that adds the
+most, and so on. A scenario runs where the fewest of our other mods are loaded, so a mod is still tested on its own. Scenarios
+that no headless profile can run are listed with what they need, and no game is started for them. As a game starts it brings
+the file up to date, so scenarios just added are planned too.
+
+Starting a game takes 15 to 45 s and most runs a few, so -Parallel games run at once (3, or 1 while the player's own game
+runs). They are started directly, not through GABS, each with its own port, profile and output file
+(~/.gabs/rimworld/logs/launch-<profile>.log), and end with this script even when it's killed.
 
 BridgeTools records every scenario's last run and last pass in ~/.gabs/rimworld/results, from any GABS game, with the game
 version and a fingerprint of the mod's files. -Report reads those and starts nothing. A pass counts as current only when it
@@ -19,18 +24,20 @@ It holds the test slot from start to end, between games too, so no other session
 only the games it started, by process id. Deploy the mod and BridgeTools first, or pass -Deploy to build and deploy both from this
 checkout once it has the slot, so nobody else's build gets in between.
 
+Several of these can't run at once: the profiles' data folders and the installed builds are shared.
+
 Exit codes: 0 nothing failed, 1 a scenario failed or a run broke, 3 the slot was taken.
 
 .EXAMPLE
 pwsh -NoProfile -File tools/test_matrix.ps1 -Mod NatureTab
+pwsh -NoProfile -File tools/test_matrix.ps1 -Mod All -Stale          # whatever hasn't passed on the current builds
 pwsh -NoProfile -File tools/test_matrix.ps1 -Report            # every mod
 pwsh -NoProfile -File tools/test_matrix.ps1 -Mod Tweaks -PlanOnly       # the profiles it would start, and what can't run
 pwsh -NoProfile -File tools/test_matrix.ps1 -Mod Tweaks -Requirements   # every requirement, with the profiles that meet it
 pwsh -NoProfile -File tools/test_matrix.ps1 -Mod MultiFloors -Only 'levels_mech_zone*,levels_wvc*'
 #>
 param(
-    # Mod folder names in this repo, separated by commas. -Report without it covers every mod.
-    # Names separated by commas, or All
+    # Mod folder names in this repo, separated by commas, or All. -Report without it covers every mod.
     [string]$Mod,
     [switch]$Report,
     # Build and deploy the mods and BridgeTools from this checkout first
@@ -48,7 +55,8 @@ param(
     [string]$FirstProfile,
     # Profiles with longer mod lists (the player's whole list) take minutes to start and are left out
     [int]$MaxMods = 100,
-    [int]$MaxProfiles = 20,
+    # Games at a time. Each takes one or two cores and under 1 GB
+    [int]$Parallel = 0,
     [int]$StartTimeoutSeconds = 300,
     [int]$RunTimeoutSeconds = 900
 )
@@ -56,7 +64,6 @@ param(
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'common.ps1')
 . (Join-Path $PSScriptRoot 'results.ps1')
-$gabs = Join-Path $GabsDir 'gabs.exe'
 # Mods whose own profile isn't <folder>-headless
 $firstProfiles = @{ MultiFloors = 'tweaks-multifloors-headless' }
 
@@ -68,7 +75,7 @@ function Get-Profiles {
         $list = Join-Path ($data -replace '^-savedatafolder=', '') 'Config\ModsConfig.xml'
         if (-not (Test-Path -LiteralPath $list)) { continue }
         $mods = @(([xml][IO.File]::ReadAllText($list)).ModsConfigData.activeMods.li | ForEach-Object { ([string]$_).Trim().ToLowerInvariant() -replace '_steam$', '' })
-        [pscustomobject]@{ Name = $entry.Name; Mods = $mods }
+        [pscustomobject]@{ Name = $entry.Name; Mods = $mods; Args = @($entry.Value.args) }
     }
 }
 
@@ -80,53 +87,6 @@ function Test-Requires($profile, [string]$requires) {
     return $true
 }
 
-function Invoke-Bridge($game, [string]$tool, [hashtable]$arguments, [int]$seconds) {
-    $arguments._rimBridgeTimeoutMs = $seconds * 1000
-    & (Join-Path $PSScriptRoot 'gabp.ps1') $tool ($arguments | ConvertTo-Json -Compress) -Port $game.Port -Token $game.Token -TimeoutSeconds ($seconds + 30) |
-        Out-String | ConvertFrom-Json -Depth 100
-}
-
-function Stop-TestGame($game) {
-    # The id could have been reused, so check it is still the game started here
-    $process = Get-Process -Id $game.Id -ErrorAction SilentlyContinue
-    if ($process -and $process.Path -like "$TestGameDir\*" -and $process.StartTime -eq $game.Started) {
-        Stop-Process -Id $game.Id -Force -Confirm:$false
-        [void]$process.WaitForExit(15000)
-    }
-}
-
-# Starts a profile and waits for its test map. Returns nothing when the profile can't run now, such as without Steam.
-function Start-TestGame([string]$profileName) {
-    $sync = & pwsh -NoProfile -File (Join-Path $PSScriptRoot 'test_install.ps1') -Profile $profileName 2>&1 | Out-String
-    if ($LASTEXITCODE -ne 0) { Write-Host "  ${profileName}: $($sync.Trim())"; return $null }
-
-    $before = Get-Date
-    $output = & $gabs games start rimworld --profile $profileName 2>&1 | Out-String
-    $game = $null
-    $clock = [Diagnostics.Stopwatch]::StartNew()
-    try {
-        while ($clock.Elapsed.TotalSeconds -lt $StartTimeoutSeconds) {
-            $game = Get-TestGame
-            if (-not $game -and $clock.Elapsed.TotalSeconds -gt 45) { throw "the game never started, or exited: $($output.Trim())" }
-            if ($game -and ($game.Profile -ne $profileName -or $game.Started -lt $before.AddSeconds(-5))) {
-                $other = $game; $game = $null
-                throw "another session has the test game ($($other.Profile), pid $($other.Id))"
-            }
-            if ($game.Port) {
-                try {
-                    $state = Invoke-Bridge $game 'rimbridge/get_bridge_status' @{} 10
-                    if ($state.state.programState -eq 'Playing' -and $state.state.playable -and -not $state.state.longEventPending) { return $game }
-                } catch { }  # Not listening yet
-            }
-            Start-Sleep -Milliseconds 500
-        }
-        throw "no test map after $StartTimeoutSeconds s; see ~/.gabs/rimworld/launch.log"
-    } catch {
-        if ($game) { Stop-TestGame $game }
-        throw
-    }
-}
-
 # What each scenario needs, from the last test game that ran the mod, or nothing when none has
 function Get-Requirements([string]$name) {
     $file = Join-Path $StateDir "requirements\$(Get-ModId $name).json"
@@ -135,10 +95,10 @@ function Get-Requirements([string]$name) {
     foreach ($scenario in (Get-Content -LiteralPath $file -Raw | ConvertFrom-Json).Scenarios) {
         if ($current -contains $scenario.Name) { continue }
         if (-not (Test-Wanted $scenario)) { continue }
-        # An ability's mod is unknown until a game with it has run
+        # An ability's mod is unknown until a game with it has run, unless the scenario names it
         $needs = @($scenario.RequiresMod, $scenario.AbilityMod | Where-Object { $_ }) -join ','
-        $unknown = if ($scenario.RequiresAbility -and -not $scenario.AbilityMod) { "whatever adds the ability $($scenario.RequiresAbility)" }
-        [pscustomobject]@{ Name = $scenario.Name; Needs = $needs; Unknown = $unknown; NeedsWindow = $scenario.NeedsWindow }
+        $unknown = if ($scenario.RequiresAbility -and -not $scenario.AbilityMod -and -not $scenario.RequiresMod) { "whatever adds the ability $($scenario.RequiresAbility)" }
+        [pscustomobject]@{ Mod = $name; Id = (Get-ModId $name); Key = "$name/$($scenario.Name)"; Hosts = $null; Name = $scenario.Name; Needs = $needs; Unknown = $unknown; NeedsWindow = $scenario.NeedsWindow }
     }
 }
 
@@ -149,29 +109,41 @@ function Test-Wanted($scenario) {
     return $false
 }
 
-function Test-Runs($profile, $scenario) { -not $scenario.NeedsWindow -and -not $scenario.Unknown -and (Test-Requires $profile $scenario.Needs) }
+# Whether a profile can run a scenario at all
+function Test-Runs($profile, $scenario) { -not $scenario.NeedsWindow -and -not $scenario.Unknown -and (Test-Requires $profile "$($scenario.Id),$($scenario.Needs)") }
 
-# The profiles to start, in order: each adds the most scenarios to those before it. On a tie, the shorter mod list.
-function Get-Plan($profiles, $scenarios, [string]$first) {
-    $left = @($scenarios)
-    $rest = @($profiles)
-    while ($left -and $rest) {
-        $best = if ($first) { $rest | Where-Object Name -eq $first | ForEach-Object { $p = $_; [pscustomobject]@{ Profile = $p; Runs = @($left | Where-Object { Test-Runs $p $_ }) } } }
-                else {
-                    $rest | ForEach-Object { $p = $_; [pscustomobject]@{ Profile = $p; Runs = @($left | Where-Object { Test-Runs $p $_ }) } } |
-                        Sort-Object @{ e = { $_.Runs.Count }; Descending = $true }, @{ e = { $_.Profile.Mods.Count } } | Select-Object -First 1
-                }
-        if (-not $first -and -not $best.Runs.Count) { break }
-        $first = $null
-        $best
-        $ran = @($best.Runs.Name)
-        $left = @($left | Where-Object { $ran -notcontains $_.Name })
-        $rest = @($rest | Where-Object Name -ne $best.Profile.Name)
+# The profiles to run a scenario in: of those that can, the ones with the fewest of our own mods that it doesn't need
+$hosts = @{}
+function Get-Hosts($profiles, $scenario) {
+    if ($scenario.NeedsWindow -or $scenario.Unknown) { return }
+    $key = "$($scenario.Id)|$($scenario.Needs)"
+    if (-not $hosts.ContainsKey($key)) { $hosts[$key] = @(Find-Hosts $profiles $scenario) }
+    $hosts[$key]
+}
+function Find-Hosts($profiles, $scenario) {
+    $able = @($profiles | Where-Object { Test-Runs $_ $scenario })
+    if (-not $able) { return }
+    $needed = @($scenario.Id) + ($scenario.Needs.ToLowerInvariant() -split '[,|]' | ForEach-Object Trim)
+    $extra = @{}
+    foreach ($profile in $able) { $extra[$profile.Name] = @($profile.Mods | Where-Object { (Test-OurMod $_) -and $needed -notcontains $_ }).Count }
+    $least = ($extra.Values | Measure-Object -Minimum).Minimum
+    $able.Name | Where-Object { $extra[$_] -eq $least }
+}
+
+# The profile that runs the most of these scenarios, and those. On a tie, the shorter mod list.
+function Get-Best($profiles, $scenarios) {
+    $best = $null
+    foreach ($profile in $profiles) {
+        $runs = @($scenarios | Where-Object { $_.Hosts -contains $profile.Name })
+        if ($runs -and (-not $best -or $runs.Count -gt $best.Runs.Count -or ($runs.Count -eq $best.Runs.Count -and $profile.Mods.Count -lt $best.Profile.Mods.Count))) {
+            $best = [pscustomobject]@{ Profile = $profile; Runs = $runs }
+        }
     }
+    return $best
 }
 
 # The scenarios no headless profile can run, by what they need
-function Show-Blocked($profiles, $scenarios) {
+function Show-Blocked($profiles, $scenarios, [string]$name) {
     $long = @(Get-Profiles | Where-Object { $_.Mods.Count -gt $MaxMods })
     $blocked = foreach ($scenario in $scenarios) {
         if ($profiles | Where-Object { Test-Runs $_ $scenario }) { continue }
@@ -183,7 +155,7 @@ function Show-Blocked($profiles, $scenarios) {
         if ($has) { $why += " (only $($has.Name) does, with $($has.Mods.Count) mods: pass -MaxMods to use it)" }
         [pscustomobject]@{ Why = $why; Name = $scenario.Name }
     }
-    foreach ($group in $blocked | Group-Object Why) { Write-Host "  no headless profile has $($group.Name): $($group.Group.Name -join ', ')" }
+    foreach ($group in $blocked | Group-Object Why) { Write-Host "  ${name}: no headless profile has $($group.Name): $($group.Group.Name -join ', ')" }
 }
 
 function Show-Requirements([string]$name) {
@@ -202,76 +174,208 @@ function Show-Requirements([string]$name) {
     }
 }
 
-function Invoke-Matrix([string]$name) {
-    $id = Get-ModId $name
-    $profiles = @(Get-Profiles | Where-Object { $_.Mods -contains $id -and $_.Mods.Count -le $MaxMods })
-    if (-not $profiles) { Write-Host "${name}: no headless profile loads $id"; return $false }
-    if ($FirstProfile -and $profiles.Name -notcontains $FirstProfile) { throw "$FirstProfile isn't a headless profile that loads $id" }
+# --- Games ---
 
-    $scenarios = @(Get-Requirements $name)
-    $known = Test-Path -LiteralPath (Join-Path $StateDir "requirements\$id.json")
-    # Without the file, or for names it doesn't have yet, a first start is needed to learn what they need
-    $fallback = $FirstProfile ? $FirstProfile : ($firstProfiles[$name] ?? "$($name.ToLowerInvariant())-headless")
-    if ($profiles.Name -notcontains $fallback) { $fallback = ($profiles | Sort-Object { $_.Mods.Count } | Select-Object -First 1).Name }
-    $plan = @(Get-Plan $profiles $scenarios $FirstProfile)
-    if ($PlanOnly) {
-        if (-not $known) { Write-Host "${name}: no requirements recorded yet; would start $fallback to learn them"; return $true }
-        Write-Host "=== $name ($($scenarios.Count) scenarios)"
-        $plan | ForEach-Object { Write-Host "  $($_.Profile.Name): $($_.Runs.Count) scenarios$(if ($_.Runs.Count -le 5) { " ($($_.Runs.Name -join ', '))" })" }
-        Show-Blocked $profiles $scenarios
-        return $true
-    }
-
-    $next = $plan ? $plan[0].Profile : $null
-    if (-not $next -and (-not $known -or -not $scenarios)) { $next = $profiles | Where-Object Name -eq $fallback }
-    if (-not $next) { Show-Blocked $profiles $scenarios; Write-Host '  nothing to run'; return $false }
-
-    $ok = $true
-    $tried = @()
-    $done = @()        # names that ran, whatever the result
-    while ($next -and $tried.Count -lt $MaxProfiles) {
-        $tried += $next.Name
-        $clock = [Diagnostics.Stopwatch]::StartNew()
-        $game = $null
-        try {
-            $game = Start-TestGame $next.Name
-            if ($game) {
-                $started = [int]$clock.Elapsed.TotalSeconds
-                # Written by the game as it started, so scenarios just added or changed count from here on
-                $scenarios = @(Get-Requirements $name)
-                if ($tried.Count -eq 1) { Show-Blocked $profiles $scenarios }
-                $arguments = @{ mod = $id; details = $true }
-                $now = $next
-                $wanted = @($scenarios | Where-Object { $done -notcontains $_.Name -and (Test-Runs $now $_) })
-                if (-not $wanted) { Write-Host "  $($next.Name): nothing to run after all"; }
-                else {
-                    $arguments.names = $wanted.Name -join ' '
-                    $run = Invoke-Bridge $game 'ordo/run_scenarios' $arguments $RunTimeoutSeconds
-                    if (-not $run.results) { throw "the run returned no results: $($run.message)" }
-
-                    $leaks = if ($run.leaked) { ", $($run.leaked) leaked" }
-                    Write-Host "  $($next.Name): $($run.passed) passed, $($run.failed) failed, $($run.skipped) skipped$leaks (ready in $started s, ran $([int]$clock.Elapsed.TotalSeconds - $started) s)"
-                    foreach ($leak in $run.results | Where-Object leaks) { Write-Host "    LEAKED $($leak.name): $($leak.leaks -join '; ')" }
-                    foreach ($unsaved in @($run.recorded.PSObject.Properties.Value) -like 'not recorded*') { Write-Host "    results $unsaved"; $ok = $false }
-                    foreach ($failure in $run.results | Where-Object status -eq 'FAIL') {
-                        $ok = $false
-                        Write-Host "    FAIL $($failure.name): $(($failure.failures | ForEach-Object { ($_ -split "`n")[0] }) -join '; ')"
-                    }
-                    # A skip here means the requirement recorded is wrong: say so rather than try other profiles for it
-                    foreach ($skip in $run.results | Where-Object status -eq 'skip') { $ok = $false; Write-Host "    SKIPPED $($skip.name): $($skip.reason), though its requirements are met" }
-                    $done += $run.results.name
-                }
-            }
-        } catch {
-            $ok = $false
-            Write-Host "  $($next.Name): $($_.Exception.Message)"
-        } finally {
-            if ($game) { Stop-TestGame $game }
+# Processes put in this job end when this script does, however it ends, so no test game is left behind
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class GameJob
+{
+    [StructLayout(LayoutKind.Sequential)] struct Basic { public long A, B; public uint Flags; public UIntPtr C, D; public uint E; public UIntPtr F; public uint G, H; }
+    [StructLayout(LayoutKind.Sequential)] struct Extended { public Basic Basic; public ulong I1, I2, I3, I4, I5, I6; public UIntPtr M1, M2, M3, M4; }
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern IntPtr CreateJobObject(IntPtr security, string name);
+    [DllImport("kernel32.dll", SetLastError = true)] static extern bool SetInformationJobObject(IntPtr job, int kind, ref Extended info, int size);
+    [DllImport("kernel32.dll", SetLastError = true)] static extern bool AssignProcessToJobObject(IntPtr job, IntPtr process);
+    static IntPtr job;
+    public static void Add(IntPtr process)
+    {
+        if (job == IntPtr.Zero)
+        {
+            job = CreateJobObject(IntPtr.Zero, null);
+            var info = new Extended();
+            info.Basic.Flags = 0x2000; // Kill on close
+            if (!SetInformationJobObject(job, 9, ref info, Marshal.SizeOf<Extended>())) throw new System.ComponentModel.Win32Exception();
         }
-
-        $left = @($scenarios | Where-Object { $done -notcontains $_.Name })
-        $next = Get-Plan @($profiles | Where-Object { $tried -notcontains $_.Name }) $left | Select-Object -First 1 -ExpandProperty Profile
+        if (!AssignProcessToJobObject(job, process)) throw new System.ComponentModel.Win32Exception();
     }
+}
+'@
+
+function Get-FreePort {
+    $used = @([Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners().Port) + @($script:running.Port)
+    # Below the range Windows hands out by itself, and past the bridge's own 5174
+    5200..5400 | Where-Object { $used -notcontains $_ } | Select-Object -First 1
+}
+
+# Starts a profile the way GABS does: the bridge takes its port and token from these variables
+function Start-Game($best) {
+    $port = Get-FreePort
+    $token = [guid]::NewGuid().ToString('N')
+    $logs = Join-Path $StateDir 'logs'
+    [void](New-Item -ItemType Directory -Force -Path $logs)
+    $log = Join-Path $logs "launch-$($best.Profile.Name).log"
+    $process = Start-Process (Join-Path $TestGameDir 'RimWorld.exe') -ArgumentList ($best.Profile.Args | ForEach-Object { "`"$_`"" }) -WorkingDirectory $TestGameDir -PassThru -WindowStyle Hidden `
+        -Environment @{ GABS_GAME_ID = 'rimworld'; GABP_SERVER_PORT = "$port"; GABP_TOKEN = $token } -RedirectStandardOutput $log -RedirectStandardError "$log.err"
+    $game = [pscustomobject]@{ Process = $process; Profile = $best.Profile; Port = $port; Token = $token; Log = $log; Runs = @($best.Runs); Clock = [Diagnostics.Stopwatch]::StartNew(); Started = 0; Job = $null; Waiting = $true }
+    try {
+        [GameJob]::Add($process.Handle)
+        $game.Job = Start-ThreadJob -ThrottleLimit 32 -ArgumentList $PSScriptRoot, $port, $token, $process, $StartTimeoutSeconds, $log -ScriptBlock {
+            param($tools, $port, $token, $process, $seconds, $log)
+            $ErrorActionPreference = 'Stop'
+            $clock = [Diagnostics.Stopwatch]::StartNew()
+            while ($clock.Elapsed.TotalSeconds -lt $seconds) {
+                if ($process.HasExited) { throw "the game exited; see $log" }
+                try {
+                    $state = (& (Join-Path $tools 'gabp.ps1') 'rimbridge/get_bridge_status' '{"_rimBridgeTimeoutMs":10000}' -Port $port -Token $token -TimeoutSeconds 40 | Out-String | ConvertFrom-Json -Depth 100).state
+                    if ($state.programState -eq 'Playing' -and $state.playable -and -not $state.longEventPending) { return }
+                } catch { }  # Not listening yet
+                Start-Sleep -Milliseconds 300
+            }
+            throw "no test map after $seconds s; see $log"
+        }
+    } catch { Stop-Game $game; throw }
+    return $game
+}
+
+function Stop-Game($game) {
+    if ($game.Job) { Remove-Job $game.Job -Force }
+    if (-not $game.Process.HasExited) { $game.Process.Kill(); [void]$game.Process.WaitForExit(15000) }
+}
+
+# Runs the scenarios, one mod after another, in the background. Each output is a mod's result.
+function Start-Run($game) {
+    $requests = foreach ($group in $game.Runs | Group-Object Mod) {
+        [pscustomobject]@{ Mod = $group.Name; Arguments = @{ mod = $group.Group[0].Id; details = $true; names = $group.Group.Name -join ' '; _rimBridgeTimeoutMs = $RunTimeoutSeconds * 1000 } | ConvertTo-Json -Compress }
+    }
+    $game.Waiting = $false
+    Remove-Job $game.Job -Force
+    $game.Job = Start-ThreadJob -ThrottleLimit 32 -ArgumentList $PSScriptRoot, $game.Port, $game.Token, $requests, ($RunTimeoutSeconds + 30) -ScriptBlock {
+        param($tools, $port, $token, $requests, $seconds)
+        $ErrorActionPreference = 'Stop'
+        foreach ($request in $requests) {
+            $run = & (Join-Path $tools 'gabp.ps1') 'ordo/run_scenarios' $request.Arguments -Port $port -Token $token -TimeoutSeconds $seconds | Out-String | ConvertFrom-Json -Depth 100
+            [pscustomobject]@{ Mod = $request.Mod; Run = $run }
+        }
+    }
+}
+
+# --- The matrix ---
+
+# Every scenario asked for, with the profiles to run it in
+function Get-Scenarios($profiles, [string[]]$mods) {
+    foreach ($name in $mods) {
+        foreach ($scenario in Get-Requirements $name) { $scenario.Hosts = @(Get-Hosts $profiles $scenario); $scenario }
+    }
+}
+
+# Profiles to start only to learn what a mod's scenarios need: it has no file yet, or no scenario by the names asked for
+function Get-Unknown($profiles, $scenarios) {
+    foreach ($name in $names) {
+        $id = Get-ModId $name
+        $known = Test-Path -LiteralPath (Join-Path $StateDir "requirements\$id.json")
+        if ($known -and ($Stale -or -not ($Only -or $Suite) -or @($scenarios.Mod) -contains $name)) { continue }
+        $able = @($profiles | Where-Object { $_.Mods -contains $id })
+        if (-not $able) { continue }
+        $usual = $firstProfiles[$name] ?? "$($name.ToLowerInvariant())-headless"
+        [pscustomobject]@{ Mod = $name; Profile = ($able | Where-Object Name -eq $usual) ?? ($able | Sort-Object { $_.Mods.Count } | Select-Object -First 1); Runs = @() }
+    }
+}
+
+function Show-Plan($profiles, $scenarios) {
+    Get-Unknown $profiles $scenarios | ForEach-Object { Write-Host "$($_.Mod): no such requirements recorded yet; would start $($_.Profile.Name) to learn them" }
+    $left = @($scenarios); $rest = @($profiles); $count = 0
+    while ($best = Get-Best $rest $left) {
+        $count++
+        $mods = ($best.Runs | Group-Object Mod | ForEach-Object { "$($_.Name) $($_.Count)" }) -join ', '
+        Write-Host "  $($best.Profile.Name): $mods$(if ($best.Runs.Count -le 5) { " ($($best.Runs.Name -join ', '))" })"
+        $left = @($left | Where-Object { $best.Runs.Key -notcontains $_.Key })
+        $rest = @($rest | Where-Object Name -ne $best.Profile.Name)
+    }
+    Write-Host "$count games for $(@($scenarios).Count - $left.Count) scenarios"
+}
+
+function Write-Run($game, $result) {
+    $run = $result.Run
+    if (-not $run.results) { Write-Host "    $($result.Mod): the run returned no results: $($run.message)"; $script:ok = $false; return }
+    $leaks = if ($run.leaked) { ", $($run.leaked) leaked" }
+    Write-Host "    $($result.Mod): $($run.passed) passed, $($run.failed) failed, $($run.skipped) skipped$leaks"
+    foreach ($leak in $run.results | Where-Object leaks) { Write-Host "      LEAKED $($leak.name): $($leak.leaks -join '; ')" }
+    foreach ($unsaved in @($run.recorded.PSObject.Properties.Value) -like 'not recorded*') { Write-Host "      results $unsaved"; $script:ok = $false }
+    foreach ($failure in $run.results | Where-Object status -eq 'FAIL') {
+        $script:ok = $false
+        Write-Host "      FAIL $($failure.name): $(($failure.failures | ForEach-Object { ($_ -split "`n")[0] }) -join '; ')"
+    }
+    # A skip here means the requirement recorded is wrong: say so rather than try other profiles for it
+    foreach ($skip in $run.results | Where-Object status -eq 'skip') { $script:ok = $false; Write-Host "      SKIPPED $($skip.name): $($skip.reason), though its requirements are met" }
+}
+
+# Runs everything, several games at a time. Each profile starts at most once.
+function Invoke-Matrix($profiles) {
+    $script:ok = $true
+    $script:running = [Collections.Generic.List[object]]::new()
+    $scenarios = @(Get-Scenarios $profiles $names)
+    $queue = [Collections.Generic.Queue[object]]::new()
+    if ($FirstProfile) {
+        $first = $profiles | Where-Object Name -eq $FirstProfile
+        $queue.Enqueue([pscustomobject]@{ Profile = $first; Runs = @($scenarios | Where-Object { Test-Runs $first $_ }) })
+    }
+    Get-Unknown $profiles $scenarios | Group-Object { $_.Profile.Name } | ForEach-Object { if ($_.Name -ne $FirstProfile) { $queue.Enqueue($_.Group[0]) } }
+    $tried = [Collections.Generic.HashSet[string]]::new()
+    $taken = [Collections.Generic.HashSet[string]]::new()   # scenarios given to a game, whatever came of them
+    $clock = [Diagnostics.Stopwatch]::StartNew()
+    $games = 0; $startSeconds = 0
+    $look = $true   # whether there may be another game to start
+    try {
+        while ($true) {
+            while ($look -and $running.Count -lt $Parallel) {
+                # A second game only when there's memory to spare
+                if ($running.Count -and (Get-CimInstance Win32_OperatingSystem -Property FreePhysicalMemory).FreePhysicalMemory -lt 3MB) { break }
+                $next = if ($queue.Count) { $queue.Dequeue() } else {
+                    Get-Best @($profiles | Where-Object { -not $tried.Contains($_.Name) }) @($scenarios | Where-Object { -not $taken.Contains($_.Key) })
+                }
+                if (-not $next) { $look = $false; break }
+                [void]$tried.Add($next.Profile.Name)
+                $next.Runs = @($next.Runs | Where-Object { $taken.Add($_.Key) })
+                $running.Add((Start-Game $next))
+                $games++
+            }
+            if (-not $running.Count) { break }
+
+            Start-Sleep -Milliseconds 200
+            foreach ($game in @($running)) {
+                if ($game.Job.State -in 'NotStarted', 'Running') { continue }
+                if ($game.Waiting -and $game.Job.State -eq 'Completed') {
+                    $game.Started = $game.Clock.Elapsed.TotalSeconds
+                    $startSeconds += $game.Started
+                    # The game just wrote what its mods' scenarios need now: take the ones that are new, and drop those that are gone
+                    $here = @($names | Where-Object { $game.Profile.Mods -contains (Get-ModId $_) })
+                    $scenarios = @($scenarios | Where-Object { $here -notcontains $_.Mod }) + @(Get-Scenarios $profiles $here)
+                    $look = $true
+                    $mine = @($game.Runs.Key)
+                    $game.Runs = @($scenarios | Where-Object { $here -contains $_.Mod -and ($mine -contains $_.Key -or ($_.Hosts -contains $game.Profile.Name -and $taken.Add($_.Key))) } | Where-Object { Test-Runs $game.Profile $_ })
+                    if ($game.Runs) { Start-Run $game; continue }
+                    Write-Host "  $($game.Profile.Name): nothing to run after all"
+                } elseif ($game.Job.State -eq 'Completed') {
+                    Write-Host ('  {0} (ready in {1:0} s, ran {2:0} s)' -f $game.Profile.Name, $game.Started, ($game.Clock.Elapsed.TotalSeconds - $game.Started))
+                    Receive-Job $game.Job | ForEach-Object { Write-Run $game $_ }
+                } else {
+                    $script:ok = $false
+                    $problem = $null
+                    Receive-Job $game.Job -ErrorAction SilentlyContinue -ErrorVariable problem | ForEach-Object { Write-Run $game $_ }
+                    Write-Host "  $($game.Profile.Name): $($problem | Select-Object -Last 1)"
+                }
+                Stop-Game $game
+                [void]$running.Remove($game)
+                $look = $true
+            }
+        }
+    } finally { foreach ($game in @($running)) { Stop-Game $game } }
+    foreach ($name in $names) {
+        $own = @($scenarios | Where-Object Mod -eq $name)
+        Show-Blocked @($profiles | Where-Object { $_.Mods -contains (Get-ModId $name) }) $own $name
+    }
+    Write-Host ('{0} games in {1:0} s, {2} at a time; {3:0} s of starting them' -f $games, $clock.Elapsed.TotalSeconds, $Parallel, $startSeconds)
     return $ok
 }
 
@@ -298,6 +402,9 @@ if ($Requirements) {
 }
 
 $passed = $true
+$profiles = @(Get-Profiles | Where-Object { $_.Mods.Count -le $MaxMods })
+if ($FirstProfile -and $profiles.Name -notcontains $FirstProfile) { throw "$FirstProfile isn't a headless profile" }
+if (-not $Parallel) { $Parallel = (Get-Process -Name RimWorld -ErrorAction SilentlyContinue | Where-Object Path -like "$LiveGameDir\*") ? 1 : 3 }
 if (-not $Report) {
     if (-not $Mod) { throw 'Pass -Mod (All for every mod), or -Report.' }
     if (-not $PlanOnly) {
@@ -317,11 +424,17 @@ if (-not $Report) {
         # Read again what is deployed now
         . (Join-Path $PSScriptRoot 'results.ps1')
     }
-    foreach ($name in $names) {
-        if (-not $PlanOnly) { Write-Host "=== $name" }
-        if (-not (Invoke-Matrix $name)) { $passed = $false }
+    if ($PlanOnly) {
+        $scenarios = @(Get-Scenarios $profiles $names)
+        Show-Plan $profiles $scenarios
+        foreach ($name in $names) { Show-Blocked @($profiles | Where-Object { $_.Mods -contains (Get-ModId $name) }) @($scenarios | Where-Object Mod -eq $name) $name }
+        exit 0
     }
-    if ($PlanOnly) { exit 0 }
+    # The test install's links once, for every profile. Those that can't run now, such as without Steam, are left out
+    $blocked = @(& pwsh -NoProfile -File (Join-Path $PSScriptRoot 'test_install.ps1') -Check ($profiles.Name -join ',') 2>&1 | ForEach-Object { "$_" } | Where-Object { $_ -like 'BLOCKED *' })
+    if ($LASTEXITCODE -ne 0) { throw 'tools/test_install.ps1 failed; run it by itself to see why' }
+    foreach ($line in $blocked) { Write-Host "  $line"; $name = ($line -split ' ')[1].TrimEnd(':'); $profiles = @($profiles | Where-Object Name -ne $name) }
+    $passed = Invoke-Matrix $profiles
     Write-Host ''
 }
 

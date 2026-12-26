@@ -157,6 +157,7 @@ public static class ResultStore
             var testsHot = HotReloaded.Contains(typeof(ResultStore).Assembly.GetName().Name) ? "+hot" : "";
 
             System.IO.Directory.CreateDirectory(Directory);
+            using var turn = FileTurn.Take();
             var path = Path.Combine(Directory, $"{mod.PackageId.ToLowerInvariant()}.json");
             var saved = File.Exists(path) ? JsonSerializer.Deserialize<ModResults>(File.ReadAllText(path)) : new ModResults();
             saved.Mod = mod.PackageId;

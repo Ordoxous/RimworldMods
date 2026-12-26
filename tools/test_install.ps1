@@ -36,6 +36,8 @@ param(
     # Check this profile's mod list against the test install after syncing; exits 2 when a mod is missing.
     [string]$Profile,
     [switch]$Hook,
+    # Syncs, then lists those of these profiles (separated by commas) that can't run now, as "BLOCKED <profile>: <why>"
+    [string]$Check,
     # Checks -Profile as if the Steam client weren't running.
     [switch]$AssumeNoSteam
 )
@@ -246,20 +248,15 @@ if (-not $Hook) {
     if ($problems) { "Could not update (is a test game running?):"; $problems | ForEach-Object { "  $_" } }
 }
 
-if (-not $Hook -and -not $Profile) { exit 0 }
+if (-not $Hook -and -not $Profile -and -not $Check) { exit 0 }
 
-$target = Get-ProfileModsConfig $Profile
-if (-not $target) { exit 0 }  # Unknown profile: let GABS report it.
-if (Test-SteamRunning) { Complete-Hook $target; exit 0 }
-
-if (-not $target.Path) {
-    [Console]::Error.WriteLine("Steam isn't running, and profile '$($target.Profile)' has no data folder of its own, so it uses the player's mod list, which needs Steam for its Workshop mods. Ask the user to start Steam, then retry.")
-    exit 2
-}
-if (-not (Test-Path -LiteralPath $target.Path)) { Complete-Hook $target; exit 0 }
-
-$missing = @(Get-MissingMods $target.Path $mods.Workshop)
-if ($missing) {
+# Why a profile's Workshop mods wouldn't load now, or nothing
+function Get-Blocker($target) {
+    if (Test-SteamRunning) { return }
+    if (-not $target.Path) { return "Steam isn't running, and profile '$($target.Profile)' has no data folder of its own, so it uses the player's mod list, which needs Steam for its Workshop mods. Ask the user to start Steam, then retry." }
+    if (-not (Test-Path -LiteralPath $target.Path)) { return }
+    $missing = @(Get-MissingMods $target.Path $mods.Workshop)
+    if (-not $missing) { return }
     $why = if (@(Read-ModList $target.Path).Count -gt $MaxMods) {
         "its mod list has more than $MaxMods mods, so tools/test_install.ps1 doesn't link its Workshop mods"
     } else {
@@ -267,9 +264,21 @@ if ($missing) {
     }
     $list = ($missing | Select-Object -First 8) -join ', '
     if ($missing.Count -gt 8) { $list += " and $($missing.Count - 8) more" }
-    [Console]::Error.WriteLine("Steam isn't running, and profile '$($target.Profile)' needs $($missing.Count) Workshop mod(s) that wouldn't load ($why): $list. Ask the user to start Steam, then retry.")
-    exit 2
+    "Steam isn't running, and profile '$($target.Profile)' needs $($missing.Count) Workshop mod(s) that wouldn't load ($why): $list. Ask the user to start Steam, then retry."
 }
+
+if ($Check) {
+    foreach ($name in $Check.Split(',')) {
+        $target = Get-ProfileModsConfig $name
+        $blocker = if ($target) { Get-Blocker $target }
+        if ($blocker) { "BLOCKED ${name}: $blocker" }
+    }
+    exit 0
+}
+$target = Get-ProfileModsConfig $Profile
+if (-not $target) { exit 0 }  # Unknown profile: let GABS report it.
+$blocker = Get-Blocker $target
+if ($blocker) { [Console]::Error.WriteLine($blocker); exit 2 }
 if ($problems) {
     [Console]::Error.WriteLine("Note: tools/test_install.ps1 couldn't update some links: $($problems -join '; ')")
 }

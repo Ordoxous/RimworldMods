@@ -91,8 +91,8 @@ public static class SillyAnimalThingsScenarios
         new("trunk_throw_at_cell", "trunk_throw player", TrunkThrowAtCell),
         new("trunk_throw_needs_chunk", "trunk_throw player", TrunkThrowNeedsChunk),
         new("spit", "spit visuals player", SpitBlinds),
-        new("fire_burst_player", "fire_burst player", FireBurstPlayer, FireBurst),
-        new("fire_burst_manhunter", "fire_burst ai", context => CastsAtColonist(context, "LavaSnail", FireBurst, 2, hurtsColonist: false), FireBurst),
+        new("fire_burst_player", "fire_burst player", FireBurstPlayer, FireBurst, requiresMod: "ludeon.rimworld.biotech"),
+        new("fire_burst_manhunter", "fire_burst ai", context => CastsAtColonist(context, "LavaSnail", FireBurst, 2, hurtsColonist: false), FireBurst, requiresMod: "ludeon.rimworld.biotech"),
 
         // Where animals use abilities by themselves: fighting back, hunting, defending, and choosing between abilities
         new("ai_kick_wild_fights_back", "kick ai", context => FightsBack(context, "Horse", PawnMode.Wild, Kick, casts: true)),
@@ -104,7 +104,7 @@ public static class SillyAnimalThingsScenarios
         new("ai_intimidate_waits_for_range", "intimidate ai", IntimidateWaitsForRange),
         new("ai_charge_from_afar", "charge ai", ChargeFromAfar),
         new("ai_howl_needs_allies", "howl ai", HowlNeedsAllies),
-        new("ai_fire_burst_before_detonate", "fire_burst detonate ai", FireBurstBeforeDetonate, FireBurst),
+        new("ai_fire_burst_before_detonate", "fire_burst detonate ai", FireBurstBeforeDetonate, FireBurst, requiresMod: "ludeon.rimworld.biotech"),
 
         new("visuals_belly_slide_flops", "belly_slide visuals", VisualsBellySlideFlops),
         new("visuals_withdraw_shell", "withdraw visuals", VisualsWithdrawShell)

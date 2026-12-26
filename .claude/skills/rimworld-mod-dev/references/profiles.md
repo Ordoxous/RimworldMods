@@ -57,9 +57,7 @@ The table is generated from `tools/profiles/profiles.json`. To add or change a p
 | `tweaks-multifloors-odyssey` | both | 20 | As tweaks-multifloors, plus Ideology and Odyssey, for rituals and gravship launches across levels. |
 | `tweaks-multifloors-bpc` | headless | 21 | As tweaks-multifloors-odyssey-headless, plus Better Pawn Control (Workshop), for the fork's compat with its policies and emergency button. |
 | `blueprintmaterials-multifloors` | both | 6 | As blueprintmaterials, plus Prepatcher and MultiFloors (Workshop), for materials stocked on other levels. |
-| `colonistbarjobs-multifloors` | both | 6 | As colonistbarjobs, plus Prepatcher and MultiFloors (Workshop), for colonists taking the stairs to work. |
 | `mechupgradesui-multifloors` | both | 8 | As mechupgradesui, plus Prepatcher and MultiFloors (Workshop), for auto upgraders on other levels. |
-| `saddlebound-multifloors` | both | 8 | As saddlebound, plus Prepatcher and MultiFloors (Workshop), for mounts on other levels. |
 | `saddlebound-mountownership` | both | 7 | As saddlebound, plus Mount Ownership (Workshop), for the pleasure ride's handling of assigned mounts. |
 | `sillyanimalthings-modlist` | both | 35 | As sillyanimalthings-biotech, plus all four DLCs and every mod in the main modlist that adds animals (Alpha Animals, VAE and its add-ons, Megafauna, Biomes!, ReGrowth, Dark Ages Beasts, VFE Insectoids 2, ...) and their dependencies (Workshop). |
 | `billpolicies` | both | 5 | Harmony, Core, Odyssey, RimBridgeServer and BillPolicies (Crafting Policies). Odyssey only because the copied save has it. |
@@ -68,6 +66,9 @@ The table is generated from `tools/profiles/profiles.json`. To add or change a p
 | `billpolicies-billmods` | both | 9 | As billpolicies-nicebilltab, plus TD Find Lib and Everybody Gets One: the player's bill mods together, for the person counter and per-person modes. |
 | `tweaks-multifloors-bedrolls` | headless | 17 | As tweaks-multifloors-headless, plus Use Bedrolls (Workshop), for the forks compat with its home beds. |
 | `tweaks-multifloors-compat` | headless | 29 | As tweaks-multifloors-odyssey-headless, plus Royalty, VEF, VFE Empire, Alpha Memes, Vanilla Traits Expanded, Sensible Bed Ownership and Use Bedrolls (Workshop), for the forks compat with them. |
+| `tweaks-extras` | headless | 13 | As tweaks, plus the mods that few of its scenarios need, in one start: Perishable Spoil Time Filter, Performance Esmolas, Map Mode Framework and Faction Territories and Vassalage, Drag Select and Auto Surgery Policy (Workshop). tweaks-spoiltime and the like have them one at a time, to find which mod a failure comes from. |
+| `tweaks-multifloors-extras` | headless | 22 | As tweaks-multifloors-odyssey-headless, plus Better Pawn Control and Toggleable Readouts (Workshop), for the fork's compat with both in one start. |
+| `multifloors-mods` | both | 9 | Prepatcher, MultiFloors and Giddy-Up 2 (Workshop) with Saddlebound and ColonistBarJobs, for mounts on other levels and colonists taking the stairs to work. |
 <!-- profiles:end -->
 
 Worth knowing:

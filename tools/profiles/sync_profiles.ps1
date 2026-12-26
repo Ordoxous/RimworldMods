@@ -9,7 +9,7 @@ profiles.json holds, per data folder: a description, the mods in load order, and
 their list out of the repo. "prefs" (test or showcase) and "saveFrom" are only used to create a folder: existing Prefs.xml,
 mod settings, saves and caches are never touched.
 
-Profiles in GABS that the manifest doesn't have are listed, and removed from config.json with -Prune. Their data folders are
+Profiles in GABS that the manifest doesn't have are listed, and removed from config.json with -Prune <names> (or All). Their data folders are
 always left for you to delete. The config is backed up to config.json.bak before a change. GABS reads its config at startup, so
 restart its MCP server after adding a profile.
 
@@ -22,7 +22,8 @@ pwsh -NoProfile -File tools/profiles/sync_profiles.ps1
 param(
     # Say what would change, and change nothing. Exits 1 if anything would.
     [switch]$Check,
-    [switch]$Prune
+    # Remove these profiles from config.json: names separated by commas, or All
+    [string]$Prune
 )
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot '..\common.ps1')
@@ -90,8 +91,8 @@ foreach ($entry in $manifest.PSObject.Properties) {
 $game = $config.games.rimworld
 foreach ($existing in $game.profiles.PSObject.Properties | Where-Object { -not $profiles.Contains($_.Name) }) {
     # The player's game moved to rimworld-main: launched as a profile here it would load the test install's builds
-    if ($Prune -or $existing.Name -eq 'main') { $changes.Add("remove profile $($existing.Name)") }
-    else { $profiles[$existing.Name] = $existing.Value; Write-Host "not in the manifest: $($existing.Name) (-Prune removes it)" }
+    if ($Prune -eq 'All' -or $Prune.Split(',').Trim() -contains $existing.Name -eq 'main') { $changes.Add("remove profile $($existing.Name)") }
+    else { $profiles[$existing.Name] = $existing.Value; Write-Host "not in the manifest: $($existing.Name) (remove it with -Prune)" }
 }
 $main = [ordered]@{
     id = 'rimworld-main'; name = "RimWorld (the user's own game)"

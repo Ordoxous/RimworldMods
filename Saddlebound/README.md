@@ -90,7 +90,7 @@ As read from the v2.2.5 source shipped in the Workshop folder (`Source/`), 2026-
 **Profiles:**
 - `saddlebound`: Harmony, Core, Ideology, RimBridgeServer, Giddy-Up 2 - Continued (Workshop, needs Steam running) and the mod.
 - `saddlebound-headless`: the same with no window.
-- `saddlebound-multifloors` and its `-headless` twin: plus Prepatcher and MultiFloors (Workshop), for `riding_essential_mount_on_other_level`. A copy of `saddlebound`'s data folder and save.
+- `multifloors-mods` and its `-headless` twin (`saddlebound-multifloors` until 2026-12-26): plus Prepatcher and MultiFloors (Workshop), and ColonistBarJobs, for `riding_essential_mount_on_other_level`. It starts on a copy of `saddlebound`'s save.
 - `saddlebound-mountownership` and its `-headless` twin: plus Mount Ownership (Workshop 3741896357), for `pleasure_ride_mount_ownership`. Also a copy of `saddlebound`'s data folder and save.
 
 The test save was made on 2026-11-15 with these mods loaded, so the player has an ideoligion.

@@ -252,20 +252,10 @@
     "variants": ["windowed", "headless"],
     "mods": ["brrainz.harmony", "zetrith.prepatcher", "ludeon.rimworld", "brrainz.rimbridgeserver", "telardo.multifloors", "ordo.blueprintmaterials"]
   },
-  "colonistbarjobs-multifloors": {
-    "description": "As colonistbarjobs, plus Prepatcher and MultiFloors (Workshop), for colonists taking the stairs to work.",
-    "variants": ["windowed", "headless"],
-    "mods": ["brrainz.harmony", "zetrith.prepatcher", "ludeon.rimworld", "brrainz.rimbridgeserver", "telardo.multifloors", "ordo.colonistbarjobs"]
-  },
   "mechupgradesui-multifloors": {
     "description": "As mechupgradesui, plus Prepatcher and MultiFloors (Workshop), for auto upgraders on other levels.",
     "variants": ["windowed", "headless"],
     "mods": ["brrainz.harmony", "zetrith.prepatcher", "ludeon.rimworld", "ludeon.rimworld.biotech", "brrainz.rimbridgeserver", "gogatio.mechanoidupgrades", "telardo.multifloors", "ordo.mechupgradesui"]
-  },
-  "saddlebound-multifloors": {
-    "description": "As saddlebound, plus Prepatcher and MultiFloors (Workshop), for mounts on other levels.",
-    "variants": ["windowed", "headless"],
-    "mods": ["brrainz.harmony", "zetrith.prepatcher", "ludeon.rimworld", "ludeon.rimworld.ideology", "brrainz.rimbridgeserver", "memegoddess.giddyup", "telardo.multifloors", "ordo.saddlebound"]
   },
   "saddlebound-mountownership": {
     "description": "As saddlebound, plus Mount Ownership (Workshop), for the pleasure ride's handling of assigned mounts.",
@@ -306,5 +296,21 @@
     "description": "As tweaks-multifloors-odyssey-headless, plus Royalty, VEF, VFE Empire, Alpha Memes, Vanilla Traits Expanded, Sensible Bed Ownership and Use Bedrolls (Workshop), for the forks compat with them.",
     "variants": ["headless"],
     "mods": ["brrainz.harmony", "zetrith.prepatcher", "ludeon.rimworld", "ludeon.rimworld.royalty", "ludeon.rimworld.biotech", "ludeon.rimworld.ideology", "ludeon.rimworld.odyssey", "imranfish.xmlextensions", "oskarpotocki.vanillafactionsexpanded.core", "als.biotechgravship", "oskarpotocki.vfe.empire", "sarg.alphamemes", "vanillaexpanded.vanillatraitsexpanded", "sensiblebedownership.1trickpwnyta", "memegoddess.usebedrolls", "wvc.sergkart.biotech.moremechanoidsworkmodes", "keyz182.keyzallowutilities", "telardo.multifloors", "falconne.bwm", "memegoddess.tdsbugfixes", "memegoddess.tdfindlib", "memegoddess.everybodygetsone", "kathanon.floatsubmenu", "wsp.groupedbuildings", "cedaro.material.submenu", "sugarcube.directionallights.framework", "sugarcube.directionallights.lamps", "brrainz.rimbridgeserver", "ordo.tweaks"]
+  },
+  "tweaks-extras": {
+    "description": "As tweaks, plus the mods that few of its scenarios need, in one start: Perishable Spoil Time Filter, Performance Esmolas, Map Mode Framework and Faction Territories and Vassalage, Drag Select and Auto Surgery Policy (Workshop). tweaks-spoiltime and the like have them one at a time, to find which mod a failure comes from.",
+    "variants": ["headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "brrainz.rimbridgeserver", "simplephysics.perishablespoiltimefilter", "arkymn.performanceesmolas", "nozome.mapmodeframework", "jaeger972.factionterritories", "telardo.dragselect", "tlupatac.autosurgerypolicy", "ordo.tweaks"]
+  },
+  "tweaks-multifloors-extras": {
+    "description": "As tweaks-multifloors-odyssey-headless, plus Better Pawn Control and Toggleable Readouts (Workshop), for the fork's compat with both in one start.",
+    "variants": ["headless"],
+    "mods": ["brrainz.harmony", "zetrith.prepatcher", "ludeon.rimworld", "ludeon.rimworld.biotech", "ludeon.rimworld.ideology", "ludeon.rimworld.odyssey", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "telardo.multifloors", "falconne.bwm", "memegoddess.tdsbugfixes", "memegoddess.tdfindlib", "memegoddess.everybodygetsone", "kathanon.floatsubmenu", "wsp.groupedbuildings", "cedaro.material.submenu", "sugarcube.directionallights.framework", "sugarcube.directionallights.lamps", "voult.betterpawncontrol", "owlchemist.toggleablereadouts", "brrainz.rimbridgeserver", "ordo.tweaks"]
+  },
+  "multifloors-mods": {
+    "description": "Prepatcher, MultiFloors and Giddy-Up 2 (Workshop) with Saddlebound and ColonistBarJobs, for mounts on other levels and colonists taking the stairs to work.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "zetrith.prepatcher", "ludeon.rimworld", "ludeon.rimworld.ideology", "brrainz.rimbridgeserver", "memegoddess.giddyup", "telardo.multifloors", "ordo.saddlebound", "ordo.colonistbarjobs"],
+    "saveFrom": "saddlebound"
   }
 }

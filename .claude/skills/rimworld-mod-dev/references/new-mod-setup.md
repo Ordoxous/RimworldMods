@@ -14,7 +14,7 @@ Everything in `tools/` works for any mod in the repo. A mod needs a project, GAB
 Profiles are listed in `tools/profiles/profiles.json`, and a script sets them up.
 
 1. Add an entry there, named after the mod in lower case. `mods` lists, in load order: `brrainz.harmony`, `ludeon.rimworld`, any DLCs the mod needs, `brrainz.rimbridgeserver`, the mod's dependencies, then the mod's own packageId in lower case. `description` says what it loads and is for.
-2. Add another entry for each DLC combination or optional mod that changes what's tested.
+2. Add another entry for each DLC combination or optional mod that changes what's tested. Starting a game takes far longer than running its scenarios, so put optional mods that work together in one entry, or in one that exists, such as `tweaks-extras` or `multifloors-mods`, rather than one each.
 3. Run `pwsh -NoProfile -File tools/profiles/sync_profiles.ps1`. It writes the profiles to GABS's config and creates each new data folder with a test `Prefs.xml` and a copy of the blank `Saves/autostart.rws`, then updates the table in [profiles.md](profiles.md). GABS reads its config at startup, so a new profile may need GABS (the MCP server) restarting before `games_start` can see it.
 4. Start the profile and check the mod list with `ordo/runtime_info` (for a mod with code) or by checking the log for errors.
 

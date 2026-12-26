@@ -52,7 +52,7 @@ Shows "Colonist Bar Job Icons" in game, package ID `Ordo.ColonistBarJobs`. It ad
 - `colonistbarjobs`: Harmony, Core, RimBridgeServer and the mod.
 - `colonistbarjobs-headless`: the same with no window. Textures still load headless, so the setup check works there.
 - `colonistbarjobs-moodbar` and its `-headless` twin: plus CM Color Coded Mood Bar, from the Workshop (needs Steam running).
-- `colonistbarjobs-multifloors` and its `-headless` twin: plus Prepatcher and MultiFloors, from the Workshop (needs Steam running), for `resolve_stairs_show_the_work_upstairs`.
+- `multifloors-mods` and its `-headless` twin (`colonistbarjobs-multifloors` until 2026-12-26): plus Prepatcher, MultiFloors and Giddy-Up 2, and Saddlebound, for `resolve_stairs_show_the_work_upstairs`.
 - `colonistbarjobs-biotech` and its `-headless` twin: plus Biotech, for `mechs_in_control_groups` and the pollution mapping. The plain profiles have the DLCs installed but not active, so they check the mod without them.
 
 **Finding vanilla textures:** the game's textures are packed. `ordo/list_textures` lists a folder's textures by name, and `ordo/textures_exist` checks exact paths.

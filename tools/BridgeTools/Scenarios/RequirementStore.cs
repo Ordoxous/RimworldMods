@@ -31,6 +31,7 @@ public static class RequirementStore
             try
             {
                 System.IO.Directory.CreateDirectory(Directory);
+                using var turn = FileTurn.Take();
                 var path = Path.Combine(Directory, $"{packageId.ToLowerInvariant()}.json");
                 var known = AbilityMods(path);
                 var list = scenarios().Select(scenario => new
