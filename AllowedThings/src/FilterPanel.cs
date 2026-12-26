@@ -19,6 +19,9 @@ public sealed class FilterPanel
     private const float CategoryPaneWidth = 190f;
     private const float RowHeight = 24f;
     private const float Gap = 4f;
+    private const float DefaultShare = 0.5f;
+    private const float MinShare = 0.15f;
+    private const float MaxShare = 0.75f;
 
     private static readonly bool RanchingActive = ModsConfig.IsActive("VanillaExpanded.Ranching");
     private static readonly ConditionalWeakTable<ThingFilterUI.UIState, FilterPanel> Panels = new();
@@ -33,6 +36,20 @@ public sealed class FilterPanel
 
     // While listing only what's stored but not allowed. It stays the same while they're ticked, so rows don't move away.
     private HashSet<ThingDef> only;
+
+    // With "In stock" on, what to list. It only grows while the filter is open, so rows don't move from under the mouse.
+    private HashSet<ThingDef> inStock;
+    private FilterModel stockedFor;
+
+    // The preset the storage follows, and whether it differs from it
+    private FilterPreset followed;
+    private bool differs;
+    private int comparedAt = -1;
+
+    // While the line above the conditions is dragged
+    private bool dragging;
+    private float dragStart;
+    private float shareAtStart;
 
     public static FilterPanel For(
         ThingFilterUI.UIState state
@@ -49,6 +66,8 @@ public sealed class FilterPanel
             {
                 showBlocked = false;
                 only = null;
+                inStock = null;
+                comparedAt = -1;
             }
 
             // With several trees the panel's own is one entry, which starts open
@@ -59,6 +78,7 @@ public sealed class FilterPanel
 
         var history = FilterHistory.For(context.Filter);
         history.Watch(Event.current.type, Input.GetMouseButton(0));
+        HandleKeys(context, history);
         model.Refresh();
         stored.Update(context.Filter, model.Counted);
         context.NotAllowedHere = stored.NotAllowed;
@@ -67,7 +87,9 @@ public sealed class FilterPanel
         var search = quickSearch.filter.Text.Trim();
         if (search.Length > 0)
             only = null;
-        items.Update(model, node, search, showBlocked, only);
+        UpdateStock(context);
+        UpdateFollowed();
+        items.Update(model, node, search, showBlocked, only, inStock);
         quickSearch.noResultsMatched = items.Found.Count == 0;
 
         Widgets.DrawMenuSection(rect);
@@ -79,7 +101,7 @@ public sealed class FilterPanel
         var searching = search.Length > 0 || only != null;
         var wide = rect.width >= WideWidth;
         // Without the category pane, the buttons for search results take the category menu's row, to leave the search box its width
-        DrawTools(TakeTop(ref rect, RowHeight), context, searching, wide || !searching);
+        DrawTools(TakeTop(ref rect, RowHeight), context, searching, wide || !searching, wide);
         DrawHistory(ref summary, history);
         if (wide)
             DrawPresetsButton(ref summary);
@@ -88,17 +110,28 @@ public sealed class FilterPanel
         var allConditions = AllowedThingsMod.Settings.allConditionsScreens.Contains(context.Screen);
         if (HasConditions(context, model))
         {
-            // The rest goes to the items, which keep at least half of it
-            var conditionsHeight = Mathf.Clamp(rect.height * 0.5f - RowHeight, 0f, conditions.Height);
-            var bottom = rect.BottomPartPixels(conditionsHeight + RowHeight + Gap);
+            var collapsed = AllowedThingsMod.Settings.collapsedScreens.Contains(context.Screen);
+            // The rest goes to the items
+            var share = Share(context.Screen, rect.height);
+            var conditionsHeight = collapsed ? 0f : Mathf.Clamp(rect.height * share - RowHeight, 0f, conditions.Height);
+            var bottom = rect.BottomPartPixels(conditionsHeight + RowHeight + (collapsed ? 0f : Gap));
             rect.yMax = bottom.yMin - Gap;
-            DrawConditionsHeading(TakeTop(ref bottom, RowHeight), context, allConditions);
-            conditions.Draw(bottom, context, model, node, allConditions);
+            if (!collapsed)
+                DrawDivider(new Rect(bottom.x, bottom.yMin - Gap - 1f, bottom.width, 6f), context.Screen);
+            DrawConditionsHeading(TakeTop(ref bottom, RowHeight), context, allConditions, collapsed);
+            if (!collapsed)
+                conditions.Draw(bottom, context, model, node, allConditions);
         }
 
         if (model.BlockedCount > 0)
         {
             DrawBlocked(rect.BottomPartPixels(RowHeight));
+            rect.yMax -= RowHeight + Gap;
+        }
+
+        if (followed != null && differs)
+        {
+            DrawDiffers(rect.BottomPartPixels(RowHeight));
             rect.yMax -= RowHeight + Gap;
         }
 
@@ -125,14 +158,146 @@ public sealed class FilterPanel
         if (items.Empty)
         {
             using (new TextBlock(TextAnchor.UpperLeft, Color.gray))
-                Widgets.Label(rect, !searching && !showBlocked && model.BlockedCount > 0
-                    ? "Ordo_AllowedThings_AllHidden".Translate(model.BlockedBy())
-                    : "Ordo_AllowedThings_NoResults".Translate());
+                Widgets.Label(rect, !searching && inStock != null
+                    ? "Ordo_AllowedThings_NoneInStock".Translate()
+                    : !searching && !showBlocked && model.BlockedCount > 0
+                        ? "Ordo_AllowedThings_AllHidden".Translate(model.BlockedBy())
+                        : "Ordo_AllowedThings_NoResults".Translate());
         }
         else
         {
             items.Draw(rect, context, model, searching, ShowsIcons(context), heading => Select(context, heading));
         }
+    }
+
+    // In the window that has the keyboard. While the search box has it, undo is the box's own.
+    private void HandleKeys(
+        FilterContext context,
+        FilterHistory history
+    )
+    {
+        var pressed = Event.current;
+        if (pressed.type != EventType.keyDown || !pressed.control)
+            return;
+
+        var typing = context.State.quickSearch.CurrentlyFocused();
+        if (pressed.keyCode == KeyCode.F && !pressed.shift && !pressed.alt)
+            context.State.quickSearch.Focus();
+        else if (!typing && pressed.keyCode == KeyCode.Z && !pressed.shift)
+            history.Undo();
+        else if (!typing && (pressed.keyCode == KeyCode.Y || pressed.keyCode == KeyCode.Z))
+            history.Redo();
+        else
+            return;
+        model.MarkDirty();
+        pressed.Use();
+    }
+
+    private void UpdateStock(
+        FilterContext context
+    )
+    {
+        if (Current.ProgramState != ProgramState.Playing || !AllowedThingsMod.Settings.stockScreens.Contains(context.Screen))
+        {
+            inStock = null;
+            return;
+        }
+
+        if (inStock != null && stockedFor == model)
+            return;
+        stockedFor = model;
+        inStock ??= new HashSet<ThingDef>();
+        inStock.UnionWith(model.Root.All.Where(def => StockCounter.Count(def, context.Map) > 0));
+    }
+
+    private void UpdateFollowed()
+    {
+        if (comparedAt == model.Counted)
+            return;
+        comparedAt = model.Counted;
+        followed = Following.PresetOf(stored.Settings);
+        differs = followed != null && !followed.Snapshot.Compare(model).None;
+    }
+
+    private void DrawDiffers(
+        Rect rect
+    )
+    {
+        string reset = "Ordo_AllowedThings_ResetToPreset".Translate();
+        var button = rect.RightPartPixels(ButtonWidth(reset));
+        TooltipHandler.TipRegion(button, "Ordo_AllowedThings_ResetTip".Translate());
+        if (Widgets.ButtonText(button, reset))
+        {
+            FilterMenu.Apply(model, followed.Snapshot);
+            comparedAt = -1;
+        }
+
+        rect.xMax = button.xMin - Gap;
+        string update = "Ordo_AllowedThings_UpdatePreset".Translate();
+        button = rect.RightPartPixels(ButtonWidth(update));
+        if (Mouse.IsOver(button))
+            TooltipHandler.TipRegion(button, "Ordo_AllowedThings_UpdateTip".Translate(Following.Followers(followed).Count - 1));
+        if (Widgets.ButtonText(button, update))
+        {
+            Presets.Replace(followed, followed.Snapshot.UpdatedFrom(model));
+            comparedAt = -1;
+        }
+
+        rect.xMax = button.xMin - Gap;
+        string line = "Ordo_AllowedThings_Differs".Translate(followed.Name);
+        using (new TextBlock(TextAnchor.MiddleLeft, ItemList.NotAllowedColor))
+            Widgets.Label(rect, line.Truncate(rect.width));
+        if (Mouse.IsOver(rect))
+            TooltipHandler.TipRegion(rect, line + "\n\n" + "Ordo_AllowedThings_ResetWould".Translate() + "\n" + followed.Snapshot.Compare(model).Describe());
+    }
+
+    // Read from the real mouse, which can leave the line while it's dragged
+    private float Share(
+        string screen,
+        float height
+    )
+    {
+        var shares = AllowedThingsMod.Settings.conditionShares;
+        if (dragging && !Input.GetMouseButton(0))
+        {
+            dragging = false;
+            AllowedThingsMod.Settings.Write();
+        }
+        else if (dragging)
+        {
+            shares[screen] = Mathf.Clamp(shareAtStart - (UI.MousePositionOnUIInverted.y - dragStart) / height, MinShare, MaxShare);
+        }
+
+        return shares.TryGetValue(screen, out var share) ? share : DefaultShare;
+    }
+
+    private void DrawDivider(
+        Rect rect,
+        string screen
+    )
+    {
+        var over = dragging || Mouse.IsOver(rect);
+        if (over)
+            Widgets.DrawHighlight(rect);
+        Widgets.DrawBoxSolid(new Rect(rect.center.x - 16f, rect.y + 2f, 32f, 2f), over ? Color.white : Color.gray);
+        TooltipHandler.TipRegionByKey(rect, "Ordo_AllowedThings_DividerTip");
+        if (Event.current.type != EventType.mouseDown || Event.current.button != 0 || !Mouse.IsOver(rect))
+            return;
+
+        var shares = AllowedThingsMod.Settings.conditionShares;
+        if (Event.current.clickCount == 2)
+        {
+            if (shares.Remove(screen))
+                AllowedThingsMod.Settings.Write();
+        }
+        else
+        {
+            dragging = true;
+            dragStart = UI.MousePositionOnUIInverted.y;
+            shareAtStart = shares.TryGetValue(screen, out var share) ? share : DefaultShare;
+        }
+
+        Event.current.Use();
     }
 
     private static Rect TakeTop(
@@ -212,7 +377,11 @@ public sealed class FilterPanel
         ref Rect rect
     )
     {
-        string label = "Ordo_AllowedThings_Presets".Translate();
+        // The one it follows, by name
+        var following = followed != null;
+        string label = following ? followed.Name.Truncate(140f) : "Ordo_AllowedThings_Presets".Translate();
+        if (following)
+            TooltipHandler.TipRegion(rect.RightPartPixels(ButtonWidth(label)), "Ordo_AllowedThings_Follows".Translate(followed.Name));
         var button = rect.RightPartPixels(ButtonWidth(label));
         rect.xMax = button.xMin - Gap;
         if (Widgets.ButtonText(button, label))
@@ -223,7 +392,8 @@ public sealed class FilterPanel
         Rect rect,
         FilterContext context,
         bool searching,
-        bool bulkButtons
+        bool bulkButtons,
+        bool wide
     )
     {
         var menu = rect.RightPartPixels(RowHeight);
@@ -237,6 +407,10 @@ public sealed class FilterPanel
             rect.xMax -= RowHeight + Gap;
         }
 
+        // Without room for it, it's in the menu
+        if (wide && Current.ProgramState == ProgramState.Playing)
+            DrawStockToggle(ref rect, context);
+
         var buttons = rect;
         if (bulkButtons)
             rect.xMax -= ButtonWidth(AllLabel(searching)) + ButtonWidth(NoneLabel(searching)) + Gap * 2f;
@@ -245,6 +419,27 @@ public sealed class FilterPanel
         context.State.quickSearch.OnGUI(rect);
         if (bulkButtons)
             DrawBulkButtons(buttons, searching);
+    }
+
+    private void DrawStockToggle(
+        ref Rect rect,
+        FilterContext context
+    )
+    {
+        var screens = AllowedThingsMod.Settings.stockScreens;
+        var stock = screens.Contains(context.Screen);
+        string label = "Ordo_AllowedThings_InStock".Translate();
+        var button = rect.RightPartPixels(ButtonWidth(label));
+        rect.xMax = button.xMin - Gap;
+        TooltipHandler.TipRegionByKey(button, "Ordo_AllowedThings_StockTip");
+        if (Widgets.ButtonText(button, label, true, true, stock ? Color.white : Color.gray))
+        {
+            AllowedThingsMod.Set(screens, context.Screen, !stock);
+            context.State.scrollPosition = Vector2.zero;
+        }
+
+        if (stock)
+            Widgets.DrawBox(button);
     }
 
     // Vanilla Ranching Expanded lists a pen's animals under each kind, which only the list has room for
@@ -339,14 +534,40 @@ public sealed class FilterPanel
     private void DrawConditionsHeading(
         Rect rect,
         FilterContext context,
-        bool all
+        bool all,
+        bool collapsed
     )
     {
-        using (new TextBlock(TextAnchor.MiddleLeft, Color.gray))
-            Widgets.Label(rect, "Ordo_AllowedThings_Conditions".Translate());
+        var active = ActiveConditions(context);
+        string heading = active > 0 ? "Ordo_AllowedThings_ConditionsActive".Translate(active) : "Ordo_AllowedThings_Conditions".Translate();
+        var toggle = new Rect(rect.x, rect.y, 22f + Text.CalcSize(heading).x, rect.height);
+        Widgets.DrawHighlightIfMouseover(toggle);
+        GUI.DrawTexture(new Rect(rect.x, rect.y + 3f, 18f, 18f), collapsed ? TexButton.Reveal : TexButton.Collapse);
+        // Folded away, it still shows that something is limited
+        using (new TextBlock(TextAnchor.MiddleLeft, collapsed && active > 0 ? Color.white : Color.gray))
+            Widgets.Label(new Rect(rect.x + 20f, rect.y, rect.width - 20f, rect.height), heading);
+        if (Widgets.ButtonInvisible(toggle))
+        {
+            AllowedThingsMod.Set(AllowedThingsMod.Settings.collapsedScreens, context.Screen, !collapsed);
+            (collapsed ? SoundDefOf.TabOpen : SoundDefOf.TabClose).PlayOneShotOnCamera();
+        }
+
+        if (collapsed)
+            return;
         string label = (all ? "Ordo_AllowedThings_OnlyActiveConditions" : "Ordo_AllowedThings_ShowAllConditions").Translate();
         if (Widgets.ButtonText(rect.RightPartPixels(Text.CalcSize(label).x + 14f), label))
             AllowedThingsMod.Set(AllowedThingsMod.Settings.allConditionsScreens, context.Screen, !all);
+    }
+
+    private int ActiveConditions(
+        FilterContext context
+    )
+    {
+        var filter = model.Filter;
+        return model.Conditions.Count(def => !filter.Allows(def)) +
+               (context.HitPoints && (filter.AllowedHitPointsPercents != FloatRange.ZeroToOne || Compat.SpoilTime.IsLimited(filter)) ? 1 : 0) +
+               (context.Quality && filter.AllowedQualityLevels != QualityRange.All ? 1 : 0) +
+               (context.MentalBreak && filter.AllowedMentalBreakChance != FloatRange.ZeroToOne ? 1 : 0);
     }
 
     private void DrawBlocked(
@@ -493,6 +714,9 @@ public sealed class FilterPanel
             Widgets.Label(rect, count);
         using (new TextBlock(TextAnchor.MiddleLeft, Color.white))
             Widgets.Label(rect, node.Label.Truncate(rect.width - countWidth - 4f));
+        if (ItemList.RightClicked(rect))
+            FilterMenu.OpenFor(model, node);
+        TooltipHandler.TipRegionByKey(rect, "Ordo_AllowedThings_CategoryTip");
         if (Widgets.ButtonInvisible(rect))
             Select(context, node);
     }

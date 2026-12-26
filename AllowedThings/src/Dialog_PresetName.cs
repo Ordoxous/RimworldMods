@@ -15,6 +15,8 @@ public sealed class Dialog_PresetName : Window
     private readonly Action<string> onAccept;
     private string name;
     private bool focused;
+    private string countedFor;
+    private int followers;
 
     public override Vector2 InitialSize => new(340f, 175f);
 
@@ -57,7 +59,9 @@ public sealed class Dialog_PresetName : Window
         var trimmed = name.Trim();
         var taken = Presets.Named(trimmed) is { } other && other != renamed;
         var usable = trimmed.Length > 0 && !(taken && renamed != null);
-        var label = taken ? "Ordo_AllowedThings_ReplacePreset" : "OK";
+        string label = (taken ? "Ordo_AllowedThings_ReplacePreset" : "OK").Translate();
+        if (taken && renamed == null && Followers(trimmed) is var followers && followers > 0)
+            label = "Ordo_AllowedThings_ReplaceFollowed".Translate(followers);
         var button = inRect.BottomPartPixels(35f);
         if (taken && renamed != null)
         {
@@ -66,9 +70,22 @@ public sealed class Dialog_PresetName : Window
             return;
         }
 
-        if (!(Widgets.ButtonText(button, label.Translate(), true, true, usable ? Color.white : Color.gray, usable) || accept) || !usable)
+        if (!(Widgets.ButtonText(button, label, true, true, usable ? Color.white : Color.gray, usable) || accept) || !usable)
             return;
         onAccept(trimmed);
         Close();
+    }
+
+    private int Followers(
+        string preset
+    )
+    {
+        if (countedFor != preset)
+        {
+            countedFor = preset;
+            followers = Following.Followers(Presets.Named(preset)).Count;
+        }
+
+        return followers;
     }
 }

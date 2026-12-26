@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Verse;
 
 namespace Ordo.AllowedThings;
@@ -13,6 +14,7 @@ public class ConditionGroupDef : Def
 
 public class ConditionMember
 {
+    // One defName, or several with commas between: one toggle for all of them
     [NoTranslate]
     public string filter;
 
@@ -20,23 +22,11 @@ public class ConditionMember
     public string label;
 
     [Unsaved]
-    private bool resolved;
+    private List<SpecialThingFilterDef> defs;
 
-    [Unsaved]
-    private SpecialThingFilterDef def;
-
-    // Null when the mod that adds it isn't loaded
-    public SpecialThingFilterDef Def
-    {
-        get
-        {
-            if (!resolved)
-            {
-                def = DefDatabase<SpecialThingFilterDef>.GetNamedSilentFail(filter);
-                resolved = true;
-            }
-
-            return def;
-        }
-    }
+    // Without those of mods that aren't loaded
+    public List<SpecialThingFilterDef> Defs => defs ??= filter.Split(',')
+        .Select(name => DefDatabase<SpecialThingFilterDef>.GetNamedSilentFail(name.Trim()))
+        .Where(def => def != null)
+        .ToList();
 }

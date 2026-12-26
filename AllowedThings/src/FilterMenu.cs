@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
@@ -19,16 +20,26 @@ public static class FilterMenu
     )
     {
         var canPaste = Clipboard != null && Clipboard.Fits(model);
-        Find.WindowStack.Add(new FloatMenu(new List<FloatMenuOption>
+        var options = new List<FloatMenuOption>
         {
             new("Ordo_AllowedThings_PresetsMenu".Translate(), () => OpenPresets(model)),
             new("Ordo_AllowedThings_Copy".Translate(), () => Copy(model)),
             Tip(new FloatMenuOption(
                 canPaste || Clipboard == null ? "Ordo_AllowedThings_Paste".Translate() : "Ordo_AllowedThings_PasteOther".Translate(),
-                canPaste ? () => Apply(model, Clipboard) : null), "Ordo_AllowedThings_PasteTip".Translate()),
-            new("Ordo_AllowedThings_UseClassic".Translate(),
-                () => AllowedThingsMod.Set(AllowedThingsMod.Settings.classicScreens, screen, true))
-        }));
+                canPaste ? () => Apply(model, Clipboard) : null), "Ordo_AllowedThings_PasteTip".Translate())
+        };
+        if (Current.ProgramState == ProgramState.Playing)
+        {
+            var screens = AllowedThingsMod.Settings.stockScreens;
+            var stock = screens.Contains(screen);
+            options.Add(Tip(new FloatMenuOption((stock ? "Ordo_AllowedThings_StockAndOthers" : "Ordo_AllowedThings_StockOnly").Translate(),
+                () => AllowedThingsMod.Set(screens, screen, !stock)), "Ordo_AllowedThings_StockTip".Translate()));
+            options.Add(new FloatMenuOption("Ordo_AllowedThings_OpenOverview".Translate(), Dialog_StorageOverview.Open));
+        }
+
+        options.Add(new FloatMenuOption("Ordo_AllowedThings_UseClassic".Translate(),
+            () => AllowedThingsMod.Set(AllowedThingsMod.Settings.classicScreens, screen, true)));
+        Find.WindowStack.Add(new FloatMenu(options));
     }
 
     public static void OpenPresets(
@@ -40,9 +51,45 @@ public static class FilterMenu
             new("Ordo_AllowedThings_SavePresetOption".Translate(), () => Find.WindowStack.Add(NameNew(model)))
         };
         // Those of other screens, such as an apparel preset for a food policy, would change nothing
-        options.AddRange(Presets.All.Where(preset => preset.Snapshot.Fits(model)).Select(preset => Option(preset, model)));
+        var fitting = Presets.All.Where(preset => preset.Snapshot.Fits(model)).ToList();
+        if (StoredHere.SelectedWith(model.Filter)?.Settings is { } storage)
+        {
+            if (Following.PresetOf(storage) is { } followed)
+                options.Add(new FloatMenuOption("Ordo_AllowedThings_StopFollowing".Translate(followed.Name), () => Following.Stop(storage)));
+            if (fitting.Count > 0)
+                options.Add(Tip(new FloatMenuOption("Ordo_AllowedThings_FollowMenu".Translate(), () => Find.WindowStack.Add(new FloatMenu(
+                    fitting.Select(preset => Tip(new FloatMenuOption(preset.Name, () => Following.Follow(storage, preset)),
+                        () => Changes(preset, model))).ToList()))), "Ordo_AllowedThings_FollowTip".Translate()));
+        }
+
+        options.AddRange(fitting.Select(preset => Option(preset, model)));
         Find.WindowStack.Add(new FloatMenu(options));
     }
+
+    // What a right-click on an item opens
+    public static void OpenFor(
+        FilterModel model,
+        ThingDef def
+    ) => Find.WindowStack.Add(new FloatMenu(new List<FloatMenuOption>
+    {
+        Only(model, def.LabelCap, new HashSet<ThingDef> { def }),
+        new("Ordo_AllowedThings_Information".Translate(), () => Find.WindowStack.Add(new Dialog_InfoCard(def)))
+    }));
+
+    public static void OpenFor(
+        FilterModel model,
+        CategoryNode node
+    ) => Find.WindowStack.Add(new FloatMenu(new List<FloatMenuOption> { Only(model, node.Label, node.All) }));
+
+    private static FloatMenuOption Only(
+        FilterModel model,
+        string label,
+        HashSet<ThingDef> kept
+    ) => Tip(new FloatMenuOption("Ordo_AllowedThings_AllowOnly".Translate(label), () =>
+    {
+        FilterHistory.For(model.Filter).Record(() => FilterEditor.SetOnly(model, kept));
+        model.MarkDirty();
+    }), "Ordo_AllowedThings_AllowOnlyTip".Translate());
 
     public static Dialog_PresetName NameNew(
         FilterModel model
@@ -74,7 +121,12 @@ public static class FilterMenu
         $"{preset.Name} ({preset.Snapshot.AllowedIn(model)}/{model.Root.All.Count})",
         () => Apply(model, preset.Snapshot),
         extraPartWidth: IconSize * 2f + 4f,
-        extraPartOnGUI: rect => DrawPresetButtons(rect, preset)), "Ordo_AllowedThings_PresetTip".Translate());
+        extraPartOnGUI: rect => DrawPresetButtons(rect, preset)), () => Changes(preset, model) + "\n\n" + "Ordo_AllowedThings_PresetTip".Translate());
+
+    private static string Changes(
+        FilterPreset preset,
+        FilterModel model
+    ) => preset.Snapshot.Compare(model).Describe();
 
     // Returns whether to close the menu
     private static bool DrawPresetButtons(
@@ -102,9 +154,16 @@ public static class FilterMenu
     private static FloatMenuOption Tip(
         FloatMenuOption option,
         string tip
+    ) => Tip(option, () => tip);
+
+    // Worked out once, when it's pointed at
+    private static FloatMenuOption Tip(
+        FloatMenuOption option,
+        Func<string> tip
     )
     {
-        option.mouseoverGuiAction = rect => TooltipHandler.TipRegion(rect, tip);
+        string text = null;
+        option.mouseoverGuiAction = rect => TooltipHandler.TipRegion(rect, text ??= tip());
         return option;
     }
 }

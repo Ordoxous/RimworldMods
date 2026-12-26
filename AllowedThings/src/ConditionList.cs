@@ -25,6 +25,7 @@ public sealed class ConditionList
     );
 
     private static readonly Color OnColor = new(0.19f, 0.29f, 0.18f);
+    private static readonly Color MixedColor = new(0.32f, 0.28f, 0.15f);
     private static readonly Color OffColor = new(0.33f, 0.17f, 0.16f);
     private static readonly Color Outline = new(0.45f, 0.45f, 0.45f);
 
@@ -145,24 +146,32 @@ public sealed class ConditionList
     {
         var left = model.ConditionsFor(node).ToList();
         var x = 0f;
+        var labelBefore = "";
         foreach (var group in ConditionRules.Groups)
         {
-            var members = group.members.Where(member => member.Def != null && left.Contains(member.Def)).ToList();
-            left.RemoveAll(def => members.Any(member => member.Def == def));
-            if (members.Count == 0 || !all && members.All(member => model.Filter.Allows(member.Def)))
+            var members = group.members.Select(member => (Label: member.label.CapitalizeFirst(), Defs: member.Defs.Where(left.Contains).ToList()))
+                .Where(member => member.Defs.Count > 0).ToList();
+            left.RemoveAll(def => members.Any(member => member.Defs.Contains(def)));
+            if (members.Count == 0 || !all && members.All(member => member.Defs.All(model.Filter.Allows)))
                 continue;
 
             var label = group.LabelCap.ToString();
             var labelWidth = Mathf.Min(Text.CalcSize(label).x + 6f, width / 2f);
             // On the line of the group before when all of it fits there
-            var groupWidth = labelWidth + members.Sum(member => ChipWidth(member.label.CapitalizeFirst()) + Gap);
+            var groupWidth = labelWidth + members.Sum(member => ChipWidth(member.Label) + Gap);
             if (x > 0f && x + groupWidth > width)
                 NextLine(ref x, ref y);
-            using (new TextBlock(TextAnchor.MiddleLeft, Color.gray))
-                Widgets.Label(new Rect(x, y, labelWidth, ChipHeight), label.Truncate(labelWidth));
-            x += labelWidth;
+            // Once for groups of the same name beside each other
+            if (x == 0f || label != labelBefore)
+            {
+                using (new TextBlock(TextAnchor.MiddleLeft, Color.gray))
+                    Widgets.Label(new Rect(x, y, labelWidth, ChipHeight), label.Truncate(labelWidth));
+                x += labelWidth;
+            }
+
+            labelBefore = label;
             foreach (var member in members)
-                Chip(ref x, ref y, width, member.Def, member.label.CapitalizeFirst(), model);
+                Chip(ref x, ref y, width, member.Defs, member.Label, model);
             x += ColumnGap - Gap;
         }
 
@@ -170,7 +179,7 @@ public sealed class ConditionList
             NextLine(ref x, ref y);
 
         foreach (var def in left.Where(def => all || !model.Filter.Allows(def)))
-            Chip(ref x, ref y, width, def, def.LabelCap, model);
+            Chip(ref x, ref y, width, new List<SpecialThingFilterDef> { def }, def.LabelCap, model);
         if (x > 0f)
             NextLine(ref x, ref y);
     }
@@ -188,12 +197,12 @@ public sealed class ConditionList
         string label
     ) => Text.CalcSize(label).x + 28f;
 
-    // Moves to the next line when it doesn't fit on this one
+    // Moves to the next line when it doesn't fit on this one. Of several that differ, a click turns all on.
     private static void Chip(
         ref float x,
         ref float y,
         float width,
-        SpecialThingFilterDef def,
+        List<SpecialThingFilterDef> defs,
         string label,
         FilterModel model
     )
@@ -205,20 +214,37 @@ public sealed class ConditionList
         var rect = new Rect(x, y, chipWidth, ChipHeight);
         x += chipWidth + Gap;
 
-        var on = model.Filter.Allows(def);
-        Widgets.DrawBoxSolidWithOutline(rect, on ? OnColor : OffColor, Outline);
+        var on = defs.All(model.Filter.Allows);
+        var mixed = !on && defs.Any(model.Filter.Allows);
+        Widgets.DrawBoxSolidWithOutline(rect, on ? OnColor : mixed ? MixedColor : OffColor, Outline);
         Widgets.DrawHighlightIfMouseover(rect);
-        GUI.DrawTexture(new Rect(rect.x + 4f, rect.y + 4f, 16f, 16f), Widgets.GetCheckboxTexture(on));
+        GUI.DrawTexture(new Rect(rect.x + 4f, rect.y + 4f, 16f, 16f), mixed ? Widgets.CheckboxPartialTex : Widgets.GetCheckboxTexture(on));
         using (new TextBlock(TextAnchor.MiddleLeft, Color.white))
             Widgets.Label(new Rect(rect.x + 23f, rect.y, rect.width - 23f, rect.height), label.Truncate(rect.width - 23f));
-        if (!def.description.NullOrEmpty())
-            TooltipHandler.TipRegion(rect, def.description);
+        if (Mouse.IsOver(rect))
+            TooltipHandler.TipRegion(rect, Tip(defs, model));
 
         var now = on;
         Widgets.ToggleInvisibleDraggable(rect, ref now, doMouseoverSound: true, paintable: true);
         if (now == on)
             return;
-        model.Filter.SetAllow(def, now);
+        FilterEditor.Batch(model.Filter, () =>
+        {
+            foreach (var def in defs)
+                model.Filter.SetAllow(def, now);
+            return true;
+        });
         model.MarkDirty();
+    }
+
+    private static string Tip(
+        List<SpecialThingFilterDef> defs,
+        FilterModel model
+    )
+    {
+        if (defs.Count == 1)
+            return defs[0].description ?? "";
+        var states = defs.Select(def => $"{def.LabelCap}: {(model.Filter.Allows(def) ? "On" : "Off").Translate()}");
+        return string.Join("\n", states) + "\n\n" + "Ordo_AllowedThings_MergedTip".Translate();
     }
 }

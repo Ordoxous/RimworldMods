@@ -2,6 +2,7 @@
 <!--
   Puts related "allow ..." toggles (SpecialThingFilterDefs) side by side. Members are defNames resolved silently, so a group
   can list other mods' toggles without MayRequire; a toggle in no group is shown on its own.
+    filter: one defName, or several with commas between, which are then turned on and off together
     exhaustive: a thing that can match any member always matches one of them, so an item is ruled out once every member it
                 can match is off
 -->
@@ -31,69 +32,37 @@
     </members>
   </Ordo.AllowedThings.ConditionGroupDef>
 
+  <!-- Apparel and weapons have toggles of their own for these. They work as one, unless only one of the two is listed. -->
   <Ordo.AllowedThings.ConditionGroupDef>
-    <defName>Ordo_Condition_BiocodedApparel</defName>
-    <label>apparel</label>
+    <defName>Ordo_Condition_Biocoded</defName>
+    <label>gear</label>
     <order>30</order>
     <exhaustive>true</exhaustive>
     <members>
-      <li><filter>AllowNonBiocodedApparel</filter><label>not biocoded</label></li>
-      <li><filter>AllowBiocodedApparel</filter><label>biocoded</label></li>
+      <li><filter>AllowNonBiocodedApparel, AllowNonBiocodedWeapons</filter><label>not biocoded</label></li>
+      <li><filter>AllowBiocodedApparel, AllowBiocodedWeapons</filter><label>biocoded</label></li>
     </members>
   </Ordo.AllowedThings.ConditionGroupDef>
 
   <Ordo.AllowedThings.ConditionGroupDef>
-    <defName>Ordo_Condition_BiocodedWeapons</defName>
-    <label>weapons</label>
+    <defName>Ordo_Condition_Smeltable</defName>
+    <label>gear</label>
     <order>40</order>
     <exhaustive>true</exhaustive>
     <members>
-      <li><filter>AllowNonBiocodedWeapons</filter><label>not biocoded</label></li>
-      <li><filter>AllowBiocodedWeapons</filter><label>biocoded</label></li>
+      <li><filter>AllowSmeltableApparel, AllowSmeltable</filter><label>smeltable</label></li>
+      <li><filter>AllowNonSmeltableApparel, AllowNonSmeltableWeapons</filter><label>not smeltable</label></li>
     </members>
   </Ordo.AllowedThings.ConditionGroupDef>
 
   <Ordo.AllowedThings.ConditionGroupDef>
-    <defName>Ordo_Condition_SmeltableApparel</defName>
-    <label>apparel</label>
+    <defName>Ordo_Condition_Burnable</defName>
+    <label>gear</label>
     <order>50</order>
     <exhaustive>true</exhaustive>
     <members>
-      <li><filter>AllowSmeltableApparel</filter><label>smeltable</label></li>
-      <li><filter>AllowNonSmeltableApparel</filter><label>not smeltable</label></li>
-    </members>
-  </Ordo.AllowedThings.ConditionGroupDef>
-
-  <Ordo.AllowedThings.ConditionGroupDef>
-    <defName>Ordo_Condition_SmeltableWeapons</defName>
-    <label>weapons</label>
-    <order>60</order>
-    <exhaustive>true</exhaustive>
-    <members>
-      <li><filter>AllowSmeltable</filter><label>smeltable</label></li>
-      <li><filter>AllowNonSmeltableWeapons</filter><label>not smeltable</label></li>
-    </members>
-  </Ordo.AllowedThings.ConditionGroupDef>
-
-  <Ordo.AllowedThings.ConditionGroupDef>
-    <defName>Ordo_Condition_BurnableApparel</defName>
-    <label>apparel</label>
-    <order>70</order>
-    <exhaustive>true</exhaustive>
-    <members>
-      <li><filter>AllowBurnableApparel</filter><label>burnable</label></li>
-      <li><filter>AllowNonBurnableApparel</filter><label>not burnable</label></li>
-    </members>
-  </Ordo.AllowedThings.ConditionGroupDef>
-
-  <Ordo.AllowedThings.ConditionGroupDef>
-    <defName>Ordo_Condition_BurnableWeapons</defName>
-    <label>weapons</label>
-    <order>80</order>
-    <exhaustive>true</exhaustive>
-    <members>
-      <li><filter>AllowBurnableWeapons</filter><label>burnable</label></li>
-      <li><filter>AllowNonBurnableWeapons</filter><label>not burnable</label></li>
+      <li><filter>AllowBurnableApparel, AllowBurnableWeapons</filter><label>burnable</label></li>
+      <li><filter>AllowNonBurnableApparel, AllowNonBurnableWeapons</filter><label>not burnable</label></li>
     </members>
   </Ordo.AllowedThings.ConditionGroupDef>
 

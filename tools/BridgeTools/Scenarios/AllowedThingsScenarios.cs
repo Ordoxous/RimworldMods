@@ -15,7 +15,8 @@ namespace Ordo.BridgeTools.Scenarios;
 public static class AllowedThingsScenarios
 {
     // Suites: "setup" for the patch and defs, "items" for the item list, "conditions" for the toggles, "stock" for the counts,
-    // "history" for undo, "presets" for those and the clipboard, "stored" for what a stockpile no longer allows, "resize" for the tabs, "autoarm" for its weapons in apparel policies,
+    // "history" for undo, "presets" for those and the clipboard, "following" for storages that follow a preset, "overview" for the window of all storage,
+    // "stored" for what a stockpile no longer allows, "resize" for the tabs, "autoarm" for its weapons in apparel policies,
     // "mods" for the others that use the panel, "levels" for MultiFloors
     public static readonly List<Scenario> All = new()
     {
@@ -24,6 +25,9 @@ public static class AllowedThingsScenarios
         new("items_bulk_edit_notifies_once", "items", BulkEditNotifiesOnce),
         new("items_category_leaves_conditions", "items conditions", CategoryLeavesConditions),
         new("items_search_by_category", "items", SearchByCategory),
+        new("items_allow_only", "items", AllowOnly),
+        new("items_in_stock", "items stock", InStock),
+        new("conditions_apparel_and_weapons_as_one", "conditions", ApparelAndWeaponsAsOne),
         new("conditions_fresh_off_hides_food", "conditions", FreshOffHidesFood),
         new("conditions_all_states_off_hides_corpses", "conditions", AllStatesOffHidesCorpses),
         new("stock_counts_the_map", "stock", StockCountsTheMap),
@@ -31,6 +35,12 @@ public static class AllowedThingsScenarios
         new("history_a_drag_is_one_step", "history", DragIsOneStep),
         new("presets_paste_between_screens", "presets", PasteBetweenScreens),
         new("presets_file", "presets", PresetsFile),
+        new("presets_items_added_later", "presets", ItemsAddedLater),
+        new("presets_preview", "presets", PresetPreview),
+        new("following_changes_with_the_preset", "following presets", FollowersChange),
+        new("following_saved_and_copied", "following", FollowingSavedAndCopied),
+        new("overview_rows", "overview", OverviewRows),
+        new("overview_without_storage", "overview", WithoutStorage),
         new("stored_not_allowed_any_more", "stored", StoredNotAllowed),
         new("resize_sizes_stay_in_bounds", "resize", SizesStayInBounds),
         new("resize_not_with_the_original_panel", "resize", NotWithOriginalPanel),
@@ -79,7 +89,10 @@ public static class AllowedThingsScenarios
 
         var freshness = Rules.Groups.FirstOrDefault(group => group.defName == "Ordo_Condition_Freshness");
         context.Check("the freshness group holds fresh and rotten",
-            freshness?.members.Count(member => member.Def == Toggle("AllowFresh") || member.Def == Toggle("AllowRotten")) == 2);
+            freshness?.members.Count(member => member.Defs.Contains(Toggle("AllowFresh")) || member.Defs.Contains(Toggle("AllowRotten"))) == 2);
+        context.Check("a preset's followers are saved and copied",
+            new[] { nameof(StorageSettings.ExposeData), nameof(StorageSettings.CopyFrom) }.All(name =>
+                Harmony.GetPatchInfo(AccessTools.Method(typeof(StorageSettings), name))?.Postfixes.Any(patch => patch.owner == "Ordo.AllowedThings") == true));
         return Task.CompletedTask;
     }
 
@@ -183,8 +196,8 @@ public static class AllowedThingsScenarios
         var filter = Everything();
         foreach (var member in Rules.Groups.First(group => group.defName == "Ordo_Condition_Freshness").members)
         {
-            if (member.Def != null)
-                filter.SetAllow(member.Def, false);
+            foreach (var def in member.Defs)
+                filter.SetAllow(def, false);
         }
 
         var model = Model(filter);
@@ -404,6 +417,15 @@ public static class AllowedThingsScenarios
             Find.Selector.Select(zone, false, false);
             context.Check("finds the selected stockpile by its filter", StoredHere.SelectedWith(zone.settings.filter) == zone.GetSlotGroup());
             context.Check("but not for another filter", StoredHere.SelectedWith(Everything()) == null);
+
+            // The panel goes from one storage to another: nothing of the first may stay
+            var stored = new StoredHere();
+            stored.Update(zone.settings.filter, FilterModel.For(zone.settings).Counted);
+            context.Check("the panel marks both", stored.NotAllowed.Count == 2 && stored.Settings == zone.settings);
+            Find.Selector.ClearSelection();
+            var next = new StorageSettings();
+            stored.Update(next.filter, FilterModel.For(next).Counted);
+            context.Check("and nothing right after going to another storage", stored.NotAllowed.Count == 0 && stored.Settings == null);
         }
         finally
         {
@@ -685,6 +707,353 @@ public static class AllowedThingsScenarios
         StockCounter.Clear();
         context.Check("30 steel on the level above counts below", StockCounter.Count(ThingDefOf.Steel, context.Map) == before + 30);
         context.Check("and the count is the same seen from there", StockCounter.Count(ThingDefOf.Steel, level.Map) == before + 30);
+        return Task.CompletedTask;
+    }
+
+    private static Task AllowOnly(
+        ScenarioContext context
+    )
+    {
+        var calls = 0;
+        var filter = new ThingFilter(() => calls++);
+        filter.SetAllowAll(Storable);
+        filter.SetAllow(Toggle("AllowFresh"), false);
+        filter.SetAllow(ThingDefOf.MealSimple, false);
+        var model = Model(filter);
+        calls = 0;
+        FilterEditor.SetOnly(model, new HashSet<ThingDef> { ThingDefOf.Steel });
+        context.Check("only steel is left", model.Root.All.Where(filter.Allows).SequenceEqual(new[] { ThingDefOf.Steel }));
+        context.Check($"told the owner once: {calls}", calls == 1);
+
+        // Hidden by Fresh being off
+        filter.SetAllow(ThingDefOf.MealFine, true);
+        var foods = model.Find(ThingCategoryDefOf.Foods);
+        FilterEditor.SetOnly(model, foods.All);
+        context.Check("a category: steel is forbidden", !filter.Allows(ThingDefOf.Steel));
+        context.Check("its hidden items keep their ticks", !filter.Allows(ThingDefOf.MealSimple) && filter.Allows(ThingDefOf.MealFine));
+        context.Check("and conditions stay", !filter.Allows(Toggle("AllowFresh")));
+        return Task.CompletedTask;
+    }
+
+    private static Task InStock(
+        ScenarioContext context
+    )
+    {
+        var model = Model(Everything());
+        var list = new ItemList();
+        var stock = new HashSet<ThingDef> { ThingDefOf.Steel, ThingDefOf.MealSimple };
+        list.Update(model, model.Root, "", false, null, stock);
+        context.Check($"lists the two in stock: {list.Found.Count}", stock.SetEquals(list.Found));
+        stock.Add(ThingDefOf.WoodLog);
+        list.Update(model, model.Root, "", false, null, stock);
+        context.Check("and one more once it arrives", list.Found.Contains(ThingDefOf.WoodLog));
+        list.Update(model, model.Root, ThingDefOf.Plasteel.label, false, null, stock);
+        context.Check("a search finds others too", list.Found.Contains(ThingDefOf.Plasteel));
+        list.Update(model, model.Root, "", false);
+        context.Check("off lists everything again", list.Found.Count > 100);
+        return Task.CompletedTask;
+    }
+
+    private static Task ApparelAndWeaponsAsOne(
+        ScenarioContext context
+    )
+    {
+        var gear = Rules.Groups.First(group => group.defName == "Ordo_Condition_Biocoded");
+        context.Check("each of the two holds both toggles", gear.members.Count == 2 && gear.members.All(member => member.Defs.Count == 2));
+        context.Check("every group's toggles exist in Core, or are another mod's",
+            Rules.Groups.Where(group => group.label == "gear").All(group => group.members.All(member => member.Defs.Count == 2)));
+
+        // Weapons only: apparel must stay
+        var off = new List<SpecialThingFilterDef> { Toggle("AllowBiocodedWeapons"), Toggle("AllowNonBiocodedWeapons") };
+        var weapon = Storable.AllowedThingDefs.First(def => def.IsRangedWeapon && Rules.CanApply(off[0], def) && Rules.CanApply(off[1], def));
+        var shirt = Storable.AllowedThingDefs.First(def => def.IsApparel && Rules.CanApply(Toggle("AllowNonBiocodedApparel"), def));
+        context.Check($"both weapon toggles off rule out {weapon.defName}", Rules.RulesOut(off, weapon));
+        context.Check($"but not {shirt.defName}", !Rules.RulesOut(off, shirt));
+        context.Check("one of them rules out neither", !Rules.RulesOut(new List<SpecialThingFilterDef> { off[0] }, weapon));
+        return Task.CompletedTask;
+    }
+
+    // Written and read, with an item taken out of the file: as if its mod came later
+    private static FilterSnapshot Without(
+        FilterSnapshot snapshot,
+        params ThingDef[] defs
+    )
+    {
+        var path = Path.Combine(GenFilePaths.TempFolderPath, "AllowedThings_PresetsTest.xml");
+        try
+        {
+            Presets.Write(path, new List<FilterPreset> { new() { Name = "test", Snapshot = snapshot } });
+            var text = File.ReadAllText(path);
+            foreach (var def in defs)
+                text = System.Text.RegularExpressions.Regex.Replace(text, $@"(?<=[,>]){def.defName},|,{def.defName}(?=<)", "");
+            File.WriteAllText(path, text);
+            return Presets.Read(path)[0].Snapshot;
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    private static Task ItemsAddedLater(
+        ScenarioContext context
+    )
+    {
+        // Every food, and nothing else but steel
+        var filter = new ThingFilter();
+        var model = Model(filter);
+        FilterEditor.SetCategory(model, model.Find(ThingCategoryDefOf.Foods), true, false);
+        filter.SetAllow(ThingDefOf.Steel, true);
+        var parka = DefDatabase<ThingDef>.GetNamed("Apparel_Parka");
+        var saved = Without(FilterSnapshot.Of(model), ThingDefOf.MealSimple, parka, ThingDefOf.WoodLog);
+
+        var stockpile = Everything();
+        stockpile.SetAllow(ThingDefOf.MealSimple, false);
+        saved.Apply(Model(stockpile));
+        context.Check("a new meal is allowed, as every food was", stockpile.Allows(ThingDefOf.MealSimple));
+        context.Check("new apparel is forbidden, as all of it was", !stockpile.Allows(parka));
+        context.Check("a new resource stays, as those were mixed", stockpile.Allows(ThingDefOf.WoodLog));
+
+        // A screen that lists only part of the foods, all of them ticked
+        var some = new ThingFilter();
+        some.SetAllow(ThingDefOf.MealSimple, true);
+        some.SetAllow(ThingDefOf.MealFine, true);
+        some.SetAllow(ThingDefOf.RawPotatoes, true);
+        var bill = new FilterModel(new FilterContext { Filter = some, Parent = some, State = new ThingFilterUI.UIState() });
+        bill.Refresh();
+        var nothing = new ThingFilter();
+        FilterSnapshot.Of(bill).Apply(Model(nothing));
+        context.Check("foods the screen didn't list aren't taken for new ones", nothing.AllowedThingDefs.ToHashSet().SetEquals(some.AllowedThingDefs));
+        return Task.CompletedTask;
+    }
+
+    private static Task PresetPreview(
+        ScenarioContext context
+    )
+    {
+        var filter = Everything();
+        filter.SetAllow(ThingDefOf.Steel, false);
+        filter.SetAllow(Toggle("AllowRotten"), false);
+        var snapshot = FilterSnapshot.Of(Model(filter));
+        context.Check("nothing to change where it came from", snapshot.Compare(Model(filter)).None);
+
+        var other = Everything();
+        other.SetAllow(ThingDefOf.WoodLog, false);
+        var model = Model(other);
+        var change = snapshot.Compare(model);
+        context.Check("allows wood", change.Allow.SequenceEqual(new[] { ThingDefOf.WoodLog }));
+        context.Check("forbids steel", change.Forbid.SequenceEqual(new[] { ThingDefOf.Steel }));
+        context.Check("and one condition", change.Toggles.Count == 1 && change.Sliders.Count == 0);
+        context.Check($"says so: {change.Describe().Replace("\n", " / ")}", change.Describe().Contains(ThingDefOf.Steel.LabelCap.ToString()));
+        context.Check("looking changes nothing", other.Allows(ThingDefOf.Steel) && !other.Allows(ThingDefOf.WoodLog));
+        snapshot.Apply(model);
+        context.Check("after applying it nothing is left", snapshot.Compare(model).None);
+        return Task.CompletedTask;
+    }
+
+    private static Zone_Stockpile Stockpile(
+        ScenarioContext context,
+        int x,
+        int cells = 2
+    )
+    {
+        var zone = new Zone_Stockpile(StorageSettingsPreset.DefaultStockpile, context.Map.zoneManager);
+        context.Map.zoneManager.RegisterZone(zone);
+        for (var i = 0; i < cells; i++)
+            zone.AddCell(context.Cell(x + i, 0));
+        zone.settings.filter.SetAllowAll(Storable);
+        return zone;
+    }
+
+    private static Task FollowersChange(
+        ScenarioContext context
+    )
+    {
+        var zones = new[] { Stockpile(context, 0), Stockpile(context, 3), Stockpile(context, 6) };
+        FilterPreset preset = null;
+        try
+        {
+            var filters = zones.Select(zone => zone.settings.filter).ToList();
+            filters[0].SetAllow(ThingDefOf.Steel, false);
+            preset = Presets.Save("Ordo test preset", FilterSnapshot.Of(FilterModel.For(zones[0].settings)));
+            Following.Follow(zones[0].settings, preset);
+            Following.Follow(zones[1].settings, preset);
+            context.Check("following sets it to the preset", !filters[1].Allows(ThingDefOf.Steel));
+            context.Check($"two follow it: {Following.Followers(preset).Count}", Following.Followers(preset).Count == 2);
+
+            zones[1].settings.Priority = StoragePriority.Critical;
+            filters[0].SetAllow(ThingDefOf.WoodLog, false);
+            context.Check("changing one storage leaves the other", filters[1].Allows(ThingDefOf.WoodLog));
+            context.Check("and it differs", !preset.Snapshot.Compare(FilterModel.For(zones[0].settings)).None);
+            Presets.Replace(preset, preset.Snapshot.UpdatedFrom(FilterModel.For(zones[0].settings)));
+            context.Check("updating the preset changes the other", !filters[1].Allows(ThingDefOf.WoodLog));
+            context.Check("but not its priority", zones[1].settings.Priority == StoragePriority.Critical);
+            context.Check("nor a storage that doesn't follow it", filters[2].Allows(ThingDefOf.WoodLog));
+            FilterHistory.For(filters[1]).Undo();
+            context.Check("which can be undone there", filters[1].Allows(ThingDefOf.WoodLog));
+
+            // As a weapon rack, which lists only a part
+            var weapons = new ThingFilter();
+            weapons.SetAllow(ThingCategoryDefOf.Weapons, true);
+            var rack = new FilterModel(new FilterContext { Filter = new ThingFilter(), Parent = weapons, State = new ThingFilterUI.UIState() });
+            rack.Refresh();
+            Presets.Replace(preset, preset.Snapshot.UpdatedFrom(rack));
+            var left = rack.Root.All.Where(filters[1].Allows).ToList();
+            var unlisted = weapons.AllowedThingDefs.Where(def => filters[1].Allows(def) && !rack.Root.All.Contains(def)).Select(def => def.defName);
+            context.Check($"updated from a rack that lists only weapons, all {rack.Root.All.Count} change; not listed, so left: {string.Join(", ", unlisted)}", rack.Root.All.Count > 10 && left.Count == 0);
+            context.Check("and the rest of the preset stays", filters[1].Allows(ThingDefOf.MealSimple) && !filters[1].Allows(ThingDefOf.Steel));
+
+            Presets.Rename(preset, "Ordo test renamed");
+            context.Check("a renamed preset is still followed", Following.PresetOf(zones[0].settings) == preset);
+            Following.Stop(zones[0].settings);
+            context.Check("one stops", Following.Followers(preset).Count == 1);
+            Presets.Delete(preset);
+            context.Check("deleting it leaves the filters, without a preset",
+                Following.PresetOf(zones[1].settings) == null && !filters[1].Allows(ThingDefOf.Steel));
+            preset = null;
+        }
+        finally
+        {
+            if (preset != null)
+                Presets.Delete(preset);
+            foreach (var zone in zones)
+                zone.Delete();
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private static StorageSettings Reloaded(
+        string xml
+    )
+    {
+        var path = Path.Combine(GenFilePaths.TempFolderPath, "AllowedThings_SettingsTest.xml");
+        StorageSettings read = null;
+        try
+        {
+            File.WriteAllText(path, $"<test>{xml}</test>");
+            Scribe.loader.InitLoading(path);
+            Scribe_Deep.Look(ref read, "settings");
+            Scribe.loader.FinalizeLoading();
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+
+        return read;
+    }
+
+    private static Task FollowingSavedAndCopied(
+        ScenarioContext context
+    )
+    {
+        var settings = new StorageSettings();
+        settings.filter.SetAllow(ThingDefOf.Steel, true);
+        var preset = Presets.Save("Ordo test preset", FilterSnapshot.Of(FilterModel.For(settings)));
+        try
+        {
+            string Saved(
+                StorageSettings saved
+            ) => Scribe.saver.DebugOutputFor(saved).Replace("<saveable", "<settings").Replace("</saveable", "</settings");
+
+            context.Check("a storage that follows none saves nothing of ours", !Saved(settings).Contains("Ordo_"));
+            Following.Follow(settings, preset);
+            var xml = Saved(settings);
+            context.Check("one that does saves the preset's id", xml.Contains(preset.Id));
+            context.Check("and follows it when loaded", Reloaded(xml) is { } read && Following.PresetOf(read) == preset && read.filter.Allows(ThingDefOf.Steel));
+            var gone = Reloaded(xml.Replace(preset.Id, "nosuchpreset"));
+            context.Check("a preset that isn't there is no preset", gone != null && Following.PresetOf(gone) == null);
+
+            var copy = new StorageSettings();
+            copy.CopyFrom(settings);
+            context.Check("a pasted storage follows it too", Following.PresetOf(copy) == preset);
+            copy.CopyFrom(new StorageSettings());
+            context.Check("and no longer after pasting one that follows none", Following.PresetOf(copy) == null);
+        }
+        finally
+        {
+            Presets.Delete(preset);
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private static Task OverviewRows(
+        ScenarioContext context
+    )
+    {
+        var zone = Stockpile(context, 0, 4);
+        var shelves = new List<Building_Storage>();
+        try
+        {
+            zone.label = "Ordo test zone";
+            var steel = ThingMaker.MakeThing(ThingDefOf.Steel);
+            steel.stackCount = 30;
+            GenSpawn.Spawn(steel, context.Cell(0, 0), context.Map);
+            shelves.Add((Building_Storage)context.Build(ThingDef.Named("Shelf"), 0, 4));
+            shelves.Add((Building_Storage)context.Build(ThingDef.Named("Shelf"), 0, 7));
+            var linked = context.Map.storageGroups.NewGroup("Ordo test shelves");
+            linked.InitFrom(shelves[0]);
+            foreach (var shelf in shelves)
+                shelf.SetStorageGroup(linked);
+
+            zone.settings.filter.SetAllow(ThingDefOf.Steel, false);
+            zone.settings.Priority = StoragePriority.Low;
+            linked.GetStoreSettings().Priority = StoragePriority.Critical;
+            var rows = Dialog_StorageOverview.RowsFor(context.Map, new List<Dialog_StorageOverview.Row>());
+            foreach (var row in rows)
+                row.Count();
+            var pile = rows.SingleOrDefault(row => row.Label == "Ordo test zone");
+            var group = rows.SingleOrDefault(row => row.Storage.Group == linked);
+            context.Check("lists the stockpile", pile != null);
+            context.Check("and the linked shelves once", group?.Storage.Parents.Count == 2 && rows.Count(row => row.Storage.Parents.Any(shelves.Contains)) == 1);
+            if (pile == null || group == null)
+                return Task.CompletedTask;
+            context.Check($"1 of the stockpile's 4 stacks is used: {pile.Used}/{pile.Room}", pile.Used == 1 && pile.Room == 4);
+            context.Check($"the shelves have room for more than their cells: {group.Room}", group.Used == 0 && group.Room > 4);
+            context.Check($"30 steel aren't allowed there: {pile.NotAllowed}", pile.NotAllowed == 30);
+            var byPriority = Dialog_StorageOverview.Sort(rows, Dialog_StorageOverview.Column.Priority, false);
+            context.Check("sorts by priority, highest first", byPriority.IndexOf(group) < byPriority.IndexOf(pile));
+            context.Check("and the other way", Dialog_StorageOverview.Sort(rows, Dialog_StorageOverview.Column.Priority, true) is var reversed &&
+                                               reversed.IndexOf(group) > reversed.IndexOf(pile));
+            context.Check("rows keep their counts when listed again",
+                Dialog_StorageOverview.RowsFor(context.Map, rows).Contains(pile));
+        }
+        finally
+        {
+            zone.Delete();
+            foreach (var shelf in shelves)
+                shelf.Destroy();
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private static Task WithoutStorage(
+        ScenarioContext context
+    )
+    {
+        var zone = Stockpile(context, 0);
+        try
+        {
+            var steel = ThingMaker.MakeThing(ThingDefOf.Steel);
+            GenSpawn.Spawn(steel, context.Cell(0, 4), context.Map);
+            context.Map.fogGrid.Unfog(steel.Position);
+            steel.SetForbidden(false, false);
+            bool Listed() => Storage.WithoutStorage(new List<Map> { context.Map }).Contains(steel);
+
+            context.Check("steel that the stockpile accepts isn't listed", !Listed());
+            zone.settings.filter.SetAllow(ThingDefOf.Steel, false);
+            context.Check("it is once nothing accepts it", Listed());
+            steel.SetForbidden(true, false);
+            context.Check("but not while it's forbidden", !Listed());
+        }
+        finally
+        {
+            zone.Delete();
+        }
+
         return Task.CompletedTask;
     }
 }

@@ -8,14 +8,20 @@ namespace Ordo.AllowedThings;
 
 public sealed class FilterPreset : IExposable
 {
+    // What storages that follow it are saved with, so it can be renamed
+    public string Id = NewId();
     public string Name = "";
     public FilterSnapshot Snapshot = new();
 
+    private static string NewId() => Guid.NewGuid().ToString("N").Substring(0, 12);
+
     public void ExposeData()
     {
+        Scribe_Values.Look(ref Id, "id");
         Scribe_Values.Look(ref Name, "name", "");
         Scribe_Deep.Look(ref Snapshot, "filter");
         Snapshot ??= new FilterSnapshot();
+        Id ??= NewId();
     }
 }
 
@@ -35,8 +41,12 @@ public static class Presets
         string name
     ) => All.FirstOrDefault(preset => string.Equals(preset.Name, name, StringComparison.CurrentCultureIgnoreCase));
 
-    // Replaces the one of that name
-    public static void Save(
+    public static FilterPreset WithId(
+        string id
+    ) => id == null ? null : All.FirstOrDefault(preset => preset.Id == id);
+
+    // Replaces the one of that name, for the storages that follow it too
+    public static FilterPreset Save(
         string name,
         FilterSnapshot snapshot
     )
@@ -45,8 +55,18 @@ public static class Presets
         if (preset == null)
             all.Add(preset = new FilterPreset());
         preset.Name = name;
+        Replace(preset, snapshot);
+        return preset;
+    }
+
+    public static void Replace(
+        FilterPreset preset,
+        FilterSnapshot snapshot
+    )
+    {
         preset.Snapshot = snapshot;
         Write(FilePath, all);
+        Following.Sync(preset);
     }
 
     public static void Rename(
@@ -63,6 +83,7 @@ public static class Presets
     )
     {
         all.Remove(preset);
+        Following.Forget(preset);
         Write(FilePath, all);
     }
 

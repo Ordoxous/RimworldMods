@@ -67,7 +67,9 @@ public sealed class FilterModel
     public int Version { get; private set; }
     public string Summary { get; private set; } = "";
 
-    // Goes up with every count
+    private static int counts;
+
+    // New with every count, and never one that another model had
     public int Counted { get; private set; }
     public int BlockedCount => blocked.Count;
 
@@ -94,6 +96,30 @@ public sealed class FilterModel
             .Where(def => def.configurable && !hidden.Contains(def) &&
                           (Parent == null || Parent.Allows(def) && !Parent.hiddenSpecialFilters.Contains(def)))
             .ToList();
+    }
+
+    // A storage that isn't open, with what its tab would list
+    public static FilterModel For(
+        StorageSettings settings
+    )
+    {
+        var parent = settings.owner?.GetParentStoreSettings()?.filter;
+        var model = new FilterModel(new FilterContext
+        {
+            Filter = settings.filter,
+            Parent = parent,
+            HiddenFilters = ModsConfig.IdeologyActive
+                ? new[]
+                {
+                    SpecialThingFilterDefOf.AllowVegetarian, SpecialThingFilterDefOf.AllowCarnivore,
+                    SpecialThingFilterDefOf.AllowCannibal, SpecialThingFilterDefOf.AllowInsectMeat
+                }
+                : null,
+            HitPoints = parent == null || parent.allowedHitPointsConfigurable,
+            Quality = parent == null || parent.allowedQualitiesConfigurable
+        });
+        model.Refresh();
+        return model;
     }
 
     public bool Fits(
@@ -131,7 +157,7 @@ public sealed class FilterModel
             return;
 
         dirty = false;
-        Counted++;
+        Counted = ++counts;
         countedAt = Time.realtimeSinceStartup;
         if (off == null || !off.SequenceEqual(Filter.disallowedSpecialFilters))
         {

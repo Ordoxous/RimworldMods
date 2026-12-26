@@ -35,11 +35,11 @@ public static class ConditionRules
 
         foreach (var group in Groups)
         {
-            if (!group.exhaustive || !group.members.Any(member => member.Def != null && off.Contains(member.Def)))
+            if (!group.exhaustive || !group.members.Any(member => member.Defs.Any(off.Contains)))
                 continue;
 
-            var states = group.members.Where(member => member.Def != null && CanApply(member.Def, def)).ToList();
-            if (states.Count > 0 && states.All(member => off.Contains(member.Def)))
+            var states = group.members.SelectMany(member => member.Defs).Where(state => CanApply(state, def)).ToList();
+            if (states.Count > 0 && states.All(off.Contains))
                 return true;
         }
 
@@ -48,5 +48,5 @@ public static class ConditionRules
 
     public static string ShortLabel(
         SpecialThingFilterDef condition
-    ) => Groups.SelectMany(group => group.members).FirstOrDefault(member => member.Def == condition)?.label ?? condition.label;
+    ) => Groups.SelectMany(group => group.members).FirstOrDefault(member => member.Defs.Contains(condition))?.label ?? condition.label;
 }

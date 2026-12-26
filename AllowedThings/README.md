@@ -1,8 +1,8 @@
 # AllowedThings
 
-A new panel for the game's item filter, wherever it's shown: stockpiles and shelves, bill ingredients, apparel, food and reading policies, pens, and other mods' windows. It replaces only the window. Filters stay vanilla's `ThingFilter`, nothing is saved in the game, and it can be added or removed at any time.
+A new panel for the game's item filter, wherever it's shown: stockpiles and shelves, bill ingredients, apparel, food and reading policies, pens, and other mods' windows. It replaces only the window. Filters stay vanilla's `ThingFilter`, and it can be added or removed at any time: a save holds nothing of it but the id of the preset a storage follows, which the game skips without the mod.
 
-**Status (2026-12-26): all 4 steps are done.** All 23 scenarios pass, and the mod logs no errors. Seen with other mods: a pen with its animals expanded (Vanilla Ranching Expanded), the stair and splitter tabs, apparel (with Auto Arm), food and reading policies, the output filter, the spoil time slider, Mint Menus' click on a name, and Defaults' and Adaptive Storage Global Settings' windows at the main menu. Checked in a window: the storage tab (list and icons, 640 and 440 px wide), pen animals, wind turbine auto-cut, a cooking bill and an apparel policy. From step 4: undo after None, listing what's stored but not allowed, saving a preset, and both menus. Not checked yet: the preset menu's rename and delete buttons, dragging with a real mouse (resizing a tab, painting across ticks) and speed with a full mod list.
+**Status (2026-12-26): all 5 steps are done.** All 32 scenarios pass, and the mod logs no errors. Seen in a window for step 5: a storage that differs from its preset, "In stock", folded conditions, None then Ctrl+Z, and the storage overview. Not seen: the preset preview tips, preset renaming and deleting, and anything dragged with the mouse. Seen with other mods: a pen with its animals expanded (Vanilla Ranching Expanded), the stair and splitter tabs, apparel (with Auto Arm), food and reading policies, the output filter, the spoil time slider, Mint Menus' click on a name, and Defaults' and Adaptive Storage Global Settings' windows at the main menu. Checked in a window: the storage tab (list and icons, 640 and 440 px wide), pen animals, wind turbine auto-cut, a cooking bill and an apparel policy. From step 4: undo after None, listing what's stored but not allowed, saving a preset, and both menus. Not checked yet: the preset menu's rename and delete buttons, dragging with a real mouse (resizing a tab, painting across ticks) and speed with a full mod list.
 
 ## Dependencies
 
@@ -16,6 +16,9 @@ A new panel for the game's item filter, wherever it's shown: stockpiles and shel
 - **Allowing changes only the items shown; forbidding also changes hidden ones,** so nothing forbidden comes back with a toggle.
 - **Never per category rules** (quality for apparel only): they need a patch on `ThingFilter.Allows`, a hot path, and save data.
 - **Copies and presets change only the items and conditions their screen listed.** A food policy pasted into a stockpile leaves the weapons alone. The priority isn't part of them.
+- **Presets remember whole categories,** ticked or unticked, for items of mods added later: they go as the nearest category that was whole. Items that were there but not listed by the screen aren't taken for new ones (`notListed` in the file). A category that was mixed leaves new items as they are.
+- **Following a preset** is what linking to one is called, as vanilla links shelves. Only stockpiles and shelves can. Changing such a storage changes just that one: a line says it differs, with buttons to update the preset (and so all the others) or to reset. Nothing changes by itself on loading, so a preset changed in another save shows as a difference. The preset takes only what the storage lists, so a weapon rack can't empty it. Copying a storage's settings copies what it follows.
+- **"In stock" is only a view.** Category ticks, All and None still change every item, and a search finds all. While the filter is open its list only grows, so rows don't move from under the mouse.
 - **Undo is per filter, until the game is closed.** A click, a drag over many ticks or a menu choice is one step, and undoing it leaves alone what other code changed since. Vanilla Ranching Expanded's ticks for single animals aren't part of the filter, so they aren't undone.
 
 ## How it works
@@ -34,13 +37,15 @@ A prefix on `ThingFilterUI.DoThingFilterConfigWindow` draws the panel in place o
 | `StockCounter` | How much is on the map and the other MultiFloors levels, stored or not. Counted for the items in view, kept for 1 s. A pen's animals are the colony's own |
 | `TabResizer` | Sizes of the storage, pen and wind turbine tabs, saved per tab in the mod settings |
 | `PriorityRow` | The storage tab's priorities as a row of buttons from 520 px wide, else the original menu |
-| `ConditionList` | Sliders (vanilla's own methods, patches included) and toggles. Side by side when there's room |
+| `ConditionList` | Sliders (vanilla's own methods, patches included) and toggles. Side by side when there's room. A toggle for apparel and its twin for weapons are one, unless only one of the two is listed |
 | `FilterEditor` | Bulk edits, which tell the filter's owner once instead of once per item |
 | `FilterSummary` | The "Accepts: ..." line |
 | `FilterHistory` | Undo and redo. Compares the filter from before a mouse button goes down to after it's up, as rows and sliders are vanilla's and other mods' code |
 | `FilterSnapshot` | What a filter allows and forbids, by name: the clipboard and the presets |
 | `Presets`, `Dialog_PresetName` | The saved presets, shared by all saves: `AllowedThings_Presets.xml` in the game's Config folder. Items of a missing mod are kept. An unreadable file is kept as `.broken` |
-| `FilterMenu` | The "..." and Presets menus. Only presets with items the screen lists are offered |
+| `Following` | Which storages follow a preset, saved in their `StorageSettings` |
+| `Storage`, `Dialog_StorageOverview` | All stockpiles and shelves of the base, levels included, and what no storage accepts. One row is counted per frame, each every 3 s |
+| `FilterMenu` | The "..." and Presets menus, and the right-click ones. Only presets with items the screen lists are offered |
 | `StoredHere` | What the selected storage holds but doesn't accept, by item or condition: the orange counts and the line under the list. Linked shelves count together |
 | `Compat/` | One file per mod that needs an adapter |
 
@@ -55,7 +60,11 @@ A prefix on `ThingFilterUI.DoThingFilterConfigWindow` draws the panel in place o
 3. **Done:** support for the mods below.
 4. **Done:** presets, undo and redo, copy and paste between screens, and marking what's stored here but no longer allowed.
 
-Later: linked presets, "where else is this accepted?".
+5. **Done:** presets keep whole categories and show what they'd change, "In stock", "Allow only", a divider and a fold for the conditions, Ctrl+Z, Ctrl+Y and Ctrl+F, following a preset, and the window of all storage.
+
+Later: "where else is this accepted?".
+
+**Keys** work in the window that has the keyboard: a tab does once it's clicked. Before that, Ctrl+F is the Ctrl F mod's.
 
 ## Other mods
 
@@ -78,9 +87,9 @@ Every active mod in the player's list whose DLL names the panel, its tree or the
 
 **Profiles**, each with a `-headless` twin: `allowedthings` (Harmony, Core, RimBridgeServer and the mod), `allowedthings-autoarm` (adds Auto Arm), `allowedthings-mods` (adds every mod in the table above except Butcher Rotten and the own ones) and `allowedthings-tweaks` (Tweaks, Auto Arm and what else `tweaks-tools` loads).
 
-**To look at a screen:** `ordo/stage_allowedthings` opens each one by name (`screen`: storage, menu, presets, preset-name, pen, stairs, splitter, apparel, food, reading, output, defaults-storage, defaults-bill, asgs).
+**To look at a screen:** `ordo/stage_allowedthings` opens each one by name (`screen`: storage, menu, presets, item, preset-name, follow, overview, pen, stairs, splitter, apparel, food, reading, output, defaults-storage, defaults-bill, asgs).
 
-**Scenarios** (`tools/BridgeTools/Scenarios/AllowedThingsScenarios.cs`), each passed on 2026-12-26: the `mods` and `levels` ones on `allowedthings-mods-headless`, the `autoarm` ones on `allowedthings-autoarm-headless` and `allowedthings-tweaks-headless`, the rest on all of them. Those for a mod skip without it:
+**Scenarios** (`tools/BridgeTools/Scenarios/AllowedThingsScenarios.cs`), each passed on 2026-12-26 on `allowedthings-mods`, which has every mod they need. The current build has not run on `allowedthings`, `allowedthings-autoarm` or `allowedthings-tweaks`; the 23 scenarios of step 4 passed there. Those for a mod skip without it:
 
 | Suite | Scenario | What it checks |
 |---|---|---|
@@ -89,13 +98,22 @@ Every active mod in the player's list whose DLL names the panel, its tree or the
 | | `items_bulk_edit_notifies_once` | One notification per bulk edit, none for no change |
 | | `items_category_leaves_conditions` | Category ticks and All leave toggles alone |
 | | `items_search_by_category` | Search by item and category |
-| `conditions` | `conditions_fresh_off_hides_food` | Fresh off hides meals, not corpses or steel; ticks are kept |
+| | `items_allow_only` | One item, or a category with hidden items |
+| | `items_in_stock` | The list, and that a search ignores it |
+| `conditions` | `conditions_apparel_and_weapons_as_one` | The merged toggles, and that each still rules out only its own |
+| | `conditions_fresh_off_hides_food` | Fresh off hides meals, not corpses or steel; ticks are kept |
 | | `conditions_all_states_off_hides_corpses` | Every freshness off hides corpses; "accepts nothing" |
 | `stock` | `stock_counts_the_map` | Things on the floor count, resources or not |
 | `history` | `history_undo_and_redo` | Undo, redo, and that other changes are left alone |
 | | `history_a_drag_is_one_step` | The events of a drag, and of the click on undo |
 | `presets` | `presets_paste_between_screens` | A bill's filter pasted into a stockpile, and undone |
 | | `presets_file` | Saving and reading, with an item of a missing mod |
+| | `presets_items_added_later` | Whole categories, and items a screen didn't list |
+| | `presets_preview` | What a preset would change |
+| `following` | `following_changes_with_the_preset` | Update, undo, a rack that lists a part, rename, stop, delete |
+| | `following_saved_and_copied` | Saving, loading, a missing preset, copy and paste |
+| `overview` | `overview_rows` | Stockpiles, linked shelves, fill, sorting |
+| | `overview_without_storage` | Things nothing accepts |
 | `stored` | `stored_not_allowed_any_more` | Forbidden items and ones a condition rules out |
 | `resize` | `resize_sizes_stay_in_bounds` | All four tabs patched; default sizes and limits |
 | | `resize_not_with_the_original_panel` | The original panel gets the original size |

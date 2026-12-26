@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <MainButtonDef>
+    <defName>Ordo_StorageOverview</defName>
+    <label>all storage</label>
+    <description>Every stockpile and shelf: what it accepts, how full it is, and what no storage accepts.</description>
+    <workerClass>Ordo.AllowedThings.MainButtonWorker_StorageOverview</workerClass>
+    <order>95</order>
+    <minimized>true</minimized>
+    <iconPath>UI/Buttons/ShowZones</iconPath>
+  </MainButtonDef>
+
+</Defs>

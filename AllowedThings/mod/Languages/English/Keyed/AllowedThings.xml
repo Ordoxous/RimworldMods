@@ -2,7 +2,7 @@
 <LanguageData>
   <Ordo_AllowedThings_All>All</Ordo_AllowedThings_All>
   <Ordo_AllowedThings_None>None</Ordo_AllowedThings_None>
-  <Ordo_AllowedThings_AllTip>Allow every item shown. Conditions aren't changed.</Ordo_AllowedThings_AllTip>
+  <Ordo_AllowedThings_AllTip>Allow every item, also those not in stock, but not the ones a condition hides. Conditions aren't changed.</Ordo_AllowedThings_AllTip>
   <Ordo_AllowedThings_NoneTip>Forbid every item, hidden ones included. Conditions aren't changed.</Ordo_AllowedThings_NoneTip>
   <Ordo_AllowedThings_AllowResults>Allow these</Ordo_AllowedThings_AllowResults>
   <Ordo_AllowedThings_ForbidResults>Forbid these</Ordo_AllowedThings_ForbidResults>
@@ -56,4 +56,54 @@
   <Ordo_AllowedThings_StoredNone>Everything stored here is allowed.</Ordo_AllowedThings_StoredNone>
   <Ordo_AllowedThings_StoredTip>Stored here, but this storage doesn't accept them any more. Colonists only move them when other storage accepts them.</Ordo_AllowedThings_StoredTip>
   <Ordo_AllowedThings_Back>Back</Ordo_AllowedThings_Back>
+  <Ordo_AllowedThings_ReplaceFollowed>Replace the preset ({0} storages follow it)</Ordo_AllowedThings_ReplaceFollowed>
+  <Ordo_AllowedThings_ChangesNothing>Changes nothing here.</Ordo_AllowedThings_ChangesNothing>
+  <Ordo_AllowedThings_ChangeAllows>Allows {0}: {1}</Ordo_AllowedThings_ChangeAllows>
+  <Ordo_AllowedThings_ChangeForbids>Forbids {0}: {1}</Ordo_AllowedThings_ChangeForbids>
+  <Ordo_AllowedThings_ChangeConditions>Conditions changed: {0}</Ordo_AllowedThings_ChangeConditions>
+  <Ordo_AllowedThings_MergedTip>A click changes all of these. To change just one, select its category.</Ordo_AllowedThings_MergedTip>
+  <Ordo_AllowedThings_DividerTip>Drag to give the items or the conditions more room. Double-click to reset.</Ordo_AllowedThings_DividerTip>
+  <Ordo_AllowedThings_ConditionsActive>Conditions ({0} active)</Ordo_AllowedThings_ConditionsActive>
+  <Ordo_AllowedThings_InStock>In stock</Ordo_AllowedThings_InStock>
+  <Ordo_AllowedThings_StockTip>List only items that are on the map, stored or not. Searching still finds all items, and ticking a category still changes all of its items.</Ordo_AllowedThings_StockTip>
+  <Ordo_AllowedThings_StockOnly>List only what's in stock</Ordo_AllowedThings_StockOnly>
+  <Ordo_AllowedThings_StockAndOthers>List what isn't in stock too</Ordo_AllowedThings_StockAndOthers>
+  <Ordo_AllowedThings_NoneInStock>Nothing here is in stock.</Ordo_AllowedThings_NoneInStock>
+  <Ordo_AllowedThings_AllowOnly>Allow only: {0}</Ordo_AllowedThings_AllowOnly>
+  <Ordo_AllowedThings_AllowOnlyTip>Forbids everything else in this filter. Conditions aren't changed.</Ordo_AllowedThings_AllowOnlyTip>
+  <Ordo_AllowedThings_CategoryTip>Right-click to allow only this.</Ordo_AllowedThings_CategoryTip>
+  <Ordo_AllowedThings_Information>Information</Ordo_AllowedThings_Information>
+  <Ordo_AllowedThings_Follows>This storage follows the preset "{0}": when the preset is changed, so is this storage.</Ordo_AllowedThings_Follows>
+  <Ordo_AllowedThings_FollowMenu>Follow a preset...</Ordo_AllowedThings_FollowMenu>
+  <Ordo_AllowedThings_FollowTip>Sets this storage to the preset, and changes it whenever the preset is changed. Its priority stays its own.</Ordo_AllowedThings_FollowTip>
+  <Ordo_AllowedThings_StopFollowing>Stop following "{0}"</Ordo_AllowedThings_StopFollowing>
+  <Ordo_AllowedThings_Differs>Differs from its preset, {0}</Ordo_AllowedThings_Differs>
+  <Ordo_AllowedThings_UpdatePreset>Update preset</Ordo_AllowedThings_UpdatePreset>
+  <Ordo_AllowedThings_UpdateTip>Puts what this storage allows in the preset, and in the other storages that follow it ({0}).</Ordo_AllowedThings_UpdateTip>
+  <Ordo_AllowedThings_ResetToPreset>Reset</Ordo_AllowedThings_ResetToPreset>
+  <Ordo_AllowedThings_ResetTip>Sets this storage back to its preset.</Ordo_AllowedThings_ResetTip>
+  <Ordo_AllowedThings_ResetWould>Reset would change:</Ordo_AllowedThings_ResetWould>
+  <Ordo_AllowedThings_OpenOverview>All storage...</Ordo_AllowedThings_OpenOverview>
+  <Ordo_AllowedThings_Overview>All storage</Ordo_AllowedThings_Overview>
+  <Ordo_AllowedThings_ColumnStorage>Storage</Ordo_AllowedThings_ColumnStorage>
+  <Ordo_AllowedThings_ColumnFill>Stacks</Ordo_AllowedThings_ColumnFill>
+  <Ordo_AllowedThings_ColumnPreset>Follows</Ordo_AllowedThings_ColumnPreset>
+  <Ordo_AllowedThings_ColumnAccepts>Accepts</Ordo_AllowedThings_ColumnAccepts>
+  <Ordo_AllowedThings_JumpTip>Click to go there and open its storage tab.</Ordo_AllowedThings_JumpTip>
+  <Ordo_AllowedThings_Shelves>{0} linked</Ordo_AllowedThings_Shelves>
+  <Ordo_AllowedThings_FillTip>{0} of {1} stacks used.</Ordo_AllowedThings_FillTip>
+  <Ordo_AllowedThings_NotAllowedCount>{0} not allowed</Ordo_AllowedThings_NotAllowedCount>
+  <Ordo_AllowedThings_ApplyTo>Apply a preset</Ordo_AllowedThings_ApplyTo>
+  <Ordo_AllowedThings_FollowTo>Follow a preset</Ordo_AllowedThings_FollowTo>
+  <Ordo_AllowedThings_PriorityTo>Priority</Ordo_AllowedThings_PriorityTo>
+  <Ordo_AllowedThings_SelectedCount>{0} selected</Ordo_AllowedThings_SelectedCount>
+  <Ordo_AllowedThings_SelectFirst>Tick storages to change them together</Ordo_AllowedThings_SelectFirst>
+  <Ordo_AllowedThings_NoPresets>No presets yet. Save one from a storage tab.</Ordo_AllowedThings_NoPresets>
+  <Ordo_AllowedThings_StopFollowingAll>Stop following</Ordo_AllowedThings_StopFollowingAll>
+  <Ordo_AllowedThings_BulkTip>Can be undone in each storage's own tab.</Ordo_AllowedThings_BulkTip>
+  <Ordo_AllowedThings_NoStorageFor>No storage accepts: {0}</Ordo_AllowedThings_NoStorageFor>
+  <Ordo_AllowedThings_NoStorageForNone>Everything waiting to be hauled has storage that accepts it.</Ordo_AllowedThings_NoStorageForNone>
+  <Ordo_AllowedThings_NoStorageTip>These can be hauled, but nothing accepts them, so colonists leave them where they are. Storage that accepts them but is full doesn't count here.</Ordo_AllowedThings_NoStorageTip>
+  <Ordo_AllowedThings_ShowNext>Show next</Ordo_AllowedThings_ShowNext>
+  <Ordo_AllowedThings_NoStorages>No stockpiles or shelves here.</Ordo_AllowedThings_NoStorages>
 </LanguageData>

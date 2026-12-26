@@ -17,7 +17,7 @@ public static class PriorityRow
     private static readonly Color OtherColor = new(0.13f, 0.14f, 0.15f);
     private static readonly Color Outline = new(0.45f, 0.45f, 0.45f);
 
-    private static readonly StoragePriority[] Priorities = Enum.GetValues(typeof(StoragePriority)).Cast<StoragePriority>()
+    public static readonly StoragePriority[] Priorities = Enum.GetValues(typeof(StoragePriority)).Cast<StoragePriority>()
         .Where(priority => priority != StoragePriority.Unstored).ToArray();
 
     // In place of the Widgets.ButtonText call in ITab_Storage.FillTab, whose menu opens when this returns true

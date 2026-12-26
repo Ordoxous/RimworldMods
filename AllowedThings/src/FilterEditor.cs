@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Verse;
 
 namespace Ordo.AllowedThings;
@@ -50,6 +51,13 @@ public static class FilterEditor
             callback?.Invoke();
         return changed;
     }
+
+    // Hidden items among those kept stay as they are
+    public static bool SetOnly(
+        FilterModel model,
+        ICollection<ThingDef> kept
+    ) => Batch(model.Filter, () => SetItems(model.Filter, model.Root.All.Where(def => !kept.Contains(def)), false) |
+                                   SetItems(model.Filter, model.Unblocked(kept), true));
 
     // Allowing changes only the items shown, and forbidding also the ones a condition hides, so nothing forbidden comes back
     // when the condition is turned on again

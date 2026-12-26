@@ -11,17 +11,28 @@ public class AllowedThingsSettings : ModSettings
     public HashSet<string> classicScreens = new();
     public HashSet<string> allConditionsScreens = new();
     public HashSet<string> iconScreens = new();
+    public HashSet<string> stockScreens = new();
+    public HashSet<string> collapsedScreens = new();
     public Dictionary<string, Vector2> sizes = new();
+
+    // How much of the panel the conditions can take
+    public Dictionary<string, float> conditionShares = new();
 
     public override void ExposeData()
     {
         Scribe_Collections.Look(ref classicScreens, "classicScreens", LookMode.Value);
         Scribe_Collections.Look(ref allConditionsScreens, "allConditionsScreens", LookMode.Value);
         Scribe_Collections.Look(ref iconScreens, "iconScreens", LookMode.Value);
+        Scribe_Collections.Look(ref stockScreens, "stockScreens", LookMode.Value);
+        Scribe_Collections.Look(ref collapsedScreens, "collapsedScreens", LookMode.Value);
+        Scribe_Collections.Look(ref conditionShares, "conditionShares", LookMode.Value, LookMode.Value);
         Scribe_Collections.Look(ref sizes, "sizes", LookMode.Value, LookMode.Value);
         classicScreens ??= new HashSet<string>();
         allConditionsScreens ??= new HashSet<string>();
         iconScreens ??= new HashSet<string>();
+        stockScreens ??= new HashSet<string>();
+        collapsedScreens ??= new HashSet<string>();
+        conditionShares ??= new Dictionary<string, float>();
         sizes ??= new Dictionary<string, Vector2>();
     }
 }

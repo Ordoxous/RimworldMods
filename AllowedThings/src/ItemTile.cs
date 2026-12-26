@@ -37,11 +37,8 @@ public static class ItemTile
             var tip = $"{def.LabelCap}\n{(here > 0 ? ItemList.HereTip(here, count) : "Ordo_AllowedThings_OnMap".Translate(count))}\n\n{def.DescriptionDetailed}\n\n" +
                       "Ordo_AllowedThings_IconTip".Translate();
             TooltipHandler.TipRegion(rect, tip);
-            if (Event.current.type == EventType.mouseDown && Event.current.button == 1)
-            {
-                Find.WindowStack.Add(new Dialog_InfoCard(def));
-                Event.current.Use();
-            }
+            if (ItemList.RightClicked(rect))
+                FilterMenu.OpenFor(model, def);
         }
 
         Toggle(rect, new[] { def }, allowed, model);

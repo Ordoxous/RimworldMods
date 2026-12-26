@@ -11,8 +11,10 @@ namespace Ordo.AllowedThings;
 /// </summary>
 public sealed class StoredHere
 {
-    private ISlotGroup group;
     private int countedAt = -1;
+
+    // Null when the filter isn't the selected storage's
+    public StorageSettings Settings { get; private set; }
 
     public readonly Dictionary<ThingDef, int> NotAllowed = new();
 
@@ -27,7 +29,8 @@ public sealed class StoredHere
 
         countedAt = recount;
         NotAllowed.Clear();
-        group = Current.ProgramState == ProgramState.Playing ? SelectedWith(filter) : null;
+        var group = Current.ProgramState == ProgramState.Playing ? SelectedWith(filter) : null;
+        Settings = group?.Settings;
         if (group != null)
             Count(group, NotAllowed);
     }

@@ -38,20 +38,23 @@ public sealed class ItemList
     private readonly List<Row> rows = new();
     private int rowsFor = -1; // icons in a row, or 0 for the list
     private readonly Dictionary<(ThingCategoryDef, ThingDef, bool), float> heights = new();
-    private (FilterModel, int, CategoryNode, string, bool, HashSet<ThingDef>) madeFor;
+    private (FilterModel, int, CategoryNode, string, bool, HashSet<ThingDef>, HashSet<ThingDef>, int) madeFor;
 
     public readonly List<ThingDef> Found = new();
 
-    // only: list just these, from any category
+    // only: list just these, from any category. inStock: leave out all others, except from a search.
     public void Update(
         FilterModel model,
         CategoryNode selected,
         string search,
         bool showBlocked,
-        HashSet<ThingDef> only = null
+        HashSet<ThingDef> only = null,
+        HashSet<ThingDef> inStock = null
     )
     {
-        var key = (model, model.Version, selected, search, showBlocked, only);
+        if (search.Length > 0 || only != null)
+            inStock = null;
+        var key = (model, model.Version, selected, search, showBlocked, only, inStock, inStock?.Count ?? 0);
         if (key.Equals(madeFor))
             return;
 
@@ -64,8 +67,9 @@ public sealed class ItemList
             var whole = search.Length > 0 && CategoryMatches(node, search);
             var items = node.Items.Where(def => only?.Contains(def) ??
                                                 (showBlocked || !model.Blocked(def)) &&
+                                                (inStock == null || inStock.Contains(def)) &&
                                                 (search.Length == 0 || whole || ItemMatches(def, search))).ToList();
-            var undiscovered = search.Length == 0 && only == null && node.Undiscovered.Count > 0;
+            var undiscovered = search.Length == 0 && only == null && inStock == null && node.Undiscovered.Count > 0;
             if (items.Count == 0 && !undiscovered)
                 continue;
 
@@ -166,6 +170,9 @@ public sealed class ItemList
     {
         var before = context.Filter.Allows(def);
         var y = listing.curY;
+        // Before the row, as Mint Menus takes any click on the name
+        if (RightClicked(new Rect(0f, y, listing.LabelWidth, listing.lineHeight)))
+            FilterMenu.OpenFor(model, def);
         // No map, so the original doesn't draw its own count, which has only stored resources
         listing.DoThingDef(def, 0, null);
         DrawCount(listing, def, y, context);
@@ -249,12 +256,25 @@ public sealed class ItemList
         Widgets.DrawHighlightIfMouseover(label);
         using (new TextBlock(TextAnchor.MiddleLeft, Color.white))
             Widgets.Label(label, node.Label.Truncate(label.width));
+        if (RightClicked(label))
+            FilterMenu.OpenFor(model, node);
+        TooltipHandler.TipRegionByKey(label, "Ordo_AllowedThings_CategoryTip");
         if (Widgets.ButtonInvisible(label))
             onHeading(node);
 
         // A search shows part of the category, which its tick would change all of
         if (!searching)
             CategoryTick(new Rect(listing.LabelWidth, row.y, listing.lineHeight, listing.lineHeight), node, model);
+    }
+
+    public static bool RightClicked(
+        Rect rect
+    )
+    {
+        if (Event.current.type != EventType.mouseDown || Event.current.button != 1 || !Mouse.IsOver(rect))
+            return false;
+        Event.current.Use();
+        return true;
     }
 
     public static void CategoryTick(

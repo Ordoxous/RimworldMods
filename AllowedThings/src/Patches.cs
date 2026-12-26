@@ -22,6 +22,7 @@ public static class Patches
             prefix: new HarmonyMethod(typeof(Patches), nameof(Prefix_DrawPanel))
         );
         TabResizer.Patch(harmony);
+        Following.Patch(harmony);
     }
 
     public static bool UsesOriginal(

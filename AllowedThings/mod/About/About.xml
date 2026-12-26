@@ -27,5 +27,7 @@
 
 Browse by category, search by item, category or mod, and see in one line what the filter accepts. Switch between a list and icons, and see how much of each item is on the map. The storage, pen and wind turbine tabs can be resized by their edges. Conditions such as fresh, rotten or tainted sit apart from the items, and turning one off hides the items it rules out.
 
-It only changes the window. Filters are the game's own, so it can be added or removed at any time.</description>
+Save filters as presets, and let storages follow one so they change with it. One window lists all your storage: how full it is, what it accepts, and what nothing accepts.
+
+Filters stay the game's own, so it can be added or removed at any time.</description>
 </ModMetaData>
