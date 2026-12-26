@@ -296,12 +296,32 @@ public abstract class Stage
         int x,
         int z,
         params WorkTypeDef[] work
+    ) => Worker(x, z, WorkTags.None, work);
+
+    // A worker who carries weapons. One incapable of violence puts them away, as Simple Sidearms has it (about 1 in 8). Nothing
+    // in their pockets: some come with beer, which is a melee weapon, and Auto Arm has them drop it before anything else.
+    public Pawn ArmedWorker(
+        int x,
+        int z,
+        params WorkTypeDef[] work
+    )
+    {
+        var pawn = Worker(x, z, WorkTags.Violent, work);
+        pawn.inventory.DestroyAll();
+        return pawn;
+    }
+
+    private Pawn Worker(
+        int x,
+        int z,
+        WorkTags capableOf,
+        WorkTypeDef[] work
     )
     {
         for (var attempt = 0; attempt < 20; attempt++)
         {
             var pawn = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
-            if (work.Any(pawn.WorkTypeIsDisabled))
+            if (work.Any(pawn.WorkTypeIsDisabled) || (pawn.CombinedDisabledWorkTags & capableOf) != 0)
             {
                 pawn.Discard(true);
                 continue;
@@ -608,7 +628,7 @@ public abstract class Stage
     {
         var hediffs = string.Join(",", pawn.health.hediffSet.hediffs.Select(hediff => hediff.def.defName));
         var target = pawn.CurJob?.targetA.Thing?.LabelShort ?? pawn.CurJob?.targetA.Cell.ToString();
-        return $"{pawn.LabelShort} at {pawn.PositionHeld} dead={pawn.Dead} job={pawn.CurJobDef?.defName} target={target} mental={pawn.MentalStateDef?.defName} hediffs=[{hediffs}]";
+        return $"{pawn.LabelShort} at {pawn.PositionHeld} dead={pawn.Dead} job={pawn.CurJobDef?.defName} target={target} mental={pawn.MentalStateDef?.defName} downed={pawn.Downed} hediffs=[{hediffs}]";
     }
 
     // Injures a pawn in small hits until it's just below a fraction of its health, as a fight would
@@ -648,7 +668,9 @@ public abstract class Stage
             return true;
         }
 
-        Fail($"never happened within {maxTicks} ticks: {description}");
+        // The description was made before the wait, so any pawn it describes is as it was then
+        var pawns = _spawned.OfType<Pawn>().Where(pawn => !pawn.Destroyed).Take(6).Select(Describe);
+        Fail($"never happened within {maxTicks} ticks: {description}; at the end: {string.Join("; ", pawns)}");
         return false;
     }
 
@@ -670,6 +692,41 @@ public abstract class Stage
         Failures.Add(message);
     }
 
+    // Every tick asked for, or an exception with the bridge's reason. The bridge doesn't step while the game loads or saves,
+    // and says so only in its result: unread, a scenario went on as if the time had passed.
+    protected async Task StepTicks(
+        int ticks
+    )
+    {
+        var waited = System.Diagnostics.Stopwatch.StartNew();
+        for (var left = ticks; left > 0;)
+        {
+            var result = await Bridge.Game.StepTicksAsync(left, null, CancellationToken);
+            // A tick that throws has moved the clock on, but skipped whatever came after: later things, maps, power
+            if (result.Status == "failed" && result.AdvancedTicks > 0)
+            {
+                throw new InvalidOperationException($"the game's tick broke off at {Find.TickManager.TicksGame}: {result.Message}");
+            }
+
+            left -= result.AdvancedTicks;
+            if (left <= 0)
+            {
+                return;
+            }
+
+            if (result.AdvancedTicks > 0)
+            {
+                waited.Restart();
+            }
+            else if (waited.Elapsed.TotalSeconds > 20)
+            {
+                throw new InvalidOperationException($"the game stopped advancing: {result.Status}, {result.Message}");
+            }
+
+            await Bridge.Game.NextFrameAsync(CancellationToken);
+        }
+    }
+
     // Passes time directly, so waiting for things to land isn't part of what a stage records
     public virtual async Task CleanUp()
     {
@@ -678,7 +735,7 @@ public abstract class Stage
         var rect = CellRect.CenteredOn(Origin, StageSites.Radius + 4).ClipInsideMap(Map);
         for (var elapsed = 0; elapsed < FlyerWaitTicks && Map.listerThings.AllThings.Any(thing => thing is PawnFlyer); elapsed += StepSize)
         {
-            await Bridge.Game.StepTicksAsync(StepSize, null, CancellationToken);
+            await StepTicks(StepSize);
         }
 
         foreach (var thing in _spawned.Where(thing => !thing.Destroyed))

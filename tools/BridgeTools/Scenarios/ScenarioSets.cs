@@ -33,4 +33,10 @@ public static class ScenarioSets
         ("telardo.MultiFloors", () => MultiFloorsScenarios.All),
 #endif
     };
+
+    // What a mod's scenarios need of the test save, done once before a run rather than by the scenario that comes first
+    public static readonly Dictionary<string, Action> Prepare = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Ordo.Tweaks"] = () => TweaksScenarios.PoliciesAllowWeapons()
+    };
 }

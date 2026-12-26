@@ -29,7 +29,6 @@ public static partial class TweaksScenarios
 
     private static ThingWithComps PlaceToolOn(Map map, string defName, IntVec3 cell)
     {
-        PoliciesAllowWeapons();
         var tool = MakeWeapon(defName);
         GenSpawn.Spawn(tool, cell, map);
         PlacedTools.Add(tool);
@@ -47,7 +46,7 @@ public static partial class TweaksScenarios
             using var level = new UpperLevel(context);
             StockpileOn(level.Map, context.Cell(10, 10));
             var pickaxe = PlaceToolOn(level.Map, "DA_MeleeWeapon_Pickaxe", context.Cell(10, 10));
-            var miner = context.Worker(0, 0, WorkTypeDefOf.Mining);
+            var miner = context.ArmedWorker(0, 0, WorkTypeDefOf.Mining);
             level.MoveHere(miner, context.Cell(4, 10));
             StackAssignments(context).Refresh();
             context.Check($"the miner upstairs is sent for it: [{Fetches(StackAssignments(context), miner)}]", StackAssignments(context).ToFetch(miner).Contains(pickaxe));
@@ -64,7 +63,7 @@ public static partial class TweaksScenarios
             using var level = new UpperLevel(context);
             StockpileOn(level.Map, context.Cell(10, 10));
             var pickaxe = PlaceToolOn(level.Map, "DA_MeleeWeapon_Pickaxe", context.Cell(10, 10));
-            var miner = context.Worker(0, 0, WorkTypeDefOf.Mining);
+            var miner = context.ArmedWorker(0, 0, WorkTypeDefOf.Mining);
             StackAssignments(context).Refresh();
             context.Check($"the miner on the ground is sent for it: [{Fetches(StackAssignments(context), miner)}]", StackAssignments(context).ToFetch(miner).Contains(pickaxe));
             var wentUp = false;
@@ -86,7 +85,7 @@ public static partial class TweaksScenarios
         {
             using var level = new UpperLevel(context);
             var ground = Stockpile(context, -6, 0);
-            var miner = context.Worker(0, 0, WorkTypeDefOf.Mining);
+            var miner = context.ArmedWorker(0, 0, WorkTypeDefOf.Mining);
             var pickaxe = PlaceTool(context, "DA_MeleeWeapon_Pickaxe", -6, 0);
             StackAssignments(context).Refresh();
             await context.Until($"the miner picks it up: miner {Stage.Describe(miner)}", () => Carries(miner, pickaxe), 1500);

@@ -28,8 +28,9 @@ public static partial class TweaksScenarios
     private static ThingComp SidearmMemory(Pawn pawn) => pawn.AllComps.FirstOrDefault(comp => comp.GetType().Name == "CompSidearmMemory");
 
     // The test save's apparel policies predate Auto Arm, so they allow no weapon, and Auto Arm's policy enforcement drops every
-    // weapon a pawn carries. Allowed here as Auto Arm sets up a new game's policies (idempotent; the save isn't kept).
-    private static void PoliciesAllowWeapons()
+    // weapon a pawn carries. Allowed as Auto Arm sets up a new game's policies, once before a run (ScenarioSets.Prepare): it
+    // also makes Tweaks copy its weapon policies, which would count as a change by whichever scenario asked first.
+    public static void PoliciesAllowWeapons()
     {
         if (!ModsConfig.IsActive("Snues.AutoArm"))
         {
@@ -51,7 +52,6 @@ public static partial class TweaksScenarios
     // A knife in hand, remembered by Simple Sidearms as the pawn's preferred melee weapon
     private static ThingWithComps GiveKnife(Pawn pawn)
     {
-        PoliciesAllowWeapons();
         var knife = MakeWeapon("MeleeWeapon_Knife");
         pawn.equipment.AddEquipment(knife);
         var memory = SidearmMemory(pawn);
@@ -62,7 +62,6 @@ public static partial class TweaksScenarios
     // A tool in the inventory, as the player would give one: remembered by Simple Sidearms, not fetched by Tweaks
     private static ThingWithComps GiveTool(Pawn pawn, string defName)
     {
-        PoliciesAllowWeapons();
         var tool = MakeWeapon(defName);
         pawn.inventory.innerContainer.TryAdd(tool);
         var memory = SidearmMemory(pawn);
@@ -110,7 +109,6 @@ public static partial class TweaksScenarios
     // A tool on the ground, in its default material
     private static ThingWithComps PlaceTool(ScenarioContext context, string defName, int x, int z)
     {
-        PoliciesAllowWeapons();
         var def = ThingDef.Named(defName);
         var tool = (ThingWithComps)context.Place(def, x, z, def.MadeFromStuff ? GenStuff.DefaultStuffFor(def) : null);
         PlacedTools.Add(tool);
@@ -152,7 +150,7 @@ public static partial class TweaksScenarios
     {
         await WithSetting("ToolsSwitchForWork", on ? "true" : "false", async () =>
         {
-            var miner = context.Worker(0, 0, WorkTypeDefOf.Mining);
+            var miner = context.ArmedWorker(0, 0, WorkTypeDefOf.Mining);
             miner.skills.GetSkill(SkillDefOf.Mining).Level = 10;
             GiveKnife(miner);
             var jackhammer = GiveTool(miner, "AdvancedTool_Jackhammer");
@@ -208,7 +206,7 @@ public static partial class TweaksScenarios
     // 2. A plant cutter keeps the scythe for the walks between plants within one job
     private static async Task ToolsPlantCutterKeepsScythe(ScenarioContext context)
     {
-        var cutter = context.Worker(0, 0, WorkTypeDefOf.PlantCutting);
+        var cutter = context.ArmedWorker(0, 0, WorkTypeDefOf.PlantCutting);
         var knife = GiveKnife(cutter);
         var scythe = GiveTool(cutter, "DA_MeleeWeapon_Scythe");
         var plants = new List<Thing>();
@@ -257,7 +255,7 @@ public static partial class TweaksScenarios
         var doctorStats = ToolStats.ForWorkType(WorkTypeDefOf.Doctor);
         context.Check($"and for the Doctor work type: score {ToolStats.Score(bonesaw, doctorStats)}", ToolStats.Score(bonesaw, doctorStats) < 0f);
 
-        var doctor = context.Worker(0, 0, WorkTypeDefOf.Doctor);
+        var doctor = context.ArmedWorker(0, 0, WorkTypeDefOf.Doctor);
         GiveKnife(doctor);
         var carried = GiveTool(doctor, "DA_MeleeWeapon_Hacksaw");
         context.Check("a doctor carrying only the bonesaw has no tool for the surgery", ToolsForWork.Switching.BestCarried(doctor, stats) == null);
@@ -325,7 +323,7 @@ public static partial class TweaksScenarios
         await WithSetting("ToolsSwitchForWork", on ? "true" : "false", async () =>
         {
             HomeArea(context);
-            var cleaner = context.Worker(0, 0, WorkTypeDefOf.Cleaning);
+            var cleaner = context.ArmedWorker(0, 0, WorkTypeDefOf.Cleaning);
             GiveKnife(cleaner);
             var broom = GiveTool(cleaner, "DA_MeleeWeapon_Broom");
             var cells = Enumerable.Range(2, 4).Select(x => context.Cell(x, 0)).ToList();
@@ -369,8 +367,8 @@ public static partial class TweaksScenarios
         {
             Stockpile(context, 6, 0);
             var pickaxe = PlaceTool(context, "DA_MeleeWeapon_Pickaxe", 6, 0);
-            var miner = context.Worker(0, 0, WorkTypeDefOf.Mining);
-            var other = context.Worker(0, 4, WorkTypeDefOf.Mining);
+            var miner = context.ArmedWorker(0, 0, WorkTypeDefOf.Mining);
+            var other = context.ArmedWorker(0, 4, WorkTypeDefOf.Mining);
             other.workSettings.SetPriority(WorkTypeDefOf.Mining, 3);
             Assignments(context).Refresh();
             if (!on)
@@ -396,8 +394,8 @@ public static partial class TweaksScenarios
         {
             Stockpile(context, 6, 0);
             var pickaxe = PlaceTool(context, "DA_MeleeWeapon_Pickaxe", 6, 0);
-            var novice = context.Worker(0, 4, WorkTypeDefOf.Mining);
-            var expert = context.Worker(0, 0, WorkTypeDefOf.Mining);
+            var novice = context.ArmedWorker(0, 4, WorkTypeDefOf.Mining);
+            var expert = context.ArmedWorker(0, 0, WorkTypeDefOf.Mining);
             novice.skills.GetSkill(SkillDefOf.Mining).Level = 3;
             expert.skills.GetSkill(SkillDefOf.Mining).Level = 15;
             Assignments(context).Refresh();
@@ -415,7 +413,7 @@ public static partial class TweaksScenarios
         {
             Stockpile(context, 6, 0);
             var pickaxe = PlaceTool(context, "DA_MeleeWeapon_Pickaxe", 6, 0);
-            var miner = context.Worker(0, 0, WorkTypeDefOf.Mining);
+            var miner = context.ArmedWorker(0, 0, WorkTypeDefOf.Mining);
             // The policy Auto Arm reads for weapons: a weapon policy with SplitWeaponPolicies on, else an apparel policy
             var split = WeaponPolicies.Enabled;
             var was = miner.outfits.CurrentApparelPolicy;
@@ -459,7 +457,7 @@ public static partial class TweaksScenarios
         {
             Stockpile(context, 6, 0);
             var pickaxe = PlaceTool(context, "DA_MeleeWeapon_Pickaxe", 6, 0);
-            var miner = context.Worker(0, 0, WorkTypeDefOf.Mining);
+            var miner = context.ArmedWorker(0, 0, WorkTypeDefOf.Mining);
             Assignments(context).Refresh();
             await context.Until($"the miner picks it up: miner {Stage.Describe(miner)}", () => Carries(miner, pickaxe), 1500);
             var isForced = AccessTools.Method(AccessTools.TypeByName("AutoArm.ForcedWeapons"), "IsForced", new[] { typeof(Pawn), typeof(ThingWithComps) });
@@ -477,7 +475,7 @@ public static partial class TweaksScenarios
             // No home area: handing back no longer needs one
             Stockpile(context, 6, 0);
             var pickaxe = PlaceTool(context, "DA_MeleeWeapon_Pickaxe", 6, 0);
-            var miner = context.Worker(0, 0, WorkTypeDefOf.Mining);
+            var miner = context.ArmedWorker(0, 0, WorkTypeDefOf.Mining);
             Assignments(context).Refresh();
             await context.Until($"the miner picks it up: miner {Stage.Describe(miner)}", () => Carries(miner, pickaxe), 1500);
 
@@ -500,7 +498,7 @@ public static partial class TweaksScenarios
         await WithWorkPriorities(async () =>
         {
             HomeArea(context);
-            var hauler = context.Worker(0, 0, WorkTypeDefOf.Hauling);
+            var hauler = context.ArmedWorker(0, 0, WorkTypeDefOf.Hauling);
             var pickaxe = GiveTool(hauler, "DA_MeleeWeapon_Pickaxe");
             Assignments(context).Refresh();
             context.Check("a tool the player gave isn't handed back", Assignments(context).ToHandBack(hauler).Count == 0);
@@ -543,7 +541,7 @@ public static partial class TweaksScenarios
 
         string Field(string name) => AccessTools.Field(memory.GetType(), name)?.GetValue(memory)?.ToString() ?? "null";
         var remembered = AccessTools.Field(memory.GetType(), "rememberedWeapons")?.GetValue(memory) as System.Collections.IEnumerable;
-        return $"mode {Field("primaryWeaponMode")}, melee {Field("preferredMeleeWeaponEx")}, ranged {Field("defaultRangedWeaponEx")}, forced {Field("forcedWeaponEx")}, remembered [{string.Join(", ", remembered?.Cast<object>() ?? Enumerable.Empty<object>())}]";
+        return $"disabled {pawn.CombinedDisabledWorkTags}, mode {Field("primaryWeaponMode")}, melee {Field("preferredMeleeWeaponEx")}, ranged {Field("defaultRangedWeaponEx")}, forced {Field("forcedWeaponEx")}, remembered [{string.Join(", ", remembered?.Cast<object>() ?? Enumerable.Empty<object>())}]";
     }
 
     // Runs with Simple Sidearms' limits on one sidearm's weight off (its presets cap a melee sidearm well under the
@@ -597,8 +595,7 @@ public static partial class TweaksScenarios
     // jackhammer
     private static async Task ToolsNoJackhammerAsEverydayWeapon(ScenarioContext context)
     {
-        PoliciesAllowWeapons();
-        var pawn = context.Worker(0, 0, WorkTypeDefOf.Hauling);
+        var pawn = context.ArmedWorker(0, 0, WorkTypeDefOf.Hauling);
         var jackhammer = GiveTool(pawn, "AdvancedTool_Jackhammer");
         var find = AccessTools.Method(AccessTools.TypeByName("PeteTimesSix.SimpleSidearms.Utilities.GettersFilters"), "findBestMeleeWeapon");
 
@@ -628,8 +625,8 @@ public static partial class TweaksScenarios
         {
             Stockpile(context, 8, 0);
             var pickaxe = PlaceTool(context, "DA_MeleeWeapon_Pickaxe", 8, 0);
-            var expert = context.Worker(0, 0, WorkTypeDefOf.Mining);
-            var novice = context.Worker(0, 4, WorkTypeDefOf.Mining);
+            var expert = context.ArmedWorker(0, 0, WorkTypeDefOf.Mining);
+            var novice = context.ArmedWorker(0, 4, WorkTypeDefOf.Mining);
             expert.skills.GetSkill(SkillDefOf.Mining).Level = 15;
             novice.skills.GetSkill(SkillDefOf.Mining).Level = 3;
             context.Map.areaManager.TryMakeNewAllowed(out var area);
@@ -666,7 +663,7 @@ public static partial class TweaksScenarios
         {
             Stockpile(context, 6, 0);
             var pickaxe = PlaceTool(context, "DA_MeleeWeapon_Pickaxe", 6, 0);
-            var miner = context.Worker(0, 0, WorkTypeDefOf.Mining);
+            var miner = context.ArmedWorker(0, 0, WorkTypeDefOf.Mining);
             var field = SidearmsToolAutoSwitch(out var settings);
             var was = field.GetValue(settings);
             field.SetValue(settings, false);
@@ -691,7 +688,7 @@ public static partial class TweaksScenarios
         await WithWorkPriorities(async () =>
         {
             Stockpile(context, 6, 0);
-            var miner = context.Worker(0, 0, WorkTypeDefOf.Mining);
+            var miner = context.ArmedWorker(0, 0, WorkTypeDefOf.Mining);
             var old = await Fetched(context, miner, "DA_MeleeWeapon_Pickaxe", 6, 0);
             Assignments(context).Refresh();
             DropCarried(miner, old);
@@ -709,8 +706,8 @@ public static partial class TweaksScenarios
         await WithWorkPriorities(async () =>
         {
             Stockpile(context, 6, 0);
-            var miner = context.Worker(0, 0, WorkTypeDefOf.Mining);
-            var other = context.Worker(0, 4, WorkTypeDefOf.Hauling);
+            var miner = context.ArmedWorker(0, 0, WorkTypeDefOf.Mining);
+            var other = context.ArmedWorker(0, 4, WorkTypeDefOf.Hauling);
             var pickaxe = await Fetched(context, miner, "DA_MeleeWeapon_Pickaxe", 6, 0);
             DropCarried(miner, pickaxe);
             AddAsSidearm(other, pickaxe);
@@ -742,7 +739,7 @@ public static partial class TweaksScenarios
         await WithWorkPriorities(async () =>
         {
             var zone = Stockpile(context, 6, 0);
-            var miner = context.Worker(0, 0, WorkTypeDefOf.Mining);
+            var miner = context.ArmedWorker(0, 0, WorkTypeDefOf.Mining);
             var pickaxe = await Fetched(context, miner, "DA_MeleeWeapon_Pickaxe", 6, 0);
             zone.Delete();
             miner.workSettings.SetPriority(WorkTypeDefOf.Mining, 0);
@@ -762,7 +759,7 @@ public static partial class TweaksScenarios
         var broom = PlaceTool(context, "DA_MeleeWeapon_Broom", 7, 0);
         await WithWorkPriorities(async () =>
         {
-            var worker = context.Worker(0, 0, WorkTypeDefOf.Mining, WorkTypeDefOf.Growing, WorkTypeDefOf.Cleaning);
+            var worker = context.ArmedWorker(0, 0, WorkTypeDefOf.Mining, WorkTypeDefOf.Growing, WorkTypeDefOf.Cleaning);
             Assignments(context).Refresh();
             var fetch = Assignments(context).ToFetch(worker);
             context.Check($"the pickaxe and scythe, not the broom: [{string.Join(", ", fetch.Select(tool => tool.def.defName))}]", fetch.Contains(pickaxe) && fetch.Contains(scythe) && !fetch.Contains(broom));
@@ -778,7 +775,7 @@ public static partial class TweaksScenarios
         Find.PlaySettings.useWorkPriorities = false;
         try
         {
-            var cleaner = context.Worker(0, 0, WorkTypeDefOf.Cleaning);
+            var cleaner = context.ArmedWorker(0, 0, WorkTypeDefOf.Cleaning);
             Assignments(context).Refresh();
             context.Check($"without manual priorities, a cleaner is sent for the broom: [{string.Join(", ", Assignments(context).ToFetch(cleaner).Select(tool => tool.def.defName))}]", Assignments(context).ToFetch(cleaner).Contains(broom));
         }
@@ -792,8 +789,7 @@ public static partial class TweaksScenarios
     // autopistol, their only weapon besides tools: its preference looks only at melee weapons, so it finds nothing to take out
     private static (Pawn pawn, ThingWithComps gun) MeleePawnWithGun(ScenarioContext context, params WorkTypeDef[] workTypes)
     {
-        PoliciesAllowWeapons();
-        var pawn = context.Worker(0, 0, workTypes);
+        var pawn = context.ArmedWorker(0, 0, workTypes);
         var shooting = pawn.skills.GetSkill(SkillDefOf.Shooting);
         var melee = pawn.skills.GetSkill(SkillDefOf.Melee);
         shooting.Level = 10;
@@ -872,7 +868,7 @@ public static partial class TweaksScenarios
         await WithSetting("ToolsPerPawn", "1", () => WithoutSidearmWeightLimit(() => WithWorkPriorities(async () =>
         {
             Stockpile(context, 6, 0);
-            var miner = context.Worker(0, 0, WorkTypeDefOf.Mining);
+            var miner = context.ArmedWorker(0, 0, WorkTypeDefOf.Mining);
             var pickaxe = await Fetched(context, miner, "DA_MeleeWeapon_Pickaxe", 6, 0);
             var jackhammer = PlaceTool(context, "AdvancedTool_Jackhammer", 6, 1);
             Assignments(context).Refresh();

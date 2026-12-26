@@ -273,6 +273,7 @@ function Invoke-Matrix([string]$name) {
 
                     $leaks = if ($run.leaked) { ", $($run.leaked) leaked" }
                     Write-Host "  $($next.Name): $($run.passed) passed, $($run.failed) failed, $($run.skipped) skipped$leaks (ready in $started s, ran $([int]$clock.Elapsed.TotalSeconds - $started) s)"
+                    foreach ($leak in $run.results | Where-Object leaks) { Write-Host "    LEAKED $($leak.name): $($leak.leaks -join '; ')" }
                     foreach ($unsaved in @($run.recorded.PSObject.Properties.Value) -like 'not recorded*') { Write-Host "    results $unsaved"; $ok = $false }
                     foreach ($failure in $run.results | Where-Object status -eq 'FAIL') {
                         $ok = $false

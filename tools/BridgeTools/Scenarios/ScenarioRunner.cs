@@ -218,6 +218,14 @@ public sealed class ScenarioRunner
             return new { success = false, message = "No scenario matches; ordo/list_scenarios lists the suites" };
         }
 
+        foreach (var set in sets)
+        {
+            if (ScenarioSets.Prepare.TryGetValue(set.Mod.PackageId, out var prepare))
+            {
+                prepare();
+            }
+        }
+
         var results = new List<ScenarioResult>();
         var nextSite = 0;
         Dictionary<string, string> recorded;
@@ -235,6 +243,10 @@ public sealed class ScenarioRunner
                 {
                     await profiler.BeforeScenario();
                 }
+
+                // No autosave during a run. It waits for its "Autosaving" box to be drawn, which a headless game never does, and the
+                // game passes no time until then
+                Find.Autosaver.ticksSinceSave = 0;
 
                 var before = LeakCheck.Take(map);
                 var context = await RunOne(scenario, bridge, map, sites[nextSite++ % sites.Count], cancellationToken);
@@ -374,7 +386,7 @@ public sealed class ScenarioContext : Stage
         int ticks
     )
     {
-        return Bridge.Game.StepTicksAsync(ticks, null, CancellationToken);
+        return StepTicks(ticks);
     }
 
     public override Task CleanUp()
