@@ -1143,7 +1143,7 @@ public static partial class TweaksScenarios
 
     // A hauler takes the mech to destMap, where jobName (a same-map job) finishes the trip and done becomes true. With
     // crossLevel, the fork's cross-level job must have carried it there; without, it mustn't have.
-    private static async Task<bool> CarriedTo(
+    internal static async Task<bool> CarriedTo(
         ScenarioContext context,
         Pawn mech,
         Pawn hauler,

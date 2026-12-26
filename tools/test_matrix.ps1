@@ -4,9 +4,11 @@ Runs a mod's whole scenario suite, over as many headless GABS profiles as it tak
 current builds.
 
 .DESCRIPTION
-No single profile runs a whole suite: scenarios for an optional mod or DLC skip without it. This starts the mod's own
-headless profile, runs everything, then starts the profile that covers the most of what was skipped, and so on until no
-profile covers any more. Later profiles run only the scenarios still missing.
+No single profile runs a whole suite: scenarios for an optional mod or DLC skip without it. What each scenario needs is
+declared in its code, and every test game writes that for its mods to ~/.gabs/rimworld/requirements. This reads it to choose
+the fewest profiles before starting any: the one that can run the most, then the one that adds the most, and so on. Later
+profiles run only the scenarios still missing. Scenarios that no headless profile can run are listed first, with what they
+need, and no game is started for them. After the first start the file is current, so scenarios just added are planned too.
 
 BridgeTools records every scenario's last run and last pass in ~/.gabs/rimworld/results, from any GABS game, with the game
 version and a fingerprint of the mod's files. -Report reads those and starts nothing. A pass counts as current only when it
@@ -20,15 +22,22 @@ Exit codes: 0 nothing failed, 1 a scenario failed or a run broke, 3 the slot was
 .EXAMPLE
 pwsh -NoProfile -File tools/test_matrix.ps1 -Mod NatureTab
 pwsh -NoProfile -File tools/test_matrix.ps1 -Report            # every mod
-pwsh -NoProfile -File tools/test_matrix.ps1 -Mod Tweaks -PlanOnly
+pwsh -NoProfile -File tools/test_matrix.ps1 -Mod Tweaks -PlanOnly       # the profiles it would start, and what can't run
+pwsh -NoProfile -File tools/test_matrix.ps1 -Mod Tweaks -Requirements   # every requirement, with the profiles that meet it
+pwsh -NoProfile -File tools/test_matrix.ps1 -Mod MultiFloors -Only 'levels_mech_zone*,levels_wvc*'
 #>
 param(
     # Mod folder names in this repo, separated by commas. -Report without it covers every mod.
     [string]$Mod,
     [switch]$Report,
-    # List the profiles that could be used, without starting any
+    # List the profiles that would be started and what can't run, without starting any
     [switch]$PlanOnly,
-    # Start with this profile instead of <mod>-headless
+    # List what the scenarios need, by requirement, with the profiles that meet it. Starts nothing
+    [switch]$Requirements,
+    # Only scenarios with these names, or in these suites: separated by commas, * allowed
+    [string]$Only,
+    [string]$Suite,
+    # Start with this profile, whatever the plan. The mod's own <mod>-headless checks it without its optional mods
     [string]$FirstProfile,
     # Profiles with longer mod lists (the player's whole list) take minutes to start and are left out
     [int]$MaxMods = 100,
@@ -142,25 +151,106 @@ function Start-TestGame([string]$profileName) {
     }
 }
 
+# What each scenario needs, from the last test game that ran the mod, or nothing when none has
+function Get-Requirements([string]$name) {
+    $file = Join-Path $stateDir "requirements\$(Get-ModId $name).json"
+    if (-not (Test-Path -LiteralPath $file)) { return }
+    foreach ($scenario in (Get-Content -LiteralPath $file -Raw | ConvertFrom-Json).Scenarios) {
+        if (-not (Test-Wanted $scenario)) { continue }
+        # An ability's mod is unknown until a game with it has run
+        $needs = @($scenario.RequiresMod, $scenario.AbilityMod | Where-Object { $_ }) -join ','
+        $unknown = if ($scenario.RequiresAbility -and -not $scenario.AbilityMod) { "whatever adds the ability $($scenario.RequiresAbility)" }
+        [pscustomobject]@{ Name = $scenario.Name; Needs = $needs; Unknown = $unknown; NeedsWindow = $scenario.NeedsWindow }
+    }
+}
+
+function Test-Wanted($scenario) {
+    if (-not $Only -and -not $Suite) { return $true }
+    foreach ($pattern in $Only.Split(',', [StringSplitOptions]'RemoveEmptyEntries, TrimEntries')) { if ($scenario.Name -like $pattern) { return $true } }
+    foreach ($pattern in $Suite.Split(',', [StringSplitOptions]'RemoveEmptyEntries, TrimEntries')) { if ($scenario.Suites -like $pattern) { return $true } }
+    return $false
+}
+
+function Test-Runs($profile, $scenario) { -not $scenario.NeedsWindow -and -not $scenario.Unknown -and (Test-Requires $profile $scenario.Needs) }
+
+# The profiles to start, in order: each adds the most scenarios to those before it. On a tie, the shorter mod list.
+function Get-Plan($profiles, $scenarios, [string]$first) {
+    $left = @($scenarios)
+    $rest = @($profiles)
+    while ($left -and $rest) {
+        $best = if ($first) { $rest | Where-Object Name -eq $first | ForEach-Object { $p = $_; [pscustomobject]@{ Profile = $p; Runs = @($left | Where-Object { Test-Runs $p $_ }) } } }
+                else {
+                    $rest | ForEach-Object { $p = $_; [pscustomobject]@{ Profile = $p; Runs = @($left | Where-Object { Test-Runs $p $_ }) } } |
+                        Sort-Object @{ e = { $_.Runs.Count }; Descending = $true }, @{ e = { $_.Profile.Mods.Count } } | Select-Object -First 1
+                }
+        if (-not $first -and -not $best.Runs.Count) { break }
+        $first = $null
+        $best
+        $ran = @($best.Runs.Name)
+        $left = @($left | Where-Object { $ran -notcontains $_.Name })
+        $rest = @($rest | Where-Object Name -ne $best.Profile.Name)
+    }
+}
+
+# The scenarios no headless profile can run, by what they need
+function Show-Blocked($profiles, $scenarios) {
+    $long = @(Get-Profiles | Where-Object { $_.Mods.Count -gt $MaxMods })
+    $blocked = foreach ($scenario in $scenarios) {
+        if ($profiles | Where-Object { Test-Runs $_ $scenario }) { continue }
+        # The requirements nothing meets are the ones to add to a profile; when each is met somewhere, it's the combination
+        $alone = @($scenario.Needs.Split(',', [StringSplitOptions]'RemoveEmptyEntries, TrimEntries') | Where-Object { $need = $_; -not ($profiles | Where-Object { Test-Requires $_ $need }) })
+        $why = if ($scenario.NeedsWindow) { 'a window' } elseif ($scenario.Unknown) { $scenario.Unknown }
+               elseif ($alone) { $alone -join ' and ' } else { "$($scenario.Needs) together" }
+        $has = $long | Where-Object { Test-Runs $_ $scenario } | Sort-Object { $_.Mods.Count } | Select-Object -Last 1
+        if ($has) { $why += " (only $($has.Name) does, with $($has.Mods.Count) mods: pass -MaxMods to use it)" }
+        [pscustomobject]@{ Why = $why; Name = $scenario.Name }
+    }
+    foreach ($group in $blocked | Group-Object Why) { Write-Host "  no headless profile has $($group.Name): $($group.Group.Name -join ', ')" }
+}
+
+function Show-Requirements([string]$name) {
+    $id = Get-ModId $name
+    $scenarios = @(Get-Requirements $name)
+    if (-not $scenarios) { Write-Host "${name}: no requirements recorded yet; any test game with $id writes them"; return }
+    $profiles = @(Get-Profiles | Where-Object { $_.Mods -contains $id })
+    Write-Host "=== $name ($($scenarios.Count) scenarios)"
+    foreach ($group in $scenarios | Group-Object { "$($_.Needs)|$($_.Unknown)|$($_.NeedsWindow)" } | Sort-Object Count -Descending) {
+        $one = $group.Group[0]
+        $needs = @($one.Needs -replace ',', ' + ' -replace '\|', ' or '; $one.Unknown; if ($one.NeedsWindow) { 'a window' }) | Where-Object { $_ }
+        $met = @($profiles | Where-Object { Test-Runs $_ $one } | Sort-Object { $_.Mods.Count } | ForEach-Object Name)
+        Write-Host ('  {0,3}  {1}' -f $group.Count, $(if ($needs) { $needs -join ' + ' } else { 'nothing but the mod' }))
+        Write-Host "         profiles: $(if ($met) { $met -join ', ' } else { 'NONE' })"
+        if (-not $met -or $group.Count -le 4) { Write-Host "         scenarios: $($group.Group.Name -join ', ')" }
+    }
+}
+
 function Invoke-Matrix([string]$name) {
     $id = Get-ModId $name
     $profiles = @(Get-Profiles | Where-Object { $_.Mods -contains $id -and $_.Mods.Count -le $MaxMods })
     if (-not $profiles) { Write-Host "${name}: no headless profile loads $id"; return $false }
+    if ($FirstProfile -and $profiles.Name -notcontains $FirstProfile) { throw "$FirstProfile isn't a headless profile that loads $id" }
 
-    $first = if ($FirstProfile) { $FirstProfile } else { $firstProfiles[$name] ?? "$($name.ToLowerInvariant())-headless" }
-    $next = $profiles | Where-Object Name -eq $first | Select-Object -First 1
-    if (-not $next) {
-        if ($FirstProfile) { throw "$FirstProfile isn't a headless profile that loads $id" }
-        $next = $profiles | Sort-Object { $_.Mods.Count } | Select-Object -First 1
-    }
+    $scenarios = @(Get-Requirements $name)
+    $known = Test-Path -LiteralPath (Join-Path $stateDir "requirements\$id.json")
+    # Without the file, or for names it doesn't have yet, a first start is needed to learn what they need
+    $fallback = $FirstProfile ? $FirstProfile : ($firstProfiles[$name] ?? "$($name.ToLowerInvariant())-headless")
+    if ($profiles.Name -notcontains $fallback) { $fallback = ($profiles | Sort-Object { $_.Mods.Count } | Select-Object -First 1).Name }
+    $plan = @(Get-Plan $profiles $scenarios $FirstProfile)
     if ($PlanOnly) {
-        Write-Host "${name}: starts with $($next.Name); may add: $(($profiles.Name | Where-Object { $_ -ne $next.Name }) -join ', ')"
+        if (-not $known) { Write-Host "${name}: no requirements recorded yet; would start $fallback to learn them"; return $true }
+        Write-Host "=== $name ($($scenarios.Count) scenarios)"
+        $plan | ForEach-Object { Write-Host "  $($_.Profile.Name): $($_.Runs.Count) scenarios$(if ($_.Runs.Count -le 5) { " ($($_.Runs.Name -join ', '))" })" }
+        Show-Blocked $profiles $scenarios
         return $true
     }
 
+    $next = $plan ? $plan[0].Profile : $null
+    if (-not $next -and (-not $known -or -not $scenarios)) { $next = $profiles | Where-Object Name -eq $fallback }
+    if (-not $next) { Show-Blocked $profiles $scenarios; Write-Host '  nothing to run'; return $false }
+
     $ok = $true
     $tried = @()
-    $missing = $null   # name -> its skipped result; null before the first run
+    $done = @()        # names that ran, whatever the result
     while ($next -and $tried.Count -lt $MaxProfiles) {
         $tried += $next.Name
         $clock = [Diagnostics.Stopwatch]::StartNew()
@@ -169,20 +259,29 @@ function Invoke-Matrix([string]$name) {
             $game = Start-TestGame $next.Name
             if ($game) {
                 $started = [int]$clock.Elapsed.TotalSeconds
+                # Written by the game as it started, so scenarios just added or changed count from here on
+                $scenarios = @(Get-Requirements $name)
+                if ($tried.Count -eq 1) { Show-Blocked $profiles $scenarios }
                 $arguments = @{ mod = $id; details = $true }
-                if ($missing) { $arguments.names = $missing.Keys -join ' ' }
-                $run = Invoke-Bridge $game 'ordo/run_scenarios' $arguments $RunTimeoutSeconds
-                if (-not $run.results) { throw "the run returned no results: $($run.message)" }
+                $now = $next
+                $wanted = @($scenarios | Where-Object { $done -notcontains $_.Name -and (Test-Runs $now $_) })
+                if (-not $wanted) { Write-Host "  $($next.Name): nothing to run after all"; }
+                else {
+                    $arguments.names = $wanted.Name -join ' '
+                    $run = Invoke-Bridge $game 'ordo/run_scenarios' $arguments $RunTimeoutSeconds
+                    if (-not $run.results) { throw "the run returned no results: $($run.message)" }
 
-                $leaks = if ($run.leaked) { ", $($run.leaked) leaked" }
-                Write-Host "  $($next.Name): $($run.passed) passed, $($run.failed) failed, $($run.skipped) skipped$leaks (ready in $started s, ran $([int]$clock.Elapsed.TotalSeconds - $started) s)"
-                foreach ($unsaved in @($run.recorded.PSObject.Properties.Value) -like 'not recorded*') { Write-Host "    results $unsaved"; $ok = $false }
-                foreach ($failure in $run.results | Where-Object status -eq 'FAIL') {
-                    $ok = $false
-                    Write-Host "    FAIL $($failure.name): $(($failure.failures | ForEach-Object { ($_ -split "`n")[0] }) -join '; ')"
+                    $leaks = if ($run.leaked) { ", $($run.leaked) leaked" }
+                    Write-Host "  $($next.Name): $($run.passed) passed, $($run.failed) failed, $($run.skipped) skipped$leaks (ready in $started s, ran $([int]$clock.Elapsed.TotalSeconds - $started) s)"
+                    foreach ($unsaved in @($run.recorded.PSObject.Properties.Value) -like 'not recorded*') { Write-Host "    results $unsaved"; $ok = $false }
+                    foreach ($failure in $run.results | Where-Object status -eq 'FAIL') {
+                        $ok = $false
+                        Write-Host "    FAIL $($failure.name): $(($failure.failures | ForEach-Object { ($_ -split "`n")[0] }) -join '; ')"
+                    }
+                    # A skip here means the requirement recorded is wrong: say so rather than try other profiles for it
+                    foreach ($skip in $run.results | Where-Object status -eq 'skip') { $ok = $false; Write-Host "    SKIPPED $($skip.name): $($skip.reason), though its requirements are met" }
+                    $done += $run.results.name
                 }
-                $missing = @{}
-                foreach ($skip in $run.results | Where-Object status -eq 'skip') { $missing[$skip.name] = $skip }
             }
         } catch {
             $ok = $false
@@ -191,19 +290,8 @@ function Invoke-Matrix([string]$name) {
             if ($game) { Stop-TestGame $game }
         }
 
-        # The profile that can run the most of what's missing. An ability's DLC isn't known from its name, so any DLC not
-        # tried yet might bring it.
-        $rest = $profiles | Where-Object { $tried -notcontains $_.Name }
-        if ($null -eq $missing) { $next = $rest | Sort-Object { $_.Mods.Count } | Select-Object -First 1; continue }
-        $triedDlcs = @($profiles | Where-Object { $tried -contains $_.Name } | ForEach-Object Mods | Where-Object { $_ -like 'ludeon.*' })
-        $next = $rest | ForEach-Object {
-            $candidate = $_
-            $newDlc = [bool]($candidate.Mods | Where-Object { $_ -like 'ludeon.*' -and $triedDlcs -notcontains $_ })
-            $covers = @($missing.Values | Where-Object {
-                -not $_.needsWindow -and (Test-Requires $candidate ([string]$_.requiresMod)) -and (-not $_.requiresAbility -or $newDlc)
-            }).Count
-            [pscustomobject]@{ Profile = $candidate; Covers = $covers }
-        } | Where-Object Covers -gt 0 | Sort-Object @{ e = 'Covers'; Descending = $true }, { $_.Profile.Mods.Count } | Select-Object -First 1 -ExpandProperty Profile
+        $left = @($scenarios | Where-Object { $done -notcontains $_.Name })
+        $next = Get-Plan @($profiles | Where-Object { $tried -notcontains $_.Name }) $left | Select-Object -First 1 -ExpandProperty Profile
     }
     return $ok
 }
@@ -241,6 +329,11 @@ $names = if ($Mod) { $Mod.Split(',', [StringSplitOptions]'RemoveEmptyEntries, Tr
 }
 foreach ($name in $names) {
     if (-not (Test-Path (Join-Path $root "$name\$name.csproj"))) { throw "No mod folder called $name" }
+}
+
+if ($Requirements) {
+    foreach ($name in $names) { Show-Requirements $name }
+    exit 0
 }
 
 $passed = $true

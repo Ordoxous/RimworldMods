@@ -43,6 +43,7 @@ public sealed class BridgeConnection
             if (UnderGabs())
             {
                 ResultStore.Start();
+                RequirementStore.Start();
             }
 
             new Thread(WaitAndWrite) { IsBackground = true, Name = "Ordo bridge connection" }.Start();
