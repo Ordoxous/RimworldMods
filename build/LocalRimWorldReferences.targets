@@ -4,8 +4,8 @@
 
     Each assembly the package provides is swapped for the file of the same name in the install root (RimWorld 1.7
     on Waylith keeps them there, next to the .NET runtime's own DLLs, so only the package's names are swapped).
-    The swap only happens when the installed version (Version.txt, "1.7.5014 rev1195") matches the package's
-    (1.7.5014-unstable). Set UseStrictRimWorldVersionComparison to false to match on the minor version alone.
+    The swap only happens when the installed version (Version.txt, "1.7.5041 rev1065") matches the package's
+    (1.7.5041). Set UseStrictRimWorldVersionComparison to false to match on the minor version alone.
     Anything missing from the install root keeps the package's copy.
 
     Adapted from the file Krafs.Rimworld.Ref suggests copying. Its */Managed glob (Unity builds) and install
@@ -42,7 +42,8 @@
 
     <Target Name="ResolveRimRefVersion">
         <PropertyGroup>
-            <RimRefVersion>@(PackageReference->WithMetadataValue('Identity', 'Krafs.Rimworld.Ref')->'%(Version)')</RimRefVersion>
+            <!-- The version restore picked: the PackageReference holds a range -->
+            <RimRefVersion Condition="'%(Reference.NuGetPackageId)' == 'Krafs.Rimworld.Ref'">%(Reference.NuGetPackageVersion)</RimRefVersion>
             <RimRefVersionMinor Condition="'$(RimRefVersion)' != ''">$(RimRefVersion.Split('.')[1])</RimRefVersionMinor>
             <RimRefVersionPatch Condition="'$(RimRefVersion)' != ''">$(RimRefVersion.Split('.')[2].Split('-')[0])</RimRefVersionPatch>
         </PropertyGroup>
@@ -50,16 +51,30 @@
         <Message Text="Krafs.Rimworld.Ref version: $(RimRefVersion)" Importance="high"/>
     </Target>
 
-    <!-- After the package's compile assets become Reference items, before they are resolved -->
-    <Target Name="UseLocalRimWorldReferences"
+    <!--
+        Fails the build when the package isn't for the installed game's version, in every configuration. Skipped without the
+        game, and in the IDE's design-time builds, so projects still load. Set AllowRimWorldVersionMismatch to true to build anyway.
+    -->
+    <Target Name="CheckRimWorldVersion"
             AfterTargets="ResolveLockFileReferences"
             BeforeTargets="ResolveAssemblyReferences"
             DependsOnTargets="ResolveLocalRimWorldVersion;ResolveRimRefVersion"
-            Condition="'$(EnableLocalRimWorldReferences)' == 'true'">
+            Condition="'$(RimWorldVersionFile)' != ''">
         <PropertyGroup>
             <RimWorldVersionsMatch Condition="'$(InstalledRimWorldVersionMinor)' != '' AND '$(InstalledRimWorldVersionMinor)' == '$(RimRefVersionMinor)' AND ('$(InstalledRimWorldVersionPatch)' == '$(RimRefVersionPatch)' OR '$(UseStrictRimWorldVersionComparison)' != 'true')">true</RimWorldVersionsMatch>
         </PropertyGroup>
 
+        <Error Condition="'$(RimWorldVersionsMatch)' != 'true' AND '$(AllowRimWorldVersionMismatch)' != 'true' AND '$(DesignTimeBuild)' != 'true'"
+               Code="ORDO002"
+               Text="RimWorld $(InstalledRimWorldVersion) is installed, but Krafs.Rimworld.Ref resolved to $(RimRefVersion). If the matching package is out, run: dotnet restore --force --no-http-cache. To build against $(RimRefVersion) anyway, pass -p:AllowRimWorldVersionMismatch=true." />
+    </Target>
+
+    <!-- After the package's compile assets become Reference items, before they are resolved -->
+    <Target Name="UseLocalRimWorldReferences"
+            AfterTargets="ResolveLockFileReferences"
+            BeforeTargets="ResolveAssemblyReferences"
+            DependsOnTargets="CheckRimWorldVersion"
+            Condition="'$(EnableLocalRimWorldReferences)' == 'true'">
         <ItemGroup Condition="'$(RimWorldVersionsMatch)' == 'true'">
             <_RimRefReference Include="@(Reference)" Condition="'%(Reference.NuGetPackageId)' == 'Krafs.Rimworld.Ref' AND Exists('$(LocalRimWorldDirectory)%(Filename)%(Extension)')"/>
             <Reference Remove="@(_RimRefReference)"/>

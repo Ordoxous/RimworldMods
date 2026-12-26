@@ -40,10 +40,21 @@
         <WarningLevel>4</WarningLevel>
     </PropertyGroup>
 
+    <!--
+        The game build to compile against follows the installed game (Version.txt, "1.7.5041 rev1065"): the newest package up to
+        that build. When that isn't the installed build, because its package isn't out yet, the build fails with ORDO002 unless
+        AllowRimWorldVersionMismatch is true. Without the game, the version below is used. Set RimWorldRefVersion to pin another.
+    -->
+    <PropertyGroup Condition="'$(RimWorldRefVersion)' == ''">
+        <_GameVersionFile>$(RimWorldDirectory)\Version.txt</_GameVersionFile>
+        <_GameVersion Condition="Exists('$(_GameVersionFile)')">$([System.IO.File]::ReadAllText('$(_GameVersionFile)').Trim().Split(' ')[0])</_GameVersion>
+        <RimWorldRefVersion>1.7.5041</RimWorldRefVersion>
+        <RimWorldRefVersion Condition="$(_GameVersion.StartsWith('$(RimworldVersion).'))">[$(RimworldVersion).*-*, $(_GameVersion)]</RimWorldRefVersion>
+    </PropertyGroup>
+
     <ItemGroup>
         <PackageReference Include="Krafs.Publicizer" Version="2.3.0" />
-        <!-- Pinned so every project compiles against the same game build; raise it when the game updates -->
-        <PackageReference Include="Krafs.Rimworld.Ref" Version="1.7.5014-unstable" />
+        <PackageReference Include="Krafs.Rimworld.Ref" Version="$(RimWorldRefVersion)" />
         <PackageReference Include="Lib.Harmony" Version="3.0.0-rc.3" ExcludeAssets="runtime" />
     </ItemGroup>
 

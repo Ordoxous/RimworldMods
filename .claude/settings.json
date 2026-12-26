@@ -12,6 +12,18 @@
             "statusMessage": "Syncing the test install and checking its mods"
           }
         ]
+      },
+      {
+        "matcher": "mcp__gabs__games_kill",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "pwsh -NoProfile -File \"$CLAUDE_PROJECT_DIR/tools/guard_games_kill.ps1\"",
+            "timeout": 30,
+            "statusMessage": "Checking that only test games are running"
+          }
+        ]
       }
     ]
   }

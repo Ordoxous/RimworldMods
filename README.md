@@ -71,7 +71,7 @@ dotnet build <Mod>/<Mod>.csproj -t:CopyToRimworld    # build, then deploy to Rim
 - **Stop the game before deploying a DLL.** Mods load only at startup.
 - The configuration defaults to Debug, which hot reload and the debugger need. Every configuration builds to `out/Assemblies`.
 - Building copies `mod/` into `out/` and removes files deleted from `mod/`. Deploying replaces the mod's folder in the game with `out/`. `CopyToRimworldDebug` deploys to the install at `RimWorldDebugDirectory` instead.
-- Building checks `mod/About/About.xml` against the About.xml rules below, and fails with an `ORDO001` error on the line at fault.
+- Building checks `mod/About/About.xml` against the About.xml rules below, and fails with an `ORDO001` error on the line at fault. It also fails with `ORDO002` when the RimWorld reference package doesn't match the installed game; `-p:AllowRimWorldVersionMismatch=true` builds anyway.
 - Mods that depend on Workshop mods compile against the Workshop copies under `steamapps\workshop\content\294100` (see `WorkshopReference` below). When a dependency has no 1.7 folder, they fall back to its 1.6 one.
 
 ## Testing
