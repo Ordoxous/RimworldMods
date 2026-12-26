@@ -36,7 +36,9 @@ The running game is the fixture: keep one running and run suites one after anoth
 Load what the task needs:
 
 - [build-deploy.md](references/build-deploy.md): how the shared build files work, deploying, checking that the deployed DLL is the new one, decompiling the game, and where the repo's conventions are.
-- [live-testing.md](references/live-testing.md): GABS and its profiles, the test save, the `ordo/*` tools, the scenario suite and how to write scenarios, and every known pitfall when driving the game.
+- [live-testing.md](references/live-testing.md): GABS and its profiles, the test save, the `ordo/*` tools, the scenario suite, and every known pitfall when driving the game.
+- [profiles.md](references/profiles.md): every existing GABS profile, what it loads and which suites it is for. Search it for the mod's name.
+- [writing-scenarios.md](references/writing-scenarios.md): writing or changing scenarios, with the stage helpers, cleanup and lessons from flaky tests.
 - [new-mod-setup.md](references/new-mod-setup.md): setting up a new or existing mod for live testing, with its own GABS profiles, scenarios and showcase.
 - [reload-and-debug.md](references/reload-and-debug.md): def hot reload, C# hot reload and its limits, attaching Rider's debugger.
 - [profiling.md](references/profiling.md): timing a mod with Dubs Performance Analyzer during a scenario run, finding what slows a running game (the player's own too) with `tools/perf_profile.ps1`, and the mod's own `Analyzer.xml` tab.
