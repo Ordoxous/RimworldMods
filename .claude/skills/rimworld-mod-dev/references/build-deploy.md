@@ -4,17 +4,22 @@
 
 - RimWorld: `D:\SteamLibrary\steamapps\common\RimWorld` (1.7, game data under `Data\`, `Assembly-CSharp.dll` in the install root). `Directory.Build.props` sets `SteamLibraryDirectory` to `D:\SteamLibrary`; override it in a git-ignored `Directory.Build.local.props` on another machine.
 - `dotnet` may not be on `PATH`: use `~/.dotnet/dotnet.exe`. If a build step prints nothing at all, check that it actually ran.
-- Mods deploy to `RimWorld\Mods\<ProjectName>`. BridgeTools deploys to `RimWorld\BridgeTools\Ordo` (companions load from there, not from `Mods`).
+- **Two installs.** Builds deploy to the test install, `D:\RimWorldTest` (`RimWorldTestDirectory`), and reach the player's game only through `tools/promote.ps1`. In both, mods are in `Mods\<ProjectName>` and BridgeTools in `BridgeTools\Ordo` (companions load from there, not from `Mods`). A mod never deployed since the split (2026-12-26) is still a junction to the player's copy in the test install.
 
 ## Building
 
 ```
 dotnet build <Mod>/<Mod>.csproj                      # build into <Mod>/out
-dotnet build <Mod>/<Mod>.csproj -t:CopyToRimworld    # build, then deploy
+dotnet build <Mod>/<Mod>.csproj -t:CopyToRimworld    # build, then deploy to the test install
+pwsh -NoProfile -File tools/promote.ps1 -Mod <Mod>   # then, when it's ready, into the player's game
 ```
 
 - The configuration defaults to Debug, and every configuration builds to `out/Assemblies`, so `-c` isn't needed. The Debug build embeds its PDB and isn't optimized, which is what hot reload and the debugger need.
-- `CopyToRimworld` depends on `Build`, then replaces `RimWorld\Mods\<Mod>` with `out/`. `CopyToRimworldDebug` does the same into `RimWorldDebugDirectory`. Pass `-p:DeployGameDirectory=<dir>` to deploy somewhere else, such as a scratch folder when testing the build files.
+- `CopyToRimworld` depends on `Build`, then runs `tools/deploy.ps1`: it makes the test install's folder match `out/`, and keeps the build in `~/.gabs/rimworld/builds/<Project>/<MVID>` with its source and compiler arguments, for hot reload. A DLL a game has loaded is moved aside (to `RimWorldReplaced` on the same drive), so a running game doesn't block it.
+- **The test slot.** All sessions share the test install and GABS's one RimWorld slot. `~/.gabs/rimworld/slot.json` says who has it: whoever started the running test game, or a running `test_matrix.ps1`. A deploy from another session then fails with `ORDO003`, and `games_start`, `games_stop` and `games_kill` are blocked by hooks. Wait, or ask the user; don't work around it.
+- **Promoting:** `tools/promote.ps1 -Status` compares the installs, `-Mod a,b` (or `All`, `BridgeTools`) promotes what's deployed, not what's in the source tree. It stops when a scenario fails on that build, and warns about ones not run on it; `-Force` overrides. It works while the player's game runs, for the next start. Promote only when the user asks for a build in their game.
+- **Work in your own checkout** when another session may be active: `tools/new_worktree.ps1 -Name <name>` makes one at `../RimworldMods.worktrees/<name>`, on its own branch, with a worktree of the fork inside. Sessions then can't build or commit each other's half-done edits.
+- **MultiFloors as released:** with the fork checked out, everything compiles against the fork. `tools/check_multifloors.ps1` (about 45 s) builds the mods that use MultiFloors against the released code. Run it before promoting or publishing one after changing its MultiFloors code.
 - Building copies `mod/` into `out/` and deletes files from `out/` that are no longer in `mod/`, except `Assemblies`.
 - Building checks `mod/About/About.xml` (target `CheckAboutXml` in `Directory.Build.targets`) and fails with `ORDO001` errors naming the line. The rules are in the repo README's Conventions.
 - `shared/` holds C# compiled into every mod as internal types (Rider shows them under a `shared` folder in each project). `shared/Harmony` (`HarmonyPatching.TryPatch`) is compiled only into mods whose About.xml mentions `brrainz.harmony`, so a mod without Harmony never references it. A change there rebuilds every mod that includes it.
@@ -22,14 +27,14 @@ dotnet build <Mod>/<Mod>.csproj -t:CopyToRimworld    # build, then deploy
 - In Debug, `build/LocalRimWorldReferences.targets` swaps each assembly `Krafs.Rimworld.Ref` provides for the file of the same name in the install root, when the version in `Version.txt` matches the package's. Rider then shows real method bodies. The build prints "Local RimWorld referenced: true (69 assemblies ...)". Only the package's names are swapped, because the root also holds the .NET runtime's DLLs. Release builds compile against the package. Both produce the same assembly references (checked on 2026-11-21). Pass `-p:EnableLocalRimWorldReferences=false` to turn the swap off.
 - `RimWorldDirectory` has no trailing slash, so write `$(RimWorldDirectory)\Mods`, not `$(RimWorldDirectory)Mods`.
 - `Krafs.Rimworld.Ref` follows the installed game: `Directory.Build.props` reads its `Version.txt` and takes the newest package up to that build, so a game update needs no change here. When that isn't the installed build, the build fails with `ORDO002` (target `CheckRimWorldVersion`, in every configuration; not in Rider's design-time builds). If the matching package is out, `dotnet restore --force --no-http-cache` picks it up; if it isn't yet, pass `-p:AllowRimWorldVersionMismatch=true` to build against the nearest older one, with the local swap above off. Without the game, a fallback version in the same file is used. Pass `-p:RimWorldRefVersion=<version>` to pin one.
-- BridgeTools sets `IsRimWorldMod` false (no About.xml check, no `mod/` copy) and a `DeployTarget` of its own. It references every mod project through a glob, so a new mod needs no change there.
+- BridgeTools sets `IsRimWorldMod` false (no About.xml check, no `mod/` copy). It references every mod project through a glob, so a new mod needs no change there.
 - Mods compile against a publicized `Assembly-CSharp` (`Krafs.Publicizer`), so protected and private game members are reachable. Overrides of protected methods must then be declared `public override`.
 
 ## Checking a deploy
 
 - **Stale DLLs:** restoring files with `git` or copying files with old timestamps can make `dotnet build` skip compiling and deploy the old DLL. Use `-t:Rebuild` when in doubt.
 - Check the deployed DLL, not the source: search it for a new class or method name, or compare hashes with `out/Assemblies`.
-- `ordo/runtime_info` reports the assembly the game actually loaded, with its path.
+- `ordo/runtime_info` reports the assembly the game actually loaded, with its path and `moduleVersionId`, the name of its folder in the build archive.
 
 ## Reading the game's code
 

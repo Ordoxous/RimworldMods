@@ -1,13 +1,12 @@
 ﻿<Project>
     <!-- Settings for every project in the repo. Targets are in Directory.Build.targets, which is read after the .csproj. -->
 
-    <!-- Optional and git-ignored: override SteamLibraryDirectory, RimWorldDirectory or RimWorldDebugDirectory for this machine -->
+    <!-- Optional and git-ignored: override SteamLibraryDirectory, RimWorldDirectory or RimWorldTestDirectory for this machine -->
     <Import Project="$(MSBuildThisFileDirectory)Directory.Build.local.props" Condition="Exists('$(MSBuildThisFileDirectory)Directory.Build.local.props')" />
 
     <PropertyGroup>
         <SteamLibraryDirectory Condition="'$(SteamLibraryDirectory)' == ''">D:\SteamLibrary</SteamLibraryDirectory>
         <RimWorldDirectory Condition="'$(RimWorldDirectory)' == ''">$(SteamLibraryDirectory)\steamapps\common\RimWorld</RimWorldDirectory>
-        <RimWorldDebugDirectory Condition="'$(RimWorldDebugDirectory)' == ''">G:\RimWorld_Debug</RimWorldDebugDirectory>
         <WorkshopDirectory>$(SteamLibraryDirectory)\steamapps\workshop\content\294100</WorkshopDirectory>
 
         <RimworldVersion>1.7</RimworldVersion>
@@ -34,6 +33,8 @@
         <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
         <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
         <DebugType>embedded</DebugType>
+        <!-- For hot reload: see SaveCompilerArguments in Directory.Build.targets -->
+        <ProvideCommandLineArgs>true</ProvideCommandLineArgs>
         <!-- RimWorld loads assemblies itself and never reads a .deps.json, so don't put one in the mod -->
         <GenerateDependencyFile>false</GenerateDependencyFile>
         <!-- The SDK default is higher, which would surface warnings the code has never been built with -->
@@ -55,7 +56,7 @@
     <ItemGroup>
         <PackageReference Include="Krafs.Publicizer" Version="2.3.0" />
         <PackageReference Include="Krafs.Rimworld.Ref" Version="$(RimWorldRefVersion)" />
-        <PackageReference Include="Lib.Harmony" Version="3.0.0-rc.3" ExcludeAssets="runtime" />
+        <PackageReference Include="Lib.Harmony" Version="3.0.0-rc.11" ExcludeAssets="runtime" />
     </ItemGroup>
 
     <ItemGroup>

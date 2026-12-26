@@ -2,9 +2,8 @@
 
     <PropertyGroup>
         <AssemblyName>Ordo.BridgeTools</AssemblyName>
-        <!-- A RimBridgeServer companion, not a mod: no About.xml, and it deploys with DeployCompanion -->
+        <!-- A RimBridgeServer companion, not a mod: no About.xml. It deploys to BridgeTools\Ordo in the game, not Mods -->
         <IsRimWorldMod>false</IsRimWorldMod>
-        <DeployTarget>DeployCompanion</DeployTarget>
     </PropertyGroup>
 
     <!-- The host bridge supplies this at runtime, and NuGet doesn't carry the version it ships, so compile against its copy:
@@ -50,10 +49,5 @@
     <ItemGroup>
         <WorkshopReference Include="DubsMintMenus" WorkshopId="1446523594" />
     </ItemGroup>
-
-    <!-- Companions load from the game's BridgeTools folder, not Mods -->
-    <Target Name="DeployCompanion">
-        <Copy SourceFiles="$(TargetPath)" DestinationFolder="$([MSBuild]::NormalizeDirectory('$(DeployGameDirectory)', 'BridgeTools', 'Ordo'))" />
-    </Target>
 
 </Project>

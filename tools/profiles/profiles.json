@@ -1,0 +1,310 @@
+{
+  "sillyanimalthings": {
+    "description": "Harmony, Core, Odyssey, RimBridgeServer and SillyAnimalThings.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.odyssey", "brrainz.rimbridgeserver", "ordo.sillyanimalthings"]
+  },
+  "sillyanimalthings-showcase": {
+    "description": "As sillyanimalthings-biotech, set up for ordo/record_showcase: a 1080p window, no music, and it keeps running and playing sound without focus.",
+    "variants": ["windowed"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "ludeon.rimworld.odyssey", "brrainz.rimbridgeserver", "ordo.sillyanimalthings"],
+    "prefs": "showcase"
+  },
+  "sillyanimalthings-biotech": {
+    "description": "As sillyanimalthings, plus Biotech, which Fire Burst and the Biotech animals need.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "ludeon.rimworld.odyssey", "brrainz.rimbridgeserver", "ordo.sillyanimalthings"]
+  },
+  "sillyanimalthings-profiling": {
+    "description": "As sillyanimalthings-biotech, plus Dubs Performance Analyzer, for timing the mod during a scenario run. Windowed, because DPA logs an error when nothing is drawn.",
+    "variants": ["windowed"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "ludeon.rimworld.odyssey", "brrainz.rimbridgeserver", "ordo.sillyanimalthings", "dubwise.dubsperformanceanalyzer.steam"]
+  },
+  "mechupgradesui": {
+    "description": "Harmony, Core, Biotech, RimBridgeServer, Mechanoid Upgrades (Workshop) and MechUpgradesUi.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "brrainz.rimbridgeserver", "gogatio.mechanoidupgrades", "ordo.mechupgradesui"]
+  },
+  "mechupgradesui-showcase": {
+    "description": "As mechupgradesui, set up for ordo/record_showcase: a 1080p window, no music, and it keeps running and playing sound without focus.",
+    "variants": ["windowed"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "brrainz.rimbridgeserver", "gogatio.mechanoidupgrades", "ordo.mechupgradesui"],
+    "prefs": "showcase"
+  },
+  "tabgroups": {
+    "description": "Harmony, Core, Biotech, RimBridgeServer and TabGroups (Tab Groups). Biotech for the Mechs button, whose worker overrides Visible.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "brrainz.rimbridgeserver", "ordo.tabgroups"]
+  },
+  "drugpolicyui": {
+    "description": "Harmony, Core, Biotech, RimBridgeServer and DrugPolicyUi (Grouped Drug Policies). Core has few drugs, so scenarios make their own groups; Biotech only because the copied save has it.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "brrainz.rimbridgeserver", "ordo.drugpolicyui"]
+  },
+  "improvetab": {
+    "description": "Harmony, Core, RimBridgeServer, Simple Improve and ImproveTab (Improve Tab).",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "brrainz.rimbridgeserver", "zei33.simpleimprove", "ordo.improvetab"]
+  },
+  "outfitplanner": {
+    "description": "Harmony, Core, Biotech, RimBridgeServer, Dubs Mint Menus, TD Find Lib, Everybody Gets One and OutfitPlanner (Outfit Planner).",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "brrainz.rimbridgeserver", "dubwise.dubsmintmenus", "memegoddess.tdfindlib", "memegoddess.everybodygetsone", "ordo.outfitplanner"]
+  },
+  "outfitplanner-dlc": {
+    "description": "As outfitplanner, plus Royalty and Ideology, for the requirement and ideoligion checks.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.royalty", "ludeon.rimworld.ideology", "ludeon.rimworld.biotech", "brrainz.rimbridgeserver", "dubwise.dubsmintmenus", "memegoddess.tdfindlib", "memegoddess.everybodygetsone", "ordo.outfitplanner"]
+  },
+  "outfitplanner-billmods": {
+    "description": "As outfitplanner, plus Better Workbench Management, Nice Bill Tab and Nice Bill Tab - Expansion.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "brrainz.rimbridgeserver", "dubwise.dubsmintmenus", "memegoddess.tdfindlib", "memegoddess.everybodygetsone", "falconne.bwm", "andromeda.nicebilltab", "hicon.nicebilltabexpansion", "ordo.outfitplanner"]
+  },
+  "naturetab": {
+    "description": "Harmony, Core, RimBridgeServer and NatureTab (Nature Tab).",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "brrainz.rimbridgeserver", "ordo.naturetab"]
+  },
+  "naturetab-profiling": {
+    "description": "As naturetab, plus Dubs Performance Analyzer, for timing the Nature tab. Windowed, because DPA logs an error when nothing is drawn.",
+    "variants": ["windowed"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "brrainz.rimbridgeserver", "ordo.naturetab", "dubwise.dubsperformanceanalyzer.steam"]
+  },
+  "naturetab-animaltab": {
+    "description": "As naturetab, plus Ideology and Animal Tab (Fluffy.AnimalTab), whose window the Animals page hosts. Animal Tab logs an error without Ideology.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.ideology", "brrainz.rimbridgeserver", "fluffy.animaltab", "ordo.naturetab"]
+  },
+  "naturetab-numbers": {
+    "description": "As naturetab-animaltab, plus Numbers (Mehni.Numbers), whose Wildlife (and optionally Animals) window the pages host.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.ideology", "brrainz.rimbridgeserver", "fluffy.animaltab", "ordo.naturetab", "mehni.numbers"]
+  },
+  "player-modlist": {
+    "description": "The user's active mod list as it was at the last sync, with a copy of their settings and a test Prefs.xml, for loading copies of their saves. Takes minutes to start; never run it windowed. Needs the Steam client.",
+    "variants": ["headless"],
+    "mods": ["@player"]
+  },
+  "animalgrazing": {
+    "description": "Harmony, Core, RimBridgeServer and AnimalGrazing.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "brrainz.rimbridgeserver", "ordo.animalgrazing"]
+  },
+  "animalgrazing-odyssey": {
+    "description": "As animalgrazing, plus Odyssey, for the off-gravship alert.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.odyssey", "brrainz.rimbridgeserver", "ordo.animalgrazing"]
+  },
+  "allowedthings": {
+    "description": "Harmony, Core, RimBridgeServer and AllowedThings.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "brrainz.rimbridgeserver", "ordo.allowedthings"]
+  },
+  "allowedthings-autoarm": {
+    "description": "As allowedthings, plus Auto Arm (Workshop), for the autoarm suite.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "brrainz.rimbridgeserver", "snues.autoarm", "ordo.allowedthings"]
+  },
+  "allowedthings-tweaks": {
+    "description": "As tweaks-tools (with Auto Arm), plus AllowedThings, for weapon policies split by Tweaks.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "petetimessix.simplesidearms", "snues.autoarm", "setosa.power.tools", "van.datools", "brrainz.rimbridgeserver", "ordo.tweaks", "ordo.allowedthings"]
+  },
+  "allowedthings-mods": {
+    "description": "As allowedthings, plus the Workshop mods that use its panel: Defaults, Adaptive Storage and its Global Settings, Better Workbench Management, Dubs Mint Menus, VFE Factory, Vanilla Ranching Expanded, Perishable Spoil Time Filter, MultiFloors and Auto Arm.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "zetrith.prepatcher", "ludeon.rimworld", "ludeon.rimworld.biotech", "oskarpotocki.vanillafactionsexpanded.core", "adaptive.storage.framework", "nuanki.adaptivestorageglobalsettings", "defaults.1trickpwnyta", "falconne.bwm", "dubwise.dubsmintmenus", "simplephysics.perishablespoiltimefilter", "vanillaexpanded.vfefactory", "vanillaexpanded.ranching", "telardo.multifloors", "snues.autoarm", "brrainz.rimbridgeserver", "ordo.allowedthings"]
+  },
+  "disallowedzone": {
+    "description": "Harmony, Core, RimBridgeServer and DisallowedZone.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "brrainz.rimbridgeserver", "ordo.disallowedzone"]
+  },
+  "biofuelfertilizer": {
+    "description": "Harmony, Core, Biotech, RimBridgeServer, Vanilla Expanded Framework, Vanilla Recycling Expanded and BioFuelFertilizer.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "brrainz.rimbridgeserver", "oskarpotocki.vanillafactionsexpanded.core", "vanillaexpanded.recycling", "ordo.biofuelfertilizer"]
+  },
+  "colonistbarjobs": {
+    "description": "Harmony, Core, RimBridgeServer and ColonistBarJobs (Colonist Bar Job Icons).",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "brrainz.rimbridgeserver", "ordo.colonistbarjobs"]
+  },
+  "colonistbarjobs-biotech": {
+    "description": "As colonistbarjobs, plus Biotech, for job icons on mechs in the mechanitor's control groups.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "brrainz.rimbridgeserver", "ordo.colonistbarjobs"]
+  },
+  "colonistbarjobs-moodbar": {
+    "description": "As colonistbarjobs, plus CM Color Coded Mood Bar (Workshop), for the icon's compatibility with it.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "brrainz.rimbridgeserver", "crashm.colorcodedmoodbar.11", "ordo.colonistbarjobs"]
+  },
+  "saddlebound": {
+    "description": "Harmony, Core, Ideology, RimBridgeServer, Giddy-Up 2 - Continued (Workshop) and Saddlebound.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.ideology", "brrainz.rimbridgeserver", "memegoddess.giddyup", "ordo.saddlebound"]
+  },
+  "blueprintmaterials": {
+    "description": "Harmony, Core, RimBridgeServer and BlueprintMaterials.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "brrainz.rimbridgeserver", "ordo.blueprintmaterials"]
+  },
+  "blueprintmaterials-showcase": {
+    "description": "As blueprintmaterials, set up for ordo/record_showcase: a 1080p window, no music, and it keeps running and playing sound without focus.",
+    "variants": ["windowed"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "brrainz.rimbridgeserver", "ordo.blueprintmaterials"],
+    "prefs": "showcase"
+  },
+  "legendaryisunique": {
+    "description": "Harmony, Core, Odyssey, RimBridgeServer and LegendaryIsUnique.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.odyssey", "brrainz.rimbridgeserver", "ordo.legendaryisunique"]
+  },
+  "legendaryisunique-vse": {
+    "description": "As legendaryisunique, plus Vanilla Expanded Framework and Vanilla Skills Expanded (Workshop), for the mod's VSE quality path.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.odyssey", "oskarpotocki.vanillafactionsexpanded.core", "vanillaexpanded.skills", "brrainz.rimbridgeserver", "ordo.legendaryisunique"]
+  },
+  "tweaks": {
+    "description": "Harmony, Core, Biotech, XML Extensions, WVC - Work Modes, RimBridgeServer and Tweaks: Tweaks' hard dependencies only, for its vanilla tweaks.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "brrainz.rimbridgeserver", "ordo.tweaks"]
+  },
+  "tweaks-disallowedzone": {
+    "description": "As tweaks, plus DisallowedZone, for mechs and mech hauling against the zone.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "brrainz.rimbridgeserver", "ordo.tweaks", "ordo.disallowedzone"]
+  },
+  "tweaks-tools": {
+    "description": "As tweaks, plus Simple Sidearms, Auto Arm, Setosa's Power Tools and Dark Ages: Medieval Tools (Workshop), for the tools-for-work tweaks.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "petetimessix.simplesidearms", "snues.autoarm", "setosa.power.tools", "van.datools", "brrainz.rimbridgeserver", "ordo.tweaks"]
+  },
+  "tweaks-autosurgery": {
+    "description": "As tweaks, plus Auto Surgery Policy (Workshop), for the autosurgery suite.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "brrainz.rimbridgeserver", "tlupatac.autosurgerypolicy", "ordo.tweaks"]
+  },
+  "tweaks-numbers": {
+    "description": "As tweaks, plus Numbers (Workshop), for the Numbers injuries column.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "brrainz.rimbridgeserver", "mehni.numbers", "ordo.tweaks"]
+  },
+  "tweaks-spoiltime": {
+    "description": "As tweaks, plus Perishable Spoil Time Filter (Workshop), for the spoiltime suite.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "brrainz.rimbridgeserver", "simplephysics.perishablespoiltimefilter", "ordo.tweaks"]
+  },
+  "tweaks-dragselect": {
+    "description": "As tweaks, plus Drag Select (Workshop), for the trade suite with the player's drag mod.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "brrainz.rimbridgeserver", "telardo.dragselect", "ordo.tweaks"]
+  },
+  "tweaks-esmolas": {
+    "description": "As tweaks, plus Performance Esmolas (Workshop), for the esmolas suite.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "brrainz.rimbridgeserver", "arkymn.performanceesmolas", "ordo.tweaks"]
+  },
+  "tweaks-territories": {
+    "description": "As tweaks, plus Map Mode Framework and Faction Territories and Vassalage (Workshop), for the territories suite.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "brrainz.rimbridgeserver", "nozome.mapmodeframework", "jaeger972.factionterritories", "ordo.tweaks"]
+  },
+  "tweaks-giddyup": {
+    "description": "As tweaks, plus Giddy-Up 2 - Continued (Workshop), on a 160x160 map, for the giddyup suite (riders taking their mounts back, which needs room for 50+ cell trips).",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "brrainz.rimbridgeserver", "memegoddess.giddyup", "ordo.tweaks"]
+  },
+  "tweaks-mods": {
+    "description": "As tweaks, plus Odyssey and every mod a tweak targets (Workshop): Mechanoid Upgrades, Complex Jobs, Simple Improve, BiotechPatch, VSE, Medieval Tailor, VFE Power and Production, Vanilla Temperature, Mecha Weapon Changer, ReSplice, Dubs Bad Hygiene, Fantasy Biotech and their dependencies.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "ludeon.rimworld.odyssey", "aelanna.transparentsubstructure", "imranfish.xmlextensions", "oskarpotocki.vanillafactionsexpanded.core", "biotechpatch.1trickpwnyta", "drilledhead.mechaweaponchanger", "dubwise.dubsbadhygiene", "gogatio.mechanoidupgrades", "resplice.xotr.core", "tinda.medieval.tailor.continued", "vanillaexpanded.skills", "vanillaexpanded.temperature", "vanillaexpanded.vfepower", "vanillaexpanded.vfeproduction", "oskarpotocki.vfe.medieval2", "vr.fantasy.biotech", "frozensnowfox.complexjobs", "zei33.simpleimprove", "setosa.power.tools", "wvc.sergkart.biotech.moremechanoidsworkmodes", "memegoddess.tdpack", "karshou.storagememory", "brrainz.rimbridgeserver", "ordo.tweaks"]
+  },
+  "tweaks-multifloors": {
+    "description": "As tweaks, plus Prepatcher and MultiFloors (Workshop), for the shutdown-zone tweaks across levels.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "zetrith.prepatcher", "ludeon.rimworld", "ludeon.rimworld.biotech", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "telardo.multifloors", "falconne.bwm", "memegoddess.tdsbugfixes", "memegoddess.tdfindlib", "memegoddess.everybodygetsone", "kathanon.floatsubmenu", "wsp.groupedbuildings", "cedaro.material.submenu", "brrainz.rimbridgeserver", "ordo.tweaks"]
+  },
+  "tweaks-multifloors-readouts": {
+    "description": "As tweaks-multifloors-headless, plus Toggleable Readouts (Workshop), for the fork's compat with its resource list.",
+    "variants": ["headless"],
+    "mods": ["brrainz.harmony", "zetrith.prepatcher", "ludeon.rimworld", "ludeon.rimworld.biotech", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "telardo.multifloors", "falconne.bwm", "memegoddess.tdsbugfixes", "memegoddess.tdfindlib", "memegoddess.everybodygetsone", "kathanon.floatsubmenu", "wsp.groupedbuildings", "cedaro.material.submenu", "owlchemist.toggleablereadouts", "brrainz.rimbridgeserver", "ordo.tweaks"]
+  },
+  "tweaks-multifloors-profiling": {
+    "description": "As tweaks-multifloors, plus Dubs Performance Analyzer, for timing MultiFloors' levels (its Analyzer.xml tabs, and ordo/run_scenarios with profile: true). Windowed, because DPA logs an error when nothing is drawn.",
+    "variants": ["windowed"],
+    "mods": ["brrainz.harmony", "zetrith.prepatcher", "ludeon.rimworld", "ludeon.rimworld.biotech", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "telardo.multifloors", "dubwise.dubsperformanceanalyzer.steam", "falconne.bwm", "brrainz.rimbridgeserver", "ordo.tweaks"]
+  },
+  "tweaks-multifloors-odyssey": {
+    "description": "As tweaks-multifloors, plus Ideology and Odyssey, for rituals and gravship launches across levels.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "zetrith.prepatcher", "ludeon.rimworld", "ludeon.rimworld.biotech", "ludeon.rimworld.ideology", "ludeon.rimworld.odyssey", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "telardo.multifloors", "falconne.bwm", "memegoddess.tdsbugfixes", "memegoddess.tdfindlib", "memegoddess.everybodygetsone", "kathanon.floatsubmenu", "wsp.groupedbuildings", "cedaro.material.submenu", "sugarcube.directionallights.framework", "sugarcube.directionallights.lamps", "brrainz.rimbridgeserver", "ordo.tweaks"]
+  },
+  "tweaks-multifloors-bpc": {
+    "description": "As tweaks-multifloors-odyssey-headless, plus Better Pawn Control (Workshop), for the fork's compat with its policies and emergency button.",
+    "variants": ["headless"],
+    "mods": ["brrainz.harmony", "zetrith.prepatcher", "ludeon.rimworld", "ludeon.rimworld.biotech", "ludeon.rimworld.ideology", "ludeon.rimworld.odyssey", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "telardo.multifloors", "falconne.bwm", "memegoddess.tdsbugfixes", "memegoddess.tdfindlib", "memegoddess.everybodygetsone", "kathanon.floatsubmenu", "wsp.groupedbuildings", "cedaro.material.submenu", "sugarcube.directionallights.framework", "sugarcube.directionallights.lamps", "voult.betterpawncontrol", "brrainz.rimbridgeserver", "ordo.tweaks"]
+  },
+  "blueprintmaterials-multifloors": {
+    "description": "As blueprintmaterials, plus Prepatcher and MultiFloors (Workshop), for materials stocked on other levels.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "zetrith.prepatcher", "ludeon.rimworld", "brrainz.rimbridgeserver", "telardo.multifloors", "ordo.blueprintmaterials"]
+  },
+  "colonistbarjobs-multifloors": {
+    "description": "As colonistbarjobs, plus Prepatcher and MultiFloors (Workshop), for colonists taking the stairs to work.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "zetrith.prepatcher", "ludeon.rimworld", "brrainz.rimbridgeserver", "telardo.multifloors", "ordo.colonistbarjobs"]
+  },
+  "mechupgradesui-multifloors": {
+    "description": "As mechupgradesui, plus Prepatcher and MultiFloors (Workshop), for auto upgraders on other levels.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "zetrith.prepatcher", "ludeon.rimworld", "ludeon.rimworld.biotech", "brrainz.rimbridgeserver", "gogatio.mechanoidupgrades", "telardo.multifloors", "ordo.mechupgradesui"]
+  },
+  "saddlebound-multifloors": {
+    "description": "As saddlebound, plus Prepatcher and MultiFloors (Workshop), for mounts on other levels.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "zetrith.prepatcher", "ludeon.rimworld", "ludeon.rimworld.ideology", "brrainz.rimbridgeserver", "memegoddess.giddyup", "telardo.multifloors", "ordo.saddlebound"]
+  },
+  "saddlebound-mountownership": {
+    "description": "As saddlebound, plus Mount Ownership (Workshop), for the pleasure ride's handling of assigned mounts.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.ideology", "brrainz.rimbridgeserver", "memegoddess.giddyup", "font.mountownership.core", "ordo.saddlebound"]
+  },
+  "sillyanimalthings-modlist": {
+    "description": "As sillyanimalthings-biotech, plus all four DLCs and every mod in the main modlist that adds animals (Alpha Animals, VAE and its add-ons, Megafauna, Biomes!, ReGrowth, Dark Ages Beasts, VFE Insectoids 2, ...) and their dependencies (Workshop).",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.royalty", "ludeon.rimworld.ideology", "ludeon.rimworld.biotech", "ludeon.rimworld.odyssey", "brrainz.rimbridgeserver", "oskarpotocki.vanillafactionsexpanded.core", "sarg.alphabiomes", "sarg.alphamemes", "biomesteam.coreframework", "spino.megafauna", "mlie.regrowthextinctanimals", "vanillaexpanded.vanillaanimalsexpanded", "vanillaexpanded.vaeendandext", "vanillaexpanded.vaeroy", "vanillaexpanded.vaewaste", "oskarpotocki.vfe.insectoid2", "vanillaexpanded.gravship", "vanillaexpanded.ideo.dryads", "vanillaquestsexpanded.ancients", "vanillaquestsexpanded.cryptoforge", "vanillaracesexpanded.phytokin", "biomesteam.biomescore", "van.beasts", "regrowth.botr.core", "vanillaexpanded.vpsycastse", "biomesteam.oasis", "biomesteam.biomespollutedlands", "chairheir.vperunesmith", "sarg.alphaanimals", "biomesteam.biomesprehistoric", "vanillaexpanded.gravship2", "sarg.alphagenes", "ordo.sillyanimalthings"]
+  },
+  "billpolicies": {
+    "description": "Harmony, Core, Odyssey, RimBridgeServer and BillPolicies (Crafting Policies). Odyssey only because the copied save has it.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.odyssey", "brrainz.rimbridgeserver", "ordo.billpolicies"]
+  },
+  "billpolicies-bwm": {
+    "description": "As billpolicies, plus Better Workbench Management, for its Count when away setting and the bill window beside its buttons.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.odyssey", "brrainz.rimbridgeserver", "falconne.bwm", "ordo.billpolicies"]
+  },
+  "billpolicies-nicebilltab": {
+    "description": "As billpolicies-bwm, plus Nice Bill Tab, for the policy name on its bill cards.",
+    "variants": ["windowed"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.odyssey", "brrainz.rimbridgeserver", "falconne.bwm", "andromeda.nicebilltab", "ordo.billpolicies"]
+  },
+  "billpolicies-billmods": {
+    "description": "As billpolicies-nicebilltab, plus TD Find Lib and Everybody Gets One: the player's bill mods together, for the person counter and per-person modes.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.odyssey", "brrainz.rimbridgeserver", "falconne.bwm", "andromeda.nicebilltab", "memegoddess.tdfindlib", "memegoddess.everybodygetsone", "ordo.billpolicies"]
+  },
+  "tweaks-multifloors-bedrolls": {
+    "description": "As tweaks-multifloors-headless, plus Use Bedrolls (Workshop), for the forks compat with its home beds.",
+    "variants": ["headless"],
+    "mods": ["brrainz.harmony", "zetrith.prepatcher", "ludeon.rimworld", "ludeon.rimworld.biotech", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "telardo.multifloors", "falconne.bwm", "memegoddess.tdsbugfixes", "memegoddess.tdfindlib", "memegoddess.everybodygetsone", "kathanon.floatsubmenu", "wsp.groupedbuildings", "cedaro.material.submenu", "memegoddess.usebedrolls", "brrainz.rimbridgeserver", "ordo.tweaks"]
+  },
+  "tweaks-multifloors-compat": {
+    "description": "As tweaks-multifloors-odyssey-headless, plus Royalty, VEF, VFE Empire, Alpha Memes, Vanilla Traits Expanded, Sensible Bed Ownership and Use Bedrolls (Workshop), for the forks compat with them.",
+    "variants": ["headless"],
+    "mods": ["brrainz.harmony", "zetrith.prepatcher", "ludeon.rimworld", "ludeon.rimworld.royalty", "ludeon.rimworld.biotech", "ludeon.rimworld.ideology", "ludeon.rimworld.odyssey", "imranfish.xmlextensions", "oskarpotocki.vanillafactionsexpanded.core", "als.biotechgravship", "oskarpotocki.vfe.empire", "sarg.alphamemes", "vanillaexpanded.vanillatraitsexpanded", "sensiblebedownership.1trickpwnyta", "memegoddess.usebedrolls", "wvc.sergkart.biotech.moremechanoidsworkmodes", "keyz182.keyzallowutilities", "telardo.multifloors", "falconne.bwm", "memegoddess.tdsbugfixes", "memegoddess.tdfindlib", "memegoddess.everybodygetsone", "kathanon.floatsubmenu", "wsp.groupedbuildings", "cedaro.material.submenu", "sugarcube.directionallights.framework", "sugarcube.directionallights.lamps", "brrainz.rimbridgeserver", "ordo.tweaks"]
+  }
+}

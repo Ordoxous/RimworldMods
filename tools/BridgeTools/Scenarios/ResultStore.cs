@@ -12,8 +12,9 @@ using Verse;
 namespace Ordo.BridgeTools.Scenarios;
 
 // Remembers each scenario's last run and last pass across games, in ~/.gabs/rimworld/results/<packageId>.json, with the game
-// version, the profile and a fingerprint of the mod's files. One profile never runs a whole suite, so this is what tells
-// whether everything has passed on the current builds; tools/test_matrix.ps1 -Report reads it.
+// version, the profile, fingerprints of the mod's files and of the mods it needs, and hashes of the test code. One profile never
+// runs a whole suite, so this is what tells whether everything has passed on the current builds; tools/test_matrix.ps1 -Report
+// reads it.
 public static class ResultStore
 {
     public sealed class Run
@@ -23,6 +24,13 @@ public static class ResultStore
         public string Game { get; set; }
         public string Fingerprint { get; set; }
         public string Profile { get; set; }
+
+        // The mod's scenario files and the helpers they share, from the scenarios.json that tools/deploy.ps1 writes
+        public string Scenarios { get; set; }
+        public string Helpers { get; set; }
+
+        // The mods the result depends on (the mod's dependencies, and those the scenario requires), each with its fingerprint
+        public Dictionary<string, string> Needs { get; set; }
         public List<string> Failures { get; set; }
 
         // What a pass left out, such as drawing in a headless game
@@ -51,7 +59,9 @@ public static class ResultStore
 
     private static Task<Dictionary<string, string>> fingerprints;
 
-    // Assemblies changed by hot reload no longer match the files the fingerprint was taken from
+    private static Dictionary<string, string> testCode = new();
+
+    // Names of the assemblies changed by hot reload in this game
     private static readonly HashSet<string> HotReloaded = new(StringComparer.OrdinalIgnoreCase);
 
     public static string Directory => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".gabs", "rimworld", "results");
@@ -59,19 +69,58 @@ public static class ResultStore
     // Taken as the bridge starts, because a deploy during the session replaces the files the game loaded
     public static void Start()
     {
-        var mods = LoadedModManager.RunningModsListForReading
-            .Where(mod => ScenarioSets.All.Any(set => string.Equals(set.PackageId, mod.PackageId, StringComparison.OrdinalIgnoreCase)))
-            .Select(mod => (mod.PackageId, mod.RootDir))
-            .ToList();
-        fingerprints = Task.Run(() => mods.ToDictionary(mod => mod.PackageId, mod => Fingerprint(mod.RootDir), StringComparer.OrdinalIgnoreCase));
+        var tested = LoadedModManager.RunningModsListForReading.Where(mod => ScenarioSets.All.Any(set => Same(set.PackageId, mod.PackageId))).ToList();
+        var needed = tested.SelectMany(mod => ScenarioSets.All.First(set => Same(set.PackageId, mod.PackageId)).Scenarios().SelectMany(scenario => Needs(mod, scenario)))
+            .Concat(tested.Select(mod => mod.PackageId))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var mods = LoadedModManager.RunningModsListForReading.Where(mod => needed.Contains(mod.PackageId)).Select(mod => (mod.PackageId, mod.RootDir)).ToList();
+        fingerprints = Task.Run(() => mods.ToDictionary(mod => mod.PackageId, mod => IsOurs(mod.PackageId) ? ContentFingerprint(mod.RootDir) : StampFingerprint(mod.RootDir), StringComparer.OrdinalIgnoreCase));
+
+        // Beside the companion DLL. RimBridgeServer may load that from a copy, so it's looked up from the game's folder.
+        var file = Path.Combine(AppContext.BaseDirectory, "BridgeTools", "Ordo", "scenarios.json");
+        if (File.Exists(file))
+        {
+            testCode = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(file));
+        }
     }
+
+    private static bool Same(
+        string a,
+        string b
+    ) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+
+    // Must match Test-OurMod in tools/common.ps1
+    private static bool IsOurs(
+        string packageId
+    ) => packageId.StartsWith(ModTarget.OurPrefix, StringComparison.OrdinalIgnoreCase) || Same(packageId, "telardo.MultiFloors");
+
+    // The running mods a scenario's result depends on, besides its own mod: DLCs come with the game version
+    private static IEnumerable<string> Needs(
+        ModContentPack mod,
+        Scenario scenario
+    ) => (scenario.RequiresMod?.Split(',', '|') ?? Array.Empty<string>())
+        .Concat(mod.ModMetaData.Dependencies.Select(dependency => dependency.packageId))
+        .Select(id => id.Trim())
+        .Where(id => !id.StartsWith("ludeon.", StringComparison.OrdinalIgnoreCase) && !Same(id, mod.PackageId) && ModsConfig.IsActive(id))
+        .Distinct(StringComparer.OrdinalIgnoreCase);
 
     public static void MarkHotReloaded(
         string assemblyName
     ) => HotReloaded.Add(assemblyName);
 
-    // Test-Fingerprint in tools/test_matrix.ps1 must compute the same
-    private static string Fingerprint(
+    // Other people's mods, which can be huge: names, sizes and times only. Get-StampFingerprint in tools/common.ps1 must compute the same
+    private static string StampFingerprint(
+        string root
+    )
+    {
+        var lines = new DirectoryInfo(root).GetFiles("*", SearchOption.AllDirectories)
+            .Select(file => $"{Path.GetRelativePath(root, file.FullName).Replace('\\', '/').ToLowerInvariant()}|{file.Length}|{file.LastWriteTimeUtc.Ticks}")
+            .OrderBy(line => line, StringComparer.Ordinal);
+        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join("\n", lines))))[..16].ToLowerInvariant();
+    }
+
+    // Get-Fingerprint in tools/common.ps1 must compute the same
+    private static string ContentFingerprint(
         string root
     )
     {
@@ -91,7 +140,7 @@ public static class ResultStore
     // Adds a run's results to the mod's file. Results are only a record, so a problem here is reported and the run stands.
     public static string Save(
         ModContentPack mod,
-        IEnumerable<string> scenarios,
+        IReadOnlyCollection<Scenario> scenarios,
         IReadOnlyCollection<ScenarioResult> results
     )
     {
@@ -102,17 +151,16 @@ public static class ResultStore
 
         try
         {
-            var fingerprint = fingerprints.Result[mod.PackageId];
-            if (mod.assemblies.loadedAssemblies.Any(assembly => HotReloaded.Contains(assembly.GetName().Name)))
-            {
-                fingerprint += "+hot";
-            }
+            // Hot reloaded code no longer matches the files the fingerprint was taken from
+            string Current(ModContentPack running) => fingerprints.Result.GetValueOrDefault(running.PackageId) + (running.assemblies.loadedAssemblies.Any(assembly => HotReloaded.Contains(assembly.GetName().Name)) ? "+hot" : "");
+            var fingerprint = Current(mod);
+            var testsHot = HotReloaded.Contains(typeof(ResultStore).Assembly.GetName().Name) ? "+hot" : "";
 
             System.IO.Directory.CreateDirectory(Directory);
             var path = Path.Combine(Directory, $"{mod.PackageId.ToLowerInvariant()}.json");
             var saved = File.Exists(path) ? JsonSerializer.Deserialize<ModResults>(File.ReadAllText(path)) : new ModResults();
             saved.Mod = mod.PackageId;
-            saved.Scenarios = scenarios.ToList();
+            saved.Scenarios = scenarios.Select(scenario => scenario.Name).ToList();
             foreach (var gone in saved.Results.Keys.Except(saved.Scenarios).ToList())
             {
                 saved.Results.Remove(gone);
@@ -137,6 +185,10 @@ public static class ResultStore
                     Status = result.Status,
                     Game = VersionControl.CurrentVersionStringWithRev,
                     Fingerprint = fingerprint,
+                    Scenarios = testCode.GetValueOrDefault(mod.PackageId.ToLowerInvariant()) + testsHot,
+                    Helpers = testCode.GetValueOrDefault("shared") + testsHot,
+                    Needs = Needs(mod, scenarios.First(scenario => scenario.Name == result.Name))
+                        .ToDictionary(id => id.ToLowerInvariant(), id => LoadedModManager.RunningModsListForReading.FirstOrDefault(running => Same(running.PackageId, id)) is { } needed ? Current(needed) : null),
                     Profile = Path.GetFileName(GenFilePaths.SaveDataFolderPath.TrimEnd('/', '\\')),
                     Failures = result.Failures,
                     NotChecked = result.NotChecked

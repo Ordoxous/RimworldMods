@@ -1,4 +1,4 @@
-# Builds a mod and copies it into the RimWorld Mods folder, stopping at the first failure.
+# Builds a mod and deploys it to the test install (tools/deploy.ps1), stopping at the first failure.
 # Usage: Deploy.ps1 <ProjectName>, or Deploy.ps1 All for every project in the repo.
 param(
     [Parameter(Mandatory = $true)]

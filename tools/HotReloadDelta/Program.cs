@@ -9,6 +9,7 @@ using System.Reflection.PortableExecutable;
 using System.Text;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Emit;
 
 namespace Ordo.HotReloadDelta;
@@ -17,13 +18,14 @@ namespace Ordo.HotReloadDelta;
 // loaded DLL was built from and the source as it is now, with the same compiler arguments, diffs their methods, and has Roslyn
 // emit the metadata, IL and PDB deltas that MetadataUpdater.ApplyUpdate takes (ordo/apply_update in the game).
 //
-// Usage: HotReloadDelta <csc arguments file> <project dir> <source root> <loaded dll> <output dir> <snapshot dir>...
-// The arguments file holds the csc command line from a build of the project. Each snapshot dir mirrors the source root (the
-// repo), so files linked in from outside the project folder are versioned too: the
-// first as it was when the loaded DLL was built, then one for each delta applied since, in order. Deltas chain, so this replays
-// the earlier ones to get the baseline for the next. Handles changed method bodies, new methods, new fields and new types;
-// anything else (removals, signature changes, new constructors or virtual methods on existing types) is reported and needs a
+// Usage: HotReloadDelta [--refuse-lambdas] <csc arguments file> <project dir> <source root> <loaded dll> <output dir> <snapshot dir> <snapshot dir>...
+// The arguments file holds the csc arguments of the loaded build, one per line (tools/deploy.ps1 archives them). Each snapshot dir
+// mirrors the source root (the repo): the first as it was when the loaded DLL was built, then one for each delta applied since,
+// in order, and last the source to move to. Deltas chain, so this replays the earlier ones to get the baseline for the next.
+// Handles changed method bodies, new methods, new fields and new types; anything else (removals, signature changes, new constructors or virtual methods on existing types) is reported and needs a
 // restart.
+// --refuse-lambdas exits with 5 when a changed method has a lambda, local function or query: Harmony's JIT hook can fail to compile
+// the re-emitted one, which breaks the method until the game restarts.
 public static class Program
 {
     private static readonly Guid EncLocalSlotMap = new("755F52A8-91C5-45BE-B4B8-209571E552BD");
@@ -36,9 +38,15 @@ public static class Program
         string[] args
     )
     {
-        if (args.Length < 6)
+        var refuseLambdas = args.Length > 0 && args[0] == "--refuse-lambdas";
+        if (refuseLambdas)
         {
-            Console.Error.WriteLine("Usage: HotReloadDelta <csc arguments file> <project dir> <source root> <loaded dll> <output dir> <snapshot dir>...");
+            args = args.Skip(1).ToArray();
+        }
+
+        if (args.Length < 7)
+        {
+            Console.Error.WriteLine("Usage: HotReloadDelta [--refuse-lambdas] <csc arguments file> <project dir> <source root> <loaded dll> <output dir> <snapshot dir> <snapshot dir>...");
             return 2;
         }
 
@@ -46,7 +54,7 @@ public static class Program
         var snapshots = args.Skip(5).Select(Path.GetFullPath).ToList();
 
         var parsed = CSharpCommandLineParser.Default.Parse(
-            CommandLineParser.SplitCommandLineIntoArguments(File.ReadAllText(argumentsFile), removeHashComments: false),
+            File.ReadAllLines(argumentsFile).Where(line => line.Length > 0),
             projectDir,
             sdkDirectory: null
         );
@@ -59,11 +67,14 @@ public static class Program
         var references = parsed.MetadataReferences.Select(reference => (MetadataReference)MetadataReference.CreateFromFile(reference.Reference, reference.Properties)).ToList();
         var name = Path.GetFileNameWithoutExtension(parsed.OutputFileName);
 
-        // The source at each step: the snapshots in order, then the project as it is now
-        var versions = snapshots
-            .Select(snapshot => Compile(name, parsed, references, path => SnapshotPath(path, sourceRoot, snapshot)))
-            .Append(Compile(name, parsed, references, path => path))
-            .ToList();
+        // The source at each step: the loaded build's, after each delta, and the one to move to
+        var versions = snapshots.Select(snapshot => Compile(name, parsed, references, sourceRoot, snapshots[0], snapshot)).ToList();
+        var errors = versions[^1].GetDiagnostics().Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error).ToList();
+        errors.Take(20).ToList().ForEach(error => Console.Error.WriteLine(error));
+        if (errors.Count > 0)
+        {
+            return 1;
+        }
 
         var image = File.ReadAllBytes(loadedDll).ToImmutableArray();
         using var peReader = new PEReader(image);
@@ -91,7 +102,7 @@ public static class Program
         // Replays the deltas already applied, to reach the baseline the game is at now
         for (var step = 1; step < versions.Count - 1; step++)
         {
-            var replayed = Emit(versions[step - 1], versions[step], baseline, null, out _);
+            var replayed = Emit(versions[step - 1], versions[step], baseline, null, false, out _);
             if (replayed == null)
             {
                 Console.Error.WriteLine($"couldn't replay snapshot {step}");
@@ -101,7 +112,7 @@ public static class Program
             baseline = replayed;
         }
 
-        var result = Emit(versions[^2], versions[^1], baseline, outputDir, out var exitCode);
+        var result = Emit(versions[^2], versions[^1], baseline, outputDir, refuseLambdas, out var exitCode);
         return result == null ? exitCode : 0;
     }
 
@@ -111,6 +122,7 @@ public static class Program
         Compilation newVersion,
         EmitBaseline baseline,
         string outputDir,
+        bool refuseLambdas,
         out int exitCode
     )
     {
@@ -132,6 +144,17 @@ public static class Program
             Console.WriteLine("no changes");
             exitCode = 4;
             return null;
+        }
+
+        if (refuseLambdas)
+        {
+            var risky = edits.Where(edit => edit.NewSymbol is IMethodSymbol method && HasLambda(method)).ToList();
+            risky.ForEach(edit => Console.WriteLine($"has a lambda, local function or query: {edit.NewSymbol.ToDisplayString()}"));
+            if (risky.Count > 0)
+            {
+                exitCode = 5;
+                return null;
+            }
         }
 
         var writing = outputDir != null;
@@ -172,32 +195,50 @@ public static class Program
         string name,
         CSharpCommandLineArguments parsed,
         IEnumerable<MetadataReference> references,
-        Func<string, string> sourcePath
+        string sourceRoot,
+        string firstSnapshot,
+        string snapshot
     )
     {
-        var trees = parsed.SourceFiles
-            .Select(file => (file.Path, Read: sourcePath(file.Path)))
+        // Each file keeps the path it was built from, which the PDB refers to, and is read from the snapshot. One the snapshot
+        // lacks was removed; generated ones are only in the first.
+        var files = parsed.SourceFiles.Select(file => (file.Path, Read: SnapshotPath(file.Path, sourceRoot, firstSnapshot, snapshot))).ToList();
+        var known = files.Select(file => Path.GetFullPath(file.Path)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var added = Directory.GetFiles(snapshot, "*.cs", SearchOption.AllDirectories)
+            .Select(read => (Path: Path.Combine(sourceRoot, Path.GetRelativePath(snapshot, read)), Read: read))
+            .Where(file => !IsGenerated(file.Path) && !known.Contains(file.Path));
+        var trees = files.Concat(added)
             .Where(file => File.Exists(file.Read))
             .Select(file => CSharpSyntaxTree.ParseText(File.ReadAllText(file.Read), parsed.ParseOptions, file.Path, Encoding.UTF8));
         return CSharpCompilation.Create(name, trees, references, parsed.CompilationOptions);
     }
 
-    // Files outside the repo, generated ones under obj or bin, and any a snapshot doesn't hold are the same in every version
     private static string SnapshotPath(
         string path,
         string sourceRoot,
-        string snapshotDir
+        string firstSnapshot,
+        string snapshot
     )
     {
         var relative = Path.GetRelativePath(sourceRoot, path);
-        var separator = Path.DirectorySeparatorChar;
-        if (relative.StartsWith("..") || relative.Contains($"{separator}obj{separator}") || relative.Contains($"{separator}bin{separator}")
-            || !File.Exists(Path.Combine(snapshotDir, relative)))
-        {
-            return path;
-        }
+        return relative.StartsWith("..") || Path.IsPathRooted(relative) ? path : Path.Combine(IsGenerated(path) ? firstSnapshot : snapshot, relative);
+    }
 
-        return Path.Combine(snapshotDir, relative);
+    private static bool IsGenerated(
+        string path
+    )
+    {
+        var separator = Path.DirectorySeparatorChar;
+        return path.Contains($"{separator}obj{separator}") || path.Contains($"{separator}bin{separator}");
+    }
+
+    private static bool HasLambda(
+        IMethodSymbol method
+    )
+    {
+        return method.DeclaringSyntaxReferences.Any(
+            reference => reference.GetSyntax().DescendantNodes().Any(node => node is AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax or QueryExpressionSyntax)
+        );
     }
 
     private static List<SemanticEdit> Edits(

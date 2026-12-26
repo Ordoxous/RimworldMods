@@ -275,7 +275,7 @@ public sealed class ScenarioRunner
                 set => set.Mod.PackageId,
                 set => ResultStore.Save(
                     set.Mod,
-                    set.Items.Select(scenario => scenario.Name),
+                    set.Items,
                     results.Where(result => set.Items.Any(scenario => scenario.Name == result.Name)).ToList()
                 )
             );

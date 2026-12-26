@@ -70,6 +70,8 @@ public sealed class RuntimeTools
             mod = new
             {
                 name = mod.FullName,
+                // Which build this is: hot_reload.ps1 finds its source by it
+                moduleVersionId = mod.ManifestModule.ModuleVersionId,
                 location = mod.Location,
                 isDynamic = mod.IsDynamic,
                 loadContext = context?.Name,

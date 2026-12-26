@@ -12,10 +12,12 @@ need, and no game is started for them. After the first start the file is current
 
 BridgeTools records every scenario's last run and last pass in ~/.gabs/rimworld/results, from any GABS game, with the game
 version and a fingerprint of the mod's files. -Report reads those and starts nothing. A pass counts as current only when it
-was on the installed game version and the mod files deployed now.
+was on the installed game version, the builds deployed to the test install now (the mod, and the mods the scenario needs), and the
+scenarios as they are now.
 
-It uses GABS's one RimWorld slot, so it refuses to start while another session's test game runs, and it stops only the
-games it started, by process id. Deploy the mod and BridgeTools first.
+It holds the test slot from start to end, between games too, so no other session can start a game or deploy meanwhile, and it stops
+only the games it started, by process id. Deploy the mod and BridgeTools first, or pass -Deploy to build and deploy both from this
+checkout once it has the slot, so nobody else's build gets in between.
 
 Exit codes: 0 nothing failed, 1 a scenario failed or a run broke, 3 the slot was taken.
 
@@ -28,8 +30,13 @@ pwsh -NoProfile -File tools/test_matrix.ps1 -Mod MultiFloors -Only 'levels_mech_
 #>
 param(
     # Mod folder names in this repo, separated by commas. -Report without it covers every mod.
+    # Names separated by commas, or All
     [string]$Mod,
     [switch]$Report,
+    # Build and deploy the mods and BridgeTools from this checkout first
+    [switch]$Deploy,
+    # Only scenarios that haven't passed on the current builds
+    [switch]$Stale,
     # List the profiles that would be started and what can't run, without starting any
     [switch]$PlanOnly,
     # List what the scenarios need, by requirement, with the profiles that meet it. Starts nothing
@@ -47,35 +54,14 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$root = Split-Path -Parent $PSScriptRoot
-$gabsDir = Join-Path $HOME '.gabs'
-$gabs = Join-Path $gabsDir 'gabs.exe'
-$stateDir = Join-Path $gabsDir 'rimworld'
-$gameDir = 'D:\SteamLibrary\steamapps\common\RimWorld'
-$testDir = 'D:\RimWorldTest'
-# Mods whose packageId isn't Ordo.<folder>, or whose own profile isn't <folder>-headless
-$packageIds = @{ MultiFloors = 'telardo.multifloors' }
+. (Join-Path $PSScriptRoot 'common.ps1')
+. (Join-Path $PSScriptRoot 'results.ps1')
+$gabs = Join-Path $GabsDir 'gabs.exe'
+# Mods whose own profile isn't <folder>-headless
 $firstProfiles = @{ MultiFloors = 'tweaks-multifloors-headless' }
 
-function Get-ModId([string]$name) { $packageIds[$name] ?? "ordo.$($name.ToLowerInvariant())" }
-
-# Must match ResultStore.Fingerprint in BridgeTools
-function Get-Fingerprint([string]$dir) {
-    if (-not (Test-Path -LiteralPath $dir)) { return $null }
-    $files = [Collections.Generic.SortedDictionary[string, string]]::new([StringComparer]::Ordinal)
-    foreach ($file in [IO.Directory]::GetFiles($dir, '*', 'AllDirectories')) {
-        $files[[IO.Path]::GetRelativePath($dir, $file).Replace('\', '/').ToLowerInvariant()] = $file
-    }
-    $hash = [Security.Cryptography.IncrementalHash]::CreateHash('SHA256')
-    foreach ($entry in $files.GetEnumerator()) {
-        $hash.AppendData([Text.Encoding]::UTF8.GetBytes($entry.Key + "`n"))
-        $hash.AppendData([IO.File]::ReadAllBytes($entry.Value))
-    }
-    return [Convert]::ToHexString($hash.GetHashAndReset()).Substring(0, 16).ToLowerInvariant()
-}
-
 function Get-Profiles {
-    $config = (Get-Content -LiteralPath (Join-Path $gabsDir 'config.json') -Raw | ConvertFrom-Json).games.rimworld.profiles
+    $config = (Get-Content -LiteralPath (Join-Path $GabsDir 'config.json') -Raw | ConvertFrom-Json).games.rimworld.profiles
     foreach ($entry in $config.PSObject.Properties) {
         $data = @($entry.Value.args) -like '-savedatafolder=*' | Select-Object -First 1
         if (-not $data -or @($entry.Value.args) -notcontains '-Headless') { continue }
@@ -94,16 +80,6 @@ function Test-Requires($profile, [string]$requires) {
     return $true
 }
 
-function Get-TestGame {
-    $file = Join-Path $stateDir 'runtime.json'
-    if (-not (Test-Path -LiteralPath $file)) { return $null }
-    $state = Get-Content -LiteralPath $file -Raw | ConvertFrom-Json
-    if (-not $state.gamePid) { return $null }
-    $process = Get-Process -Id $state.gamePid -ErrorAction SilentlyContinue
-    if (-not $process -or $process.Path -notlike "$testDir\*") { return $null }
-    return [pscustomobject]@{ Id = $process.Id; Profile = $state.profile; Port = $state.endpoint.port; Token = $state.endpoint.token; Started = $process.StartTime }
-}
-
 function Invoke-Bridge($game, [string]$tool, [hashtable]$arguments, [int]$seconds) {
     $arguments._rimBridgeTimeoutMs = $seconds * 1000
     & (Join-Path $PSScriptRoot 'gabp.ps1') $tool ($arguments | ConvertTo-Json -Compress) -Port $game.Port -Token $game.Token -TimeoutSeconds ($seconds + 30) |
@@ -113,7 +89,7 @@ function Invoke-Bridge($game, [string]$tool, [hashtable]$arguments, [int]$second
 function Stop-TestGame($game) {
     # The id could have been reused, so check it is still the game started here
     $process = Get-Process -Id $game.Id -ErrorAction SilentlyContinue
-    if ($process -and $process.Path -like "$testDir\*" -and $process.StartTime -eq $game.Started) {
+    if ($process -and $process.Path -like "$TestGameDir\*" -and $process.StartTime -eq $game.Started) {
         Stop-Process -Id $game.Id -Force -Confirm:$false
         [void]$process.WaitForExit(15000)
     }
@@ -153,9 +129,11 @@ function Start-TestGame([string]$profileName) {
 
 # What each scenario needs, from the last test game that ran the mod, or nothing when none has
 function Get-Requirements([string]$name) {
-    $file = Join-Path $stateDir "requirements\$(Get-ModId $name).json"
+    $file = Join-Path $StateDir "requirements\$(Get-ModId $name).json"
     if (-not (Test-Path -LiteralPath $file)) { return }
+    $current = if ($Stale) { $results = Get-Results $name; if ($results) { $results.Groups.current } }
     foreach ($scenario in (Get-Content -LiteralPath $file -Raw | ConvertFrom-Json).Scenarios) {
+        if ($current -contains $scenario.Name) { continue }
         if (-not (Test-Wanted $scenario)) { continue }
         # An ability's mod is unknown until a game with it has run
         $needs = @($scenario.RequiresMod, $scenario.AbilityMod | Where-Object { $_ }) -join ','
@@ -231,7 +209,7 @@ function Invoke-Matrix([string]$name) {
     if ($FirstProfile -and $profiles.Name -notcontains $FirstProfile) { throw "$FirstProfile isn't a headless profile that loads $id" }
 
     $scenarios = @(Get-Requirements $name)
-    $known = Test-Path -LiteralPath (Join-Path $stateDir "requirements\$id.json")
+    $known = Test-Path -LiteralPath (Join-Path $StateDir "requirements\$id.json")
     # Without the file, or for names it doesn't have yet, a first start is needed to learn what they need
     $fallback = $FirstProfile ? $FirstProfile : ($firstProfiles[$name] ?? "$($name.ToLowerInvariant())-headless")
     if ($profiles.Name -notcontains $fallback) { $fallback = ($profiles | Sort-Object { $_.Mods.Count } | Select-Object -First 1).Name }
@@ -297,39 +275,21 @@ function Invoke-Matrix([string]$name) {
     return $ok
 }
 
-function Show-Report([string]$name, [string]$version, [switch]$Full) {
-    $id = Get-ModId $name
-    $file = Join-Path $stateDir "results\$id.json"
-    if (-not (Test-Path -LiteralPath $file)) { Write-Host ('{0,-18} no recorded runs' -f $name); return }
-    $saved = Get-Content -LiteralPath $file -Raw | ConvertFrom-Json -AsHashtable
-    $deployed = Get-Fingerprint (Join-Path $gameDir "Mods\$name")
-    $groups = [ordered]@{ current = @(); failing = @(); 'older game' = @(); 'older mod files' = @(); 'never run' = @() }
-    $partial = @()
-    foreach ($scenario in $saved.Scenarios) {
-        $entry = $saved.Results[$scenario]
-        $run = $entry.LastRun
-        if (-not $run) { $groups['never run'] += "$scenario ($($entry.LastSkip ?? 'not reached'))"; continue }
-        $when = "$(([datetime]$run.At).ToLocalTime().ToString('yyyy-MM-dd')), $($run.Profile)"
-        if ($run.Status -ne 'pass') { $groups.failing += "$scenario ($when)" }
-        elseif ($run.Game -ne $version) { $groups['older game'] += "$scenario ($when, $($run.Game))" }
-        elseif ($run.Fingerprint -ne $deployed) { $groups['older mod files'] += "$scenario ($when)" }
-        else { $groups.current += $scenario }
-        if ($run.NotChecked) { $partial += "$scenario ($($run.NotChecked -join '; '))" }
-    }
-    $counts = $groups.Keys | Where-Object { $_ -ne 'current' -and $groups[$_] } | ForEach-Object { "$($groups[$_].Count) $_" }
-    Write-Host ('{0,-18} {1}/{2} passed on the current builds{3}' -f $name, $groups.current.Count, $saved.Scenarios.Count, $(if ($counts) { ': ' + ($counts -join ', ') }))
+function Show-Report([string]$name, [switch]$Full) {
+    $results = Get-Results $name
+    if (-not $results) { Write-Host ('{0,-18} no recorded runs' -f $name); return }
+    Write-Host (Format-Results $name $results)
     if ($Full) {
-        foreach ($key in $groups.Keys | Where-Object { $_ -ne 'current' }) { $groups[$key] | ForEach-Object { Write-Host "    ${key}: $_" } }
-        $partial | ForEach-Object { Write-Host "    passed in part: $_" }
+        foreach ($key in $results.Groups.Keys | Where-Object { $_ -ne 'current' }) { $results.Groups[$key] | ForEach-Object { Write-Host "    ${key}: $_" } }
+        $results.Partial | ForEach-Object { Write-Host "    passed in part: $_" }
     }
 }
 
-$version = (Get-Content -LiteralPath (Join-Path $gameDir 'Version.txt') -TotalCount 1).Trim()
-$names = if ($Mod) { $Mod.Split(',', [StringSplitOptions]'RemoveEmptyEntries, TrimEntries') } else {
-    Get-ChildItem -LiteralPath $root -Directory | Where-Object { Test-Path (Join-Path $_.FullName "$($_.Name).csproj") } | ForEach-Object Name
+$names = if ($Mod -and $Mod -ne 'All') { $Mod.Split(',', [StringSplitOptions]'RemoveEmptyEntries, TrimEntries') } else {
+    Get-RepoMods
 }
 foreach ($name in $names) {
-    if (-not (Test-Path (Join-Path $root "$name\$name.csproj"))) { throw "No mod folder called $name" }
+    if (-not (Test-Path (Join-Path $RepoRoot "$name\$name.csproj"))) { throw "No mod folder called $name" }
 }
 
 if ($Requirements) {
@@ -339,10 +299,23 @@ if ($Requirements) {
 
 $passed = $true
 if (-not $Report) {
-    if (-not $Mod) { throw 'Pass -Mod, or -Report for every mod.' }
-    if (-not $PlanOnly -and ($busy = Get-TestGame)) {
-        Write-Host "The test slot is taken: $($busy.Profile), pid $($busy.Id), since $($busy.Started.ToString('HH:mm')). It may be another session's, so it was left alone."
-        exit 3
+    if (-not $Mod) { throw 'Pass -Mod (All for every mod), or -Report.' }
+    if (-not $PlanOnly) {
+        $problem = Invoke-Exclusive {
+            $taken = if (Get-TestGame) { Get-SlotHolder | ForEach-Object { "The test slot is taken: $($_.What), by $($_.Owner -eq (Get-Me) ? 'this session; stop it first' : 'another session, so it was left alone')." } } else { Get-SlotProblem }
+            if ($taken) { $taken } else { Set-Slot "test_matrix.ps1 -Mod $Mod" -Script }
+        }
+        if ($problem) { Write-Host $problem; exit 3 }
+    }
+    if ($Deploy -and -not $PlanOnly) {
+        $dotnet = Get-Dotnet
+        foreach ($project in @($names | ForEach-Object { "$_/$_.csproj" }) + 'tools/BridgeTools/BridgeTools.csproj') {
+            Write-Host "Deploying $project"
+            $log = & $dotnet build (Join-Path $RepoRoot $project) -t:CopyToRimworld -nologo -v:q 2>&1
+            if ($LASTEXITCODE -ne 0) { $log | Select-Object -Last 15 | ForEach-Object { Write-Host "  $_" }; exit 1 }
+        }
+        # Read again what is deployed now
+        . (Join-Path $PSScriptRoot 'results.ps1')
     }
     foreach ($name in $names) {
         if (-not $PlanOnly) { Write-Host "=== $name" }
@@ -352,6 +325,6 @@ if (-not $Report) {
     Write-Host ''
 }
 
-Write-Host "Game $version"
-foreach ($name in $names) { Show-Report $name $version -Full:([bool]$Mod) }
+Write-Host "Game $GameVersion"
+foreach ($name in $names) { Show-Report $name -Full:($Mod -and $Mod -ne 'All') }
 exit ($passed ? 0 : 1)

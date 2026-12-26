@@ -4,10 +4,6 @@
     <Import Project="$(MSBuildThisFileDirectory)build\LocalRimWorldReferences.targets" />
 
     <PropertyGroup>
-        <!-- The game folder CopyToRimworld deploys into; CopyToRimworldDebug swaps in RimWorldDebugDirectory -->
-        <DeployGameDirectory Condition="'$(DeployGameDirectory)' == ''">$(RimWorldDirectory)</DeployGameDirectory>
-        <!-- What deploying does; a project that isn't a mod names its own target (BridgeTools) -->
-        <DeployTarget Condition="'$(DeployTarget)' == ''">DeployMod</DeployTarget>
         <ModOutputDirectory>$(MSBuildProjectDirectory)\out\</ModOutputDirectory>
         <ModRepositoryUrl>https://github.com/Ordoxous/RimworldMods/tree/master</ModRepositoryUrl>
         <ModAuthor>Ordoxous</ModAuthor>
@@ -93,29 +89,21 @@
         <Copy SourceFiles="@(_ModFile)" DestinationFolder="$(ModOutputDirectory)%(RecursiveDir)" SkipUnchangedFiles="true" />
     </Target>
 
-    <!-- Builds, then deploys into the game. Stop the game first if the DLL changed: mods load only at startup. -->
-    <Target Name="CopyToRimworld" DependsOnTargets="Build;$(DeployTarget)" />
-
-    <!-- As CopyToRimworld, into the install at RimWorldDebugDirectory -->
-    <Target Name="CopyToRimworldDebug" DependsOnTargets="UseRimWorldDebugDirectory;Build;$(DeployTarget)" />
-
-    <Target Name="UseRimWorldDebugDirectory">
-        <PropertyGroup>
-            <DeployGameDirectory>$(RimWorldDebugDirectory)</DeployGameDirectory>
-        </PropertyGroup>
+    <!--
+        Saves the compiler's arguments and file list, which deploying archives with the DLL for hot reload. Nothing is saved when
+        the compiler had nothing to do: the files from the build it did are still right.
+    -->
+    <Target Name="SaveCompilerArguments" AfterTargets="CoreCompile" Condition="'@(CscCommandLineArgs)' != '' AND '$(DesignTimeBuild)' != 'true'">
+        <WriteLinesToFile File="$(IntermediateOutputPath)csc.args" Lines="@(CscCommandLineArgs)" Overwrite="true" />
+        <WriteLinesToFile File="$(IntermediateOutputPath)compile.list" Lines="@(Compile->'%(FullPath)')" Overwrite="true" />
     </Target>
 
-    <Target Name="DeployMod">
-        <PropertyGroup>
-            <_ModDeployDirectory>$([MSBuild]::NormalizeDirectory('$(DeployGameDirectory)', 'Mods', '$(MSBuildProjectName)'))</_ModDeployDirectory>
-        </PropertyGroup>
-        <ItemGroup>
-            <_BuiltModFile Include="$(ModOutputDirectory)**\*" />
-        </ItemGroup>
-
-        <RemoveDir Directories="$(_ModDeployDirectory)" />
-        <Copy SourceFiles="@(_BuiltModFile)" DestinationFolder="$(_ModDeployDirectory)%(RecursiveDir)" />
-        <Message Importance="high" Text="$(MSBuildProjectName) -> $(_ModDeployDirectory)" />
+    <!--
+        Builds, then deploys into the test install (tools/deploy.ps1), a mod to its Mods folder and BridgeTools as a companion.
+        tools/promote.ps1 copies a deployed build into the player's own game.
+    -->
+    <Target Name="CopyToRimworld" DependsOnTargets="Build">
+        <Exec Command="pwsh -NoProfile -File &quot;$(MSBuildThisFileDirectory)tools\deploy.ps1&quot; -Project $(MSBuildProjectName) -ProjectDir &quot;$(MSBuildProjectDirectory)&quot; -Output &quot;$(MSBuildProjectDirectory)\out&quot; -Dll &quot;$(TargetPath)&quot; -ObjDir &quot;$(MSBuildProjectDirectory)\$(IntermediateOutputPath.TrimEnd('\'))&quot;"  StandardOutputImportance="high" />
     </Target>
 
     <!-- Fails the build when About.xml breaks one of the rules in the repo README's Conventions -->

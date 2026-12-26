@@ -3,7 +3,7 @@
     <option name="commandLineOptions" value="-popupwindow" />
     <option name="modListPath" value="$PROJECT_DIR$/.run/modlists/Tweaks.xml" />
     <option name="saveFilePath" value="" />
-    <option name="scriptName" value="D:\SteamLibrary\steamapps\common\RimWorld\RimWorld.exe" />
+    <option name="scriptName" value="D:\RimWorldTest\RimWorld.exe" />
     <method v="2">
       <option name="RunConfigurationTask" enabled="true" run_configuration_name="Deploy - Tweaks" run_configuration_type="ShConfigurationType" />
     </method>
