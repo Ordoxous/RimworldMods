@@ -33,6 +33,7 @@ public class DisallowedZone : MapComponent, ICellBoolGiver
     // Effective areas by the pawn's own allowed area; the unrestricted one is kept separately.
     private readonly Dictionary<Area, EffectiveArea> effectiveAreas = new();
     private EffectiveArea unrestricted;
+    private EffectiveAreaSource pathSource;
 
     public DisallowedZone(Map map)
         : base(map)
@@ -143,12 +144,24 @@ public class DisallowedZone : MapComponent, ICellBoolGiver
     public EffectiveArea EffectiveAreaFor(Area baseArea)
     {
         if (baseArea == null)
-            return unrestricted ??= new EffectiveArea(map.areaManager, this, null);
+            return unrestricted ??= MakeEffectiveArea(null);
         if (!effectiveAreas.TryGetValue(baseArea, out var area))
         {
-            area = new EffectiveArea(map.areaManager, this, baseArea);
+            area = MakeEffectiveArea(baseArea);
             effectiveAreas[baseArea] = area;
         }
+        return area;
+    }
+
+    private EffectiveArea MakeEffectiveArea(Area baseArea)
+    {
+        if (pathSource == null)
+        {
+            pathSource = new EffectiveAreaSource();
+            map.pathFinder.MapData.RegisterSource(pathSource);
+        }
+        var area = new EffectiveArea(map.areaManager, this, baseArea);
+        pathSource.Add(area);
         return area;
     }
 
@@ -172,7 +185,7 @@ public class DisallowedZone : MapComponent, ICellBoolGiver
         if (!effectiveAreas.TryGetValue(baseArea, out var area))
             return;
         effectiveAreas.Remove(baseArea);
-        area.Dispose();
+        pathSource.Remove(area);
     }
 
     /// <summary>
@@ -228,11 +241,9 @@ public class DisallowedZone : MapComponent, ICellBoolGiver
 
     public override void MapRemoved()
     {
+        // The path finder may still have jobs reading the effective areas' grids; it frees them once they're done
         ActiveZones.Remove(this);
-        foreach (var area in effectiveAreas.Values)
-            area.Dispose();
         effectiveAreas.Clear();
-        unrestricted?.Dispose();
         unrestricted = null;
     }
 

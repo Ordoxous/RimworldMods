@@ -32,6 +32,7 @@ public static class AnimalGrazingScenarios
         new("recall_threat_hysteresis", "recall", ThreatHysteresis),
         new("recall_hunting_predator", "recall", HuntingPredatorRecalls),
         new("recall_temperature", "recall", TemperatureRecalls),
+        new("recall_temperature_outlasts_threat", "recall", TemperatureOutlastsThreat),
         new("recall_harmful_weather", "recall", HarmfulWeatherRecalls),
         new("food_regrowth_resumes", "food recall", RegrowthResumes),
         new("food_overlapping_posts_share", "food", OverlappingPostsShare),
@@ -834,6 +835,78 @@ public static class AnimalGrazingScenarios
         }
         finally
         {
+            if (roofed != null)
+                foreach (var cell in roofed)
+                    context.Map.roofGrid.SetRoof(cell, null);
+            snapshot.Restore();
+        }
+        return Task.CompletedTask;
+    }
+
+    // A threat that comes and goes while the post is recalled for the cold doesn't send the herd back into it, and neither
+    // does cold that sets in while the herd is away from a threat
+    private static Task TemperatureOutlastsThreat(ScenarioContext context)
+    {
+        var settings = AnimalGrazingMod.Settings;
+        var snapshot = new SettingsSnapshot();
+        List<IntVec3> roofed = null;
+        Pawn threat = null;
+        try
+        {
+            settings.recallInBadTemperature = true;
+            settings.threatRecall = ThreatRecall.AnywhereOnMap;
+            settings.resumeAfterThreat = true;
+            roofed = Room(context, 2, -4, 10, 4);
+            var post = Post(context, 6, 0, 4);
+            var cow = TiedCow(context, post, 7, 1);
+            var room = post.parent.Position.GetRoom(context.Map);
+            context.Check($"the post is in a closed room: {room?.CellCount} cells", room != null && !room.UsesOutdoorTemperature);
+            if (room == null)
+                return Task.CompletedTask;
+            var component = GrazingMapComponent.For(context.Map);
+            var freezing = cow.SafeTemperatureRange().min - 20f;
+
+            void ThreatComesAndGoes()
+            {
+                threat = context.Spawn("Muffalo", -14, 14, PawnMode.Manhunter);
+                component.Check();
+                context.Check($"the threat is why the post is recalled: {post.Grazing}, {post.AutoRecalled}", !post.Grazing && post.AutoRecalled == RecallReason.Threat);
+            }
+
+            void AnHourAfterTheThreat()
+            {
+                threat.Destroy();
+                threat = null;
+                post.LastHazardTick -= GrazingMapComponent.ResumeDelayTicks;
+                component.Check();
+            }
+
+            room.Temperature = freezing;
+            component.Check();
+            context.Check($"the cold recalls the post: {post.Grazing}, {post.AutoRecalled}", !post.Grazing && post.AutoRecalled == RecallReason.Temperature);
+            ThreatComesAndGoes();
+            AnHourAfterTheThreat();
+            context.Check($"an hour after the threat, the cold still keeps it recalled: {post.Grazing}, {post.AutoRecalled}", !post.Grazing && post.AutoRecalled == RecallReason.Temperature);
+            context.Check($"the inspect string says it's too cold: {post.CompInspectStringExtra()}", post.CompInspectStringExtra().Contains("too cold"));
+
+            room.Temperature = 15f;
+            post.LastHazardTick -= GrazingMapComponent.ResumeDelayTicks;
+            component.Check();
+            context.Check($"an hour after it warms up, it grazes again: {post.Grazing}, {post.AutoRecalled}", post.Grazing && post.AutoRecalled == RecallReason.None);
+
+            ThreatComesAndGoes();
+            room.Temperature = freezing;
+            AnHourAfterTheThreat();
+            context.Check($"cold that set in during a threat keeps it recalled after it: {post.Grazing}, {post.AutoRecalled}", !post.Grazing && post.AutoRecalled == RecallReason.Temperature);
+
+            settings.recallInBadTemperature = false;
+            post.LastHazardTick -= GrazingMapComponent.ResumeDelayTicks;
+            component.Check();
+            context.Check($"with temperature recall off, the cold doesn't hold it: {post.Grazing}", post.Grazing);
+        }
+        finally
+        {
+            threat?.Destroy();
             if (roofed != null)
                 foreach (var cell in roofed)
                     context.Map.roofGrid.SetRoof(cell, null);

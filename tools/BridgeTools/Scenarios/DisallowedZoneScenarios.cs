@@ -30,6 +30,7 @@ public static class DisallowedZoneScenarios
         new("ai_job_in_zone_interrupted", "ai", JobInZoneInterrupted),
         new("ai_hauling_skips_zone", "ai", HaulingSkipsZone),
         new("path_routes_around_zone", "path", RoutesAroundZone),
+        new("path_grid_changes_between_jobs", "path area", PathGridChangesBetweenJobs),
         new("mechs_respect_zone", "mechs area", MechsRespectZone, requiresMod: Biotech),
         new("mechs_leave_zone", "mechs ai", MechsLeaveZone, requiresMod: Biotech),
         new("mechs_hauling_skips_zone", "mechs ai", MechHaulingSkipsZone, requiresMod: Biotech),
@@ -326,6 +327,71 @@ public static class DisallowedZoneScenarios
         }
         finally
         {
+            Reset(context);
+        }
+    }
+
+    // The path finder's jobs read an effective area's grid on other threads until its next tick. So a change to the zone or
+    // the area waits for it to gather its data, and deleting the area leaves the grid's memory in place
+    private static async Task PathGridChangesBetweenJobs(
+        ScenarioContext context
+    )
+    {
+        Area_Allowed area = null;
+        try
+        {
+            context.Check("made an allowed area", context.Map.areaManager.TryMakeNewAllowed(out area));
+            for (var x = -16; x <= 4; x++)
+                for (var z = -16; z <= 16; z++)
+                    area[context.Cell(x, z)] = true;
+            var colonist = context.Worker(-14, -14, WorkTypeDefOf.Hauling);
+            colonist.playerSettings.AreaRestrictionInPawnCurrentMap = area;
+            Paint(context, -6, -16, -1, 11);
+            var zone = ZoneOf(context);
+            zone.SetActive(true);
+            var effective = colonist.playerSettings.EffectiveAreaRestrictionInPawnCurrentMap as EffectiveArea;
+            context.Check("the colonist's effective area is the mod's", effective != null);
+            if (effective == null)
+                return;
+
+            // A tick on, a path makes the path finder gather its data, once it has completed its jobs
+            async Task Gather()
+            {
+                await context.Step(1);
+                using var path = context.Map.pathFinder.FindPathNow(colonist.Position, context.Cell(-11, 14), colonist);
+                context.Check("a path is found", path.Found);
+            }
+
+            bool InPathGrid(
+                IntVec3 cell
+            ) => effective.Bits.IsSet(context.Map.cellIndices.CellToIndex(cell));
+
+            var painted = context.Cell(-11, -11);
+            var outside = context.Cell(12, -11);
+            await Gather();
+            context.Check("the path finder's grid starts as the area minus the zone",
+                InPathGrid(painted) && !InPathGrid(outside) && !InPathGrid(context.Cell(-4, -11)));
+
+            zone.Set(painted, true);
+            context.Check("a painted cell is closed to pawns at once", !painted.InAllowedArea(colonist));
+            context.Check("but the grid running jobs may read isn't touched", InPathGrid(painted));
+            await Gather();
+            context.Check("the path finder has it once it gathers its data", !InPathGrid(painted));
+
+            area.Invert();
+            context.Check("an inverted area is in effect at once", outside.InAllowedArea(colonist));
+            context.Check("and the grid waits for that too", !InPathGrid(outside));
+            await Gather();
+            context.Check("then follows", InPathGrid(outside));
+
+            area.Delete();
+            area = null;
+            context.Check("deleting the area keeps the grid's memory for jobs still reading it", effective.Bits.IsCreated);
+            await Gather();
+        }
+        finally
+        {
+            area?.Delete();
             Reset(context);
         }
     }

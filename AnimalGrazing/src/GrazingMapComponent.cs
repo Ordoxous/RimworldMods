@@ -58,16 +58,18 @@ public class GrazingMapComponent : MapComponent
         var resumed = new List<Thing>();
         foreach (var post in TmpPosts)
         {
-            var hazard = HazardAt(post, settings, settings.threatRadius, GrazingHazards.TemperatureMargin, out var safeRange);
+            var hazard = HazardAt(post, settings, settings.threatRadius, GrazingHazards.TemperatureMargin);
             if (hazard != RecallReason.None)
             {
                 if (post.Grazing || post.RecalledForHazard)
                 {
                     if (post.Grazing)
+                    {
                         Add(recalled, hazard, post.parent);
+                        // Kept while the herd is away, so it isn't sent back into a temperature it can't stand
+                        post.RecallSafeRange = GrazingHazards.HerdSafeRange(post) ?? default;
+                    }
                     post.AutoRecall(hazard);
-                    if (safeRange is { } range)
-                        post.RecallSafeRange = range;
                     post.LastHazardTick = now;
                 }
                 continue;
@@ -78,6 +80,12 @@ public class GrazingMapComponent : MapComponent
                 // Still near: a threat just beyond the distance, or a temperature not yet well inside the range
                 if (HazardNear(post, settings))
                     post.LastHazardTick = now;
+                else if (post.TooColdOrHotToResume)
+                {
+                    // Also after another danger that came later or hid it: the temperature is now what keeps the post recalled
+                    post.AutoRecall(RecallReason.Temperature);
+                    post.LastHazardTick = now;
+                }
                 else if (settings.resumeAfterThreat && now - post.LastHazardTick >= ResumeDelayTicks)
                 {
                     post.ResumeGrazing();
@@ -132,25 +140,20 @@ public class GrazingMapComponent : MapComponent
         CompGrazingPost post,
         AnimalGrazingSettings settings,
         int threatRadius,
-        float temperatureMargin,
-        out FloatRange? safeRange
+        float temperatureMargin
     )
     {
-        safeRange = null;
         if (Threatened(post, settings, threatRadius))
             return RecallReason.Threat;
         if (settings.recallInBadWeather && GrazingHazards.HarmfulConditionAt(post.parent) != null)
             return RecallReason.Weather;
         if (settings.recallInBadTemperature && post.Grazing && GrazingHazards.HerdSafeRange(post) is { } range
             && GrazingHazards.Outside(range, GrazingHazards.TemperatureAt(post.parent), temperatureMargin))
-        {
-            safeRange = range;
             return RecallReason.Temperature;
-        }
         return RecallReason.None;
     }
 
-    // A recalled post's danger hasn't gone far enough to graze again
+    // A recalled post's threat or weather hasn't gone far enough to graze again
     private static bool HazardNear(
         CompGrazingPost post,
         AnimalGrazingSettings settings
@@ -158,10 +161,7 @@ public class GrazingMapComponent : MapComponent
     {
         if (Threatened(post, settings, settings.threatRadius + ThreatMargin))
             return true;
-        if (settings.recallInBadWeather && GrazingHazards.HarmfulConditionAt(post.parent) != null)
-            return true;
-        return post.AutoRecalled == RecallReason.Temperature && settings.recallInBadTemperature
-            && GrazingHazards.Outside(post.RecallSafeRange, GrazingHazards.TemperatureAt(post.parent), GrazingHazards.TemperatureResumeMargin);
+        return settings.recallInBadWeather && GrazingHazards.HarmfulConditionAt(post.parent) != null;
     }
 
     // The grass has grown back enough to feed the herd the post had for twice the grazed-out threshold, and at least a day

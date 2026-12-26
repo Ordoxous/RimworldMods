@@ -73,12 +73,20 @@ public class CompGrazingPost : CompHitchingSpot
         set => lastHazardTick = value;
     }
 
-    /// <summary>The temperatures the herd could stand when the post recalled for temperature.</summary>
+    /// <summary>The temperatures the herd could stand when the post recalled for a danger. Empty if it had no herd.</summary>
     public FloatRange RecallSafeRange
     {
         get => recallSafeRange;
         set => recallSafeRange = value;
     }
+
+    /// <summary>
+    /// Whether the temperature isn't yet well inside what the herd could stand, whatever danger the post recalled for.
+    /// </summary>
+    public bool TooColdOrHotToResume =>
+        AnimalGrazingMod.Settings.recallInBadTemperature
+        && (autoRecalled == RecallReason.Temperature || recallSafeRange.max > recallSafeRange.min)
+        && GrazingHazards.Outside(recallSafeRange, GrazingHazards.TemperatureAt(parent), GrazingHazards.TemperatureResumeMargin);
 
     /// <summary>What the herd ate per day when the post recalled as grazed out, to know when the grass has grown back for it.</summary>
     public float GrazedOutEatenPerDay

@@ -121,14 +121,14 @@ public static class ImproveTabScenarios
         var awful = PlaceWithQuality(context, "DiningChair", "Silver", 0, QualityCategory.Awful);
         var normal = PlaceWithQuality(context, "DiningChair", "Silver", 1, QualityCategory.Normal);
         var excellent = PlaceWithQuality(context, "DiningChair", "Silver", 2, QualityCategory.Excellent);
-        context.Check("Simple Improve hasn't given an unselected chair its comp yet",
-            ((ThingWithComps)awful).AllComps.All(c => c.GetType().Name != "SimpleImproveComp"));
-
         var group = Group(context, "DiningChair", "Silver", All_);
         context.Check($"two would rise to good: {group?.Improvable(QualityCategory.Good)}", group?.Improvable(QualityCategory.Good) == 2);
 
         int marked = SimpleImproveAdapter.Mark(new[] { awful, normal, excellent }, QualityCategory.Good);
         context.Check($"marking to good marks the two below it: {marked}", marked == 2);
+        // Simple Improve gave a building its comp when it was first selected; since December 2026 the def declares it
+        int comps = ((ThingWithComps)awful).AllComps.Count(c => c.GetType().Name == "SimpleImproveComp");
+        context.Check($"a chair never selected has Simple Improve's comp, once: {comps}", comps == 1);
         context.Check("they carry Simple Improve's designation", HasDesignation(context, awful) && HasDesignation(context, normal));
         context.Check("the excellent one is left alone", !HasDesignation(context, excellent) && !SimpleImproveAdapter.IsMarked(excellent));
         context.Check($"their target is good: {SimpleImproveAdapter.Target(awful)}",

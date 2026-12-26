@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Unity.Collections;
 using UnityEngine;
 using Verse;
@@ -13,11 +14,17 @@ namespace Ordo.DisallowedZone;
 /// <remarks>
 /// Not added to the area manager, so it isn't listed, assignable or saved. The path finder only
 /// keeps bit grids for the manager's areas, so this keeps its own (see <see cref="Patches" />).
+/// The path finder's jobs read that grid on other threads, so changes wait in a list until it gathers
+/// its data (<see cref="EffectiveAreaSource" />), which also owns the grid's memory.
 /// </remarks>
 public class EffectiveArea : Area
 {
     private readonly DisallowedZone zone;
     private NativeBitArray bits;
+
+    // Cells changed since the path finder last gathered its data, or all of them
+    private readonly List<int> changedCells = new();
+    private bool allChanged;
 
     public EffectiveArea(
         AreaManager areaManager,
@@ -29,12 +36,15 @@ public class EffectiveArea : Area
         this.zone = zone;
         BaseArea = baseArea;
         bits = new NativeBitArray(areaManager.map.cellIndices.NumGridCells, Allocator.Persistent);
+        // No job has seen this grid yet, so it's filled at once
         Recompute();
+        ApplyChanges();
     }
 
     /// <summary>The pawn's own allowed area, or null for unrestricted pawns.</summary>
     public Area BaseArea { get; }
 
+    /// <summary>The path finder's copy of the cells, as of the last time it gathered its data.</summary>
     public NativeBitArray Bits => bits;
 
     // Shown where vanilla names the area a pawn is restricted to, such as "outside allowed area (Home)".
@@ -74,11 +84,10 @@ public class EffectiveArea : Area
         if (grid[index] == value)
             return;
         grid[index] = value;
-        bits.Set(index, value);
+        if (!allChanged)
+            changedCells.Add(index);
         var cell = Map.cellIndices.IndexToCell(index);
         cell.GetRegion(Map, RegionType.Set_All)?.Notify_AreaChanged(this);
-        // The path finder reuses its cost grids until it sees a change to the map's path data
-        Map.pathFinder.MapData.Notify_CellDelta(CellRect.SingleCell(cell));
     }
 
     public void Recompute()
@@ -86,19 +95,33 @@ public class EffectiveArea : Area
         var grid = InnerGrid;
         var count = Map.cellIndices.NumGridCells;
         for (var i = 0; i < count; i++)
-        {
-            var value = Compute(i);
-            grid[i] = value;
-            bits.Set(i, value);
-        }
+            grid[i] = Compute(i);
+        allChanged = true;
+        changedCells.Clear();
         foreach (var region in Map.regionGrid.AllRegions_NoRebuild_InvalidAllowed)
             region.Notify_AreaChanged(this);
-        Map.pathFinder.MapData.Notify_CellDelta(CellRect.SingleCell(IntVec3.Zero));
     }
 
-    public void Dispose()
+    /// <summary>
+    /// Copies the changed cells to the path finder's grid. Only safe while none of its jobs run. Returns whether any
+    /// changed, which makes the path finder rebuild its cost grids.
+    /// </summary>
+    internal bool ApplyChanges()
     {
-        if (bits.IsCreated)
-            bits.Dispose();
+        var grid = InnerGrid;
+        if (allChanged)
+        {
+            var count = Map.cellIndices.NumGridCells;
+            for (var i = 0; i < count; i++)
+                bits.Set(i, grid[i]);
+            allChanged = false;
+            return true;
+        }
+        if (changedCells.Count == 0)
+            return false;
+        foreach (var index in changedCells)
+            bits.Set(index, grid[index]);
+        changedCells.Clear();
+        return true;
     }
 }

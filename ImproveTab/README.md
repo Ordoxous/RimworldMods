@@ -23,11 +23,11 @@ Shows "Improve Tab" in game, package ID `Ordo.ImproveTab`. It adds an **Improve*
 
 **What's listed:** `listerBuildings.allBuildingsColonist` with a `CompQuality`, spawned and not fogged, on the current map. Minified furniture in storage isn't listed. Groups are by `(def, Stuff)`.
 
-**What can be improved** is Simple Improve's own test (`Designator_MarkForImprovement.CanDesignateThing` and `DynamicComponentPatch`): a quality building with a `blueprintDef`, meaning one built from the Architect menu, and not already legendary. Art (sculptures, grave markers with art and so on) is made at a workbench and installed, so the game gives it only an install blueprint (`ThingDefGenerator_Buildings.ImpliedBlueprintAndFrameDefs`) and Simple Improve refuses it. The **Art** toggle (on by default) lists these "view only", with a tooltip saying why.
+**What can be improved** is Simple Improve's own test (`Designator_MarkForImprovement.CanDesignateThing`): a quality building with a `blueprintDef`, meaning one built from the Architect menu, and not already legendary. Art (sculptures, grave markers with art and so on) is made at a workbench and installed, so the game gives it only an install blueprint (`ThingDefGenerator_Buildings.ImpliedBlueprintAndFrameDefs`) and Simple Improve refuses it. The **Art** toggle (on by default) lists these "view only", with a tooltip saying why.
 
-**Simple Improve adds its comp lazily:** `SimpleImproveComp` goes onto a building only when its gizmos are first drawn, through a `ThingWithComps.GetGizmos` prefix. So a chair the player never selected has none. `SimpleImproveAdapter.Comp(add: true)` adds it the same way `DynamicComponentPatch.AddSimpleImproveComp` does (new props, add to `AllComps`, `Initialize`, `PostSpawnSetup`). Simple Improve's prefix then skips the thing, since it already has the comp. `GetComp<T>` rebuilds its type cache when the comp count changes, so the new comp is found at once.
+**Simple Improve's comp:** since its December 2026 update, Simple Improve declares `SimpleImproveComp` on every improvable building's def at startup (`CompInjectionPatch`, `LateCompInjectionPatch`), so every such building has it. Before that, a building got it only when its gizmos were first drawn. `SimpleImproveAdapter.Comp(add: true)` still adds it to a building without one, and does nothing for one that has it.
 
-**Marking** follows Simple Improve's group gizmo (`ApplyQualityTargetToGroup`): for each piece below the target, or each piece that isn't legendary for "any improvement", set `TargetQuality` (kept in `SimpleImproveMapComponent` by thing ID) and `IsMarkedForImprovement = true`, which adds the designation. A piece already marked gets the new target. After a click the mod gives Simple Improve's warnings once: legendary needs an inspiration or a role, and no colonist doing Improving work has the Construction skill for the target (`GetSkillRequirement`, `GetBestCaseSkillRequirement`). **Cancel** sets `IsMarkedForImprovement = false`, which drops any materials already delivered, as Simple Improve's own cancel does.
+**Marking** follows Simple Improve's group gizmo (`ApplyQualityTargetToGroup`): for each piece below the target, or each piece that isn't legendary for "any improvement", set `TargetQuality` (on the comp; before December 2026 it was in `SimpleImproveMapComponent` by thing ID) and `IsMarkedForImprovement = true`, which adds the designation. A piece already marked gets the new target. After a click the mod gives Simple Improve's warnings once: legendary needs an inspiration or a role, and no colonist doing Improving work has the Construction skill for the target (`GetSkillRequirement`, `GetBestCaseSkillRequirement`). **Cancel** sets `IsMarkedForImprovement = false`, which drops any materials already delivered, as Simple Improve's own cancel does.
 
 **Columns:**
 
@@ -56,7 +56,7 @@ With a group open, its pieces sort by the sort column's own value where it has o
 - `improvetab`: Harmony, Core, RimBridgeServer, Simple Improve and the mod.
 - `improvetab-headless`: the same, headless.
 
-**Suites** (`tools/BridgeTools/Scenarios/ImproveTabScenarios.cs`): `setup` (the button), `survey` (groups by kind and material, art view only, the Below filter), `mark` (marking to a target, never-selected things getting the comp, retargeting, cancelling; any improvement skipping legendary). They use silver and gold dining chairs and sculptures, which the test map has none of.
+**Suites** (`tools/BridgeTools/Scenarios/ImproveTabScenarios.cs`): `setup` (the button), `survey` (groups by kind and material, art view only, the Below filter), `mark` (marking to a target, never-selected things having the comp once, retargeting, cancelling; any improvement skipping legendary). They use silver and gold dining chairs and sculptures, which the test map has none of.
 
 **Results:**
 - 2026-12-06, `improvetab-headless`: 6/6 passed, no errors in the log.
@@ -66,6 +66,7 @@ With a group open, its pieces sort by the sort column's own value where it has o
 ## History
 
 - 2026-12-06: first version.
+- 2026-12-26: `mark_to_a_target_and_cancel` no longer expects a never-selected chair to lack Simple Improve's comp, since Simple Improve now declares it on the defs. No change to the mod's behaviour.
 - 2026-12-24: with MultiFloors (optional), the "nobody can improve to this quality" warning counts the colonists of every level of the stack, since MultiFloors sends them between levels to work (`src/MultiFloorsLevels.cs`). Not yet tested in game.
 
 ## Open questions

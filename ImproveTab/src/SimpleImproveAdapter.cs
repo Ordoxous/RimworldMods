@@ -7,13 +7,12 @@ using Verse;
 
 namespace Ordo.ImproveTab;
 
-// Every call into Simple Improve. It keeps whether a building is marked on its SimpleImproveComp, and the target
-// quality in its SimpleImproveMapComponent by thing ID. Its comp is added to a building only when the building's gizmos
-// are first drawn, by a GetGizmos prefix, so a building the player never selected has none; this adds it the same way.
+// Every call into Simple Improve. It keeps whether a building is marked, and the target quality, on its
+// SimpleImproveComp, which it declares on every improvable building's def. Versions before December 2026 added the comp
+// only when a building's gizmos were first drawn, so Comp can still add it to a building without one.
 public static class SimpleImproveAdapter
 {
-    // Simple Improve's own test for what it can improve (Designator_MarkForImprovement.CanDesignateThing and its
-    // DynamicComponentPatch): a quality building the player can build from the Architect menu. Art is crafted, so it
+    // Simple Improve's own test for what it can improve (Designator_MarkForImprovement.CanDesignateThing): a quality building the player can build from the Architect menu. Art is crafted, so it
     // has no blueprintDef and can't be improved.
     public static bool CanEverImprove(Thing thing) =>
         thing is ThingWithComps && thing.TryGetComp<CompQuality>() != null && thing.def.blueprintDef != null;
@@ -102,7 +101,7 @@ public static class SimpleImproveAdapter
         if (comp != null || !add || !CanEverImprove(thing))
             return comp;
 
-        // As DynamicComponentPatch.AddSimpleImproveComp does. Its prefix skips a thing that already has the comp.
+        // As Simple Improve did itself before it declared the comp on the defs
         var props = new CompProperties_SimpleImprove();
         comp = new SimpleImproveComp { props = props, parent = withComps };
         withComps.AllComps.Add(comp);
