@@ -142,18 +142,6 @@
         <label>Haul unpowered mechs to shutdown zones</label>
         <tooltip>When a colony mech has shut down for lack of power and no charger is free for it, haulers carry it to the shutdown zone cell nearest a charger it can use, out of the way until one frees up. Needs a shutdown zone from WVC - Work Modes.</tooltip>
       </li>
-      <li Class="Ordo.Tweaks.RequiresMods">
-        <label>MultiFloors</label>
-        <mods><li>telardo.MultiFloors</li></mods>
-        <settings>
-          <li Class="XmlExtensions.Setting.Checkbox">
-            <key>ShutdownZonesAcrossLevels</key>
-            <defaultValue>true</defaultValue>
-            <label>Shutdown zones on other levels</label>
-            <tooltip>With MultiFloors, when a mech's level has no free shutdown zone cell, haulers carry downed and unpowered mechs up or down the stairs to a zone on another level, and mechs in a shutdown work mode walk there. A zone on the mech's own level is always used first.</tooltip>
-          </li>
-        </settings>
-      </li>
       <li Class="XmlExtensions.Setting.Checkbox">
         <key>MechsKeepWorkPriorities</key>
         <defaultValue>true</defaultValue>
@@ -721,18 +709,6 @@
                 <defaultValue>true</defaultValue>
                 <label>Real Faction Guest: leaves RJW's nymphs alone</label>
                 <tooltip>Real Faction Guest swaps most pawns generated without a faction for a modded faction's pawn, and RJW's nymph events make theirs without one, so most nymphs arrived as ordinary pawns. With this on, nymphs stay nymphs. Real Faction Guest still changes every other pawn.</tooltip>
-              </li>
-            </settings>
-          </li>
-          <li Class="Ordo.Tweaks.RequiresMods">
-            <label>ReGrowth 2 and ReGrowth: Extinct Animals</label>
-            <mods><li>ReGrowth.BOTR.Core</li><li>Mlie.ReGrowthExtinctAnimals</li></mods>
-            <settings>
-              <li Class="XmlExtensions.Setting.Checkbox">
-                <key>ReGrowthExtinctNoDuplicateAnimals</key>
-                <defaultValue>true</defaultValue>
-                <label>ReGrowth: no duplicate extinct animals *</label>
-                <tooltip>With ReGrowth 2 and ReGrowth: Extinct Animals both active, the dodo, thrinaxodon and synthetion are each added to the same biomes twice, which breaks the wild animal list (Giddy-Up reports it). This removes the second copy. Spawn rates stay the same.</tooltip>
               </li>
             </settings>
           </li>

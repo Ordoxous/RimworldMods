@@ -41,6 +41,7 @@ public static partial class TweaksScenarios
     {
         new("setup_no_load_errors", "setup", NoLoadErrors),
         new("setup_setting_defaults", "setup settings", SettingDefaults),
+        new("setup_minifiable_after_missing_def", "setup", MinifiableAfterMissingDef, requiresMod: "sarg.alphamemes"),
         new("setup_settings_need_mods", "setup settings", SettingsNeedMods),
 
         new("patch_light_mechs_standard_charger", "patches", LightMechsStandardCharger),
@@ -82,15 +83,7 @@ public static partial class TweaksScenarios
         new("haul_unpowered_mech_off", "haul_mechs settings", HaulUnpoweredMechOff),
         new("mech_work_priorities_kept", "mech_priorities", context => MechWorkPrioritiesScenario(context, on: true)),
         new("mech_work_priorities_off", "mech_priorities settings", context => MechWorkPrioritiesScenario(context, on: false)),
-        new("levels_downed_mech_carried_upstairs", "haul_mechs levels", LevelsDownedMechCarriedUpstairs, requiresMod: MultiFloorsId),
-        new("levels_unpowered_mech_carried_upstairs", "haul_mechs levels", LevelsUnpoweredMechCarriedUpstairs, requiresMod: MultiFloorsId),
-        new("levels_own_level_first", "haul_mechs levels", LevelsOwnLevelFirst, requiresMod: MultiFloorsId),
-        new("levels_haul_off", "haul_mechs levels settings", LevelsHaulOff, requiresMod: MultiFloorsId),
-        new("levels_wvc_mode_walks_upstairs", "levels", context => LevelsWorkModeWalks(context, on: true), requiresMod: MultiFloorsId),
-        new("levels_wvc_mode_off_stays", "levels settings", context => LevelsWorkModeWalks(context, on: false), requiresMod: MultiFloorsId),
-        new("levels_downed_mech_carried_downstairs", "haul_mechs levels", LevelsDownedMechCarriedDownstairs, requiresMod: MultiFloorsId),
-        new("levels_hauler_fetches_mech_upstairs", "haul_mechs levels", context => LevelsHaulerFetchesMech(context, zoneUpstairs: true), requiresMod: MultiFloorsId),
-        new("levels_hauler_fetches_mech_down", "haul_mechs levels", context => LevelsHaulerFetchesMech(context, zoneUpstairs: false), requiresMod: MultiFloorsId),
+        new("levels_hauler_fetches_mech_upstairs", "haul_mechs levels", LevelsHaulerFetchesMech, requiresMod: MultiFloorsId),
         new("bills_count_cache", "bills settings", BillsCountCache),
         new("bwm_count_unique_and_unfinished", "bills bwm_count", context => BwmCountUniqueAndUnfinishedScenario(context, on: true), requiresMod: BwmCountMods),
         new("bwm_count_unique_and_unfinished_off", "bills bwm_count settings", context => BwmCountUniqueAndUnfinishedScenario(context, on: false), requiresMod: BwmCountMods),
@@ -147,6 +140,7 @@ public static partial class TweaksScenarios
         new("unreachable_construction_alert", "unreachable", context => UnreachableConstructionScenario(context, on: true)),
         new("unreachable_construction_alert_off", "unreachable settings", context => UnreachableConstructionScenario(context, on: false)),
         new("levels_unreachable_construction", "unreachable levels", LevelsUnreachableConstruction, requiresMod: MultiFloorsId),
+        new("levels_no_storage_alert", "alerts levels", LevelsNoStorageAlert, requiresMod: KeyzId + "," + MultiFloorsId),
         new("merge_reachable_nearest_target", "merge", context => MergeReachableTargetsScenario(context, on: true)),
         new("merge_off_vanilla_first_target", "merge settings", context => MergeReachableTargetsScenario(context, on: false)),
         new("real_faction_guest_keeps_nymphs", "nymphs", context => RealFactionGuestNymphs(context, on: true), requiresMod: RealFactionGuestNymphMods),
@@ -229,6 +223,20 @@ public static partial class TweaksScenarios
     }
 
     // Runs with a setting changed, restoring it afterwards
+    // Alpha Memes' tea table only loads with Vanilla Brewing Expanded. While it was missing, the minifiable patch failed at it
+    // and skipped the buildings listed after it
+    private static Task MinifiableAfterMissingDef(
+        ScenarioContext context
+    )
+    {
+        foreach (var defName in new[] { "AM_BaptismalFont", "AM_GrogDispenser" })
+        {
+            context.Check($"{defName} is minifiable", DefDatabase<ThingDef>.GetNamedSilentFail(defName)?.Minifiable == true);
+        }
+
+        return Task.CompletedTask;
+    }
+
     private static async Task WithSetting(
         string key,
         string value,
@@ -300,7 +308,6 @@ public static partial class TweaksScenarios
             ["HaulDownedMechs"] = "true",
             ["HaulUnpoweredMechs"] = "true",
             ["MechsKeepWorkPriorities"] = "true",
-            ["ShutdownZonesAcrossLevels"] = "true",
             ["ToolsCategory"] = "true",
             ["LimitHemogenFarming"] = "true",
             ["HemogenPackCap"] = "30",
@@ -1134,20 +1141,8 @@ public static partial class TweaksScenarios
         }
     }
 
-    // A hauler on the ground carries the mech upstairs with the tweak's cross-level job, then the same-map one puts it in the
-    // zone there. jobName is the same-map job.
-    private static Task<bool> CarriedUpstairs(
-        ScenarioContext context,
-        Pawn mech,
-        Pawn hauler,
-        UpperLevel level,
-        ICollection<IntVec3> cells,
-        string jobName
-    ) => CarriedTo(context, mech, hauler, level.Map, "the zone upstairs", jobName, crossLevel: true,
-        () => mech.Spawned && mech.Map == level.Map && cells.Contains(mech.Position));
-
     // A hauler takes the mech to destMap, where jobName (a same-map job) finishes the trip and done becomes true. With
-    // crossLevel, the tweak's cross-level job must have carried it there; without, it mustn't have.
+    // crossLevel, the fork's cross-level job must have carried it there; without, it mustn't have.
     private static async Task<bool> CarriedTo(
         ScenarioContext context,
         Pawn mech,
@@ -1157,7 +1152,7 @@ public static partial class TweaksScenarios
         string jobName,
         bool crossLevel,
         Func<bool> done,
-        string carryJobName = "Ordo_CarryMechToOtherLevel"
+        string carryJobName = "MF_Ordo_CarryMechToCharger"
     )
     {
         var carried = false;
@@ -1209,7 +1204,7 @@ public static partial class TweaksScenarios
         Pawn hauler,
         UpperLevel level
     ) => CarriedTo(context, mech, hauler, level.Map, "the charger upstairs", "MF_Ordo_DeliverMechToCharger", crossLevel: true,
-        () => mech.Spawned && mech.Map == level.Map && mech.CurJobDef == JobDefOf.MechCharge, "MF_Ordo_CarryMechToCharger");
+        () => mech.Spawned && mech.Map == level.Map && mech.CurJobDef == JobDefOf.MechCharge);
 
     // Chargers on other levels are the MultiFloors fork's (MultiFloors.Ordo.ChargersAcrossLevels); these scenarios are
     // registered in its scenario list, and use the zone helpers here
@@ -1288,32 +1283,6 @@ public static partial class TweaksScenarios
         }
     }
 
-    // Down rather than up: the hauler and the mech upstairs, the zone on the ground
-    private static async Task LevelsDownedMechCarriedDownstairs(
-        ScenarioContext context
-    )
-    {
-        var mech = DownedMech(context, 0, 0);
-        var mechanitor = mech.GetOverseer();
-        using var level = new UpperLevel(context);
-        level.MoveHere(mechanitor, context.Cell(3, 3));
-        level.MoveHere(mech, context.Cell(4, 11));
-        var cells = CellRect.CenteredOn(context.Cell(-6, -8), 1).Cells.ToList();
-        var zone = ShutdownZone(context, cells);
-        try
-        {
-            var hauler = context.Worker(-6, 0, WorkTypeDefOf.Hauling);
-            level.MoveHere(hauler, context.Cell(12, 12));
-            context.Check("the tweak has a job for the zone downstairs", DownedGiver.HasJobOnThing(hauler, mech));
-            await CarriedTo(context, mech, hauler, context.Map, "the zone on the ground", "HaulMechForRepair", crossLevel: true,
-                () => mech.Spawned && mech.Map == context.Map && cells.Contains(mech.Position));
-        }
-        finally
-        {
-            zone.Delete();
-        }
-    }
-
     // While CarriedTo watches a hauler: each job it ends, with how and at which toil, since a job that fails as it starts
     // never shows in the per-tick trace
     private static Pawn _tracedHauler;
@@ -1331,11 +1300,9 @@ public static partial class TweaksScenarios
     }
 
     // MultiFloors' own work scan: a hauler with nothing to do on its level tries the work givers from a stair on each other
-    // level, then takes the stairs to do the job it found. A downed mech upstairs, with a zone upstairs (the same-map job)
-    // or on the ground (the cross-level one, planned from upstairs)
+    // level, then takes the stairs to do the job it found. Here, a downed mech upstairs with a zone up there too
     private static async Task LevelsHaulerFetchesMech(
-        ScenarioContext context,
-        bool zoneUpstairs
+        ScenarioContext context
     )
     {
         var mech = DownedMech(context, 0, 0);
@@ -1344,127 +1311,12 @@ public static partial class TweaksScenarios
         level.MoveHere(mechanitor, context.Cell(3, 3));
         level.MoveHere(mech, context.Cell(4, 11));
         var hauler = context.Worker(-6, 0, WorkTypeDefOf.Hauling);
-        if (zoneUpstairs)
-        {
-            var cells = level.ZoneCells(context);
-            ShutdownZone(context, cells, level.Map);
-            await CarriedTo(context, mech, hauler, level.Map, "the zone upstairs", "HaulMechForRepair", crossLevel: false,
-                () => mech.Spawned && mech.Map == level.Map && cells.Contains(mech.Position));
-            return;
-        }
-
-        var groundCells = CellRect.CenteredOn(context.Cell(-6, -8), 1).Cells.ToList();
-        var zone = ShutdownZone(context, groundCells);
-        try
-        {
-            await CarriedTo(context, mech, hauler, context.Map, "the zone on the ground", "HaulMechForRepair", crossLevel: true,
-                () => mech.Spawned && mech.Map == context.Map && groundCells.Contains(mech.Position));
-        }
-        finally
-        {
-            zone.Delete();
-        }
-    }
-
-    private static async Task LevelsDownedMechCarriedUpstairs(
-        ScenarioContext context
-    )
-    {
-        var mech = DownedMech(context, 0, 0);
-        using var level = new UpperLevel(context);
         var cells = level.ZoneCells(context);
         ShutdownZone(context, cells, level.Map);
-        var hauler = context.Worker(-6, 0, WorkTypeDefOf.Hauling);
-        await CarriedUpstairs(context, mech, hauler, level, cells, "HaulMechForRepair");
+        await CarriedTo(context, mech, hauler, level.Map, "the zone upstairs", "HaulMechForRepair", crossLevel: false,
+            () => mech.Spawned && mech.Map == level.Map && cells.Contains(mech.Position));
     }
 
-    private static async Task LevelsUnpoweredMechCarriedUpstairs(
-        ScenarioContext context
-    )
-    {
-        var mech = await UnpoweredMech(context, 0, 0);
-        using var level = new UpperLevel(context);
-        var cells = level.ZoneCells(context);
-        ShutdownZone(context, cells, level.Map);
-        var hauler = context.Worker(-6, 0, WorkTypeDefOf.Hauling);
-        if (await CarriedUpstairs(context, mech, hauler, level, cells, "Ordo_HaulMechToShutdownZone"))
-        {
-            await context.Until($"it shuts down again where it was put: {Stage.Describe(mech)}", () => mech.needs.energy.IsLowEnergySelfShutdown, 300, 30);
-            context.Check($"it's still in the zone upstairs: {mech.Position} on {mech.Map}", mech.Map == level.Map && cells.Contains(mech.Position));
-        }
-    }
-
-    // A zone on the mech's own level wins over one on another level
-    private static async Task LevelsOwnLevelFirst(
-        ScenarioContext context
-    )
-    {
-        var mech = DownedMech(context, 0, 0);
-        using var level = new UpperLevel(context);
-        ShutdownZone(context, level.ZoneCells(context), level.Map);
-        var cells = CellRect.CenteredOn(context.Cell(-6, -8), 1).Cells.ToList();
-        var zone = ShutdownZone(context, cells);
-        try
-        {
-            var hauler = context.Worker(-6, 0, WorkTypeDefOf.Hauling);
-            var carried = false;
-            await context.Until($"the hauler takes the mech to the zone on the ground: hauler {Stage.Describe(hauler)}; mech at {mech.PositionHeld} on {mech.MapHeld}", () =>
-            {
-                carried |= hauler.CurJobDef?.defName == "Ordo_CarryMechToOtherLevel";
-                return mech.Spawned && mech.Map == context.Map && cells.Contains(mech.Position);
-            }, 2500);
-            context.Check("it wasn't carried upstairs", !carried);
-        }
-        finally
-        {
-            zone.Delete();
-        }
-    }
-
-    private static async Task LevelsHaulOff(
-        ScenarioContext context
-    )
-    {
-        var mech = DownedMech(context, 0, 0);
-        var start = mech.Position;
-        using var level = new UpperLevel(context);
-        ShutdownZone(context, level.ZoneCells(context), level.Map);
-        await WithSetting("ShutdownZonesAcrossLevels", "false", async () =>
-        {
-            var hauler = context.Worker(-6, 0, WorkTypeDefOf.Hauling);
-            context.Check("with the setting off, there's no job for a zone upstairs", !DownedGiver.HasJobOnThing(hauler, mech));
-            await context.Step(600);
-            context.Check($"the mech stayed where it was: {mech.PositionHeld} on {mech.MapHeld}", mech.Spawned && mech.Map == context.Map && mech.Position == start);
-        });
-    }
-
-    // WVC's Ambush mode sends a mech to an ambush shutdown zone when no enemy is about. With none on its level, it takes the
-    // stairs to the one upstairs; with the setting off, it shuts down where it is.
-    private static async Task LevelsWorkModeWalks(
-        ScenarioContext context,
-        bool on
-    )
-    {
-        var mechanitor = context.Mechanitor(-12, 6);
-        var mech = context.ControlledMech("Mech_Lifter", mechanitor, 0, 0);
-        using var level = new UpperLevel(context);
-        var cells = level.ZoneCells(context);
-        ShutdownZone(context, cells, level.Map);
-        await WithSetting("ShutdownZonesAcrossLevels", on ? "true" : "false", async () =>
-        {
-            mechanitor.mechanitor.GetControlGroup(mech).SetWorkMode(DefDatabase<MechWorkModeDef>.GetNamed("WVC_Ambush"));
-            if (on)
-            {
-                await context.Until($"the mech walks upstairs to the zone: {Stage.Describe(mech)} at {mech.PositionHeld} on {mech.MapHeld}",
-                    () => mech.Spawned && mech.Map == level.Map && cells.Contains(mech.Position), 4000);
-            }
-            else
-            {
-                await context.Step(1500);
-                context.Check($"it stayed on the ground: {Stage.Describe(mech)} on {mech.MapHeld}", mech.Map == context.Map);
-            }
-        });
-    }
 
     // Weapons that raise a work stat when equipped, and nothing else, are in the tools category, wherever they came from.
     // Vanilla and the other tested mods have no such weapon, so the check is only meaningful with a mod that adds tools:

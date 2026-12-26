@@ -4,6 +4,8 @@
      (1.7 errors on anything haulable without one; compared by name, so an upstream mass wins). Every def came
      from ordo/building_defs minifiable=false on the full mod list, 2026-12-15. -->
 <Patch>
+  <!-- A def its mod only loads with another mod or DLC (Alpha Memes' tea table: Vanilla Brewing Expanded) is patched inside a
+       Conditional: SafeAdd fails when it finds no def, which logs an error and skips every operation after it -->
 
   <!-- Off with the "Mod compatibility" category toggle -->
   <Operation Class="XmlExtensions.OptionalPatch">
@@ -525,28 +527,42 @@
                   <xpath>Defs/ThingDef[defName="DevDesigner_RusticBloodTorchLamp"]/thingCategories[@IsNull="True"]</xpath>
                   <attribute>IsNull</attribute>
                 </Operation>
-                <Operation Class="XmlExtensions.PatchOperationSafeAdd">
+                <Operation Class="XmlExtensions.Conditional">
                   <xpath>
                     Defs/ThingDef[
                     defName="DevDesigner_RusticBloodTorchLamp"
                     ]
                   </xpath>
-                  <compare>Both</compare>
-                  <value>
-                    <minifiedDef>MinifiedThing</minifiedDef>
-                    <thingCategories>
-                      <li>BuildingsFurniture</li>
-                    </thingCategories>
-                  </value>
+                  <caseTrue>
+                    <Operation Class="XmlExtensions.PatchOperationSafeAdd">
+                      <xpath>
+                        Defs/ThingDef[
+                        defName="DevDesigner_RusticBloodTorchLamp"
+                        ]
+                      </xpath>
+                      <compare>Both</compare>
+                      <value>
+                        <minifiedDef>MinifiedThing</minifiedDef>
+                        <thingCategories>
+                          <li>BuildingsFurniture</li>
+                        </thingCategories>
+                      </value>
+                    </Operation>
+                  </caseTrue>
                 </Operation>
-                <Operation Class="XmlExtensions.PatchOperationSafeAdd">
+                <Operation Class="XmlExtensions.Conditional">
                   <xpath>Defs/ThingDef[defName="DevDesigner_RusticBloodTorchLamp"]</xpath>
-                  <compare>Name</compare>
-                  <value>
-                    <statBases>
-                      <Mass>4</Mass>
-                    </statBases>
-                  </value>
+                  <caseTrue>
+                    <Operation Class="XmlExtensions.PatchOperationSafeAdd">
+                      <xpath>Defs/ThingDef[defName="DevDesigner_RusticBloodTorchLamp"]</xpath>
+                      <compare>Name</compare>
+                      <value>
+                        <statBases>
+                          <Mass>4</Mass>
+                        </statBases>
+                      </value>
+                    </Operation>
+                  </caseTrue>
                 </Operation>
             </caseTrue>
           </Operation>
@@ -572,43 +588,67 @@
                   <xpath>Defs/ThingDef[defName="GM_LanternJapanese" or defName="GM_PoolLounger" or defName="GM_PoolPropBench"]/thingCategories[@IsNull="True"]</xpath>
                   <attribute>IsNull</attribute>
                 </Operation>
-                <Operation Class="XmlExtensions.PatchOperationSafeAdd">
+                <Operation Class="XmlExtensions.Conditional">
                   <xpath>
                     Defs/ThingDef[
                     defName="GM_LanternJapanese" or
                     defName="GM_PoolLounger"
                     ]
                   </xpath>
-                  <compare>Both</compare>
-                  <value>
-                    <minifiedDef>MinifiedThing</minifiedDef>
-                    <thingCategories>
-                      <li>BuildingsFurniture</li>
-                    </thingCategories>
-                  </value>
+                  <caseTrue>
+                    <Operation Class="XmlExtensions.PatchOperationSafeAdd">
+                      <xpath>
+                        Defs/ThingDef[
+                        defName="GM_LanternJapanese" or
+                        defName="GM_PoolLounger"
+                        ]
+                      </xpath>
+                      <compare>Both</compare>
+                      <value>
+                        <minifiedDef>MinifiedThing</minifiedDef>
+                        <thingCategories>
+                          <li>BuildingsFurniture</li>
+                        </thingCategories>
+                      </value>
+                    </Operation>
+                  </caseTrue>
                 </Operation>
-                <Operation Class="XmlExtensions.PatchOperationSafeAdd">
+                <Operation Class="XmlExtensions.Conditional">
                   <xpath>
                     Defs/ThingDef[
                     defName="GM_PoolPropBench"
                     ]
                   </xpath>
-                  <compare>Both</compare>
-                  <value>
-                    <minifiedDef>MinifiedThing</minifiedDef>
-                    <thingCategories>
-                      <li>BuildingsJoy</li>
-                    </thingCategories>
-                  </value>
+                  <caseTrue>
+                    <Operation Class="XmlExtensions.PatchOperationSafeAdd">
+                      <xpath>
+                        Defs/ThingDef[
+                        defName="GM_PoolPropBench"
+                        ]
+                      </xpath>
+                      <compare>Both</compare>
+                      <value>
+                        <minifiedDef>MinifiedThing</minifiedDef>
+                        <thingCategories>
+                          <li>BuildingsJoy</li>
+                        </thingCategories>
+                      </value>
+                    </Operation>
+                  </caseTrue>
                 </Operation>
-                <Operation Class="XmlExtensions.PatchOperationSafeAdd">
+                <Operation Class="XmlExtensions.Conditional">
                   <xpath>Defs/ThingDef[defName="GM_LanternJapanese"]</xpath>
-                  <compare>Name</compare>
-                  <value>
-                    <statBases>
-                      <Mass>4</Mass>
-                    </statBases>
-                  </value>
+                  <caseTrue>
+                    <Operation Class="XmlExtensions.PatchOperationSafeAdd">
+                      <xpath>Defs/ThingDef[defName="GM_LanternJapanese"]</xpath>
+                      <compare>Name</compare>
+                      <value>
+                        <statBases>
+                          <Mass>4</Mass>
+                        </statBases>
+                      </value>
+                    </Operation>
+                  </caseTrue>
                 </Operation>
             </caseTrue>
           </Operation>
@@ -768,19 +808,28 @@
                   <xpath>Defs/ThingDef[defName="AM_TeaCeremonyTable" or defName="AM_BaptismalFont" or defName="AM_GrogDispenser"]/thingCategories[@IsNull="True"]</xpath>
                   <attribute>IsNull</attribute>
                 </Operation>
-                <Operation Class="XmlExtensions.PatchOperationSafeAdd">
+                <Operation Class="XmlExtensions.Conditional">
                   <xpath>
                     Defs/ThingDef[
                     defName="AM_TeaCeremonyTable"
                     ]
                   </xpath>
-                  <compare>Both</compare>
-                  <value>
-                    <minifiedDef>MinifiedThing</minifiedDef>
-                    <thingCategories>
-                      <li>BuildingsFurniture</li>
-                    </thingCategories>
-                  </value>
+                  <caseTrue>
+                    <Operation Class="XmlExtensions.PatchOperationSafeAdd">
+                      <xpath>
+                        Defs/ThingDef[
+                        defName="AM_TeaCeremonyTable"
+                        ]
+                      </xpath>
+                      <compare>Both</compare>
+                      <value>
+                        <minifiedDef>MinifiedThing</minifiedDef>
+                        <thingCategories>
+                          <li>BuildingsFurniture</li>
+                        </thingCategories>
+                      </value>
+                    </Operation>
+                  </caseTrue>
                 </Operation>
                 <Operation Class="XmlExtensions.PatchOperationSafeAdd">
                   <xpath>
@@ -1471,14 +1520,19 @@
                     </thingCategories>
                   </value>
                 </Operation>
-                <Operation Class="XmlExtensions.PatchOperationSafeAdd">
+                <Operation Class="XmlExtensions.Conditional">
                   <xpath>Defs/ThingDef[defName="AB_MycoticCollector" or defName="AB_NeutroamineSynthetizer" or defName="AB_MechanoidReceiver"]</xpath>
-                  <compare>Name</compare>
-                  <value>
-                    <statBases>
-                      <Mass>30</Mass>
-                    </statBases>
-                  </value>
+                  <caseTrue>
+                    <Operation Class="XmlExtensions.PatchOperationSafeAdd">
+                      <xpath>Defs/ThingDef[defName="AB_MycoticCollector" or defName="AB_NeutroamineSynthetizer" or defName="AB_MechanoidReceiver"]</xpath>
+                      <compare>Name</compare>
+                      <value>
+                        <statBases>
+                          <Mass>30</Mass>
+                        </statBases>
+                      </value>
+                    </Operation>
+                  </caseTrue>
                 </Operation>
                 <Operation Class="XmlExtensions.PatchOperationSafeAdd">
                   <xpath>Defs/ThingDef[defName="AB_BoneDistillery"]</xpath>
@@ -1548,32 +1602,52 @@
                   <xpath>Defs/ThingDef[defName="AM_BeamcasterBandNode" or defName="AM_GreaterBandNode"]/thingCategories[@IsNull="True"]</xpath>
                   <attribute>IsNull</attribute>
                 </Operation>
-                <Operation Class="XmlExtensions.PatchOperationSafeAdd">
+                <Operation Class="XmlExtensions.Conditional">
                   <xpath>
                     Defs/ThingDef[
                     defName="AM_BeamcasterBandNode" or
                     defName="AM_GreaterBandNode"
                     ]
                   </xpath>
-                  <compare>Both</compare>
-                  <value>
-                    <minifiedDef>MinifiedThing</minifiedDef>
-                    <thingCategories>
-                      <li>BuildingsMisc</li>
-                    </thingCategories>
-                  </value>
+                  <caseTrue>
+                    <Operation Class="XmlExtensions.PatchOperationSafeAdd">
+                      <xpath>
+                        Defs/ThingDef[
+                        defName="AM_BeamcasterBandNode" or
+                        defName="AM_GreaterBandNode"
+                        ]
+                      </xpath>
+                      <compare>Both</compare>
+                      <value>
+                        <minifiedDef>MinifiedThing</minifiedDef>
+                        <thingCategories>
+                          <li>BuildingsMisc</li>
+                        </thingCategories>
+                      </value>
+                    </Operation>
+                  </caseTrue>
                 </Operation>
-                <Operation Class="XmlExtensions.PatchOperationSafeAdd">
+                <Operation Class="XmlExtensions.Conditional">
                   <xpath>
                     Defs/ThingDef[
                     defName="AM_BeamcasterBandNode" or
                     defName="AM_GreaterBandNode"
                     ]
                   </xpath>
-                  <compare>Name</compare>
-                  <value>
-                    <stealable>false</stealable>
-                  </value>
+                  <caseTrue>
+                    <Operation Class="XmlExtensions.PatchOperationSafeAdd">
+                      <xpath>
+                        Defs/ThingDef[
+                        defName="AM_BeamcasterBandNode" or
+                        defName="AM_GreaterBandNode"
+                        ]
+                      </xpath>
+                      <compare>Name</compare>
+                      <value>
+                        <stealable>false</stealable>
+                      </value>
+                    </Operation>
+                  </caseTrue>
                 </Operation>
             </caseTrue>
           </Operation>

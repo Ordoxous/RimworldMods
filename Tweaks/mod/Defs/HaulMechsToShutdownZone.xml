@@ -22,16 +22,4 @@
     <reportString>hauling TargetA to a shutdown zone</reportString>
   </JobDef>
 
-  <!-- MultiFloors: carries a mech (TargetB) up or down the stairs to a shutdown zone on another level, for either hauling
-       work giver. Changing level ends the job as it moves the hauler, so it keeps carrying the mech after the job and into
-       the next, as MultiFloors' own MF_RescueToOtherLevel does. -->
-  <JobDef MayRequire="telardo.MultiFloors">
-    <defName>Ordo_CarryMechToOtherLevel</defName>
-    <driverClass>Ordo.Tweaks.JobDriver_CarryMechToOtherLevel</driverClass>
-    <reportString>carrying TargetB to a shutdown zone on another level</reportString>
-    <casualInterruptible>false</casualInterruptible>
-    <dropThingBeforeJob>false</dropThingBeforeJob>
-    <carryThingAfterJob>true</carryThingAfterJob>
-  </JobDef>
-
 </Defs>

@@ -34,7 +34,7 @@ public sealed class TweaksTools
     private static object Values() =>
         new[]
             {
-                "ArmorIndicators", "DeteriorationAlertSkipTainted", "ShutdownZonesAcrossLevels", "SmallUpgradesAtAdvancedAssembler",
+                "ArmorIndicators", "DeteriorationAlertSkipTainted", "SmallUpgradesAtAdvancedAssembler",
                 "MechExtraWorkTypes", "ReplaceSubstructure", "SubstructureUnderLowWalls", "ToolsSwitchForWork", "ToolsFetch", "LimitHemogenFarming"
             }
             .ToDictionary(key => key, key => SettingsManager.TryGetSetting("Ordo.Tweaks", key, out var value) ? value : null);

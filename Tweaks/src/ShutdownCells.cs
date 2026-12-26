@@ -9,8 +9,8 @@ namespace Ordo.Tweaks;
 
 /// <summary>
 /// Finds WVC shutdown zone cells for a hauler to take a mech to. WVC's own <c>ShutdownUtility.CanSelfShutdown</c> asks
-/// whether the mech can reach and reserve the cell on its own map, which fails while the mech is being carried or the
-/// cell is on another MultiFloors level, so the reach and reservation checks here are the hauler's.
+/// whether the mech can reach and reserve the cell on its own map, which fails for a mech that's
+/// downed or shut down, so the reach and reservation checks here are the hauler's.
 /// </summary>
 internal static class ShutdownCells
 {

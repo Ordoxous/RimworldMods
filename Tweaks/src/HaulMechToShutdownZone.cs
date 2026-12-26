@@ -57,30 +57,26 @@ public static class UnpoweredMechHauling
         out IntVec3 cell
     ) => ShutdownCells.TryFindCell(hauler, mech, MechanoidWorkType.Work, nearCharger: true, out cell);
 
-    // The job taking the mech to a zone: on the hauler's level, else (with MultiFloors) on another one
+    // The job taking the mech to a zone, or null
     public static Job MakeJob(
         Pawn hauler,
         Pawn mech
     )
     {
-        if (TryFindCell(hauler, mech, out var cell))
+        if (!TryFindCell(hauler, mech, out var cell))
         {
-            var job = JobMaker.MakeJob(TweaksDefOf.Ordo_HaulMechToShutdownZone, mech, cell);
-            job.count = 1;
-            return job;
+            return null;
         }
 
-        return TweaksSettings.ShutdownZonesAcrossLevels
-            ? MultiFloorsShutdown.TryMakeCarryJob(hauler, mech, MechanoidWorkType.Work, nearCharger: true)
-            : null;
+        var job = JobMaker.MakeJob(TweaksDefOf.Ordo_HaulMechToShutdownZone, mech, cell);
+        job.count = 1;
+        return job;
     }
 
     public static bool HasCell(
         Pawn hauler,
         Pawn mech
-    ) => TryFindCell(hauler, mech, out _)
-         || (TweaksSettings.ShutdownZonesAcrossLevels
-             && MultiFloorsShutdown.HasCellOnOtherLevel(hauler, mech, MechanoidWorkType.Work, nearCharger: true));
+    ) => TryFindCell(hauler, mech, out _);
 }
 
 public class WorkGiver_HaulMechToShutdownZone : WorkGiver_Scanner
@@ -131,25 +127,21 @@ public class JobDriver_HaulMechToShutdownZone : JobDriver
 
     private Pawn Mech => (Pawn)job.GetTarget(MechIndex).Thing;
 
-    // A hauler arriving from another MultiFloors level starts this job already carrying the mech
     public override bool TryMakePreToilReservations(
         bool errorOnFailed
     )
     {
         return pawn.Reserve(job.GetTarget(CellIndex), job, errorOnFailed: errorOnFailed)
-               && (pawn.IsCarryingThing(Mech) || pawn.Reserve(job.GetTarget(MechIndex), job, errorOnFailed: errorOnFailed));
+               && pawn.Reserve(job.GetTarget(MechIndex), job, errorOnFailed: errorOnFailed);
     }
 
     public override IEnumerable<Toil> MakeNewToils()
     {
         this.FailOnDestroyedOrNull(MechIndex);
-        var carrying = Toils_General.Label();
-        yield return Toils_Jump.JumpIf(carrying, () => pawn.IsCarryingThing(Mech));
         yield return Toils_Goto.GotoThing(MechIndex, PathEndMode.ClosestTouch)
             .FailOnSomeonePhysicallyInteracting(MechIndex)
             .FailOn(() => !UnpoweredMechHauling.NeedsCharger(Mech));
         yield return Toils_Haul.StartCarryThing(MechIndex);
-        yield return carrying;
         yield return Toils_Haul.CarryHauledThingToCell(CellIndex, PathEndMode.OnCell);
         yield return Toils_Haul.PlaceHauledThingInCell(CellIndex, null, false);
         // Shut it down where it was put, as vanilla starts the charge job after carrying a mech to a charger. Otherwise
