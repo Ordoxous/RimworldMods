@@ -1,4 +1,3 @@
-using System;
 using HarmonyLib;
 using RimWorld;
 using Verse;
@@ -19,9 +18,6 @@ namespace Ordo.Tweaks;
 public static class EsmolasTickingContainers
 {
     public static readonly bool Active = ModsConfig.IsActive("Arkymn.PerformanceEsmolas");
-
-    private static readonly Func<TickManager, Thing, TickList> TickListFor =
-        AccessTools.MethodDelegate<Func<TickManager, Thing, TickList>>(AccessTools.Method(typeof(TickManager), "TickListFor"));
 
     static EsmolasTickingContainers()
     {
@@ -58,7 +54,7 @@ public static class EsmolasTickingContainers
     {
         if (!__runOriginal && TickingContainer(t) && TweaksSettings.EsmolasTickingContainers)
         {
-            TickListFor(__instance, t)?.RegisterThing(t);
+            __instance.TickListFor(t)?.RegisterThing(t);
         }
     }
 
@@ -72,7 +68,7 @@ public static class EsmolasTickingContainers
     {
         if (!__runOriginal && TickingContainer(t))
         {
-            TickListFor(__instance, t)?.DeregisterThing(t);
+            __instance.TickListFor(t)?.DeregisterThing(t);
         }
     }
 }

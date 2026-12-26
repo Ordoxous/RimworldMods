@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
 using System.Runtime.CompilerServices;
 using AutoSurgeryPolicy;
 using HarmonyLib;
@@ -39,40 +37,52 @@ public static class AutoSurgeryPain
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static void Patch(Harmony harmony)
     {
+        // Every lookup names its parameters: with only the name, an overload the mod adds later makes the lookup throw, and
+        // then every condition check does, through this class's failed constructor (as its 2026-12-26 update did)
         const string lost = "surgery policies have no pain range condition";
         harmony.TryPatch(
-            AccessTools.Method(typeof(AutoSurgeryWorker), nameof(AutoSurgeryWorker.CheckSingleConditionMet)),
+            AccessTools.Method(typeof(AutoSurgeryWorker), nameof(AutoSurgeryWorker.CheckSingleConditionMet), [typeof(Pawn), typeof(SurgeryCondition)]),
             "AutoSurgeryPolicy.AutoSurgeryWorker.CheckSingleConditionMet", lost,
             prefix: new HarmonyMethod(typeof(AutoSurgeryPain), nameof(Prefix_CheckSingleConditionMet))
         );
         harmony.TryPatch(
-            AccessTools.Method(typeof(ConditionDescriber), nameof(ConditionDescriber.Describe)),
+            AccessTools.Method(typeof(ConditionDescriber), nameof(ConditionDescriber.Describe), [typeof(SurgeryCondition)]),
             "AutoSurgeryPolicy.ConditionDescriber.Describe", lost,
             prefix: new HarmonyMethod(typeof(AutoSurgeryPain), nameof(Prefix_Describe))
         );
         harmony.TryPatch(
-            AccessTools.Method(typeof(ConditionDescriber), nameof(ConditionDescriber.DescribeWithValue)),
+            AccessTools.Method(typeof(ConditionDescriber), nameof(ConditionDescriber.DescribeWithValue), [typeof(Pawn), typeof(SurgeryCondition)]),
             "AutoSurgeryPolicy.ConditionDescriber.DescribeWithValue", lost,
             postfix: new HarmonyMethod(typeof(AutoSurgeryPain), nameof(Postfix_DescribeWithValue))
         );
         harmony.TryPatch(
-            AccessTools.Method(typeof(Dialog_ManageSurgeryPolicies), "DrawConditionRow"),
+            AccessTools.Method(typeof(Dialog_ManageSurgeryPolicies), "DrawConditionRow", [typeof(Rect), typeof(SurgeryCondition)]),
             "AutoSurgeryPolicy.Dialog_ManageSurgeryPolicies.DrawConditionRow", lost,
             prefix: new HarmonyMethod(typeof(AutoSurgeryPain), nameof(Prefix_DrawConditionRow))
         );
-        // The rule's "Add condition" menu and an OR group's
-        foreach (var name in new[] { "DrawRuleContent", "OpenConditionTypeSelector" })
-            harmony.TryPatch(
-                AccessTools.Method(typeof(Dialog_ManageSurgeryPolicies), name),
-                "AutoSurgeryPolicy.Dialog_ManageSurgeryPolicies." + name, "the pain range condition can't be added from one menu",
-                transpiler: new HarmonyMethod(typeof(AutoSurgeryPain), nameof(Transpiler_ConditionMenus))
-            );
+        // The menu behind both the rule's "Add condition" button and an OR group's, and what makes the condition picked
+        harmony.TryPatch(
+            AccessTools.Method(typeof(Dialog_ManageSurgeryPolicies), "OpenConditionTypeSelector", [typeof(Action<ConditionType>)]),
+            "AutoSurgeryPolicy.Dialog_ManageSurgeryPolicies.OpenConditionTypeSelector", "the pain range condition can't be added",
+            transpiler: new HarmonyMethod(typeof(AutoSurgeryPain), nameof(Transpiler_ConditionMenu))
+        );
+        harmony.TryPatch(
+            AccessTools.Method(typeof(Dialog_ManageSurgeryPolicies), "NewCondition", [typeof(ConditionType)]),
+            "AutoSurgeryPolicy.Dialog_ManageSurgeryPolicies.NewCondition", "a new pain range starts at 0-100%",
+            postfix: new HarmonyMethod(typeof(AutoSurgeryPain), nameof(Postfix_NewCondition))
+        );
     }
 
     public static bool IsPainRange(SurgeryCondition cond) => (int)cond.type == PainRangeValue;
 
-    public static SurgeryCondition NewCondition() =>
-        new() { type = (ConditionType)PainRangeValue, minBloodLoss = DefaultMin, maxBloodLoss = 1f };
+    public static void Postfix_NewCondition(SurgeryCondition __result)
+    {
+        if (IsPainRange(__result))
+        {
+            __result.minBloodLoss = DefaultMin;
+            __result.maxBloodLoss = 1f;
+        }
+    }
 
     public static float Pain(Pawn pawn) => pawn.health?.hediffSet?.PainTotal ?? 0f;
 
@@ -123,9 +133,8 @@ public static class AutoSurgeryPain
         return false;
     }
 
-    // Each "new FloatMenu(options)" goes through WithPainOption, which only changes a list holding the mod's blood loss
-    // option
-    public static IEnumerable<CodeInstruction> Transpiler_ConditionMenus(IEnumerable<CodeInstruction> instructions)
+    // "new FloatMenu(options)" goes through WithPainOption, with the menu's onPick
+    public static IEnumerable<CodeInstruction> Transpiler_ConditionMenu(IEnumerable<CodeInstruction> instructions)
     {
         var ctor = AccessTools.Constructor(typeof(FloatMenu), [typeof(List<FloatMenuOption>)]);
         var helper = AccessTools.Method(typeof(AutoSurgeryPain), nameof(WithPainOption));
@@ -134,6 +143,7 @@ public static class AutoSurgeryPain
         {
             if (instruction.Is(System.Reflection.Emit.OpCodes.Newobj, ctor))
             {
+                yield return new CodeInstruction(System.Reflection.Emit.OpCodes.Ldarg_1);
                 yield return new CodeInstruction(System.Reflection.Emit.OpCodes.Call, helper);
                 found = true;
             }
@@ -145,48 +155,16 @@ public static class AutoSurgeryPain
             Log.Warning("[Tweaks] Auto Surgery Policy's condition menu has no new FloatMenu(options), so the pain range condition can't be added from it.");
     }
 
-    // Adds "Pain Range" after "Blood Loss Range". The blood loss option's action is a closure over the rule (for the
-    // rule's menu: a new AND group) or over the OR group; the new option adds to the same place
-    public static List<FloatMenuOption> WithPainOption(List<FloatMenuOption> options)
+    // Adds "Pain Range" after "Blood Loss Range"
+    public static List<FloatMenuOption> WithPainOption(List<FloatMenuOption> options, Action<ConditionType> onPick)
     {
         if (!TweaksSettings.AutoSurgeryPainRange)
             return options;
 
         var bloodLossLabel = "ASP_BloodLossRange".Translate().ToString();
         var index = options.FindIndex(option => option.Label == bloodLossLabel);
-        if (index < 0)
-            return options;
-
-        Action add = FindCaptured(options[index].action?.Target, 0) switch
-        {
-            SurgeryConditionGroup group => () => group.conditions.Add(NewCondition()),
-            SurgeryRule rule => () =>
-            {
-                var group = new SurgeryConditionGroup { isOrGroup = false };
-                group.conditions.Add(NewCondition());
-                rule.conditionGroups.Add(group);
-            },
-            _ => null,
-        };
-        if (add != null)
-            options.Insert(index + 1, new FloatMenuOption("Ordo_Tweaks_AutoSurgeryPain_Range".Translate(), add));
+        if (index >= 0)
+            options.Insert(index + 1, new FloatMenuOption("Ordo_Tweaks_AutoSurgeryPain_Range".Translate(), () => onPick((ConditionType)PainRangeValue)));
         return options;
-    }
-
-    // The closure's group or rule, looking one level into enclosing closures (compiler-generated classes)
-    private static object FindCaptured(object target, int depth)
-    {
-        if (target == null || depth > 2)
-            return null;
-
-        var fields = target.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-        var direct = fields.Select(field => field.GetValue(target)).FirstOrDefault(value => value is SurgeryConditionGroup or SurgeryRule);
-        if (direct != null)
-            return direct;
-
-        return fields
-            .Where(field => field.FieldType.IsDefined(typeof(CompilerGeneratedAttribute), false))
-            .Select(field => FindCaptured(field.GetValue(target), depth + 1))
-            .FirstOrDefault(value => value != null);
     }
 }

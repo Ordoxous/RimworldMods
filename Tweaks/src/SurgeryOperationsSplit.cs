@@ -46,9 +46,6 @@ public static class SurgeryOperationsSplit
     // The work giver whose StartOrResumeBillJob is running on this thread
     [ThreadStatic] private static WorkGiverDef _billGiver;
 
-    private static readonly AccessTools.FieldRef<Pawn_WorkSettings, DefMap<WorkTypeDef, int>> PrioritiesField =
-        AccessTools.FieldRefAccess<Pawn_WorkSettings, DefMap<WorkTypeDef, int>>("priorities");
-
     private static readonly MethodInfo CheckSurgeryFail = AccessTools.Method(typeof(Recipe_Surgery), "CheckSurgeryFail");
 
     private static readonly Type[] ApplyOnPawnArgs =
@@ -165,7 +162,7 @@ public static class SurgeryOperationsSplit
         copy.fileName = null;
         copy.shortHash = 0;
         copy.index = ushort.MaxValue;
-        AccessTools.Field(typeof(WorkGiverDef), "workerInt").SetValue(copy, null);
+        copy.workerInt = null;
         return copy;
     }
 
@@ -230,7 +227,7 @@ public static class SurgeryOperationsSplit
             }
 
             // The stored number: GetPriority reads 3 for any enabled work while manual priorities are off
-            var priority = PrioritiesField(work)[Surgery];
+            var priority = work.priorities[Surgery];
             if (priority > 0)
             {
                 work.SetPriority(Operations, priority);

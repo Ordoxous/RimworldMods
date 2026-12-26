@@ -103,7 +103,7 @@ public static partial class TweaksScenarios
                 // The OR group's menu, through the dialog's own (transpiled) method
                 var orGroup = new SurgeryConditionGroup { isOrGroup = true };
                 rule.conditionGroups.Add(orGroup);
-                AccessTools.Method(typeof(Dialog_ManageSurgeryPolicies), "OpenConditionTypeSelector").Invoke(dialog, [orGroup]);
+                AccessTools.Method(typeof(Dialog_ManageSurgeryPolicies), "OpenConditionTypeSelector", [typeof(SurgeryConditionGroup)]).Invoke(dialog, [orGroup]);
                 var menu = Find.WindowStack.Windows.OfType<FloatMenu>().LastOrDefault();
                 var options = menu == null ? null : Traverse.Create(menu).Field("options").GetValue<List<FloatMenuOption>>();
                 if (menu != null)

@@ -34,7 +34,6 @@ public static class UnspawnedPawnsCache
     }
 
     private static readonly ConditionalWeakTable<MapPawns, Entry> Entries = new();
-    private static readonly AccessTools.FieldRef<MapPawns, List<Pawn>> Result = AccessTools.FieldRefAccess<MapPawns, List<Pawn>>("allPawnsUnspawnedResult");
 
     // Bumped by every change that can move a pawn in or out of a container
     private static int version;
@@ -55,7 +54,7 @@ public static class UnspawnedPawnsCache
                      postfix: new HarmonyMethod(typeof(UnspawnedPawnsCache), nameof(Postfix_ListerChanged)))
                  & harmony.TryPatch(AccessTools.Method(typeof(ListerThings), nameof(ListerThings.Remove)), "ListerThings.Remove", lost,
                      postfix: new HarmonyMethod(typeof(UnspawnedPawnsCache), nameof(Postfix_ListerChanged)));
-        if (ok && Result != null)
+        if (ok)
         {
             harmony.TryPatch(AccessTools.PropertyGetter(typeof(MapPawns), nameof(MapPawns.AllPawnsUnspawned)), "MapPawns.AllPawnsUnspawned", lost,
                 prefix: new HarmonyMethod(typeof(UnspawnedPawnsCache), nameof(Prefix_AllPawnsUnspawned)),
@@ -101,7 +100,7 @@ public static class UnspawnedPawnsCache
             return true;
         }
 
-        var result = Result(__instance);
+        var result = __instance.allPawnsUnspawnedResult;
         result.Clear();
         foreach (var pawn in entry.Pawns)
         {
