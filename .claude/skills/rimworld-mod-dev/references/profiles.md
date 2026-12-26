@@ -54,6 +54,7 @@ The table is generated from `tools/profiles/profiles.json`. To add or change a p
 | `tweaks-multifloors` | both | 16 | As tweaks, plus Prepatcher and MultiFloors (Workshop), for the shutdown-zone tweaks across levels. |
 | `tweaks-multifloors-readouts` | headless | 17 | As tweaks-multifloors-headless, plus Toggleable Readouts (Workshop), for the fork's compat with its resource list. |
 | `tweaks-multifloors-profiling` | windowed | 11 | As tweaks-multifloors, plus Dubs Performance Analyzer, for timing MultiFloors' levels (its Analyzer.xml tabs, and ordo/run_scenarios with profile: true). Windowed, because DPA logs an error when nothing is drawn. |
+| `tweaks-multifloors-reads` | headless | 21 | As tweaks-multifloors-headless, plus Vanilla Expanded Framework, Vanilla Books Expanded, Nice Bill Tab, Architect Icons and Better Architect Menu (Workshop), for the fork's swaps of what they read from one level. |
 | `tweaks-multifloors-odyssey` | both | 20 | As tweaks-multifloors, plus Ideology and Odyssey, for rituals and gravship launches across levels. |
 | `tweaks-multifloors-bpc` | headless | 21 | As tweaks-multifloors-odyssey-headless, plus Better Pawn Control (Workshop), for the fork's compat with its policies and emergency button. |
 | `blueprintmaterials-multifloors` | both | 6 | As blueprintmaterials, plus Prepatcher and MultiFloors (Workshop), for materials stocked on other levels. |

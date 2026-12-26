@@ -237,6 +237,11 @@
     "variants": ["windowed"],
     "mods": ["brrainz.harmony", "zetrith.prepatcher", "ludeon.rimworld", "ludeon.rimworld.biotech", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "telardo.multifloors", "dubwise.dubsperformanceanalyzer.steam", "falconne.bwm", "brrainz.rimbridgeserver", "ordo.tweaks"]
   },
+  "tweaks-multifloors-reads": {
+    "description": "As tweaks-multifloors-headless, plus Vanilla Expanded Framework, Vanilla Books Expanded, Nice Bill Tab, Architect Icons and Better Architect Menu (Workshop), for the fork's swaps of what they read from one level.",
+    "variants": ["headless"],
+    "mods": ["brrainz.harmony", "zetrith.prepatcher", "ludeon.rimworld", "ludeon.rimworld.biotech", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "telardo.multifloors", "falconne.bwm", "memegoddess.tdsbugfixes", "memegoddess.tdfindlib", "memegoddess.everybodygetsone", "kathanon.floatsubmenu", "wsp.groupedbuildings", "cedaro.material.submenu", "oskarpotocki.vanillafactionsexpanded.core", "vanillaexpanded.vbookse", "andromeda.nicebilltab", "com.bymarcin.architecticons", "ferny.betterarchitect", "brrainz.rimbridgeserver", "ordo.tweaks"]
+  },
   "tweaks-multifloors-odyssey": {
     "description": "As tweaks-multifloors, plus Ideology and Odyssey, for rituals and gravship launches across levels.",
     "variants": ["windowed", "headless"],
