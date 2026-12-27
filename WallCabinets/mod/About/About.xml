@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Wall Cabinets</name>
+  <author>Ordoxous</author>
+  <url>https://github.com/Ordoxous/RimworldMods/tree/master/WallCabinets</url>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <modDependencies>
+    <li>
+      <packageId>ludeon.rimworld.odyssey</packageId>
+      <displayName>Odyssey</displayName>
+    </li>
+    <li>
+      <packageId>oskarpotocki.vanillafactionsexpanded.core</packageId>
+      <displayName>Vanilla Expanded Framework</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/2023507013</steamWorkshopUrl>
+    </li>
+    <li>
+      <packageId>vanillaexpanded.vfeproduction</packageId>
+      <displayName>Vanilla Furniture Expanded - Production</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/1880253632</steamWorkshopUrl>
+    </li>
+    <li>
+      <packageId>vanillaexpanded.gravship</packageId>
+      <displayName>Vanilla Gravship Expanded - Chapter 1</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/3609835606</steamWorkshopUrl>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>ludeon.rimworld.odyssey</li>
+    <li>oskarpotocki.vanillafactionsexpanded.core</li>
+    <li>vanillaexpanded.vfeproduction</li>
+    <li>vanillaexpanded.gravship</li>
+    <li>dubwise.dubsbadhygiene</li>
+    <li>ferny.progressionproduction</li>
+    <li>ferny.betterarchitect</li>
+  </loadAfter>
+  <packageId>Ordo.WallCabinets</packageId>
+  <description>Wall-mounted versions of Vanilla Furniture Expanded - Production's workbench cabinets, to go with Vanilla Gravship Expanded's wall tool cabinet: drug, fabrication, kitchen sink, machining, smithing and tailor.
+
+Each one hangs on a wall and leaves the floor free. It gives the same work speed bonus to the same workbenches as the floor cabinet it's based on, and the two share one limit per workbench. They cost less material but take more construction skill, and need the Compact workspaces research.
+
+With Dubs Bad Hygiene, the wall kitchen sink cabinet is a plumbed sink, like the floor one.</description>
+</ModMetaData>

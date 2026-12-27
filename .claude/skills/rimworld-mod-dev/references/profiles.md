@@ -70,6 +70,8 @@ The table is generated from `tools/profiles/profiles.json`. To add or change a p
 | `tweaks-extras` | headless | 13 | As tweaks, plus the mods that few of its scenarios need, in one start: Perishable Spoil Time Filter, Performance Esmolas, Map Mode Framework and Faction Territories and Vassalage, Drag Select and Auto Surgery Policy (Workshop). tweaks-spoiltime and the like have them one at a time, to find which mod a failure comes from. |
 | `tweaks-multifloors-extras` | headless | 22 | As tweaks-multifloors-odyssey-headless, plus Better Pawn Control and Toggleable Readouts (Workshop), for the fork's compat with both in one start. |
 | `multifloors-mods` | both | 9 | Prepatcher, MultiFloors and Giddy-Up 2 (Workshop) with Saddlebound and ColonistBarJobs, for mounts on other levels and colonists taking the stairs to work. |
+| `wallcabinets` | both | 9 | Harmony, Core, Biotech, Odyssey, RimBridgeServer, Vanilla Expanded Framework, VFE Production, Vanilla Gravship Expanded and WallCabinets (Wall Cabinets). Biotech only because the copied save has it. |
+| `wallcabinets-extras` | both | 13 | As wallcabinets, plus Dubs Bad Hygiene, Progression: Production and Better Architect Menu with its Architect Icons (Workshop), for the patches for them. |
 <!-- profiles:end -->
 
 Worth knowing:

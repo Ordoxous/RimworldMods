@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- Built like VGE_WallToolCabinet (Vanilla Gravship Expanded), with the stats of VFE Production's floor cabinets. The
+       FacilityExtension copies the floor cabinet's workbenches and shares its limit per workbench. -->
+  <ThingDef Name="Ordo_WallCabinetBase" ParentName="BuildingBase" Abstract="True">
+    <graphicData>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawOffsetNorth>(0,0,0.9)</drawOffsetNorth>
+      <drawOffsetSouth>(0,0,-0.9)</drawOffsetSouth>
+      <drawOffsetWest>(-0.9,0,0)</drawOffsetWest>
+      <drawOffsetEast>(0.9,0,0)</drawOffsetEast>
+      <damageData>
+        <enabled>false</enabled>
+      </damageData>
+    </graphicData>
+    <altitudeLayer>BuildingOnTop</altitudeLayer>
+    <passability>Standable</passability>
+    <castEdgeShadows>true</castEdgeShadows>
+    <staticSunShadowHeight>0.35</staticSunShadowHeight>
+    <fillPercent>0.5</fillPercent>
+    <pathCost>0</pathCost>
+    <statBases>
+      <MaxHitPoints>70</MaxHitPoints>
+      <WorkToBuild>2000</WorkToBuild>
+      <Flammability>0.5</Flammability>
+    </statBases>
+    <size>(1,1)</size>
+    <overrideMinifiedRot>North</overrideMinifiedRot>
+    <minifiedDrawOffset>(0, 0, 0.2)</minifiedDrawOffset>
+    <building>
+      <destroySound>BuildingDestroyed_Metal_Small</destroySound>
+      <isEdifice>false</isEdifice>
+      <isAttachment>true</isAttachment>
+    </building>
+    <researchPrerequisites>
+      <li>VGE_CompactWorkspaces</li>
+    </researchPrerequisites>
+    <designationCategory>Odyssey</designationCategory>
+    <minifiedDef>MinifiedThing</minifiedDef>
+    <thingCategories>
+      <li>BuildingsMisc</li>
+    </thingCategories>
+    <!-- Right after VGE's wall tool cabinet -->
+    <uiOrder>2382</uiOrder>
+    <placeWorkers>
+      <li>PlaceWorker_ShowFacilitiesConnections</li>
+      <li>Placeworker_AttachedToWall</li>
+    </placeWorkers>
+  </ThingDef>
+
+  <ThingDef ParentName="Ordo_WallCabinetBase">
+    <defName>Ordo_WallDrugCabinet</defName>
+    <label>wall drug cabinet</label>
+    <description>A wall-mounted version of a drug cabinet. Increases work speed when placed near a drug lab. One workbench can use up to two drug cabinets, wall-mounted or not.</description>
+    <graphicData>
+      <texPath>Things/Building/WallCabinets/DrugCabinet</texPath>
+    </graphicData>
+    <uiIconPath>Things/Building/WallCabinets/DrugCabinet_MenuIcon</uiIconPath>
+    <statBases>
+      <Mass>15</Mass>
+    </statBases>
+    <costList>
+      <Steel>75</Steel>
+      <Plasteel>20</Plasteel>
+    </costList>
+    <researchPrerequisites>
+      <li>ComplexFurniture</li>
+    </researchPrerequisites>
+    <constructionSkillPrerequisite>8</constructionSkillPrerequisite>
+    <comps>
+      <li Class="CompProperties_Facility">
+        <statOffsets>
+          <WorkTableWorkSpeedFactor>0.10</WorkTableWorkSpeedFactor>
+        </statOffsets>
+        <maxSimultaneous>2</maxSimultaneous>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="VEF.Buildings.FacilityExtension">
+        <equivalentToFacility>VFE_DrugCabinet</equivalentToFacility>
+        <copyLinksFrom>
+          <li>VFE_DrugCabinet</li>
+        </copyLinksFrom>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <ThingDef ParentName="Ordo_WallCabinetBase">
+    <defName>Ordo_WallFabricationCabinet</defName>
+    <label>wall fabrication cabinet</label>
+    <description>A wall-mounted version of a fabrication cabinet. Increases work speed when placed near a fabrication bench. One workbench can use up to two fabrication cabinets, wall-mounted or not.</description>
+    <graphicData>
+      <texPath>Things/Building/WallCabinets/FabricationCabinet</texPath>
+    </graphicData>
+    <uiIconPath>Things/Building/WallCabinets/FabricationCabinet_MenuIcon</uiIconPath>
+    <statBases>
+      <Mass>20</Mass>
+    </statBases>
+    <costList>
+      <Steel>75</Steel>
+      <ComponentIndustrial>2</ComponentIndustrial>
+    </costList>
+    <researchPrerequisites>
+      <li>Fabrication</li>
+    </researchPrerequisites>
+    <constructionSkillPrerequisite>9</constructionSkillPrerequisite>
+    <comps>
+      <li Class="CompProperties_Facility">
+        <statOffsets>
+          <WorkTableWorkSpeedFactor>0.10</WorkTableWorkSpeedFactor>
+        </statOffsets>
+        <maxSimultaneous>2</maxSimultaneous>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="VEF.Buildings.FacilityExtension">
+        <equivalentToFacility>VFE_FabricationCabinet</equivalentToFacility>
+        <copyLinksFrom>
+          <li>VFE_FabricationCabinet</li>
+        </copyLinksFrom>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <ThingDef ParentName="Ordo_WallCabinetBase">
+    <defName>Ordo_WallKitchenSinkCabinet</defName>
+    <label>wall kitchen sink cabinet</label>
+    <description>A wall-mounted version of a kitchen sink cabinet. Increases work speed when placed near a cooking stove. One workbench can use up to one kitchen sink cabinet, wall-mounted or not.</description>
+    <graphicData>
+      <texPath>Things/Building/WallCabinets/KitchenSinkCabinet</texPath>
+    </graphicData>
+    <uiIconPath>Things/Building/WallCabinets/KitchenSinkCabinet_MenuIcon</uiIconPath>
+    <statBases>
+      <Mass>20</Mass>
+      <Cleanliness>5</Cleanliness>
+    </statBases>
+    <costList>
+      <Steel>75</Steel>
+    </costList>
+    <researchPrerequisites>
+      <li>ComplexFurniture</li>
+    </researchPrerequisites>
+    <constructionSkillPrerequisite>6</constructionSkillPrerequisite>
+    <comps>
+      <li Class="CompProperties_Facility">
+        <statOffsets>
+          <WorkTableWorkSpeedFactor>0.10</WorkTableWorkSpeedFactor>
+        </statOffsets>
+        <maxSimultaneous>1</maxSimultaneous>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="VEF.Buildings.FacilityExtension">
+        <equivalentToFacility>VFE_KitchenSinkCabinet</equivalentToFacility>
+        <copyLinksFrom>
+          <li>VFE_KitchenSinkCabinet</li>
+        </copyLinksFrom>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <ThingDef ParentName="Ordo_WallCabinetBase">
+    <defName>Ordo_WallMachiningCabinet</defName>
+    <label>wall machining cabinet</label>
+    <description>A wall-mounted version of a machining cabinet. Increases work speed when placed near a machining table. One workbench can use up to two machining cabinets, wall-mounted or not.</description>
+    <graphicData>
+      <texPath>Things/Building/WallCabinets/MachiningCabinet</texPath>
+    </graphicData>
+    <uiIconPath>Things/Building/WallCabinets/MachiningCabinet_MenuIcon</uiIconPath>
+    <statBases>
+      <Mass>25</Mass>
+    </statBases>
+    <costList>
+      <Steel>110</Steel>
+    </costList>
+    <researchPrerequisites>
+      <li>Machining</li>
+    </researchPrerequisites>
+    <constructionSkillPrerequisite>6</constructionSkillPrerequisite>
+    <comps>
+      <li Class="CompProperties_Facility">
+        <statOffsets>
+          <WorkTableWorkSpeedFactor>0.10</WorkTableWorkSpeedFactor>
+        </statOffsets>
+        <maxSimultaneous>2</maxSimultaneous>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="VEF.Buildings.FacilityExtension">
+        <equivalentToFacility>VFE_MachiningCabinet</equivalentToFacility>
+        <copyLinksFrom>
+          <li>VFE_MachiningCabinet</li>
+        </copyLinksFrom>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <ThingDef ParentName="Ordo_WallCabinetBase">
+    <defName>Ordo_WallSmithyCabinet</defName>
+    <label>wall smithing cabinet</label>
+    <description>A wall-mounted version of a smithing cabinet. Increases work speed when placed near a smithy. One workbench can use up to two smithing cabinets, wall-mounted or not.</description>
+    <graphicData>
+      <texPath>Things/Building/WallCabinets/SmithyCabinet</texPath>
+    </graphicData>
+    <uiIconPath>Things/Building/WallCabinets/SmithyCabinet_MenuIcon</uiIconPath>
+    <statBases>
+      <Mass>25</Mass>
+    </statBases>
+    <costList>
+      <Steel>110</Steel>
+    </costList>
+    <researchPrerequisites>
+      <li>Smithing</li>
+    </researchPrerequisites>
+    <constructionSkillPrerequisite>7</constructionSkillPrerequisite>
+    <comps>
+      <li Class="CompProperties_Facility">
+        <statOffsets>
+          <WorkTableWorkSpeedFactor>0.10</WorkTableWorkSpeedFactor>
+        </statOffsets>
+        <maxSimultaneous>2</maxSimultaneous>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="VEF.Buildings.FacilityExtension">
+        <equivalentToFacility>VFE_SmithyCabinet</equivalentToFacility>
+        <copyLinksFrom>
+          <li>VFE_SmithyCabinet</li>
+        </copyLinksFrom>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <ThingDef ParentName="Ordo_WallCabinetBase">
+    <defName>Ordo_WallTailorCabinet</defName>
+    <label>wall tailor cabinet</label>
+    <description>A wall-mounted version of a tailor cabinet. Increases work speed when placed near a tailoring table. One workbench can use up to two tailor cabinets, wall-mounted or not.</description>
+    <graphicData>
+      <texPath>Things/Building/WallCabinets/TailorCabinet</texPath>
+    </graphicData>
+    <uiIconPath>Things/Building/WallCabinets/TailorCabinet_MenuIcon</uiIconPath>
+    <statBases>
+      <Mass>20</Mass>
+    </statBases>
+    <costList>
+      <Steel>75</Steel>
+    </costList>
+    <researchPrerequisites>
+      <li>ComplexFurniture</li>
+    </researchPrerequisites>
+    <constructionSkillPrerequisite>6</constructionSkillPrerequisite>
+    <comps>
+      <li Class="CompProperties_Facility">
+        <statOffsets>
+          <WorkTableWorkSpeedFactor>0.10</WorkTableWorkSpeedFactor>
+        </statOffsets>
+        <maxSimultaneous>2</maxSimultaneous>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="VEF.Buildings.FacilityExtension">
+        <equivalentToFacility>VFE_TailorCabinet</equivalentToFacility>
+        <copyLinksFrom>
+          <li>VFE_TailorCabinet</li>
+        </copyLinksFrom>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+</Defs>

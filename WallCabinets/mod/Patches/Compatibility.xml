@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+
+  <!-- MayRequire only works on list items, so each mod's operations sit in this sequence -->
+  <Operation Class="PatchOperationSequence">
+    <operations>
+
+      <!-- Dubs Bad Hygiene: a plumbed sink, as VFE Production makes its floor one. Pawns stand in the cabinet's own cell to
+           use it: that's the floor in front of the wall, and the cell beyond is often a workbench. -->
+      <li Class="PatchOperationAdd" MayRequire="dubwise.dubsbadhygiene">
+        <xpath>Defs/ThingDef[defName="Ordo_WallKitchenSinkCabinet"]</xpath>
+        <value>
+          <thingClass>DubsBadHygiene.Building_basin</thingClass>
+          <hasInteractionCell>true</hasInteractionCell>
+          <interactionCellOffset>(0,0,0)</interactionCellOffset>
+          <placeWorkers>
+            <li>DubsBadHygiene.PlaceWorker_SewageGrid</li>
+          </placeWorkers>
+        </value>
+      </li>
+      <li Class="PatchOperationAdd" MayRequire="dubwise.dubsbadhygiene">
+        <xpath>Defs/ThingDef[defName="Ordo_WallKitchenSinkCabinet"]/researchPrerequisites</xpath>
+        <value>
+          <li>Plumbing</li>
+        </value>
+      </li>
+      <li Class="PatchOperationAdd" MayRequire="dubwise.dubsbadhygiene">
+        <xpath>Defs/ThingDef[defName="Ordo_WallKitchenSinkCabinet"]/comps</xpath>
+        <value>
+          <li Class="DubsBadHygiene.CompProperties_Pipe">
+            <mode>Sewage</mode>
+          </li>
+          <li Class="DubsBadHygiene.CompProperties_Blockage" />
+        </value>
+      </li>
+
+      <!-- Progression: Production gives these two floor cabinets research of their own -->
+      <li Class="PatchOperationReplace" MayRequire="ferny.progressionproduction">
+        <xpath>Defs/ThingDef[defName="Ordo_WallFabricationCabinet"]/researchPrerequisites/li[text()="Fabrication"]</xpath>
+        <value>
+          <li>Ferny_FabricationCabinet</li>
+        </value>
+      </li>
+      <li Class="PatchOperationReplace" MayRequire="ferny.progressionproduction">
+        <xpath>Defs/ThingDef[defName="Ordo_WallMachiningCabinet"]/researchPrerequisites/li[text()="Machining"]</xpath>
+        <value>
+          <li>Ferny_MachiningCabinet</li>
+        </value>
+      </li>
+
+      <!-- Better Architect Menu: beside VGE's wall tool cabinet, which it moves here -->
+      <li Class="PatchOperationReplace" MayRequire="ferny.betterarchitect">
+        <xpath>Defs/ThingDef[@Name="Ordo_WallCabinetBase"]/designationCategory</xpath>
+        <value>
+          <designationCategory>Ferny_SpaceProduction</designationCategory>
+        </value>
+      </li>
+
+    </operations>
+  </Operation>
+
+</Patch>

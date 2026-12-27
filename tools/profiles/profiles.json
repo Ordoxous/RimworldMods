@@ -317,5 +317,15 @@
     "variants": ["windowed", "headless"],
     "mods": ["brrainz.harmony", "zetrith.prepatcher", "ludeon.rimworld", "ludeon.rimworld.ideology", "brrainz.rimbridgeserver", "memegoddess.giddyup", "telardo.multifloors", "ordo.saddlebound", "ordo.colonistbarjobs"],
     "saveFrom": "saddlebound"
+  },
+  "wallcabinets": {
+    "description": "Harmony, Core, Biotech, Odyssey, RimBridgeServer, Vanilla Expanded Framework, VFE Production, Vanilla Gravship Expanded and WallCabinets (Wall Cabinets). Biotech only because the copied save has it.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "ludeon.rimworld.odyssey", "brrainz.rimbridgeserver", "oskarpotocki.vanillafactionsexpanded.core", "vanillaexpanded.vfeproduction", "vanillaexpanded.gravship", "ordo.wallcabinets"]
+  },
+  "wallcabinets-extras": {
+    "description": "As wallcabinets, plus Dubs Bad Hygiene, Progression: Production and Better Architect Menu with its Architect Icons (Workshop), for the patches for them.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "ludeon.rimworld.odyssey", "brrainz.rimbridgeserver", "oskarpotocki.vanillafactionsexpanded.core", "com.bymarcin.architecticons", "dubwise.dubsbadhygiene", "vanillaexpanded.vfeproduction", "vanillaexpanded.gravship", "ferny.progressionproduction", "ferny.betterarchitect", "ordo.wallcabinets"]
   }
 }
