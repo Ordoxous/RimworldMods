@@ -51,6 +51,10 @@ internal static class TweaksSettings
         GiddyUpMounts.Active && ModCompatibility && GetBool("GiddyUpRidersFetchMounts", true);
     public static bool EsmolasTickingContainers =>
         Tweaks.EsmolasTickingContainers.Active && ModCompatibility && GetBool("EsmolasTickingContainers", true);
+    public static bool MechsRegainWeapons =>
+        MechMissingWeapon.Active && ModCompatibility && GetBool("MechsRegainWeapons", true);
+    public static bool MechsKeepWeaponWithoutManipulation =>
+        MechKeepWeapon.Active && ModCompatibility && GetBool("MechsKeepWeaponWithoutManipulation", true);
     public static bool ImmersiveFilterGravship =>
         Tweaks.ImmersiveFilterGravship.Active && ModCompatibility && GetBool("ImmersiveFilterGravship", true);
     public static bool DiagonalLampsGravship =>

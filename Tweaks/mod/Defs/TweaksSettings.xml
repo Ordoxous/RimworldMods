@@ -615,6 +615,18 @@
                 <label>Mecha Weapon Changer: compact 1x1 version *</label>
                 <tooltip>Adds a one-tile Mecha Weapon Changer to the Biotech tab. It works like the original and costs the same, but holds 10 weapons instead of 30. Turning this off removes any you've built when the save loads.</tooltip>
               </li>
+              <li Class="XmlExtensions.Setting.Checkbox">
+                <key>MechsRegainWeapons</key>
+                <defaultValue>true</defaultValue>
+                <label>Mecha Weapon Changer: unarmed mechs get a weapon when repaired or resurrected</label>
+                <tooltip>In the base game, repairing or resurrecting a mech that lost its weapon gives it a new one of its usual kind. Mecha Weapon Changer stops that by mistake, so such a mech stays unarmed until you arm it at the changer. With this on, it gets its usual weapon again. A mech that still holds a weapon, of any kind, keeps it.</tooltip>
+              </li>
+              <li Class="XmlExtensions.Setting.Checkbox">
+                <key>MechsKeepWeaponWithoutManipulation</key>
+                <defaultValue>true</defaultValue>
+                <label>Mecha Weapon Changer: mechs keep their weapon when they lose Manipulation</label>
+                <tooltip>A mech that loses the use of its arms while still standing drops its weapon, or loses it for good if it's a built-in one. With this on, your mechs keep hold of it. They can't use it until they're repaired.</tooltip>
+              </li>
             </settings>
           </li>
           <li Class="Ordo.Tweaks.RequiresMods">

@@ -294,6 +294,11 @@
     "variants": ["headless"],
     "mods": ["brrainz.harmony", "zetrith.prepatcher", "ludeon.rimworld", "ludeon.rimworld.royalty", "ludeon.rimworld.biotech", "ludeon.rimworld.ideology", "ludeon.rimworld.odyssey", "imranfish.xmlextensions", "oskarpotocki.vanillafactionsexpanded.core", "als.biotechgravship", "oskarpotocki.vfe.empire", "sarg.alphamemes", "vanillaexpanded.vanillatraitsexpanded", "sensiblebedownership.1trickpwnyta", "memegoddess.usebedrolls", "wvc.sergkart.biotech.moremechanoidsworkmodes", "keyz182.keyzallowutilities", "telardo.multifloors", "falconne.bwm", "memegoddess.tdsbugfixes", "memegoddess.tdfindlib", "memegoddess.everybodygetsone", "kathanon.floatsubmenu", "wsp.groupedbuildings", "cedaro.material.submenu", "sugarcube.directionallights.framework", "sugarcube.directionallights.lamps", "brrainz.rimbridgeserver", "ordo.tweaks"]
   },
+  "tweaks-mechgear": {
+    "description": "As tweaks, plus the mods that decide what happens to a mech's weapon on death and resurrection (Workshop): Mecha Weapon Changer, Non Uno Pinata, Mechanoid Upgrades, BiotechPatch and Forgetful Mech Resurrection.",
+    "variants": ["headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "imranfish.xmlextensions", "biotechpatch.1trickpwnyta", "drilledhead.mechaweaponchanger", "gogatio.mechanoidupgrades", "mrhydralisk.forgetfulmechresurrection", "avilmask.nonunopinata", "wvc.sergkart.biotech.moremechanoidsworkmodes", "brrainz.rimbridgeserver", "ordo.tweaks"]
+  },
   "tweaks-extras": {
     "description": "As tweaks, plus the mods that few of its scenarios need, in one start: Perishable Spoil Time Filter, Performance Esmolas, Map Mode Framework and Faction Territories and Vassalage, Drag Select and Auto Surgery Policy (Workshop). tweaks-spoiltime and the like have them one at a time, to find which mod a failure comes from.",
     "variants": ["headless"],
