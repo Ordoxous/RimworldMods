@@ -11,6 +11,8 @@
         <WorkshopReference Include="AutoSurgeryPolicy" WorkshopId="3729953863" />
         <!-- Optional, as above: Faction Territories and Vassalage, for its faster territory rebuild -->
         <WorkshopReference Include="FactionTerritories" WorkshopId="3626725895" />
+        <!-- Optional, as above: Fluffy's Work Tab (its 1.6 folder serves 1.7 too), for linked work types -->
+        <WorkshopReference Include="WorkTab" WorkshopId="3453549086" />
     </ItemGroup>
 
     <!-- tools/ holds scripts run on their own (dotnet run tools/X.cs), not the mod's code -->

@@ -63,6 +63,18 @@
         <tooltip>In the work tab, work that no skill affects is drawn as the same flat grey box for every colonist. That's work with no skill, such as firefighting, hauling and cleaning, and work whose listed skill changes nothing: childcare (Social), Complex Jobs' nurse (Medicine; feeding and visiting patients) and refine (Crafting; refinery bills go at general labor speed), and Allow Utilities' finish off (Melee; it always kills). Without this, the game shades those boxes by a skill that doesn't matter, or as a very low skill.</tooltip>
       </li>
       <li Class="Ordo.Tweaks.RequiresMods">
+        <label>Work Tab</label>
+        <mods><li>Fluffy.WorkTab</li></mods>
+        <settings>
+          <li Class="XmlExtensions.Setting.Checkbox">
+            <key>LinkedWorkTypes</key>
+            <defaultValue>true</defaultValue>
+            <label>Work Tab: link a work type across colonists</label>
+            <tooltip>Alt-click a work type's header in the work tab to link it. Changing a linked work type for one colonist changes it for every colonist who can do it, and new colonists take the same level. Alt-click again to unlink.</tooltip>
+          </li>
+        </settings>
+      </li>
+      <li Class="Ordo.Tweaks.RequiresMods">
         <label>TD Enhancement Pack</label>
         <mods><li>MemeGoddess.TDPack</li></mods>
         <settings>

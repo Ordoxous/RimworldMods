@@ -59,4 +59,8 @@
   <Ordo_Tweaks_WeaponPolicyInUse>Weapon policy is in use by {0}.</Ordo_Tweaks_WeaponPolicyInUse>
   <Ordo_Tweaks_ClearForcedWeapons>Clear forced</Ordo_Tweaks_ClearForcedWeapons>
   <Ordo_Tweaks_ForcedWeapons>Forced weapons</Ordo_Tweaks_ForcedWeapons>
+
+  <Ordo_Tweaks_LinkWorkTip>Alt-click to link this work type: changing it for one colonist then changes it for everyone.</Ordo_Tweaks_LinkWorkTip>
+  <Ordo_Tweaks_LinkedWorkTip>Linked: changing this work type for one colonist changes it for everyone who can do it, and new colonists take the same level.\n\nAlt-click to unlink.</Ordo_Tweaks_LinkedWorkTip>
+  <Ordo_Tweaks_LinkedWorkMixedTip>Linked, but colonists still have different levels. The next change to any colonist sets everyone to that colonist's level, off included.\n\nAlt-click to unlink.</Ordo_Tweaks_LinkedWorkMixedTip>
 </LanguageData>

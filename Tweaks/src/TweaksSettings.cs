@@ -16,6 +16,7 @@ internal static class TweaksSettings
     public static bool KeepInspectTabAcrossMaps => GetBool("KeepInspectTabAcrossMaps", true);
     public static bool WorkstationsBeforeWallMounted => GetBool("WorkstationsBeforeWallMounted", true);
     public static bool UnskilledWorkBoxes => GetBool("UnskilledWorkBoxes", true);
+    public static bool LinkedWorkTypes => GetBool("LinkedWorkTypes", true);
     public static bool HaulDownedMechs => GetBool("HaulDownedMechs", true);
     public static bool HaulUnpoweredMechs => GetBool("HaulUnpoweredMechs", true);
     public static bool MechsKeepWorkPriorities => GetBool("MechsKeepWorkPriorities", true);

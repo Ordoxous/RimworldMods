@@ -207,6 +207,11 @@
     "variants": ["windowed", "headless"],
     "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "brrainz.rimbridgeserver", "telardo.dragselect", "ordo.tweaks"]
   },
+  "tweaks-worktab": {
+    "description": "As tweaks, plus Work Tab (Fluffy, Workshop), for the linkedwork suite.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "fluffy.worktab", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "brrainz.rimbridgeserver", "ordo.tweaks"]
+  },
   "tweaks-esmolas": {
     "description": "As tweaks, plus Performance Esmolas (Workshop), for the esmolas suite.",
     "variants": ["windowed", "headless"],

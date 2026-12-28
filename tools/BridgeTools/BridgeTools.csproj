@@ -45,6 +45,11 @@
         <WorkshopReference Include="XmlExtensions" WorkshopId="2574315206" />
     </ItemGroup>
 
+    <!-- Tweaks' linked work scenarios read Work Tab's priorities per task and hour -->
+    <ItemGroup>
+        <WorkshopReference Include="WorkTab" WorkshopId="3453549086" />
+    </ItemGroup>
+
     <!-- OutfitPlanner's export scenario reads Dubs Mint Menus' bench templates -->
     <ItemGroup>
         <WorkshopReference Include="DubsMintMenus" WorkshopId="1446523594" />

@@ -48,6 +48,7 @@ The table is generated from `tools/profiles/profiles.json`. To add or change a p
 | `tweaks-numbers` | both | 8 | As tweaks, plus Numbers (Workshop), for the Numbers injuries column. |
 | `tweaks-spoiltime` | both | 8 | As tweaks, plus Perishable Spoil Time Filter (Workshop), for the spoiltime suite. |
 | `tweaks-dragselect` | both | 8 | As tweaks, plus Drag Select (Workshop), for the trade suite with the player's drag mod. |
+| `tweaks-worktab` | both | 8 | As tweaks, plus Work Tab (Fluffy, Workshop), for the linkedwork suite. |
 | `tweaks-esmolas` | both | 8 | As tweaks, plus Performance Esmolas (Workshop), for the esmolas suite. |
 | `tweaks-territories` | both | 9 | As tweaks, plus Map Mode Framework and Faction Territories and Vassalage (Workshop), for the territories suite. |
 | `tweaks-giddyup` | both | 8 | As tweaks, plus Giddy-Up 2 - Continued (Workshop), on a 160x160 map, for the giddyup suite (riders taking their mounts back, which needs room for 50+ cell trips). |
