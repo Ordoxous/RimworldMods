@@ -51,6 +51,9 @@ public class PolicyThingsMod : Mod
         listing.Label("Ordo_PolicyThings_LoadingHeader".Translate().Colorize(ColoredText.TipSectionTitleColor));
         listing.Label("Ordo_PolicyThings_LoadingIntro".Translate());
         listing.Gap();
+        listing.Label("Ordo_PolicyThings_ApparelHeader".Translate().Colorize(ColoredText.TipSectionTitleColor));
+        listing.Label("Ordo_PolicyThings_ApparelIntro".Translate());
+        listing.Gap();
         listing.Label("Ordo_PolicyThings_DrugsHeader".Translate().Colorize(ColoredText.TipSectionTitleColor));
         listing.Label("Ordo_DrugPolicyUi_SettingsIntro".Translate());
         listing.Gap();

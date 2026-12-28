@@ -46,6 +46,25 @@ public sealed class PolicyThingsTools
         return Report(shuttle);
     }
 
+    [Tool("ordo/stage_apparelexceptions", Description = "Opens the apparel policy window on a policy for excellent apparel with an exception for good T-shirts and pants. pick shows the exception instead of the policy. The policy isn't added to the save.")]
+    public static object StageApparelExceptions(
+        IRimBridgeContext bridge,
+        CancellationToken cancellationToken,
+        bool pick = false,
+        int exceptions = 1
+    )
+    {
+        var policy = PolicyThingsApparelScenarios.ExcellentOnly();
+        for (var i = 0; i < exceptions; i++)
+            PolicyThingsApparelScenarios.AddException(policy, QualityCategory.Good, PolicyThingsApparelScenarios.Shirt, PolicyThingsApparelScenarios.Pants);
+        Find.WindowStack.TryRemove(typeof(Dialog_ManageApparelPolicies));
+        var window = new Dialog_ManageApparelPolicies(policy);
+        if (pick)
+            ExceptionTabs.Pick(window, ApparelExceptions.Of(policy)[0]);
+        Find.WindowStack.Add(window);
+        return new { success = true, exceptions = ApparelExceptions.Of(policy).Select(ExceptionTabs.Label).ToList() };
+    }
+
     private static object Report(
         Thing shuttle
     )

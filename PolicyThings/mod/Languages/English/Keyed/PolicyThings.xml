@@ -5,6 +5,8 @@
   <Ordo_PolicyThings_SettingsCategory>Policy Things</Ordo_PolicyThings_SettingsCategory>
   <Ordo_PolicyThings_LoadingHeader>Loading policies</Ordo_PolicyThings_LoadingHeader>
   <Ordo_PolicyThings_LoadingIntro>Select a shuttle and click "Loading policy" to pick or manage them. They're part of each save.</Ordo_PolicyThings_LoadingIntro>
+  <Ordo_PolicyThings_ApparelHeader>Apparel policy exceptions</Ordo_PolicyThings_ApparelHeader>
+  <Ordo_PolicyThings_ApparelIntro>In the apparel policy window, click "+ Exception" to give some items their own quality, hit points and other conditions. They're part of each save.</Ordo_PolicyThings_ApparelIntro>
   <Ordo_PolicyThings_DrugsHeader>Drug groups</Ordo_PolicyThings_DrugsHeader>
 
   <!-- On a shuttle -->
@@ -33,5 +35,18 @@
   <Ordo_PolicyThings_ForNewTip>Shuttles built from now on use this policy until you pick another.</Ordo_PolicyThings_ForNewTip>
   <Ordo_PolicyThings_FreeMass>Leave free for people: {0} kg</Ordo_PolicyThings_FreeMass>
   <Ordo_PolicyThings_FreeMassTip>Cargo stops this far below the shuttle's capacity, so a pilot and passengers still fit. When not everything fits, the items worth the most per kg go first.</Ordo_PolicyThings_FreeMassTip>
+
+  <!-- Exceptions, in the apparel policy window -->
+  <Ordo_PolicyThings_Main>Policy</Ordo_PolicyThings_Main>
+  <Ordo_PolicyThings_MainTip>The policy itself, for every item no exception is for.</Ordo_PolicyThings_MainTip>
+  <Ordo_PolicyThings_AddException>+ Exception</Ordo_PolicyThings_AddException>
+  <Ordo_PolicyThings_AddExceptionTip>Lets some items follow their own quality, hit points and other conditions, such as good T-shirts in a policy that's otherwise excellent only.\n\nTick the items it's for, then set their conditions. Those items are allowed whether or not the policy itself ticks them. If two exceptions have the same item, the first one counts.</Ordo_PolicyThings_AddExceptionTip>
+  <Ordo_PolicyThings_NewException>New exception</Ordo_PolicyThings_NewException>
+  <Ordo_PolicyThings_ExceptionEmpty>Tick the items this exception is for.</Ordo_PolicyThings_ExceptionEmpty>
+  <Ordo_PolicyThings_ExceptionHint>Ticked items follow these conditions, not the policy's.</Ordo_PolicyThings_ExceptionHint>
+  <Ordo_PolicyThings_DeleteException>Delete this exception</Ordo_PolicyThings_DeleteException>
+  <Ordo_PolicyThings_ExceptionMore>{0} +{1}</Ordo_PolicyThings_ExceptionMore>
+  <Ordo_PolicyThings_ExceptionQuality>Quality: {0} to {1}</Ordo_PolicyThings_ExceptionQuality>
+  <Ordo_PolicyThings_ExceptionHitPoints>Hit points: {0} to {1}</Ordo_PolicyThings_ExceptionHitPoints>
 
 </LanguageData>

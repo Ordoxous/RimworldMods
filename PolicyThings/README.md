@@ -1,8 +1,9 @@
 # PolicyThings
 
-Shows "Policy Things" in game, package ID `Ordo.PolicyThings`. Two parts:
+Shows "Policy Things" in game, package ID `Ordo.PolicyThings`. Three parts:
 
 - **Loading policies** (`src/Loading`, namespace `Ordo.PolicyThings`): what haulers keep a shuttle loaded with.
+- **Apparel policy exceptions** (`src/Apparel`, namespace `Ordo.PolicyThings`): items in an apparel policy with their own quality, hit points and toggles.
 - **Drug groups** (`src/Drugs`, namespace `Ordo.DrugPolicyUi`): the drug policy window by group. This was a mod of its own, Grouped Drug Policies (`Ordo.DrugPolicyUi`), until 2026-12-28.
 
 **The drug part keeps its old namespace and translation keys.** Saves name `Ordo.DrugPolicyUi.GameComponent_DrugGroups`, `DrugGroups.xml` and the settings file name classes in it, and renaming them would lose groups. At the first start `PolicyThingsMod.ImportDrugGroups` reads the old mod's `Mod_DrugPolicyUi_DrugPolicyUiMod.xml`, which stays as it is. The two mods are marked incompatible.
@@ -52,6 +53,41 @@ Profiles: `policythings` and `policythings-headless`; `policythings-multifloors-
 
 - Keeping some of an item at home (such as 100 medicine) before the rest is loaded.
 - Transport pods, by giving the policy to the launcher.
+
+## Apparel policy exceptions
+
+Added 2026-12-29, so a policy that is otherwise excellent only can still allow good quality for some items.
+
+### What the player gets
+
+- **+ Exception** over the filter in the apparel policy window. An exception is a filter of its own: the ticked items follow its quality, hit points and toggles instead of the policy's. It starts with nothing ticked and the policy's conditions.
+- An exception can be looser or stricter than the policy, and its items are allowed whether or not the policy ticks them. If two have the same item, the first counts.
+- Exceptions are saved in the policy and copied with it.
+
+### How it works
+
+| Part | Where |
+|---|---|
+| Exceptions by policy, the decision, saving and copying | `ApparelExceptions.cs` |
+| Patches | `ApparelPatches.cs` |
+| The row of buttons in the window | `ExceptionTabs.cs` |
+
+- **Only `JobGiver_OptimizeApparel.TryGiveJob` is changed**: a transpiler replaces its two `ThingFilter.Allows(Thing)` calls (what to take off, what to put on). `ThingFilter.Allows` itself is a hot path and isn't patched. No other game code checks a thing against an apparel policy. If the patch fails, the window doesn't offer exceptions.
+- **The policy's own filter is never changed**, so without the mod it applies to every item again.
+- **The window** still calls the game's filter panel, given the picked exception's filter and a panel state of its own, so Allowed Things' panel works as is.
+- They're saved inside the policy as `ordoExceptions`, and only when there are any.
+
+### Limits
+
+- Auto Arm lists weapons in apparel policies (unless Tweaks splits weapon policies). It reads the policy's own filter, so weapons ticked in an exception do nothing.
+- Better Policies' saved policy files hold only the filter, without exceptions.
+- TD Find Lib's "outfit allows" query looks at the policy's own filter.
+
+### Testing
+
+Suite `apparel` in `tools/BridgeTools/Scenarios/PolicyThingsApparelScenarios.cs`. Profiles `policythings-mods` and its `-headless` twin add the mods that change the window: Allowed Things, Auto Arm, Better Policies and Defaults. `ordo/stage_apparelexceptions` opens the window (`pick` for the exception, `exceptions` for how many).
+
+**Results, 2026-12-29:** all 32 of the mod's scenarios pass (31 on `policythings-mods-headless`, `loading_other_levels` on `policythings-multifloors-headless`). In the windowed profile, the window was checked by screenshot with Allowed Things' panel: an exception picked, the row wrapping with five, and + Exception and delete clicked. Not yet checked: the original filter panel, and the player's whole mod list.
 
 ## Drug groups
 

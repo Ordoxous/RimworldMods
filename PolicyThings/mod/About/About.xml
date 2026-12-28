@@ -22,7 +22,7 @@
     <li>telardo.MultiFloors</li>
   </loadAfter>
   <packageId>Ordo.PolicyThings</packageId>
-  <description>More things run by policies: what a shuttle is kept loaded with, and drugs taken by group.
+  <description>More things run by policies: what a shuttle is kept loaded with, exceptions in apparel policies, and drugs taken by group.
 
 Loading policies for shuttles:
 - Pick a policy on a shuttle and haulers keep it loaded with whatever the policy allows, such as every weapon and piece of apparel below excellent. New items are added as they turn up.
@@ -31,6 +31,10 @@ Loading policies for shuttles:
 - Cargo stops short of the shuttle's capacity, leaving room for a pilot and passengers. If not everything fits, the items worth the most per kg go first.
 - Unloading the shuttle pauses its policy until the next launch. Loading things by hand still works alongside it.
 - Comes with one policy to start from, "Sell gear below excellent". No shuttle uses it until you pick it.
+
+Exceptions in apparel policies:
+- Give some items their own quality, hit points and other conditions, such as good T-shirts in a policy that's otherwise excellent only.
+- Click "+ Exception" in the apparel policy window, tick the items and set their conditions. Add as many as you like.
 
 Drug groups, in the drug policy window, so a schedule like "one confection every 3 days" is set once for the whole group and counts any member:
 - Members share one cooldown: a pawn who ate a simple confection today won't also eat a fine one.
@@ -41,5 +45,5 @@ Drug groups, in the drug policy window, so a schedule like "one confection every
 
 Ready-made groups (each appears only when its drugs are loaded): Alcohol, Cocktails, Coffee, Tea, Soft drinks, Tobacco, Light drugs, Desserts, Confections. Add, remove and reorder members, rename, create and delete groups right in the drug policy window. Group changes are kept in the mod's settings and shared by every save.
 
-Replaces Grouped Drug Policies (Ordo.DrugPolicyUi): its groups and each policy's settings carry over. Safe to add to a save. Safe to remove: each drug keeps the settings its group last gave it, and shuttles keep their cargo.</description>
+Replaces Grouped Drug Policies (Ordo.DrugPolicyUi): its groups and each policy's settings carry over. Safe to add to a save. Safe to remove: each drug keeps the settings its group last gave it, apparel policies apply to every item again, and shuttles keep their cargo.</description>
 </ModMetaData>

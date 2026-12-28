@@ -41,6 +41,11 @@
     "variants": ["windowed", "headless"],
     "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "ludeon.rimworld.odyssey", "brrainz.rimbridgeserver", "ordo.policythings"]
   },
+  "policythings-mods": {
+    "description": "As policythings, plus the mods that change the apparel policy window: AllowedThings, Auto Arm, Better Policies and Defaults.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "ludeon.rimworld.odyssey", "dee.betterpolicies", "defaults.1trickpwnyta", "snues.autoarm", "brrainz.rimbridgeserver", "ordo.allowedthings", "ordo.policythings"]
+  },
   "policythings-multifloors": {
     "description": "As policythings-headless, plus Prepatcher and MultiFloors (Workshop), for loading a shuttle from other levels.",
     "variants": ["headless"],

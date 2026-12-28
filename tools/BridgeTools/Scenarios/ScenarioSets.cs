@@ -24,7 +24,7 @@ public static class ScenarioSets
         ("Ordo.ImproveTab", () => ImproveTabScenarios.All),
         ("Ordo.OutfitPlanner", () => OutfitPlannerScenarios.All),
         ("Ordo.DisallowedZone", () => DisallowedZoneScenarios.All),
-        ("Ordo.PolicyThings", () => PolicyThingsDrugScenarios.All.Concat(PolicyThingsLoadingScenarios.All).ToList()),
+        ("Ordo.PolicyThings", () => PolicyThingsDrugScenarios.All.Concat(PolicyThingsLoadingScenarios.All).Concat(PolicyThingsApparelScenarios.All).ToList()),
         ("Ordo.TabGroups", () => TabGroupsScenarios.All),
         ("Ordo.BioFuelFertilizer", () => BioFuelFertilizerScenarios.All),
         ("Ordo.AnimalGrazing", () => AnimalGrazingScenarios.All),

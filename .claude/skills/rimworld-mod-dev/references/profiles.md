@@ -15,6 +15,7 @@ The table is generated from `tools/profiles/profiles.json`. To add or change a p
 | `mechupgradesui-showcase` | windowed | 6 | As mechupgradesui, set up for ordo/record_showcase: a 1080p window, no music, and it keeps running and playing sound without focus. |
 | `tabgroups` | both | 5 | Harmony, Core, Biotech, RimBridgeServer and TabGroups (Tab Groups). Biotech for the Mechs button, whose worker overrides Visible. |
 | `policythings` | both | 6 | Harmony, Core, Biotech, Odyssey, RimBridgeServer and PolicyThings (Policy Things). Odyssey for the passenger shuttle. Core has few drugs, so the drug scenarios make their own groups; Biotech only because the copied save has it. |
+| `policythings-mods` | both | 10 | As policythings, plus the mods that change the apparel policy window: AllowedThings, Auto Arm, Better Policies and Defaults. |
 | `policythings-multifloors` | headless | 8 | As policythings-headless, plus Prepatcher and MultiFloors (Workshop), for loading a shuttle from other levels. |
 | `improvetab` | both | 5 | Harmony, Core, RimBridgeServer, Simple Improve and ImproveTab (Improve Tab). |
 | `outfitplanner` | both | 8 | Harmony, Core, Biotech, RimBridgeServer, Dubs Mint Menus, TD Find Lib, Everybody Gets One and OutfitPlanner (Outfit Planner). |
