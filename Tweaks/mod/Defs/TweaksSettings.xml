@@ -57,6 +57,12 @@
         <tooltip>Clicking a workstation with something mounted on the wall over it, such as a lamp or a heater, selects the workstation first. Click again for the wall-mounted thing. Without this, the wall-mounted thing comes first.</tooltip>
       </li>
       <li Class="XmlExtensions.Setting.Checkbox">
+        <key>SharedInteractionSpots</key>
+        <defaultValue>true</defaultValue>
+        <label>Buildings can share an interaction spot</label>
+        <tooltip>Any buildings can be placed with their interaction spots on the same cell, but only one of them is used at a time: while someone is using one, or on their way to it, nobody else takes the others. An order you give interrupts them. Without this, the game refuses the overlap for some buildings and not others, and some that do share a spot can be used at the same time.</tooltip>
+      </li>
+      <li Class="XmlExtensions.Setting.Checkbox">
         <key>UnskilledWorkBoxes</key>
         <defaultValue>true</defaultValue>
         <label>Plain work tab cells for work with no skill</label>

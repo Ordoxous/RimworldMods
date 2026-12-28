@@ -15,6 +15,7 @@ internal static class TweaksSettings
     public static bool TatteredApparelAlertItems => GetBool("TatteredApparelAlertItems", true);
     public static bool KeepInspectTabAcrossMaps => GetBool("KeepInspectTabAcrossMaps", true);
     public static bool WorkstationsBeforeWallMounted => GetBool("WorkstationsBeforeWallMounted", true);
+    public static bool SharedInteractionSpots => GetBool("SharedInteractionSpots", true);
     public static bool UnskilledWorkBoxes => GetBool("UnskilledWorkBoxes", true);
     public static bool LinkedWorkTypes => GetBool("LinkedWorkTypes", true);
     public static bool HaulDownedMechs => GetBool("HaulDownedMechs", true);
