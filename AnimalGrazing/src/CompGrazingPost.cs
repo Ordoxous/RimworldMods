@@ -137,21 +137,24 @@ public class CompGrazingPost : CompHitchingSpot
 
     public bool Accepts(Pawn animal) => animalFilter.Allows(animal) && AnimalPenUtility.GetFixedAnimalFilter().Allows(animal);
 
+    /// <summary>Whether the post takes and keeps this animal: it passes the filter and isn't recalled for being sick or wounded.</summary>
+    public bool Takes(Pawn animal) => Accepts(animal) && !GrazingHazards.RecalledSick(animal);
+
     /// <summary>
-    /// Whether the post keeps this tied animal: it's grazing, the animal passes the filter, and the
+    /// Whether the post keeps this tied animal: it's grazing, the animal passes the filter and isn't sick or wounded, and the
     /// animal is among the first <see cref="Capacity" /> held. Animals the post doesn't keep are left
     /// to the game's own roping, which leads them back to a pen.
     /// </summary>
     public bool Keeps(Pawn animal)
     {
-        if (!grazing || !Accepts(animal))
+        if (!grazing || !Takes(animal))
             return false;
         var held = 0;
         foreach (var tied in ropedPawns)
         {
             if (tied == animal)
                 return held < Capacity;
-            if (Accepts(tied))
+            if (Takes(tied))
                 held++;
         }
         return false;
@@ -164,7 +167,7 @@ public class CompGrazingPost : CompHitchingSpot
             return 0;
         var held = 0;
         foreach (var tied in ropedPawns)
-            if (tied != except && Accepts(tied))
+            if (tied != except && Takes(tied))
                 held++;
         return Mathf.Min(held, Capacity);
     }
@@ -280,6 +283,12 @@ public class CompGrazingPost : CompHitchingSpot
             if (leading > 0)
                 line += " (" + "Ordo_AnimalGrazing_InspectLeading".Translate(leading) + ")";
             lines.Add(line);
+            var sick = 0;
+            foreach (var tied in ropedPawns)
+                if (Accepts(tied) && GrazingHazards.RecalledSick(tied))
+                    sick++;
+            if (sick > 0)
+                lines.Add("Ordo_AnimalGrazing_InspectSick".Translate(sick));
         }
         else
         {

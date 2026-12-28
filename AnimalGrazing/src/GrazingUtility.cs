@@ -79,7 +79,7 @@ public static class GrazingUtility
     }
 
     /// <summary>
-    /// The nearest grazing post that's grazing, accepts the animal, has room and food for it, and that
+    /// The nearest grazing post that's grazing, takes the animal, has room and food for it, and that
     /// both the roper and the led animal can reach.
     /// </summary>
     public static Building BestPostFor(
@@ -95,7 +95,7 @@ public static class GrazingUtility
         {
             var building = posts[i];
             var post = building.GetComp<CompGrazingPost>();
-            if (post == null || !post.Grazing || !post.Accepts(animal))
+            if (post == null || !post.Grazing || !post.Takes(animal))
                 continue;
             var distance = (animal.Position - building.Position).LengthManhattan;
             if (distance >= bestDistance)

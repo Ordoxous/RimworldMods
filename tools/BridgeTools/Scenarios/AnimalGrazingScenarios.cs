@@ -34,6 +34,8 @@ public static class AnimalGrazingScenarios
         new("recall_temperature", "recall", TemperatureRecalls),
         new("recall_temperature_outlasts_threat", "recall", TemperatureOutlastsThreat),
         new("recall_harmful_weather", "recall", HarmfulWeatherRecalls),
+        new("ai_sick_animal_returns_to_pen", "ai recall", SickAnimalReturnsToPen),
+        new("recall_wounded_until_tended", "recall", WoundedUntilTended),
         new("food_regrowth_resumes", "food recall", RegrowthResumes),
         new("food_overlapping_posts_share", "food", OverlappingPostsShare),
         new("ui_multi_select_sets_all", "ui", MultiSelectSetsAll),
@@ -243,6 +245,103 @@ public static class AnimalGrazingScenarios
         context.Check($"the post no longer lists the cow: {post.TiedAnimals.Count}", post.TiedAnimals.Count == 0);
     }
 
+    // A cow that falls sick is led back to the pen and stays there while the other keeps grazing; recovered, it's led out again
+    private static async Task SickAnimalReturnsToPen(ScenarioContext context)
+    {
+        var settings = AnimalGrazingMod.Settings;
+        var snapshot = new SettingsSnapshot();
+        try
+        {
+            settings.recallSick = true;
+            settings.threatRecall = ThreatRecall.Off;
+            BuildPen(context);
+            var post = Post(context, 6, 0, 4);
+            var sick = context.Spawn("Cow", -12, 0, PawnMode.Tamed);
+            var healthy = context.Spawn("Cow", -10, 1, PawnMode.Tamed);
+            Handler(context);
+            string Both() => $"{Where(sick)}; {Where(healthy)}";
+
+            if (!await context.Until("both cows graze", () => GrazingUtility.IsGrazing(sick) && GrazingUtility.IsGrazing(healthy), LeadTicks))
+            {
+                context.Fail(Both());
+                return;
+            }
+
+            var flu = sick.health.AddHediff(DefDatabase<HediffDef>.GetNamed("Animal_Flu"));
+            flu.Severity = 0.1f;
+            context.Check($"the post doesn't keep the sick cow, and keeps the other: {post.KeptCount()}", !post.Keeps(sick) && post.Keeps(healthy) && post.KeptCount() == 1);
+            context.Check($"the inspect string counts it: {post.CompInspectStringExtra()}", post.CompInspectStringExtra().Contains("Sick or wounded, to be led back to their pen: 1"));
+            settings.recallSick = false;
+            context.Check("with the setting off, the post keeps the sick cow", post.Keeps(sick));
+            settings.recallSick = true;
+
+            if (!await context.Until("the sick cow is back in the pen", () => InPen(sick), LeadTicks))
+            {
+                context.Fail(Both());
+                return;
+            }
+            await context.Step(2000);
+            context.Check($"2000 ticks later it's still in the pen and the other still grazes: {Both()}", InPen(sick) && GrazingUtility.IsGrazing(healthy) && post.Grazing);
+
+            sick.health.RemoveHediff(flu);
+            if (!await context.Until("recovered, the cow grazes again", () => GrazingUtility.IsGrazing(sick), LeadTicks))
+                context.Fail(Both());
+        }
+        finally
+        {
+            snapshot.Restore();
+        }
+    }
+
+    // A post lets go of a cow with an untended wound or a freshly lost part, and keeps it once that's tended, or only a scar
+    private static Task WoundedUntilTended(ScenarioContext context)
+    {
+        var settings = AnimalGrazingMod.Settings;
+        var snapshot = new SettingsSnapshot();
+        try
+        {
+            settings.recallSick = true;
+            var post = Post(context, 6, 0, 4);
+            var cow = TiedCow(context, post, 7, 1);
+            var health = cow.health;
+            context.Check("the post keeps the unhurt cow", post.Keeps(cow));
+
+            Hediff Cut()
+            {
+                var cut = HediffMaker.MakeHediff(HediffDefOf.Cut, cow, cow.RaceProps.body.corePart);
+                cut.Severity = 3f;
+                health.AddHediff(cut);
+                return cut;
+            }
+
+            var wound = Cut();
+            context.Check("a cut that needs tending: the post doesn't keep the cow", wound.TendableNow() && !post.Keeps(cow));
+            settings.recallSick = false;
+            context.Check("with the setting off, it does", post.Keeps(cow));
+            settings.recallSick = true;
+            wound.Tended(1f, 1f);
+            context.Check("tended, but not healed: the post keeps the cow", health.hediffSet.hediffs.Contains(wound) && post.Keeps(cow));
+
+            var scar = Cut();
+            context.Check("a second, untended cut: the post doesn't keep the cow", !post.Keeps(cow));
+            scar.TryGetComp<HediffComp_GetsPermanent>().IsPermanent = true;
+            context.Check("once it's a scar, it does", scar.IsPermanent() && post.Keeps(cow));
+
+            var ear = health.hediffSet.GetNotMissingParts().First(part => part.def.defName == "Ear");
+            var missing = (Hediff_MissingPart)HediffMaker.MakeHediff(HediffDefOf.MissingBodyPart, cow, ear);
+            health.AddHediff(missing);
+            missing.IsFresh = true;
+            context.Check("a freshly lost ear: the post doesn't keep the cow", missing.TendableNow() && !post.Keeps(cow));
+            missing.Tended(1f, 1f);
+            context.Check("once that's tended, it does", post.Keeps(cow));
+        }
+        finally
+        {
+            snapshot.Restore();
+        }
+        return Task.CompletedTask;
+    }
+
     // A post that's removed lets go of its animals, as a removed hitching spot does
     private static async Task RemovingPostUnties(ScenarioContext context)
     {
@@ -367,13 +466,14 @@ public static class AnimalGrazingScenarios
         private readonly bool recallInBadTemperature;
         private readonly bool recallInBadWeather;
         private readonly bool resumeAfterRegrowth;
+        private readonly bool recallSick;
 
         public SettingsSnapshot()
         {
             var s = AnimalGrazingMod.Settings;
             (threatRecall, threatRadius, resumeAfterThreat) = (s.threatRecall, s.threatRadius, s.resumeAfterThreat);
             (recallWhenGrazedOut, grazedOutDays, recallBeforeLaunch, defaultReach) = (s.recallWhenGrazedOut, s.grazedOutDays, s.recallBeforeLaunch, s.defaultReach);
-            (recallInBadTemperature, recallInBadWeather, resumeAfterRegrowth) = (s.recallInBadTemperature, s.recallInBadWeather, s.resumeAfterRegrowth);
+            (recallInBadTemperature, recallInBadWeather, resumeAfterRegrowth, recallSick) = (s.recallInBadTemperature, s.recallInBadWeather, s.resumeAfterRegrowth, s.recallSick);
         }
 
         public void Restore()
@@ -381,7 +481,7 @@ public static class AnimalGrazingScenarios
             var s = AnimalGrazingMod.Settings;
             (s.threatRecall, s.threatRadius, s.resumeAfterThreat) = (threatRecall, threatRadius, resumeAfterThreat);
             (s.recallWhenGrazedOut, s.grazedOutDays, s.recallBeforeLaunch, s.defaultReach) = (recallWhenGrazedOut, grazedOutDays, recallBeforeLaunch, defaultReach);
-            (s.recallInBadTemperature, s.recallInBadWeather, s.resumeAfterRegrowth) = (recallInBadTemperature, recallInBadWeather, resumeAfterRegrowth);
+            (s.recallInBadTemperature, s.recallInBadWeather, s.resumeAfterRegrowth, s.recallSick) = (recallInBadTemperature, recallInBadWeather, resumeAfterRegrowth, recallSick);
         }
     }
 

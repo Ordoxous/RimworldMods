@@ -7,7 +7,7 @@ namespace Ordo.AnimalGrazing;
 
 /// <summary>
 /// What makes a post unsafe to graze at, other than threats: temperatures an animal tied there can't
-/// stand, and game conditions that harm animals out in the open.
+/// stand, and game conditions that harm animals out in the open. Also which animals are too sick or hurt to graze.
 /// </summary>
 public static class GrazingHazards
 {
@@ -65,6 +65,23 @@ public static class GrazingHazards
         Pawn animal
     ) => !AnimalGrazingMod.Settings.recallInBadTemperature
         || !Outside(animal.SafeTemperatureRange(), TemperatureAt(post.parent), TemperatureResumeMargin);
+
+    /// <summary>
+    /// Whether <paramref name="animal" /> is recalled for its health. Either it's what the game itself calls sick (a visible disease,
+    /// infection, parasites or toxic buildup, but not old age), until the illness is gone and not just tended; or it has a wound
+    /// that needs tending, until it's tended or healed.
+    /// </summary>
+    public static bool RecalledSick(Pawn animal) =>
+        AnimalGrazingMod.Settings.recallSick && (animal.health.hediffSet.AnyHediffMakesSickThought || HasUntendedWound(animal));
+
+    // Scars and tended wounds aren't tendable. A missing part is only while it's fresh
+    private static bool HasUntendedWound(Pawn animal)
+    {
+        foreach (var hediff in animal.health.hediffSet.hediffs)
+            if (hediff is Hediff_Injury or Hediff_MissingPart && hediff.TendableNow())
+                return true;
+        return false;
+    }
 
     /// <summary>A condition harming animals unroofed at the post, or null.</summary>
     public static GameConditionDef HarmfulConditionAt(Thing post)

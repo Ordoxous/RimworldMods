@@ -9,6 +9,7 @@
   <Ordo_AnimalGrazing_RecallAllDesc>Switch every grazing post on this map to recall, so handlers lead all grazing animals back to their pens.</Ordo_AnimalGrazing_RecallAllDesc>
   <Ordo_AnimalGrazing_RecalledAll>Recalling all grazing animals.</Ordo_AnimalGrazing_RecalledAll>
   <Ordo_AnimalGrazing_InspectGrazing>Grazing: {0} / {1} animals</Ordo_AnimalGrazing_InspectGrazing>
+  <Ordo_AnimalGrazing_InspectSick>Sick or wounded, to be led back to their pen: {0}</Ordo_AnimalGrazing_InspectSick>
   <Ordo_AnimalGrazing_InspectRecalled>Recalled: animals are led back to their pen</Ordo_AnimalGrazing_InspectRecalled>
   <Ordo_AnimalGrazing_InspectLeading>{0} being led here</Ordo_AnimalGrazing_InspectLeading>
   <Ordo_AnimalGrazing_InspectRecalledThreat>Recalled during a threat: grazing resumes once it's over</Ordo_AnimalGrazing_InspectRecalledThreat>
@@ -33,6 +34,8 @@
   <Ordo_AnimalGrazing_SettingRecallInBadTemperatureDesc>A post recalls its animals when the temperature there comes within 2°C of what any of them can safely stand, and handlers don't lead an animal out to a post within 6°C of its limit.</Ordo_AnimalGrazing_SettingRecallInBadTemperatureDesc>
   <Ordo_AnimalGrazing_SettingRecallInBadWeather>Recall in harmful weather</Ordo_AnimalGrazing_SettingRecallInBadWeather>
   <Ordo_AnimalGrazing_SettingRecallInBadWeatherDesc>Posts out in the open recall their animals during toxic fallout, noxious haze or blood rain.</Ordo_AnimalGrazing_SettingRecallInBadWeatherDesc>
+  <Ordo_AnimalGrazing_SettingRecallSick>Recall sick and wounded animals</Ordo_AnimalGrazing_SettingRecallSick>
+  <Ordo_AnimalGrazing_SettingRecallSickDesc>An animal with a disease, infection, parasites or toxic buildup is led back to its pen, and isn't led out to graze again until it has recovered. The same goes for an animal with wounds that need tending, until they're tended or healed. The rest of the herd keeps grazing.</Ordo_AnimalGrazing_SettingRecallSickDesc>
   <Ordo_AnimalGrazing_SettingResumeAfterRegrowth>Graze again once the grass grows back</Ordo_AnimalGrazing_SettingResumeAfterRegrowth>
   <Ordo_AnimalGrazing_SettingResumeAfterRegrowthDesc>A post recalled because its food ran low grazes again once enough has grown back to feed the herd it had for at least a day.</Ordo_AnimalGrazing_SettingResumeAfterRegrowthDesc>
   <Ordo_AnimalGrazing_RecalledGrazedOut>A grazing post recalled its animals: the food in reach is running out.</Ordo_AnimalGrazing_RecalledGrazedOut>
@@ -61,7 +64,7 @@
   <Ordo_AnimalGrazing_SettingRecallWhenGrazedOutDesc>A grazing post recalls its animals when the food in its reach would run out soon, rather than let them go hungry. It stays recalled until you switch it back on.</Ordo_AnimalGrazing_SettingRecallWhenGrazedOutDesc>
   <Ordo_AnimalGrazing_SettingGrazedOutDays>Recall when less than {0} days of food is left</Ordo_AnimalGrazing_SettingGrazedOutDays>
   <Ordo_AnimalGrazing_TabAnimals>Animals</Ordo_AnimalGrazing_TabAnimals>
-  <Ordo_AnimalGrazing_NoRoom>No grazing post accepts this animal with room and enough food for it</Ordo_AnimalGrazing_NoRoom>
+  <Ordo_AnimalGrazing_NoRoom>No grazing post takes this animal now, with room and enough food for it</Ordo_AnimalGrazing_NoRoom>
   <Ordo_AnimalGrazing_NoFoodInReach>Nothing for animals to eat within reach</Ordo_AnimalGrazing_NoFoodInReach>
   <Ordo_AnimalGrazing_InspectNoFood>Nothing to eat in reach: no animals will be brought here</Ordo_AnimalGrazing_InspectNoFood>
 </LanguageData>

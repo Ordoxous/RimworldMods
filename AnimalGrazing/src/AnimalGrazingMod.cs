@@ -17,6 +17,7 @@ public class AnimalGrazingSettings : ModSettings
     public bool resumeAfterThreat = true;
     public bool recallInBadTemperature = true;
     public bool recallInBadWeather = true;
+    public bool recallSick = true;
     public bool resumeAfterRegrowth = true;
     public bool recallWhenGrazedOut = true;
     public float grazedOutDays = 0.5f;
@@ -33,6 +34,7 @@ public class AnimalGrazingSettings : ModSettings
         Scribe_Values.Look(ref resumeAfterThreat, "resumeAfterThreat", true);
         Scribe_Values.Look(ref recallInBadTemperature, "recallInBadTemperature", true);
         Scribe_Values.Look(ref recallInBadWeather, "recallInBadWeather", true);
+        Scribe_Values.Look(ref recallSick, "recallSick", true);
         Scribe_Values.Look(ref resumeAfterRegrowth, "resumeAfterRegrowth", true);
         Scribe_Values.Look(ref recallWhenGrazedOut, "recallWhenGrazedOut", true);
         Scribe_Values.Look(ref grazedOutDays, "grazedOutDays", 0.5f);
@@ -73,6 +75,7 @@ public class AnimalGrazingMod : Mod
         listing.CheckboxLabeled("Ordo_AnimalGrazing_SettingRecallInBadTemperature".Translate(), ref Settings.recallInBadTemperature, "Ordo_AnimalGrazing_SettingRecallInBadTemperatureDesc".Translate());
         listing.CheckboxLabeled("Ordo_AnimalGrazing_SettingRecallInBadWeather".Translate(), ref Settings.recallInBadWeather, "Ordo_AnimalGrazing_SettingRecallInBadWeatherDesc".Translate());
         listing.CheckboxLabeled("Ordo_AnimalGrazing_SettingResumeAfterThreat".Translate(), ref Settings.resumeAfterThreat, "Ordo_AnimalGrazing_SettingResumeAfterThreatDesc".Translate());
+        listing.CheckboxLabeled("Ordo_AnimalGrazing_SettingRecallSick".Translate(), ref Settings.recallSick, "Ordo_AnimalGrazing_SettingRecallSickDesc".Translate());
 
         listing.GapLine();
         listing.CheckboxLabeled("Ordo_AnimalGrazing_SettingRecallWhenGrazedOut".Translate(), ref Settings.recallWhenGrazedOut, "Ordo_AnimalGrazing_SettingRecallWhenGrazedOutDesc".Translate());

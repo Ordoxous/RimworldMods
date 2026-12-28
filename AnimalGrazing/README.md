@@ -32,7 +32,7 @@ All of them are saved. Its gizmos replace the hitching spot's "Form caravan" wit
 
 **Which animals a post keeps.** `CompGrazingPost.Keeps(animal)` is true when all three hold:
 - the post is grazing
-- the animal passes the filter
+- the animal passes the filter and isn't sick or wounded (`Takes`)
 - the animal is among the first `Capacity` tied animals that pass it
 
 Lowering the capacity, changing the filter or recalling therefore releases animals with no extra code. `GrazingUtility.IsGrazing(animal)` asks this of the post the animal is tied to.
@@ -87,6 +87,8 @@ A post recalled for a danger records the reason and the last tick it was there (
 - **Grazed out** (setting "Recall when grazed out", on by default, threshold 0.5 days, adjustable from 0.25 to 3): a grazing post with a herd, whose regrowth doesn't keep up and whose food lasts less than the threshold, recalls with reason GrazedOut and a message. It remembers what its herd ate per day (`GrazedOutEatenPerDay`, saved). With "Graze again once the grass grows back" on (the default), it grazes again once its food could feed that herd for twice the threshold, and at least a day. Otherwise it stays recalled until the player switches it back on.
 - **Launch** (Odyssey; setting "Recall before a gravship launch", on by default). A postfix on `Precept_GravshipLaunch.GetRitualBeginWindow`, which opens the launch ritual's dialog, recalls every grazing post that isn't on substructure (`GrazingUtility.IsOnGravship`), with reason Launch and a message. That is the earliest sign of a launch. Vanilla's confirmation listing animals left behind (`GravshipUtility.PreLaunchConfirmation`) only comes once the ritual is over, too late to walk them back. The posts stay recalled if the launch is cancelled. While the launch dialog is open, a postfix on `Dialog_BeginRitual.DrawExtraInfo` (drawn every frame; only for `Dialog_BeginGravshipLaunch`) adds a line: in red, how many grazing animals aren't aboard yet and their names (`GrazingUtility.AnimalsNotAboard`: tied to a post off the substructure, or being led by someone while off it), or in green that all are back aboard. Maps without grazing posts get no line.
 
+**Sick and wounded animals** (setting "Recall sick and wounded animals", on by default). Only the sick animal is recalled, not the post: `CompGrazingPost.Takes` turns it down (`GrazingHazards.RecalledSick`), so vanilla leads it back to a pen, its place is free for another, and no handler leads it out until it has recovered. Sick is the game's own `HediffSet.AnyHediffMakesSickThought`: visible diseases, infections, parasites and toxic buildup. Tending alone doesn't end it, so the animal doesn't go back and forth between tends. Old-age conditions don't count. Wounded is an injury or freshly lost part that needs tending (`Hediff.TendableNow`), so a tended wound, a healed one and a scar don't count. The inspect pane says how many tied animals are sick or wounded and waiting for a handler. With no usable pen they stay tied, as after any recall.
+
 **Alert** (`Alert_AnimalsGrazingOffGravship`, Odyssey only). On a map with a `Building_GravEngine`, it lists animals tied to posts whose cell has no substructure foundation (`GrazingUtility.IsOnGravship`: `TerrainGrid.FoundationAt(...).IsSubstructure`, the test `GravshipUtility` uses). Vanilla's own left-behind warning only shows once launch is pressed.
 
 ## Testing
@@ -120,6 +122,8 @@ A post recalled for a danger records the reason and the last tick it was there (
 | | `recall_temperature` | In a closed, roofed room: 20°C below the cow's safe minimum recalls the post for temperature and the inspect string says it's too cold; handlers won't bring another cow; 3°C inside the range keeps it recalled; at 15°C it waits an hour, then grazes again |
 | | `recall_temperature_outlasts_threat` | A threat comes and goes while the cold keeps the post recalled: an hour later it stays recalled, for temperature. The same when the cold sets in during the threat. With temperature recall off it grazes again |
 | | `recall_harmful_weather` | Toxic fallout recalls an open post with reason Weather, named in the inspect string; once it ends and an hour passes the post grazes again; with the setting off fallout doesn't recall |
+| `ai`, `recall` | `ai_sick_animal_returns_to_pen` | Of two grazing cows one gets the flu: the post keeps only the other, and the inspect string counts the sick one; with the setting off it keeps both. A handler leads the sick cow to the pen, where it stays for 2000 ticks while the other grazes; once cured it is led out again |
+| `recall` | `recall_wounded_until_tended` | A post doesn't keep a cow with an untended cut or a freshly lost ear, and keeps it once each is tended, and with a scar; with the setting off it keeps a wounded cow |
 | `food`, `recall` | `food_regrowth_resumes` | A grazed-out post remembers what its herd ate; with food for that herd for a day and a half, it stays recalled with the setting off and grazes again with it on |
 | `food` | `food_overlapping_posts_share` | Hay in reach of two grazing posts counts half for each; a post being placed beside both counts a third; with one recalled, the other counts it all |
 | `ui` | `ui_multi_select_sets_all` | Two selected posts with different capacity and reach: each button groups into one that doesn't click the other, opens one slider, and the slider sets both posts |
@@ -127,7 +131,9 @@ A post recalled for a danger records the reason and the last tick it was there (
 | `state` | `state_settings_survive_save` | A post's recall and reason, capacity, reach and filter save and load |
 | `alert` | `alert_off_gravship` (Odyssey) | No alert without a grav engine. With one, the cow tied off the substructure is named and the cow tied on it isn't |
 
-**Results**, 2026-12-21:
+**Results**, 2026-12-28: `animalgrazing-odyssey-headless`, 28 of 28 pass, `ai_sick_animal_returns_to_pen` and `recall_wounded_until_tended` included.
+
+**Earlier results**, 2026-12-21:
 - `animalgrazing-odyssey-headless`: 25 of 25 pass.
 - `animalgrazing-headless`: 22 pass, and the 3 Odyssey scenarios are skipped. The runner flagged the weather changing during `ai_no_food_no_animals`'s 3,000-tick wait, which is the game's weather, not the mod. Its settings check also caught the scenarios' settings snapshot missing the three newest settings, now fixed.
 - No warnings or errors in either log. In an earlier run, the only warning was the test kit's `Stage.Worker` discarding a generated colonist who can't do Handling. In phase 1, one cow led out, tied, recalled and led back took 1,380 ticks.
@@ -147,6 +153,7 @@ A post recalled for a danger records the reason and the last tick it was there (
 - 2026-12-21: recall before a gravship launch; threat recall near the posts or anywhere, with a distance and an option not to resume; reach set per post, with a default in the settings; the post drawn as a lone wooden fence post. Four more scenarios.
 - 2026-12-21: food shared between overlapping posts; hunting predators count as threats; a margin and an hour's wait before grazing again after a danger; Capacity and Reach set every selected post; recall in temperatures the herd can't stand and in harmful weather; graze again once the grass grows back; a line in the launch dialog listing animals not aboard; the post built from wood, metal or stone like a fence. Eight more scenarios.
 - 2026-12-26: a threat or bad weather passing no longer sends the herd back into a temperature it can't stand. The later danger replaced the reason, and the temperature was only checked for a post recalled for it.
+- 2026-12-28: a sick animal is led back to its pen by itself and stays there until it has recovered, and so is a wounded one until its wounds are tended or healed, with a setting. Two more scenarios.
 
 ## Plan
 
