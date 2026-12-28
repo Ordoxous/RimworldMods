@@ -12,7 +12,7 @@ namespace Ordo.BridgeTools.Scenarios;
 
 public sealed class BillThingsTabTools
 {
-    [Tool("ordo/stage_billtab", Description = "Clear a site and open the Bills tab on a bench whose bills are in each state: ready, missing ingredients, satisfied, over target and suspended. bench: FabricationBench (default, prosthetics that share an icon), ElectricStove (batch sizes) or another work table's defName. select: index of a bill to select, -1 for none. makeable: list only makeable recipes. view: 0 large, 1 compact, 2 categories. grouping: 0 none, 1 my groups (makes two), 2 by product, 3 by policy. Don't save afterwards.")]
+    [Tool("ordo/stage_billtab", Description = "Clear a site and open the Bills tab on a bench whose bills are in each state: ready, missing ingredients, satisfied, over target, suspended and left unfinished. bench: FabricationBench (default, prosthetics that share an icon), ElectricStove (batch sizes) or another work table's defName. select: index of a bill to select, -1 for none. makeable: list only makeable recipes. view: 0 large, 1 compact, 2 categories. grouping: 0 none, 1 my groups (makes two), 2 by product, 3 by policy. Don't save afterwards.")]
     public static object StageBillTab(
         IRimBridgeContext bridge,
         CancellationToken cancellationToken,
@@ -63,6 +63,9 @@ public sealed class BillThingsTabTools
         }
 
         GivePolicies(table);
+        // The first and the last, half made
+        foreach (var bill in table.BillStack.Bills.OfType<Bill_ProductionWithUft>().Where(bill => bill == table.BillStack[0] || bill == table.BillStack.Bills.Last()))
+            BillThingsTabScenarios.LeaveUnfinished(stage, bill, worker, bill == table.BillStack[0] ? 3 : 5, bill == table.BillStack[0] ? 0.35f : 0.7f);
         BillThingsMod.Settings.grouping = (QueueGrouping)grouping;
         if (grouping == (int)QueueGrouping.Mine)
         {

@@ -26,6 +26,8 @@ public static class BillThingsTabScenarios
         new("recipes_makeable", "recipes", Makeable),
         new("recipes_stock", "recipes", StockCounts),
         new("recipes_badges", "recipes", Badges),
+        new("state_unfinished", "state", Unfinished),
+        new("state_unfinished_by_job", "state", UnfinishedByJob),
         new("ui_tab_draws", "ui", TabDraws, needsWindow: true),
     };
 
@@ -170,6 +172,81 @@ public static class BillThingsTabScenarios
         CheckState(context, "before anyone starts", meal, BillStateKind.Ready, "Ready");
         await context.Until("the cook takes the bill", () => cook.CurJob?.bill == meal, 2500);
         CheckState(context, "while cooking", meal, BillStateKind.Working, cook.LabelShortCap);
+    }
+
+    // An item left half done, without any ingredients for another
+    private static Task Unfinished(
+        ScenarioContext context
+    )
+    {
+        var bench = Smithy(context);
+        context.Place(ThingDefOf.WoodLog, 4, 0, stackCount: 75);
+        var smith = context.Worker(-3, 0, WorkTypeDefOf.Smithing);
+        smith.skills.GetSkill(SkillDefOf.Crafting).Level = 10;
+        var knife = (Bill_ProductionWithUft)AddBill(bench, "Make_MeleeWeapon_Knife");
+        knife.ingredientFilter.SetDisallowAll();
+        knife.ingredientFilter.SetAllow(ThingDefOf.Steel, true);
+        var second = AddBill(bench, "Make_MeleeWeapon_Knife");
+        second.ingredientFilter.SetDisallowAll();
+        second.ingredientFilter.SetAllow(ThingDefOf.Steel, true);
+        CheckState(context, "nothing started", knife, BillStateKind.Blocked, "Missing");
+
+        var item = LeaveUnfinished(context, knife, smith, 3, 0.4f);
+        CheckState(context, "bound, 40% done", knife, BillStateKind.Ready, $"{smith.LabelShortCap} will finish it (40% done)");
+        CheckState(context, "the next bill for the same", second, BillStateKind.Blocked, "Missing");
+        knife.suspended = true;
+        CheckState(context, "suspended", knife, BillStateKind.Suspended, "(40% done)");
+        knife.suspended = false;
+        item.SetForbidden(true, false);
+        CheckState(context, "item forbidden", knife, BillStateKind.Blocked, "forbidden");
+        item.SetForbidden(false, false);
+        knife.allowedSkillRange = new IntRange(15, 20);
+        CheckState(context, "starter outside the skill range", knife, BillStateKind.Blocked, "Only " + smith.LabelShortCap);
+        knife.allowedSkillRange = new IntRange(0, 20);
+
+        item.BoundBill = null;
+        CheckState(context, "no longer bound: its colonist still takes it up", knife, BillStateKind.Ready, "will finish it (40% done)");
+        CheckState(context, "for the first bill only", second, BillStateKind.Blocked, "Missing");
+        smith.workSettings.SetPriority(WorkTypeDefOf.Smithing, 0);
+        CheckState(context, "its colonist off smithing", knife, BillStateKind.Blocked, "No one is assigned to");
+        return Task.CompletedTask;
+    }
+
+    public static UnfinishedThing LeaveUnfinished(
+        Stage stage,
+        Bill_ProductionWithUft bill,
+        Pawn starter,
+        int x,
+        float done
+    )
+    {
+        var def = bill.recipe.unfinishedThingDef;
+        var item = (UnfinishedThing)stage.Place(def, x, -2, def.MadeFromStuff ? ThingDefOf.Steel : null);
+        item.Creator = starter;
+        item.BoundBill = bill;
+        item.workLeft = bill.GetWorkAmount(item) * (1f - done);
+        return item;
+    }
+
+    // The same from a real job: started, then interrupted
+    private static async Task UnfinishedByJob(
+        ScenarioContext context
+    )
+    {
+        var bench = Smithy(context);
+        context.Place(ThingDefOf.WoodLog, 4, 0, stackCount: 75);
+        context.Place(ThingDefOf.Steel, 3, 0, stackCount: 75);
+        bench.GetComp<CompRefuelable>()?.Refuel(20f);
+        var smith = context.Worker(-3, 0, WorkTypeDefOf.Smithing);
+        smith.skills.GetSkill(SkillDefOf.Crafting).Level = 10;
+        var knife = (Bill_ProductionWithUft)AddBill(bench, "Make_MeleeWeapon_Knife");
+        await context.Until("a tenth is done", () => knife.BoundUft is { Initialized: true } item && item.workLeft < 0.9f * knife.GetWorkAmount(item), 4000);
+        CheckState(context, "while smithing", knife, BillStateKind.Working, smith.LabelShortCap + " is working on it (");
+        smith.drafter.Drafted = true;
+        await context.Until("the smith stops", () => smith.CurJob?.bill != knife, 500);
+        CheckState(context, "after stopping", knife, BillStateKind.Ready, smith.LabelShortCap + " will finish it (");
+        var done = BillState.Read(knife, bench).Work?.Done;
+        context.Check($"the bar shows the item's own progress: {done:0.00}", done is >= 0.1f and < 1f);
     }
 
     private static Task ProgressText(

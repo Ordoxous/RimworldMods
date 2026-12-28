@@ -27,6 +27,8 @@ public static class BillCards
     private static readonly Color DimColor = new(0.7f, 0.7f, 0.7f);
     private static readonly Color UnderColor = new(0.86f, 0.68f, 0.3f);
     private static readonly Color MetColor = new(0.45f, 0.72f, 0.42f);
+    private static readonly Color WorkColor = new(0.95f, 0.85f, 0.45f);
+    private static readonly Color WorkIdleColor = new(0.8f, 0.8f, 0.76f);
     private static readonly Color OverColor = new(0.42f, 0.66f, 0.86f);
 
     // The bill to scroll to when it's next drawn, and until which frame to wait for it
@@ -114,6 +116,7 @@ public static class BillCards
         var production = bill as Bill_Production;
         var icon = new Rect(card.x + 4f, card.center.y - 25f, 50f, 50f);
         DrawIcon(icon, bill);
+        DrawWork(icon, state.Work, 3f);
         if (pauseButton && production != null)
             PauseButton(icon, bill, selected || over);
 
@@ -196,6 +199,7 @@ public static class BillCards
         var production = bill as Bill_Production;
         var icon = new Rect(card.x + 4f, card.y + 2f, 22f, 22f);
         DrawIcon(icon, bill);
+        DrawWork(icon, state.Work, 2f);
         var y = card.y + 3f;
         var right = card.xMax - 4f;
         if (buttons)
@@ -278,6 +282,23 @@ public static class BillCards
         GUI.color = Color.white;
         if (bill.precept == null)
             IconBadges.Draw(rect, bill.recipe);
+    }
+
+    // How far along the item that's been started is, under the icon. The bar under the whole card counts finished ones
+    private static void DrawWork(
+        Rect icon,
+        BillWork work,
+        float height
+    )
+    {
+        if (!Settings.workProgress || work?.Done is not { } done)
+            return;
+        var bar = new Rect(icon.x, icon.yMax, icon.width, height);
+        Widgets.DrawBoxSolid(bar, new Color(0.08f, 0.08f, 0.09f));
+        Widgets.DrawBoxSolid(new Rect(bar.x, bar.y, bar.width * done, bar.height), work.Worker != null ? WorkColor : WorkIdleColor);
+        GUI.color = Color.white;
+        if (Mouse.IsOver(icon))
+            TooltipHandler.TipRegion(icon, work.Tip());
     }
 
     // Nice Bill Tab's pause or play over the icon, shown while the mouse is on the card and on every suspended bill

@@ -19,6 +19,7 @@ Every part has a switch in the mod settings, all on by default.
 - Each card says what the bill is doing, or why nothing is happening (`BillState`).
 - Satisfied bills are one line. Selecting one opens its full card. They keep their place in the queue, which is its priority.
 - "Do until X" bills have a progress bar: amber under the target, green at it, blue over it with a notch at the target. One-line cards only colour the count. It reads the "3/10" text, so other mods' modes get one too.
+- A bar under the icon shows how far along the item being made is: bright while someone works on it, grey while it lies unfinished. The state says who is on it or who will finish it, and the icon's tooltip has the work left. Only the colonist who started an item can finish it, so the card says when they can't.
 - Buttons show only on the card under the mouse and on the selected one.
 
 ### Bill groups
@@ -112,8 +113,8 @@ Those bills keep their own value, and `Mismatches` reports them for the "(!)" ma
 
 Results, 2026-12-28, game 1.7.5041:
 
-- `billthings-billmods` windowed: 40/40, no leaks. Headless: 38/38; `ui_tab_draws` and `groups_drag` need a window.
-- `billthings` windowed: 37/37, 3 skipped (Everybody Gets One not loaded).
+- `billthings-billmods` windowed: 42/42, no leaks. Headless: 40/40; `ui_tab_draws` and `groups_drag` need a window.
+- `billthings` windowed, before the progress of unfinished items: 37/37, 3 skipped (Everybody Gets One not loaded).
 - `groups_drag` plays mouse events through Nice Bill Tab's queue. No one has dragged with a real mouse yet.
 - Looked at: named groups open and collapsed, groups by product type, both right-click menus, the recipe groups with and without the Expansion, the settings page. Not looked at: the large recipe view, a drag in progress, the library with entries in it.
 
@@ -130,6 +131,7 @@ Results, 2026-12-28, game 1.7.5041:
   - Everybody Gets One's person counter as a shared setting
 - 2026-12-24: with MultiFloors, the stockpile list takes in every level of a home, not just levels with a colonist on them at the time (`src/MultiFloorsLevels.cs`). Not yet tested in game.
 - 2026-12-28: became part of Bill Things, with the clearer bills tab, bill groups and recipe groups. Fixed library entries losing their repeat and store modes when the game restarted.
+- 2026-12-28: progress and starter of unfinished items on the cards.
 
 ## Open questions
 

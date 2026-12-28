@@ -120,6 +120,7 @@
   <Ordo_BillThings_explainStatus>Say why each bill isn't being worked on</Ordo_BillThings_explainStatus>
   <Ordo_BillThings_compactFinished>Shrink satisfied bills to one line</Ordo_BillThings_compactFinished>
   <Ordo_BillThings_progressBar>Progress bar under "Do until X" bills</Ordo_BillThings_progressBar>
+  <Ordo_BillThings_workProgress>Progress of the item being made, under the bill's icon</Ordo_BillThings_workProgress>
   <Ordo_BillThings_hoverControls>Show buttons only on the bill under the mouse</Ordo_BillThings_hoverControls>
   <Ordo_BillThings_queuedMarks>Mark recipes this bench has a bill for</Ordo_BillThings_queuedMarks>
   <Ordo_BillThings_showStock>Show how many of the product you have</Ordo_BillThings_showStock>
@@ -129,6 +130,13 @@
 
   <Ordo_BillThings_Suspended>Suspended</Ordo_BillThings_Suspended>
   <Ordo_BillThings_Working>{0} is working on it</Ordo_BillThings_Working>
+  <Ordo_BillThings_TextDone>{0} ({1} done)</Ordo_BillThings_TextDone>
+  <Ordo_BillThings_WillFinish>{0} will finish it</Ordo_BillThings_WillFinish>
+  <Ordo_BillThings_ItemForbidden>The unfinished item is forbidden</Ordo_BillThings_ItemForbidden>
+  <Ordo_BillThings_StarterAway>Only {0} can finish it, and isn't available</Ordo_BillThings_StarterAway>
+  <Ordo_BillThings_StarterNotAllowed>Only {0} can finish it, and the bill doesn't allow them</Ordo_BillThings_StarterNotAllowed>
+  <Ordo_BillThings_UnfinishedTip>{0}\n\n{1} started it, and only they can finish it.\nDone: {2}\nWork left: {3}</Ordo_BillThings_UnfinishedTip>
+  <Ordo_BillThings_WorkerTip>{0} is working on it.\nDone: {1}</Ordo_BillThings_WorkerTip>
   <Ordo_BillThings_InProgress>In progress</Ordo_BillThings_InProgress>
   <Ordo_BillThings_Ready>Ready, waiting for a worker</Ordo_BillThings_Ready>
   <Ordo_BillThings_Satisfied>Satisfied</Ordo_BillThings_Satisfied>

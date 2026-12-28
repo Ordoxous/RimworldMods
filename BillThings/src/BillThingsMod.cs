@@ -11,6 +11,7 @@ public class BillThingsSettings : ModSettings
     public bool explainStatus = true;
     public bool compactFinished = true;
     public bool progressBar = true;
+    public bool workProgress = true;
     public bool hoverControls = true;
     public bool queuedMarks = true;
     public bool showStock = true;
@@ -27,13 +28,14 @@ public class BillThingsSettings : ModSettings
     public List<LibraryEntry> library = new();
 
     // With all of these off, Nice Bill Tab draws its own cards
-    public bool AnyCardChange => explainStatus || compactFinished || progressBar || hoverControls || iconBadges;
+    public bool AnyCardChange => explainStatus || compactFinished || progressBar || workProgress || hoverControls || iconBadges;
 
     public override void ExposeData()
     {
         Scribe_Values.Look(ref explainStatus, "explainStatus", true);
         Scribe_Values.Look(ref compactFinished, "compactFinished", true);
         Scribe_Values.Look(ref progressBar, "progressBar", true);
+        Scribe_Values.Look(ref workProgress, "workProgress", true);
         Scribe_Values.Look(ref hoverControls, "hoverControls", true);
         Scribe_Values.Look(ref queuedMarks, "queuedMarks", true);
         Scribe_Values.Look(ref showStock, "showStock", true);
@@ -92,6 +94,7 @@ public class BillThingsMod : Mod
         Checkbox(nameof(Settings.explainStatus), ref Settings.explainStatus);
         Checkbox(nameof(Settings.compactFinished), ref Settings.compactFinished);
         Checkbox(nameof(Settings.progressBar), ref Settings.progressBar);
+        Checkbox(nameof(Settings.workProgress), ref Settings.workProgress);
         Checkbox(nameof(Settings.hoverControls), ref Settings.hoverControls);
         Checkbox(nameof(Settings.queueGroups), ref Settings.queueGroups);
         listing.Gap();

@@ -29,16 +29,23 @@ public class BillState
 
     public readonly BillStateKind Kind;
     public readonly string Text;
+    // What's been started of it, or null
+    public readonly BillWork Work;
     private float time;
     private (bool, BillRepeatModeDef, int, int, bool, int) key;
 
     private BillState(
         BillStateKind kind,
-        string text
+        string text,
+        BillWork work = null,
+        bool showDone = false
     )
     {
         Kind = kind;
-        Text = text;
+        Work = work;
+        Text = showDone && BillThingsMod.Settings.workProgress && work?.Done is { } done
+            ? "Ordo_BillThings_TextDone".Translate(text, done.ToStringPercent()).ToString()
+            : text;
     }
 
     public static BillState Of(
@@ -82,44 +89,72 @@ public class BillState
         Building_WorkTable bench
     )
     {
-        if (bill.suspended)
-            return new BillState(BillStateKind.Suspended, "Ordo_BillThings_Suspended".Translate());
         var pawns = Workers.On(bench.Map);
-        var worker = pawns.FirstOrDefault(pawn => pawn.CurJob?.bill == bill);
-        if (worker != null)
-            return new BillState(BillStateKind.Working, "Ordo_BillThings_Working".Translate(worker.LabelShortCap));
+        var work = BillWork.Of(bill, bench, pawns);
+        if (bill.suspended)
+            return new BillState(BillStateKind.Suspended, "Ordo_BillThings_Suspended".Translate(), work, true);
+        if (work?.Worker != null)
+            return new BillState(BillStateKind.Working, "Ordo_BillThings_Working".Translate(work.Worker.LabelShortCap), work, true);
         if (bill is Bill_Autonomous { State: not FormingState.Gathering } forming)
             return new BillState(BillStateKind.Working, forming.StatusString.NullOrEmpty() ? "Ordo_BillThings_InProgress".Translate().ToString() : forming.StatusString.Trim());
         if (!bill.ShouldDoNow())
-            return NotNow(bill);
+            return NotNow(bill, work);
 
         var blocked = BenchProblem(bench);
-        if (blocked == null && bill is Bill_ProductionWithUft { BoundWorker: not null } started)
-            return new BillState(BillStateKind.Ready, "BoundWorkerIs".Translate(started.BoundWorker.LabelShort, started.BoundWorker));
+        if (blocked == null && work?.Item != null)
+        {
+            var problem = FinishingProblem(bill, bench, pawns, work);
+            if (problem == null)
+                return new BillState(BillStateKind.Ready, "Ordo_BillThings_WillFinish".Translate(work.StarterName), work, true);
+            // The bill waits for the item it's bound to; without one, someone else starts another
+            if (work.Bound)
+                blocked = problem;
+        }
+
         blocked ??= WorkerProblem(bill, bench, pawns) ?? IngredientProblem(bill, bench);
         return blocked != null
-            ? new BillState(BillStateKind.Blocked, blocked)
-            : new BillState(BillStateKind.Ready, "Ordo_BillThings_Ready".Translate());
+            ? new BillState(BillStateKind.Blocked, blocked, work)
+            : new BillState(BillStateKind.Ready, "Ordo_BillThings_Ready".Translate(), work);
+    }
+
+    // Why the colonist who started the item can't finish it here, or null
+    private static string FinishingProblem(
+        Bill bill,
+        Building_WorkTable bench,
+        List<Pawn> pawns,
+        BillWork work
+    )
+    {
+        if (work.Item.IsForbidden(Faction.OfPlayer))
+            return "Ordo_BillThings_ItemForbidden".Translate();
+        var starter = work.Item.Creator;
+        var givers = Workers.GiversFor(bench.def, bill.recipe);
+        if (!pawns.Contains(starter) || starter.Downed || givers.Count > 0 && !Workers.Assigned(starter, givers))
+            return "Ordo_BillThings_StarterAway".Translate(work.StarterName);
+        var allowed = bill.PawnAllowedToStartAnew(starter) && bill.recipe.PawnSatisfiesSkillRequirements(starter);
+        JobFailReason.Clear();
+        return allowed ? null : "Ordo_BillThings_StarterNotAllowed".Translate(work.StarterName);
     }
 
     private static BillState NotNow(
-        Bill bill
+        Bill bill,
+        BillWork work
     )
     {
         if (bill is Bill_Production production)
         {
             if (production.paused)
-                return new BillState(BillStateKind.Satisfied, "Ordo_BillThings_PausedUntil".Translate(production.unpauseWhenYouHave));
+                return new BillState(BillStateKind.Satisfied, "Ordo_BillThings_PausedUntil".Translate(production.unpauseWhenYouHave), work);
             if (production.repeatMode == BillRepeatModeDefOf.RepeatCount && production.repeatCount <= 0)
-                return new BillState(BillStateKind.Satisfied, "Ordo_BillThings_Done".Translate());
+                return new BillState(BillStateKind.Satisfied, "Ordo_BillThings_Done".Translate(), work);
             // Mods add repeat modes of their own; with those, what isn't due counts as satisfied
             if (production.repeatMode != BillRepeatModeDefOf.RepeatCount && production.repeatMode != BillRepeatModeDefOf.Forever
                 && !(production.repeatMode == BillRepeatModeDefOf.TargetCount && bill.recipe.WorkerCounter.CountProducts(production) < production.targetCount))
-                return new BillState(BillStateKind.Satisfied, "Ordo_BillThings_Satisfied".Translate());
+                return new BillState(BillStateKind.Satisfied, "Ordo_BillThings_Satisfied".Translate(), work);
         }
 
         // Another mod holds it back, such as Defaults for a recipe that isn't researched
-        return new BillState(BillStateKind.Blocked, (bill.recipe.AvailableNow ? "Ordo_BillThings_NotAvailable" : "Ordo_BillThings_NotResearched").Translate());
+        return new BillState(BillStateKind.Blocked, (bill.recipe.AvailableNow ? "Ordo_BillThings_NotAvailable" : "Ordo_BillThings_NotResearched").Translate(), work);
     }
 
     private static string BenchProblem(
