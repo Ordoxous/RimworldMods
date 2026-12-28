@@ -108,7 +108,7 @@ public class Alert_ItemsWithNoStorage : Alert
         Map map
     ) => Missing(MultiFloorsStack.WithLevels(map).ToList());
 
-    /// <summary>What no storage on these maps is set to take, of all a storage tab lists.</summary>
+    /// <summary>What no storage on these maps is set to take, of all a storage tab lists but plants.</summary>
     public static List<ThingDef> Missing(
         List<Map> levels
     )
@@ -128,12 +128,13 @@ public class Alert_ItemsWithNoStorage : Alert
         return left;
     }
 
-    // As the storage tab lists them (Listing_TreeThingFilter.Visible)
+    // As the storage tab lists them (Listing_TreeThingFilter.Visible), but without the plants: those are only there because
+    // trees can be extracted, and an extracted tree is for replanting rather than storing
     private static IEnumerable<ThingDef> Storable()
     {
         var hidden = Find.HiddenItemsManager;
         return StorageSettings.EverStorableFixedSettings().filter.AllowedThingDefs
-            .Where(def => def.PlayerAcquirable && def.virtualDefParent == null && !hidden.Hidden(def));
+            .Where(def => def.category != ThingCategory.Plant && def.PlayerAcquirable && def.virtualDefParent == null && !hidden.Hidden(def));
     }
 
     /// <summary>One line for each whole category that's missing, and for each other item.</summary>

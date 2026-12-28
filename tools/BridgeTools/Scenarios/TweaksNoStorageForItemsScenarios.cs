@@ -21,6 +21,8 @@ public static partial class TweaksScenarios
         var chunk = NoStorageChunk;
         var missing = NoStorageMissing(context.Map);
         context.Check($"with no storage, all is missing ({missing.Count}), steel and chunks too", missing.Contains(ThingDefOf.Steel) && missing.Contains(chunk));
+        var tree = DefDatabase<ThingDef>.GetNamed("Plant_TreeOak");
+        context.Check("a storage tab lists trees, which can be extracted, but the alert doesn't", StorageSettings.EverStorableFixedSettings().filter.Allows(tree) && !missing.Any(def => def.category == ThingCategory.Plant));
         context.Check("the alert is up, with no such item on the map", NoStorageAlertNow().GetReport().active);
 
         var normal = NoStorageZone(context.Map, context.Cell(-6, -6), StorageSettingsPreset.DefaultStockpile);
