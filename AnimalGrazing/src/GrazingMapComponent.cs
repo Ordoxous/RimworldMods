@@ -50,6 +50,8 @@ public class GrazingMapComponent : MapComponent
                 TmpPosts.Add(post);
         if (TmpPosts.Count == 0)
             return;
+        foreach (var post in TmpPosts)
+            post.ForgetUntied();
 
         var settings = AnimalGrazingMod.Settings;
         var now = Find.TickManager.TicksGame;

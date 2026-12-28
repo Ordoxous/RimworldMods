@@ -40,6 +40,8 @@ public static class AnimalGrazingScenarios
         new("food_overlapping_posts_share", "food", OverlappingPostsShare),
         new("ui_multi_select_sets_all", "ui", MultiSelectSetsAll),
         new("ui_launch_dialog_line", "ui alert", LaunchDialogLine, requiresMod: Odyssey),
+        new("ai_launch_boards_then_cancel", "ai alert", LaunchBoardsThenCancel, requiresMod: Odyssey),
+        new("state_dropped_rope_forgotten", "state", DroppedRopeForgotten),
         new("reach_limits_food", "reach food", ReachLimitsFood),
         new("reach_limits_wander_and_flee", "reach", ReachLimitsWanderAndFlee),
         new("state_settings_survive_save", "state", SettingsSurviveSave),
@@ -140,6 +142,8 @@ public static class AnimalGrazingScenarios
         context.Check($"the food validator lambda has the mod's transpiler: [{string.Join(", ", lambdas.Select(method => method.Name))}]", lambdas.Count > 0);
         if (ModsConfig.OdysseyActive)
             CheckPatched(context, AccessTools.Method(typeof(Precept_GravshipLaunch), nameof(Precept_GravshipLaunch.GetRitualBeginWindow)), postfix: true);
+        CheckPatched(context, AccessTools.Method(typeof(RitualBehaviorWorker_GravshipLaunch), nameof(RitualBehaviorWorker_GravshipLaunch.TryExecuteOn)), postfix: true);
+        CheckPatched(context, AccessTools.Method(typeof(AnimalPenUtility), nameof(AnimalPenUtility.GetHitchingPostAnimalShouldBeTakenTo)), postfix: false);
 
         var post = Post(context, 6, 0, 4);
         var gizmos = post.CompGetGizmosExtra().ToList();
@@ -1148,7 +1152,116 @@ public static class AnimalGrazingScenarios
         return Task.CompletedTask;
     }
 
-    // The launch dialog's line names an animal tied off the ship in red, and says all are aboard once it's untied
+    // A launch unties the grazing cows, which walk aboard with no handler leading them off; cancelled, nothing is left tied, and
+    // once the post grazes again a handler leads them back out
+    private static async Task LaunchBoardsThenCancel(ScenarioContext context)
+    {
+        var settings = AnimalGrazingMod.Settings;
+        var snapshot = new SettingsSnapshot();
+        var map = context.Map;
+        var ship = new List<IntVec3>();
+        Building_GravEngine engine = null;
+        try
+        {
+            settings.recallBeforeLaunch = true;
+            settings.threatRecall = ThreatRecall.Off;
+            BuildPen(context);
+            for (var x = 2; x <= 12; x++)
+                for (var z = 5; z <= 14; z++)
+                    ship.Add(context.Cell(x, z));
+            foreach (var cell in ship)
+                map.terrainGrid.SetFoundation(cell, TerrainDefOf.Substructure);
+            for (var x = 2; x <= 12; x++)
+            {
+                for (var z = 5; z <= 14; z++)
+                {
+                    if (x == 2 || x == 12 || z == 5 || z == 14)
+                        context.Place(x == 5 && z == 5 ? ThingDefOf.Door : ThingDefOf.Wall, x, z, ThingDefOf.WoodLog);
+                    map.roofGrid.SetRoof(context.Cell(x, z), RoofDefOf.RoofConstructed);
+                }
+            }
+            engine = (Building_GravEngine)context.Place(ThingDefOf.GravEngine, 9, 11);
+            var console = context.Place(ThingDefOf.PilotConsole, 5, 12);
+            map.regionAndRoomUpdater.TryRebuildDirtyRegionsAndRooms();
+            context.Check("the console has found the engine", console.TryGetComp<CompPilotConsole>()?.engine == engine);
+
+            var post = Post(context, 6, -4, 4);
+            var cows = new[] { TiedCow(context, post, 7, -4), TiedCow(context, post, 6, -5) };
+            string Cows() => string.Join("; ", cows.Select(Where));
+            var handler = Handler(context);
+
+            var ritual = Find.IdeoManager.IdeosListForReading.SelectMany(ideo => ideo.PreceptsListForReading).OfType<Precept_GravshipLaunch>().FirstOrDefault();
+            context.Check("the game has the gravship launch ritual", ritual != null);
+            if (ritual == null)
+                return;
+            var target = new TargetInfo(console);
+            var assignments = new RitualRoleAssignments(ritual, target);
+            Ordo.AnimalGrazing.GrazingUtility.RecallForLaunch(map);
+            context.Check("the pen would take the recalled cow before the launch", AnimalPenUtility.GetPenAnimalShouldBeTakenTo(handler, cows[0], out _) != null);
+
+            // The game's own start of the launch. Without fuel or a pilot it makes no ritual lord, but sends the animals all the same
+            ritual.behavior.TryExecuteOn(target, null, ritual, null, assignments);
+            context.Check($"both cows are to board: {engine.pawnsToBoard?.Count}", engine.pawnsToBoard != null && cows.All(engine.pawnsToBoard.Contains));
+            context.Check($"both are untied: {Cows()}; the post lists {post.TiedAnimals.Count}", cows.All(cow => !cow.roping.IsRoped && GrazingUtility.PostTiedTo(cow) == null) && post.TiedAnimals.Count == 0);
+            context.Check("no pen or hitching spot takes a boarding cow", AnimalPenUtility.GetPenAnimalShouldBeTakenTo(handler, cows[0], out _) == null
+                && AnimalPenUtility.GetHitchingPostAnimalShouldBeTakenTo(handler, cows[0], out _) == null && GrazingUtility.BusyElsewhere(cows[0]));
+
+            var led = false;
+            if (!await context.Until("both cows are aboard", () =>
+                {
+                    led |= cows.Any(cow => cow.roping.IsRoped);
+                    return cows.All(GrazingUtility.IsOnGravship);
+                }, LeadTicks))
+            {
+                context.Fail(Cows());
+                return;
+            }
+            await context.Step(600);
+            context.Check($"they stay aboard, and no handler led them: {Cows()}", cows.All(GrazingUtility.IsOnGravship) && !led && !cows.Any(cow => cow.roping.IsRoped));
+
+            // Cancelled, as LordJob_Ritual.Cleanup does it
+            ritual.behavior.Cleanup(new LordJob_Ritual(target, ritual, null, ritual.behavior.def.stages, assignments));
+            context.Check($"after cancelling, nothing is boarding or tied: {Cows()}", engine.pawnsToBoard == null && cows.All(cow => GrazingUtility.PostTiedTo(cow) == null));
+            post.Grazing = true;
+            if (!await context.Until("handlers lead both cows out again", () => cows.All(cow => cow.roping.IsRopedToSpot && GrazingUtility.IsGrazing(cow)), LeadTicks))
+                context.Fail(Cows());
+        }
+        finally
+        {
+            if (engine != null)
+            {
+                engine.pawnsToBoard = null;
+                engine.pawnsToLeave = null;
+            }
+            foreach (var cell in ship)
+            {
+                map.roofGrid.SetRoof(cell, null);
+                foreach (var building in cell.GetThingList(map).OfType<Building>().ToList())
+                    building.Destroy();
+            }
+            foreach (var cell in ship)
+                if (map.terrainGrid.FoundationAt(cell) != null)
+                    map.terrainGrid.RemoveFoundation(cell, false);
+            snapshot.Restore();
+        }
+    }
+
+    // When the game drops a tied animal's rope but leaves it on the post's list, the next check takes it off
+    private static Task DroppedRopeForgotten(ScenarioContext context)
+    {
+        var post = Post(context, 6, 0, 4);
+        var dropped = TiedCow(context, post, 7, 0);
+        var tied = TiedCow(context, post, 6, 1);
+        dropped.roping.BreakRopeWithRoper();
+        context.Check($"the game drops the rope but leaves the cow listed: {Where(dropped)}", !dropped.roping.IsRoped && post.TiedAnimals.Contains(dropped));
+        context.Map.GetComponent<GrazingMapComponent>().Check();
+        context.Check($"the check takes it off the post: {Where(dropped)}", !post.TiedAnimals.Contains(dropped) && !GrazingUtility.IsGrazing(dropped));
+        context.Check($"the cow still tied stays: {Where(tied)}", post.TiedAnimals.Contains(tied) && tied.roping.IsRopedToSpot);
+        return Task.CompletedTask;
+    }
+
+    // The launch dialog's line names an animal tied off the ship: in red as left behind, or as walking aboard by itself when
+    // colony animals are to board. One standing on the ship counts as aboard
     private static Task LaunchDialogLine(ScenarioContext context)
     {
         var info = Harmony.GetPatchInfo(AccessTools.Method(typeof(Dialog_BeginRitual), nameof(Dialog_BeginRitual.DrawExtraInfo)));
@@ -1156,12 +1269,19 @@ public static class AnimalGrazingScenarios
 
         var post = Post(context, 6, 0, 4);
         var cow = TiedCow(context, post, 7, 1);
-        var line = Ordo.AnimalGrazing.Patches.LaunchLine(context.Map);
-        context.Check($"the line names the cow off the ship: {line}", line != null && line.Contains(cow.LabelShort) && line.Contains("aren't aboard"));
+        var line = Ordo.AnimalGrazing.Patches.LaunchLine(context.Map, false);
+        context.Check($"the line names the cow off the ship: {line}", line != null && line.Contains(cow.LabelShort) && line.Contains("left behind"));
+        line = Ordo.AnimalGrazing.Patches.LaunchLine(context.Map, true);
+        context.Check($"boarding colony animals, it says the cow walks aboard: {line}", line != null && line.Contains(cow.LabelShort) && line.Contains("by themselves") && !line.Contains("left behind"));
         context.Check($"the map's animals not aboard are just the cow: {GrazingUtility.AnimalsNotAboard(context.Map).Count}", GrazingUtility.AnimalsNotAboard(context.Map).SequenceEqual(new[] { cow }));
 
+        var under = cow.Position;
+        context.Map.terrainGrid.SetFoundation(under, TerrainDefOf.Substructure);
+        context.Check("a cow standing on the ship is aboard, though tied to a post off it", GrazingUtility.AnimalsNotAboard(context.Map).Count == 0);
+        context.Map.terrainGrid.RemoveFoundation(under, false);
+
         cow.roping.UnropeFromSpot();
-        line = Ordo.AnimalGrazing.Patches.LaunchLine(context.Map);
+        line = Ordo.AnimalGrazing.Patches.LaunchLine(context.Map, false);
         context.Check($"untied, the line says all are aboard: {line}", line != null && line.Contains("All grazing animals are back aboard"));
         return Task.CompletedTask;
     }

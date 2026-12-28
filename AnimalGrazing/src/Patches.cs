@@ -40,8 +40,24 @@ public static class Patches
             postfix: new HarmonyMethod(GetRitualBeginWindow_Postfix)
         );
 
-        // The launch dialog lists ritual notes through DrawExtraInfo every frame, so a line added there stays up to date as
-        // handlers bring animals aboard
+        // The game has every animal walk aboard by itself once the launch starts, but leaves it tied to its post
+        harmony.TryPatch(
+            AccessTools.Method(typeof(RitualBehaviorWorker_GravshipLaunch), nameof(RitualBehaviorWorker_GravshipLaunch.TryExecuteOn)),
+            "RitualBehaviorWorker_GravshipLaunch.TryExecuteOn",
+            "animals boarding a gravship stay tied to their grazing posts",
+            postfix: new HarmonyMethod(LaunchStarted_Postfix)
+        );
+
+        // Without a pen to go to, the game's pen roping tries the caravan hitching spots next
+        harmony.TryPatch(
+            AccessTools.Method(typeof(AnimalPenUtility), nameof(AnimalPenUtility.GetHitchingPostAnimalShouldBeTakenTo)),
+            "AnimalPenUtility.GetHitchingPostAnimalShouldBeTakenTo",
+            "handlers may lead animals boarding a gravship to a hitching spot",
+            prefix: new HarmonyMethod(GetHitchingPostAnimalShouldBeTakenTo_Prefix)
+        );
+
+        // The launch dialog lists ritual notes through DrawExtraInfo every frame, so a line added there follows the
+        // dialog's "Board colony animals" checkbox
         harmony.TryPatch(
             AccessTools.Method(typeof(Dialog_BeginRitual), nameof(Dialog_BeginRitual.DrawExtraInfo)),
             "Dialog_BeginRitual.DrawExtraInfo",
@@ -57,9 +73,9 @@ public static class Patches
         ref float totalInfoHeight
     )
     {
-        if (__instance is not Dialog_BeginGravshipLaunch || __instance.map is not { } map)
+        if (__instance is not Dialog_BeginGravshipLaunch dialog || __instance.map is not { } map)
             return;
-        var text = LaunchLine(map);
+        var text = LaunchLine(map, dialog.boardColonyAnimals);
         if (text == null)
             return;
         var height = Mathf.Max(Text.CalcHeight(text, viewRect.width) + 3f, 28f);
@@ -68,8 +84,14 @@ public static class Patches
         totalInfoHeight += height;
     }
 
-    /// <summary>The launch dialog's line about grazing animals, or null on a map without grazing posts.</summary>
-    public static string LaunchLine(Map map)
+    /// <summary>
+    /// The launch dialog's line about grazing animals, or null on a map without grazing posts. With
+    /// <paramref name="boardAnimals" />, the dialog's "Board colony animals", they walk aboard by themselves.
+    /// </summary>
+    public static string LaunchLine(
+        Map map,
+        bool boardAnimals
+    )
     {
         if (map.listerBuildings.AllBuildingsColonistOfDef(GrazingDefOf.Ordo_GrazingPost).Count == 0)
             return null;
@@ -77,6 +99,8 @@ public static class Patches
         if (animals.Count == 0)
             return "Ordo_AnimalGrazing_LaunchAllAboard".Translate().Colorize(ColorLibrary.Green);
         var names = string.Join(", ", animals.Select(animal => animal.LabelShort));
+        if (boardAnimals)
+            return "Ordo_AnimalGrazing_LaunchWillBoard".Translate(animals.Count, names);
         return "Ordo_AnimalGrazing_LaunchNotAboard".Translate(animals.Count, names).Colorize(ColorLibrary.RedReadable);
     }
 
@@ -87,6 +111,25 @@ public static class Patches
         var recalled = GrazingUtility.RecallForLaunch(map);
         if (recalled > 0)
             Messages.Message("Ordo_AnimalGrazing_RecalledForLaunch".Translate(recalled), MessageTypeDefOf.CautionInput, historical: false);
+    }
+
+    private static void LaunchStarted_Postfix(TargetInfo target)
+    {
+        if (target.Map is { } map)
+            GrazingUtility.UntieBoarding(map);
+    }
+
+    private static bool GetHitchingPostAnimalShouldBeTakenTo_Prefix(
+        Pawn animal,
+        ref string jobFailReason,
+        ref Building __result
+    )
+    {
+        if (animal == null || !GrazingUtility.IsBoardingGravship(animal))
+            return true;
+        jobFailReason = "Ordo_AnimalGrazing_BoardingGravship".Translate();
+        __result = null;
+        return false;
     }
 
     private static void RopeToSpot_Postfix(
@@ -113,9 +156,12 @@ public static class Patches
         ref CompAnimalPenMarker __result
     )
     {
-        if (animal == null || !GrazingUtility.IsGrazing(animal))
+        if (animal == null)
             return true;
-        jobFailReason = null;
+        var boarding = GrazingUtility.IsBoardingGravship(animal);
+        if (!boarding && !GrazingUtility.IsGrazing(animal))
+            return true;
+        jobFailReason = boarding ? "Ordo_AnimalGrazing_BoardingGravship".Translate() : null;
         __result = null;
         return false;
     }

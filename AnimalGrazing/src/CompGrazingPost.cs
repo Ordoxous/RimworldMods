@@ -135,6 +135,22 @@ public class CompGrazingPost : CompHitchingSpot
     /// <summary>The animals tied to this post, in the order they were tied.</summary>
     public List<Pawn> TiedAnimals => ropedPawns;
 
+    /// <summary>
+    /// Takes animals no longer tied here off the list. When a tied animal can't reach its post, behind a closed door say, the
+    /// game drops the rope but leaves the animal listed: it would count as grazing, so no handler would fetch it.
+    /// </summary>
+    public void ForgetUntied()
+    {
+        for (var i = ropedPawns.Count - 1; i >= 0; i--)
+        {
+            var animal = ropedPawns[i];
+            if (animal?.roping == null || animal.roping.RopedToHitchingSpot != parent)
+                ropedPawns.RemoveAt(i);
+            else if (!animal.roping.IsRopedToSpot)
+                animal.roping.TryUnropeFromHitchingSpot();
+        }
+    }
+
     public bool Accepts(Pawn animal) => animalFilter.Allows(animal) && AnimalPenUtility.GetFixedAnimalFilter().Allows(animal);
 
     /// <summary>Whether the post takes and keeps this animal: it passes the filter and isn't recalled for being sick or wounded.</summary>
