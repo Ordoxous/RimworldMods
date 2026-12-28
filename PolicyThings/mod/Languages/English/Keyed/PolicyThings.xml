@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <!-- Mod settings -->
+  <Ordo_PolicyThings_SettingsCategory>Policy Things</Ordo_PolicyThings_SettingsCategory>
+  <Ordo_PolicyThings_LoadingHeader>Loading policies</Ordo_PolicyThings_LoadingHeader>
+  <Ordo_PolicyThings_LoadingIntro>Select a shuttle and click "Loading policy" to pick or manage them. They're part of each save.</Ordo_PolicyThings_LoadingIntro>
+  <Ordo_PolicyThings_DrugsHeader>Drug groups</Ordo_PolicyThings_DrugsHeader>
+
+  <!-- On a shuttle -->
+  <Ordo_PolicyThings_Gizmo>Loading policy</Ordo_PolicyThings_Gizmo>
+  <Ordo_PolicyThings_GizmoWith>Loading: {0}</Ordo_PolicyThings_GizmoWith>
+  <Ordo_PolicyThings_GizmoDesc>Pick what haulers keep this shuttle loaded with. The policy stays with the shuttle: it loads whenever it's at home, and again after each trip.\n\nUnload pauses it until the next launch.</Ordo_PolicyThings_GizmoDesc>
+  <Ordo_PolicyThings_None>No policy</Ordo_PolicyThings_None>
+  <Ordo_PolicyThings_Pause>Pause "{0}"</Ordo_PolicyThings_Pause>
+  <Ordo_PolicyThings_Resume>Resume "{0}"</Ordo_PolicyThings_Resume>
+  <Ordo_PolicyThings_Manage>Manage loading policies...</Ordo_PolicyThings_Manage>
+  <Ordo_PolicyThings_Inspect>Loading policy: {0}</Ordo_PolicyThings_Inspect>
+  <Ordo_PolicyThings_InspectPaused>(paused until the next launch)</Ordo_PolicyThings_InspectPaused>
+  <Ordo_PolicyThings_InspectAway>(loads at home)</Ordo_PolicyThings_InspectAway>
+  <Ordo_PolicyThings_PausedByUnload>{0}: loading policy "{1}" is paused until the next launch.</Ordo_PolicyThings_PausedByUnload>
+
+  <!-- Policy window -->
+  <Ordo_PolicyThings_ManageTitle>Loading policies</Ordo_PolicyThings_ManageTitle>
+  <Ordo_PolicyThings_ManageTip>What haulers keep a shuttle loaded with while it's at home.</Ordo_PolicyThings_ManageTip>
+  <Ordo_PolicyThings_NewPolicyName>Loading policy {0}</Ordo_PolicyThings_NewPolicyName>
+  <Ordo_PolicyThings_StarterName>Sell gear below excellent</Ordo_PolicyThings_StarterName>
+  <Ordo_PolicyThings_NoUsers>No shuttle here uses this policy.</Ordo_PolicyThings_NoUsers>
+  <Ordo_PolicyThings_Users>Used by: {0}</Ordo_PolicyThings_Users>
+  <Ordo_PolicyThings_StoredOnly>Only take items in storage</Ordo_PolicyThings_StoredOnly>
+  <Ordo_PolicyThings_StoredOnlyTip>Only items in a stockpile or on a shelf are loaded. Off, items lying anywhere in the home area are too, such as gear a colonist has just taken off.\n\nForbidden items are never loaded.</Ordo_PolicyThings_StoredOnlyTip>
+  <Ordo_PolicyThings_ForNew>New shuttles start with this policy</Ordo_PolicyThings_ForNew>
+  <Ordo_PolicyThings_ForNewTip>Shuttles built from now on use this policy until you pick another.</Ordo_PolicyThings_ForNewTip>
+  <Ordo_PolicyThings_FreeMass>Leave free for people: {0} kg</Ordo_PolicyThings_FreeMass>
+  <Ordo_PolicyThings_FreeMassTip>Cargo stops this far below the shuttle's capacity, so a pilot and passengers still fit. When not everything fits, the items worth the most per kg go first.</Ordo_PolicyThings_FreeMassTip>
+
+</LanguageData>

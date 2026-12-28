@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using HarmonyLib;
 using Ordo.DrugPolicyUi;
+using Ordo.PolicyThings;
 using RimWorld;
 using Verse;
 using Verse.AI;
@@ -13,7 +14,7 @@ namespace Ordo.BridgeTools.Scenarios;
 
 // Core has few drugs, so most scenarios make a group of their own from Core's (beer, smokeleaf, psychite tea). Every scenario
 // that changes the groups puts the saved settings back in a finally, and works on a policy of its own that it deletes after.
-public static class DrugPolicyUiScenarios
+public static class PolicyThingsDrugScenarios
 {
     // Suites: "setup" for defs and patches, "groups" for editing groups, "policy" for per-policy settings and saving,
     // "schedule" for the shared cooldown, pick order and tolerance limit, "carry" for group carry counts, "ui" for the
@@ -51,7 +52,7 @@ public static class DrugPolicyUiScenarios
 
         public SettingsBackup()
         {
-            var settings = DrugPolicyUiMod.Settings;
+            var settings = PolicyThingsMod.Settings;
             groups = settings.groups.Select(Clone).ToList();
             nextCustomId = settings.nextCustomId;
         }
@@ -69,7 +70,7 @@ public static class DrugPolicyUiScenarios
 
         public void Dispose()
         {
-            var settings = DrugPolicyUiMod.Settings;
+            var settings = PolicyThingsMod.Settings;
             settings.groups = groups;
             settings.nextCustomId = nextCustomId;
             settings.Write();
@@ -170,7 +171,7 @@ public static class DrugPolicyUiScenarios
         {
             var info = Harmony.GetPatchInfo(method);
             context.Check($"{method.DeclaringType?.Name}.{method.Name} has the mod's patch",
-                info != null && info.Prefixes.Concat(info.Postfixes).Any(patch => patch.owner == "Ordo.DrugPolicyUi"));
+                info != null && info.Prefixes.Concat(info.Postfixes).Any(patch => patch.owner == PolicyThingsMod.HarmonyId));
         }
 
         return Task.CompletedTask;
@@ -184,7 +185,7 @@ public static class DrugPolicyUiScenarios
         var group = TestGroup(Smokeleaf, PsychiteTea);
         context.Check($"a new group holds what was added, in order: {Names(group.members)}", group.members.SequenceEqual(new[] { Smokeleaf, PsychiteTea }));
         context.Check("its drugs report it as their group", DrugGroups.GroupOf(Smokeleaf) == group && DrugGroups.GroupOf(PsychiteTea) == group);
-        var saved = DrugPolicyUiMod.Settings.groups.FirstOrDefault(change => change.id == group.id);
+        var saved = PolicyThingsMod.Settings.groups.FirstOrDefault(change => change.id == group.id);
         context.Check($"saved as a custom group: {saved?.id} [{string.Join(",", saved?.members ?? new List<string>())}]",
             saved != null && saved.Custom && saved.members.SequenceEqual(new[] { "SmokeleafJoint", "PsychiteTea" }));
 
@@ -206,7 +207,7 @@ public static class DrugPolicyUiScenarios
 
         DrugGroups.Delete(DrugGroups.Get(group.id));
         context.Check("a deleted custom group is gone, settings and all",
-            DrugGroups.Get(group.id) == null && DrugPolicyUiMod.Settings.groups.All(change => change.id != group.id) && DrugGroups.GroupOf(PsychiteTea) == null);
+            DrugGroups.Get(group.id) == null && PolicyThingsMod.Settings.groups.All(change => change.id != group.id) && DrugGroups.GroupOf(PsychiteTea) == null);
         return Task.CompletedTask;
     }
 
@@ -225,7 +226,7 @@ public static class DrugPolicyUiScenarios
             && (ModsConfig.IsActive("vanillaexpanded.vcookebakery") || PolicyWindow.AddToGroupOptions(PsychiteTea).All(option => option.Label != "Confections")));
         DrugGroups.Remove(Smokeleaf);
         DrugGroups.Remove(Beer);
-        var saved = DrugPolicyUiMod.Settings.groups.FirstOrDefault(change => change.id == def.defName);
+        var saved = PolicyThingsMod.Settings.groups.FirstOrDefault(change => change.id == def.defName);
         context.Check($"taking beer out of Alcohol records it as removed: [{string.Join(",", saved?.removed ?? new List<string>())}]",
             saved != null && saved.removed.Contains("Beer") && DrugGroups.GroupOf(Beer) == null);
 
@@ -234,12 +235,12 @@ public static class DrugPolicyUiScenarios
 
         DrugGroups.Delete(DrugGroups.Get(def.defName));
         context.Check("a deleted ready-made group is gone, and kept as deleted so the def doesn't bring it back",
-            DrugGroups.Get(def.defName) == null && DrugPolicyUiMod.Settings.groups.Any(change => change.id == def.defName && change.deleted));
+            DrugGroups.Get(def.defName) == null && PolicyThingsMod.Settings.groups.Any(change => change.id == def.defName && change.deleted));
 
         DrugGroups.Reset(def);
         alcohol = DrugGroups.Get(def.defName);
         context.Check($"reset brings it back as the def has it: {(alcohol == null ? "missing" : Names(alcohol.members))}",
-            alcohol != null && alcohol.members.Contains(Beer) && DrugPolicyUiMod.Settings.groups.All(change => change.id != def.defName));
+            alcohol != null && alcohol.members.Contains(Beer) && PolicyThingsMod.Settings.groups.All(change => change.id != def.defName));
         return Task.CompletedTask;
     }
 

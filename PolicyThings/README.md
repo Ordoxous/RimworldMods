@@ -1,10 +1,65 @@
-# DrugPolicyUi
+# PolicyThings
 
-Shows "Grouped Drug Policies" in game, package ID `Ordo.DrugPolicyUi`. It groups similar drugs in the drug policy window, so a schedule like "one confection every 3 days" is set once for the whole group and **counts any member**.
+Shows "Policy Things" in game, package ID `Ordo.PolicyThings`. Two parts:
+
+- **Loading policies** (`src/Loading`, namespace `Ordo.PolicyThings`): what haulers keep a shuttle loaded with.
+- **Drug groups** (`src/Drugs`, namespace `Ordo.DrugPolicyUi`): the drug policy window by group. This was a mod of its own, Grouped Drug Policies (`Ordo.DrugPolicyUi`), until 2026-12-28.
+
+**The drug part keeps its old namespace and translation keys.** Saves name `Ordo.DrugPolicyUi.GameComponent_DrugGroups`, `DrugGroups.xml` and the settings file name classes in it, and renaming them would lose groups. At the first start `PolicyThingsMod.ImportDrugGroups` reads the old mod's `Mod_DrugPolicyUi_DrugPolicyUiMod.xml`, which stays as it is. The two mods are marked incompatible.
+
+Dependencies: Harmony. Loading policies need something to load: Odyssey's passenger shuttle, or modded craft built like it. MultiFloors is optional.
+
+## Loading policies
+
+Started 2026-12-28, to replace picking every weapon and piece of apparel below excellent by hand in the load window before each sales trip. The nearest mods: Transporter Loadouts (a fixed list of counts that isn't topped up once loading starts) and Auto Cargo (a filter and mass limit per shuttle).
+
+### What the player gets
+
+- A **Loading policy** button on a shuttle: pick one, pause it, or manage them. It applies to every selected shuttle.
+- A policy is an item filter (quality, condition, special filters), plus **Only take items in storage** (on), **Leave free for people** (100 kg) and **New shuttles start with this policy**.
+- A starter policy in every save, "Sell gear below excellent": apparel and weapons from awful to good, less what no trader takes (biocoded, tainted). No shuttle uses it until it's picked.
+- It loads at home only, on any level of it. The policy stays with the shuttle through a flight.
+- **Unload or Cancel load pauses it** until the next launch, or Resume in the menu.
+
+### How it works
+
+| Part | Where |
+|---|---|
+| The policy | `LoadingPolicy.cs` |
+| The save's policies, the starter, the one for new shuttles | `LoadingPolicies.cs` (a game component) |
+| A shuttle's policy, its button, and keeping the load list | `CompLoadingPolicy.cs`, added by `mod/Patches/Transporters.xml` |
+| What to load now | `LoadingPlan.cs` |
+| The window | `Dialog_ManageLoadingPolicies.cs` |
+| Pausing on unload, and quiet messages | `LoadingPatches.cs` |
+
+- **It only writes the transporter's `leftToLoad`.** The game's own haulers do the rest, and the MultiFloors fork's from other levels. Every 250 ticks, and right after an edit, the comp takes its entries off and makes them again, so an item that was used, forbidden or ruled out just drops off.
+- **The player's own entries** (from the load window) are left alone and count towards the mass. The comp remembers the entry objects it made (`made`), and their things (`ours`) to know them after a save. Things alone don't do: `Pawn_CarryTracker` adds the part of a stack a hauler splits off to the entry, and a used-up stack's id, and so its hash, is reset. Either way the entry looked like the player's, stayed on the list and was counted twice. `loading_counts_add_up` hauls the same steel with 24 random haulers to catch that.
+- **Mass:** cargo stays under the capacity less the free mass; with people aboard, everything stays under the capacity. What haulers are already carrying is counted first, then items by market value per kg, so the best go when not all fit.
+- **Only spawned items**, so it never empties outfit stands or bookcases, which the game's load window does list.
+- **Messages:** "finished loading" and "can't load more" stay quiet while only the policy's entries are left, since the list is always being added to. They still come for the player's own.
+- **Which transporters:** those loaded on their own (`max1PerGroup`) that can be added to while loading. Transport pods are loaded in groups and used up by a launch, so a policy on one has nothing to stay on.
+- **Other levels** only with the MultiFloors fork (`TransportersAcrossLevels`), as nobody would bring the items otherwise.
+
+### Testing
+
+Profiles: `policythings` and `policythings-headless`; `policythings-multifloors-headless` for `loading_other_levels`. Suite `loading` in `tools/BridgeTools/Scenarios/PolicyThingsLoadingScenarios.cs`; `loading_old_drug_groups` is in `setup`.
+
+`ordo/stage_loadingpolicy` places a shuttle with the starter policy beside knives of every quality (`window: true` opens the policy window). Wait for a save to finish loading before calling it.
+
+**Results, 2026-12-28:** 26 of 26 pass (25 on `policythings-headless`, with the 13 drug scenarios among them, and `loading_other_levels` on `policythings-multifloors-headless`). In the windowed profile the button and the window were checked by screenshot, and a save made halfway through loading carried on after it was loaded. Not yet checked: a real flight there and back (`loading_unload_pauses` only despawns and respawns the shuttle as a launch does), the window with Allowed Things' panel, and the player's whole mod list.
+
+### Open questions
+
+- Keeping some of an item at home (such as 100 medicine) before the rest is loaded.
+- Transport pods, by giving the policy to the launcher.
+
+## Drug groups
+
+It groups similar drugs in the drug policy window, so a schedule like "one confection every 3 days" is set once for the whole group and **counts any member**.
 
 Started 2026-12-21 as our own take on HICON's [Drug Policy Groups](https://steamcommunity.com/sharedfiles/filedetails/?id=3841646604) (`HICON.DrugPolicyGroups`, decompiled in `C:\Users\Ben\RimWorldDecompiled\mods\hicon.drugpolicygroups`). What this one adds: ready-made groups from XML, matched by name or chemical; editing groups in the policy window itself; switching members off per policy; a tolerance limit of its own; and a readout of when each group is next due. Both mods store group settings by copying them into the members' entries, so either is safe to remove.
 
-## What the player gets
+### What the player gets
 
 - **A group row** in each policy with the game's columns (carry count, addiction, recreation, scheduled, frequency, mood and recreation thresholds) plus **Only if tolerance below**. They apply to every member.
 - **One cooldown:** members are timed on the group's records added together. A beer today blocks a joint today when the group is every 2 days, and a beer plus a joint make two doses of a twice-a-day group.
@@ -15,7 +70,7 @@ Started 2026-12-21 as our own take on HICON's [Drug Policy Groups](https://steam
 - **Assign tab readout:** hovering a pawn's drug policy lists each scheduled group: due now, tomorrow or in N days (or N of M today), the last member taken and when, and any member skipped for tolerance.
 - **Editing:** "New group" in the toolbar, a + on every ungrouped drug (into a group or a new one), an × on every member to take it out, and rename and delete buttons on a group row while hovered. A search box and Expand/Collapse all.
 
-## Groups
+### Groups
 
 Ready-made groups are `Ordo.DrugPolicyUi.DrugGroupDef`s in `mod/Defs/DrugGroups.xml`. Members are defNames resolved silently, so no `MayRequire` is needed. A group with no loaded member doesn't show. A def can also take every drug with given chemicals (`chemicals`), after its listed ones, minus `exclude`. A drug belongs to one group at most: the one with the lowest `order` claims it.
 
@@ -35,25 +90,25 @@ Chosen from a survey of every drug in the author's mod list (2026-12-21). Coffee
 
 **The player's changes** are saved in the mod's settings (`DrugGroupsSettings`), shared by every save, as changes on top of the defs: a `SavedGroup` per changed or player-made group, with its members in order, the def members taken out (`removed`), a new label and `deleted`. A def member that isn't in `members` or `removed` joins after the listed ones, so an alcohol added to the game later still joins Alcohol. Player-made groups have ids `Custom_<n>`. "Reset all groups to defaults" in the settings forgets every change.
 
-## Dependencies
+### Dependencies
 
 - **Hard:** Harmony.
 - **DLCs:** none.
 - **Integrations:** none by code. The ready-made groups name drugs from VBE, VBE Coffees and Teas, VCE, VCE Bakery and Alpha Crafts, all optional.
 
-## How it works
+### How it works
 
 | Part | Where |
 |---|---|
-| Group defs and the default members | `src/DrugGroupDef.cs`, `mod/Defs/DrugGroups.xml` |
-| The groups as they stand (defs plus saved changes), by drug index, and every edit, saved at once | `src/DrugGroups.cs` |
-| Saved changes | `src/DrugGroupsSettings.cs` |
-| Per-policy group settings (`GroupSettings`), kept in a `ConditionalWeakTable` by policy, saved inside the policy as `ordoDrugGroups`, copied with it, and **synced into the members' own entries** | `src/PolicyGroups.cs` |
-| Shared cooldown, pick order, tolerance limit | `src/Scheduling.cs` |
-| Group carry | `src/Scheduling.cs` (`GroupCarry`) |
-| The window | `src/PolicyWindow.cs` |
-| The Assign tab readout | `src/CooldownReadout.cs` |
-| Mod class, settings window, game component, patches | `src/DrugPolicyUiMod.cs` |
+| Group defs and the default members | `src/Drugs/DrugGroupDef.cs`, `mod/Defs/DrugGroups.xml` |
+| The groups as they stand (defs plus saved changes), by drug index, and every edit, saved at once | `src/Drugs/DrugGroups.cs` |
+| Saved changes | `src/Drugs/DrugGroupsSettings.cs` |
+| Per-policy group settings (`GroupSettings`), kept in a `ConditionalWeakTable` by policy, saved inside the policy as `ordoDrugGroups`, copied with it, and **synced into the members' own entries** | `src/Drugs/PolicyGroups.cs` |
+| Shared cooldown, pick order, tolerance limit | `src/Drugs/Scheduling.cs` |
+| Group carry | `src/Drugs/Scheduling.cs` (`GroupCarry`) |
+| The window | `src/Drugs/PolicyWindow.cs` |
+| The Assign tab readout | `src/Drugs/CooldownReadout.cs` |
+| Game component, patches | `src/Drugs/DrugPatches.cs` |
 
 - **Syncing into entries** is what keeps everything else working. Each member's `DrugPolicyEntry` gets the group's schedule, thresholds, addiction and recreation flags (recreation only for pleasure drugs; neither for a member switched off), so the game, Common Sense's mood check and any other mod read sensible per-drug settings, and a save without the mod keeps them. The group's carry count goes on its first enabled member's entry alone, for the same reason. Sync runs after every edit, for new policies (`MakeNewDrugPolicy`, `NewDrugPolicyFromDef`), on copy, after any group change (every policy), and once a game is up (`GameComponent_DrugGroups.FinalizeInit`).
 - **A policy that hasn't seen a group** starts its settings from the member's entry that's scheduled, else the first in use (scheduled, recreation or carried), else the first. Members the policy wasn't using start switched off, so the vanilla Social drugs policy, which allows beer for recreation, doesn't start pawns drinking every other alcohol.
@@ -64,19 +119,19 @@ Chosen from a survey of every drug in the author's mod list (2026-12-21). Coffee
 - **The window** replaces `Dialog_ManageDrugPolicies.DoContentsRect` with a prefix, and draws ungrouped drugs itself in the same columns, so it doesn't call the game's `DoEntryRow`. **Yayo's Combat** replaces `DoEntryRow` when its ammo option is on, to list ammo, medicine and food too; those rows would show here as plain rows without its narrower columns. The author's game has ammo off.
 - **Reordering** uses `ReorderableWidget`, a group per group's member rows, registered in every repaint whether on screen or not. A mouse-down reaches it only over the drag handle, so checkboxes and buttons in the row still work.
 
-## Testing
+### Testing
 
 **Profiles:**
-- `drugpolicyui`: Harmony, Core, Biotech, RimBridgeServer and the mod. Core has few drugs (beer, smokeleaf, psychite tea and the hard drugs), so scenarios make their own groups. Biotech only because the copied save has it.
-- `drugpolicyui-headless`: the same with no window.
+- `policythings`: Harmony, Core, Biotech, Odyssey, RimBridgeServer and the mod. Core has few drugs (beer, smokeleaf, psychite tea and the hard drugs), so scenarios make their own groups. Biotech only because the copied save has it.
+- `policythings-headless`: the same with no window.
 
-**Suites** (`tools/BridgeTools/Scenarios/DrugPolicyUiScenarios.cs`): `setup`, `groups`, `policy`, `schedule`, `carry`, `ui`. Each puts the saved settings back and deletes its own policy.
+**Suites** (`tools/BridgeTools/Scenarios/PolicyThingsDrugScenarios.cs`): `setup`, `groups`, `policy`, `schedule`, `carry`, `ui`. Each puts the saved settings back and deletes its own policy.
 
 **Results, 2026-12-21, after adding Cocktails, Light drugs and the corpse-rum exclusion:** 13 of 13 pass on `drugpolicyui-headless`, no errors or warnings logged; `setup_defs_and_patches` now also checks the nine groups, Cocktails ordered before Alcohol, the corpse rums excluded, and Light drugs holding Core's smokeleaf first and psychite tea.
 
 **Results, 2026-12-21:** 13 of 13 pass on `drugpolicyui-headless` and `drugpolicyui`, no warnings or errors logged. The first run failed three: two test mistakes, and a real bug where a carried member lost to the group's first member on the floor when the game had picked that one. In the windowed profile the window was opened from the Assign tab and checked by screenshot: the Alcohol group row with the tolerance column, the ungrouped list with + buttons, expanding a group, member rows (drag handle, on/off, "Uses the group's settings", remove), adding a drug to a group from the + menu, and "New group with…" opening the rename dialog. That caught two more, both fixed and now in `groups_ready_made_changes`: a drug added to an unchanged ready-made group went first instead of last (its first saved change started from an empty member list), and the + menu listed ready-made groups with nothing loaded. Not yet checked: dragging with the real mouse, the readout tooltip by hand (the test map has no colonists), and the ready-made groups with their mods loaded.
 
-## Open questions
+### Open questions
 
 - A profile with VBE, Coffees and Teas, VCE and the Bakery, to check the ready-made groups resolve and the window with real groups.
 - Whether a newly added member should start switched off in policies where it wasn't in use, as members do when a policy first sees a group. Today it takes the group's settings.

@@ -1,54 +1,10 @@
 using System.Collections.Generic;
-using System.Linq;
 using HarmonyLib;
+using Ordo.PolicyThings;
 using RimWorld;
-using UnityEngine;
 using Verse;
 
 namespace Ordo.DrugPolicyUi;
-
-public class DrugPolicyUiMod : Mod
-{
-    public static DrugGroupsSettings Settings;
-
-    public DrugPolicyUiMod(
-        ModContentPack content
-    ) : base(content)
-    {
-        Settings = GetSettings<DrugGroupsSettings>();
-    }
-
-    public override string SettingsCategory() => "Ordo_DrugPolicyUi_SettingsCategory".Translate();
-
-    public override void DoSettingsWindowContents(
-        Rect inRect
-    )
-    {
-        var listing = new Listing_Standard();
-        listing.Begin(inRect);
-        listing.Label("Ordo_DrugPolicyUi_SettingsIntro".Translate());
-        listing.Gap();
-        foreach (var group in DrugGroups.All)
-        {
-            var members = group.members.Count == 0
-                ? "Ordo_DrugPolicyUi_NoMembersLoaded".Translate().ToString()
-                : string.Join(", ", group.members.Select(drug => drug.label));
-            listing.Label($"<b>{group.LabelCap}</b>: {members}");
-        }
-
-        var deleted = Settings.groups.Where(saved => saved.deleted).Select(saved => DefDatabase<DrugGroupDef>.GetNamedSilentFail(saved.id)).Where(def => def != null).ToList();
-        if (deleted.Count > 0)
-            listing.Label("Ordo_DrugPolicyUi_DeletedGroups".Translate(string.Join(", ", deleted.Select(def => def.label))));
-        listing.Gap();
-        if (listing.ButtonText("Ordo_DrugPolicyUi_ResetAll".Translate(), widthPct: 0.4f))
-        {
-            Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation("Ordo_DrugPolicyUi_ResetAllConfirm".Translate(), DrugGroups.ResetAll,
-                destructive: true));
-        }
-
-        listing.End();
-    }
-}
 
 // Policies built before groups existed, or loaded from a save, take their groups' settings once the game is up
 public class GameComponent_DrugGroups : GameComponent
@@ -69,7 +25,7 @@ public static class Patches
 
     static Patches()
     {
-        var harmony = new Harmony("Ordo.DrugPolicyUi");
+        var harmony = new Harmony(PolicyThingsMod.HarmonyId);
 
         Patch(harmony, AccessTools.Method(typeof(DrugPolicy), nameof(DrugPolicy.ExposeData)), "DrugPolicy.ExposeData",
             "group settings aren't saved", postfix: nameof(ExposeData_Postfix));

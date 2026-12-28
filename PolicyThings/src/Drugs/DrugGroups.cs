@@ -58,7 +58,7 @@ public static class DrugGroups
     // Goes up with every change to groups or members, for caches that depend on them
     public static int Version { get; private set; }
 
-    public static DrugGroupsSettings Settings => DrugPolicyUiMod.Settings;
+    public static DrugGroupsSettings Settings => PolicyThings.PolicyThingsMod.Settings;
 
     // What the game puts in a drug policy (DrugPolicy.InitializeIfNeeded)
     public static bool IsPolicyDrug(

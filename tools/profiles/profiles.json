@@ -36,10 +36,15 @@
     "variants": ["windowed", "headless"],
     "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "brrainz.rimbridgeserver", "ordo.tabgroups"]
   },
-  "drugpolicyui": {
-    "description": "Harmony, Core, Biotech, RimBridgeServer and DrugPolicyUi (Grouped Drug Policies). Core has few drugs, so scenarios make their own groups; Biotech only because the copied save has it.",
+  "policythings": {
+    "description": "Harmony, Core, Biotech, Odyssey, RimBridgeServer and PolicyThings (Policy Things). Odyssey for the passenger shuttle. Core has few drugs, so the drug scenarios make their own groups; Biotech only because the copied save has it.",
     "variants": ["windowed", "headless"],
-    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "brrainz.rimbridgeserver", "ordo.drugpolicyui"]
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "ludeon.rimworld.odyssey", "brrainz.rimbridgeserver", "ordo.policythings"]
+  },
+  "policythings-multifloors": {
+    "description": "As policythings-headless, plus Prepatcher and MultiFloors (Workshop), for loading a shuttle from other levels.",
+    "variants": ["headless"],
+    "mods": ["brrainz.harmony", "zetrith.prepatcher", "ludeon.rimworld", "ludeon.rimworld.biotech", "ludeon.rimworld.odyssey", "telardo.multifloors", "brrainz.rimbridgeserver", "ordo.policythings"]
   },
   "improvetab": {
     "description": "Harmony, Core, RimBridgeServer, Simple Improve and ImproveTab (Improve Tab).",

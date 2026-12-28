@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- Transporters loaded on their own that can be added to while loading: shuttles, and modded craft made like them.
+       Patched beside their transporter comp, so defs that inherit it get this too. -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef/comps[li[@Class="CompProperties_Transporter" and max1PerGroup="true" and canChangeAssignedThingsAfterStarting="true"]]</xpath>
+    <success>Always</success>
+    <value>
+      <li Class="Ordo.PolicyThings.CompProperties_LoadingPolicy" />
+    </value>
+  </Operation>
+</Patch>
