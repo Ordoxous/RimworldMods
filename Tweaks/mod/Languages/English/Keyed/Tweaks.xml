@@ -12,6 +12,12 @@
   <Ordo_Tweaks_UnreachableNeighbours>No cell next to it can be reached.</Ordo_Tweaks_UnreachableNeighbours>
   <Ordo_Tweaks_UnreachableMore>And {0} more.</Ordo_Tweaks_UnreachableMore>
 
+  <Ordo_Tweaks_NoStorageFor>No storage for {0}</Ordo_Tweaks_NoStorageFor>
+  <Ordo_Tweaks_NoStorageForKinds>No storage for {0} items</Ordo_Tweaks_NoStorageForKinds>
+  <Ordo_Tweaks_NoStorageForDesc>No stockpile or other storage in the base is set to take these:\n\n{0}\n\nAllow them in a stockpile, or make one for them (a dumping stockpile takes chunks and corpses).\n\n(Click to list them, and choose which ones need no storage.)</Ordo_Tweaks_NoStorageForDesc>
+  <Ordo_Tweaks_NoStorageDialog>Items with no storage</Ordo_Tweaks_NoStorageDialog>
+  <Ordo_Tweaks_NoStorageDialogDesc>No stockpile or other storage in your base is set to take these. Untick the ones you don't want an alert for. This applies to all your saves.</Ordo_Tweaks_NoStorageDialogDesc>
+
   <Ordo_Tweaks_TradeFilters>Filters</Ordo_Tweaks_TradeFilters>
   <Ordo_Tweaks_TradeFiltersActive>Filters ({0})</Ordo_Tweaks_TradeFiltersActive>
   <Ordo_Tweaks_TradeFiltersTip>Narrow the list, or group the variants of each item. Filters apply when the list is rebuilt: on opening, searching, sorting, Reset or changing a filter.</Ordo_Tweaks_TradeFiltersTip>

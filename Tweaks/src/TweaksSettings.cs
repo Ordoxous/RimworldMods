@@ -27,6 +27,7 @@ internal static class TweaksSettings
     public static bool SubstructureUnderLowWalls => GetBool("SubstructureUnderLowWalls", true);
     public static bool AttachmentBlueprintsGravship => GetBool("AttachmentBlueprintsGravship", true);
     public static bool UnreachableConstructionAlert => GetBool("UnreachableConstructionAlert", true);
+    public static bool NoStorageAlert => GetBool("NoStorageAlert", true);
     public static bool MergeReachableTargets => GetBool("MergeReachableTargets", true);
     public static bool BiosculpterStripApparel => GetBool("BiosculpterStripApparel", true);
     public static bool SplitSurgeryWork => GetBool("SplitSurgeryWork", true);

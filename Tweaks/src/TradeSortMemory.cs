@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
 using RimWorld;
@@ -144,11 +145,16 @@ public class TweaksModSettings : ModSettings
     public string TransferSorter1;
     public string TransferSorter2;
 
+    /// <summary>Def names of the items <see cref="Alert_ItemsWithNoStorage"/> leaves out, those of missing mods kept.</summary>
+    public HashSet<string> NoStorageNeeded = [];
+
     public override void ExposeData()
     {
         Scribe_Values.Look(ref TradeSorter1, "tradeSorter1");
         Scribe_Values.Look(ref TradeSorter2, "tradeSorter2");
         Scribe_Values.Look(ref TransferSorter1, "transferSorter1");
         Scribe_Values.Look(ref TransferSorter2, "transferSorter2");
+        Scribe_Collections.Look(ref NoStorageNeeded, "noStorageNeeded", LookMode.Value);
+        NoStorageNeeded ??= [];
     }
 }
