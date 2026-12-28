@@ -51,6 +51,12 @@
         <tooltip>Selecting a pawn on another map, such as from the colonist bar, keeps the tab that was open (Gear, Needs and so on), as selecting one on the same map does. Without this, switching maps closes it.</tooltip>
       </li>
       <li Class="XmlExtensions.Setting.Checkbox">
+        <key>WorkstationsBeforeWallMounted</key>
+        <defaultValue>true</defaultValue>
+        <label>Click workstations before wall-mounted things</label>
+        <tooltip>Clicking a workstation with something mounted on the wall over it, such as a lamp or a heater, selects the workstation first. Click again for the wall-mounted thing. Without this, the wall-mounted thing comes first.</tooltip>
+      </li>
+      <li Class="XmlExtensions.Setting.Checkbox">
         <key>UnskilledWorkBoxes</key>
         <defaultValue>true</defaultValue>
         <label>Plain work tab cells for work with no skill</label>

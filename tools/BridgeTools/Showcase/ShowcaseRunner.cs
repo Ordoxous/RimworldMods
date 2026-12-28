@@ -410,14 +410,20 @@ public sealed class ShowcaseStage : Stage
         UnityEngine.Vector2 position
     )
     {
-        var set = VirtualPointer?.GetMethod("SetPersistentPointer");
-        if (set == null)
+        if (!SetHover(position))
         {
             Fail("RimBridge's virtual cursor wasn't found, so tooltips can't be shown");
-            return;
         }
+    }
 
-        set.Invoke(null, new object[] { "screen", "showcase", "Showcase cursor", position, null, HoverMs, false });
+    /// <summary>Hover for scenarios, which must call ClearHover themselves. False if RimBridge's virtual cursor wasn't found.</summary>
+    public static bool SetHover(
+        UnityEngine.Vector2 position
+    )
+    {
+        var set = VirtualPointer?.GetMethod("SetPersistentPointer");
+        set?.Invoke(null, new object[] { "screen", "showcase", "Showcase cursor", position, null, HoverMs, false });
+        return set != null;
     }
 
     // The bar of main buttons along the bottom of the screen, which the gizmo grid sits on
