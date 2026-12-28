@@ -61,10 +61,8 @@ The table is generated from `tools/profiles/profiles.json`. To add or change a p
 | `mechupgradesui-multifloors` | both | 8 | As mechupgradesui, plus Prepatcher and MultiFloors (Workshop), for auto upgraders on other levels. |
 | `saddlebound-mountownership` | both | 7 | As saddlebound, plus Mount Ownership (Workshop), for the pleasure ride's handling of assigned mounts. |
 | `sillyanimalthings-modlist` | both | 35 | As sillyanimalthings-biotech, plus all four DLCs and every mod in the main modlist that adds animals (Alpha Animals, VAE and its add-ons, Megafauna, Biomes!, ReGrowth, Dark Ages Beasts, VFE Insectoids 2, ...) and their dependencies (Workshop). |
-| `billpolicies` | both | 5 | Harmony, Core, Odyssey, RimBridgeServer and BillPolicies (Crafting Policies). Odyssey only because the copied save has it. |
-| `billpolicies-bwm` | both | 6 | As billpolicies, plus Better Workbench Management, for its Count when away setting and the bill window beside its buttons. |
-| `billpolicies-nicebilltab` | windowed | 7 | As billpolicies-bwm, plus Nice Bill Tab, for the policy name on its bill cards. |
-| `billpolicies-billmods` | both | 9 | As billpolicies-nicebilltab, plus TD Find Lib and Everybody Gets One: the player's bill mods together, for the person counter and per-person modes. |
+| `billthings` | both | 6 | Harmony, Core, Odyssey, RimBridgeServer, Nice Bill Tab and BillThings (Bill Things): Nice Bill Tab's own layout. Odyssey only because the copied save has it. |
+| `billthings-billmods` | both | 10 | As billthings, plus Better Workbench Management, Nice Bill Tab - Expansion, TD Find Lib and Everybody Gets One: the player's bill mods together, with the side-by-side layout, the person counter and per-person modes. |
 | `tweaks-multifloors-bedrolls` | headless | 17 | As tweaks-multifloors-headless, plus Use Bedrolls (Workshop), for the forks compat with its home beds. |
 | `tweaks-multifloors-compat` | headless | 29 | As tweaks-multifloors-odyssey-headless, plus Royalty, VEF, VFE Empire, Alpha Memes, Vanilla Traits Expanded, Sensible Bed Ownership and Use Bedrolls (Workshop), for the forks compat with them. |
 | `tweaks-extras` | headless | 13 | As tweaks, plus the mods that few of its scenarios need, in one start: Perishable Spoil Time Filter, Performance Esmolas, Map Mode Framework and Faction Territories and Vassalage, Drag Select and Auto Surgery Policy (Workshop). tweaks-spoiltime and the like have them one at a time, to find which mod a failure comes from. |

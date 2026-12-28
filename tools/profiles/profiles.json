@@ -272,25 +272,17 @@
     "variants": ["windowed", "headless"],
     "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.royalty", "ludeon.rimworld.ideology", "ludeon.rimworld.biotech", "ludeon.rimworld.odyssey", "brrainz.rimbridgeserver", "oskarpotocki.vanillafactionsexpanded.core", "sarg.alphabiomes", "sarg.alphamemes", "biomesteam.coreframework", "spino.megafauna", "mlie.regrowthextinctanimals", "vanillaexpanded.vanillaanimalsexpanded", "vanillaexpanded.vaeendandext", "vanillaexpanded.vaeroy", "vanillaexpanded.vaewaste", "oskarpotocki.vfe.insectoid2", "vanillaexpanded.gravship", "vanillaexpanded.ideo.dryads", "vanillaquestsexpanded.ancients", "vanillaquestsexpanded.cryptoforge", "vanillaracesexpanded.phytokin", "biomesteam.biomescore", "van.beasts", "regrowth.botr.core", "vanillaexpanded.vpsycastse", "biomesteam.oasis", "biomesteam.biomespollutedlands", "chairheir.vperunesmith", "sarg.alphaanimals", "biomesteam.biomesprehistoric", "vanillaexpanded.gravship2", "sarg.alphagenes", "ordo.sillyanimalthings"]
   },
-  "billpolicies": {
-    "description": "Harmony, Core, Odyssey, RimBridgeServer and BillPolicies (Crafting Policies). Odyssey only because the copied save has it.",
+  "billthings": {
+    "description": "Harmony, Core, Odyssey, RimBridgeServer, Nice Bill Tab and BillThings (Bill Things): Nice Bill Tab's own layout. Odyssey only because the copied save has it.",
     "variants": ["windowed", "headless"],
-    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.odyssey", "brrainz.rimbridgeserver", "ordo.billpolicies"]
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.odyssey", "brrainz.rimbridgeserver", "andromeda.nicebilltab", "ordo.billthings"],
+    "saveFrom": "billpolicies"
   },
-  "billpolicies-bwm": {
-    "description": "As billpolicies, plus Better Workbench Management, for its Count when away setting and the bill window beside its buttons.",
+  "billthings-billmods": {
+    "description": "As billthings, plus Better Workbench Management, Nice Bill Tab - Expansion, TD Find Lib and Everybody Gets One: the player's bill mods together, with the side-by-side layout, the person counter and per-person modes.",
     "variants": ["windowed", "headless"],
-    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.odyssey", "brrainz.rimbridgeserver", "falconne.bwm", "ordo.billpolicies"]
-  },
-  "billpolicies-nicebilltab": {
-    "description": "As billpolicies-bwm, plus Nice Bill Tab, for the policy name on its bill cards.",
-    "variants": ["windowed"],
-    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.odyssey", "brrainz.rimbridgeserver", "falconne.bwm", "andromeda.nicebilltab", "ordo.billpolicies"]
-  },
-  "billpolicies-billmods": {
-    "description": "As billpolicies-nicebilltab, plus TD Find Lib and Everybody Gets One: the player's bill mods together, for the person counter and per-person modes.",
-    "variants": ["windowed", "headless"],
-    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.odyssey", "brrainz.rimbridgeserver", "falconne.bwm", "andromeda.nicebilltab", "memegoddess.tdfindlib", "memegoddess.everybodygetsone", "ordo.billpolicies"]
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.odyssey", "brrainz.rimbridgeserver", "falconne.bwm", "andromeda.nicebilltab", "hicon.nicebilltabexpansion", "memegoddess.tdfindlib", "memegoddess.everybodygetsone", "ordo.billthings"],
+    "saveFrom": "billpolicies"
   },
   "tweaks-multifloors-bedrolls": {
     "description": "As tweaks-multifloors-headless, plus Use Bedrolls (Workshop), for the forks compat with its home beds.",

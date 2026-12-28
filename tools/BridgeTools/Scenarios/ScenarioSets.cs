@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Ordo.BridgeTools.Scenarios;
 
@@ -27,7 +28,7 @@ public static class ScenarioSets
         ("Ordo.TabGroups", () => TabGroupsScenarios.All),
         ("Ordo.BioFuelFertilizer", () => BioFuelFertilizerScenarios.All),
         ("Ordo.AnimalGrazing", () => AnimalGrazingScenarios.All),
-        ("Ordo.BillPolicies", () => BillPoliciesScenarios.All),
+        ("Ordo.BillThings", () => BillThingsPolicyScenarios.All.Concat(BillThingsTabScenarios.All).Concat(BillThingsGroupScenarios.All).ToList()),
         ("Ordo.WallCabinets", () => WallCabinetsScenarios.All),
 #if MULTIFLOORS_FORK
         // The MultiFloors fork keeps MultiFloors' packageId; its scenarios are in the fork's own repo

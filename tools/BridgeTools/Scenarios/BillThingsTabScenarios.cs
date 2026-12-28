@@ -1,0 +1,325 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using NiceBillTab;
+using Ordo.BillPolicies;
+using Ordo.BillThings;
+using RimWorld;
+using Verse;
+
+namespace Ordo.BridgeTools.Scenarios;
+
+public static class BillThingsTabScenarios
+{
+    // Suites: "setup" for patches, "state" for why a bill isn't worked on, "recipes" for the recipe list, "ui" for
+    // drawing the tab
+    public static readonly List<Scenario> All = new()
+    {
+        new("setup_tab_patches", "setup", PatchesApplied),
+        new("state_suspended_satisfied_paused", "state", SuspendedSatisfiedPaused),
+        new("state_workers", "state", WorkerReasons),
+        new("state_ingredients", "state", IngredientReasons),
+        new("state_bench", "state", BenchReasons),
+        new("state_working", "state", Working),
+        new("state_progress_text", "state", ProgressText),
+        new("recipes_batches", "recipes", Batches),
+        new("recipes_makeable", "recipes", Makeable),
+        new("recipes_stock", "recipes", StockCounts),
+        new("recipes_badges", "recipes", Badges),
+        new("ui_tab_draws", "ui", TabDraws, needsWindow: true),
+    };
+
+    private static Building_WorkTable Smithy(
+        ScenarioContext context
+    ) => (Building_WorkTable)context.Build(ThingDef.Named("FueledSmithy"), 0, 0);
+
+    private static Building_WorkTable Stove(
+        ScenarioContext context
+    ) => (Building_WorkTable)context.Build(ThingDef.Named("ElectricStove"), 0, 0);
+
+    private static Bill_Production AddBill(
+        Building_WorkTable bench,
+        string recipe
+    )
+    {
+        var bill = (Bill_Production)DefDatabase<RecipeDef>.GetNamed(recipe).MakeNewBill();
+        bench.BillStack.AddBill(bill);
+        return bill;
+    }
+
+    private static void CheckState(
+        ScenarioContext context,
+        string when,
+        Bill bill,
+        BillStateKind kind,
+        string text
+    )
+    {
+        Stock.Forget();
+        var state = BillState.Read(bill, (Building_WorkTable)bill.billStack.billGiver);
+        context.Check($"{when}: {kind} \"{text}\", but was {state.Kind} \"{state.Text}\"", state.Kind == kind && state.Text.Contains(text));
+    }
+
+    private static Task PatchesApplied(
+        ScenarioContext context
+    )
+    {
+        context.Check($"every patch went in: {TabPatches.Applied} of {TabPatches.Wanted}", TabPatches.Applied == TabPatches.Wanted);
+        context.Check("Nice Bill Tab has what the cards need", Drawer.Ready);
+        return Task.CompletedTask;
+    }
+
+    private static Task SuspendedSatisfiedPaused(
+        ScenarioContext context
+    )
+    {
+        var bill = AddBill(Smithy(context), "Make_MeleeWeapon_Knife");
+        bill.suspended = true;
+        CheckState(context, "suspended", bill, BillStateKind.Suspended, "Suspended");
+        bill.suspended = false;
+        bill.repeatCount = 0;
+        CheckState(context, "no repeats left", bill, BillStateKind.Satisfied, "Done");
+        bill.repeatMode = BillRepeatModeDefOf.TargetCount;
+        bill.targetCount = 0;
+        CheckState(context, "at its target", bill, BillStateKind.Satisfied, "Satisfied");
+        bill.pauseWhenSatisfied = true;
+        bill.unpauseWhenYouHave = -1;
+        CheckState(context, "paused", bill, BillStateKind.Satisfied, "Paused until you have -1");
+        return Task.CompletedTask;
+    }
+
+    private static Task WorkerReasons(
+        ScenarioContext context
+    )
+    {
+        var bench = Smithy(context);
+        context.Place(ThingDefOf.Steel, 3, 0, stackCount: 75);
+        context.Place(ThingDefOf.Steel, 5, 0, stackCount: 75);
+        context.Place(ThingDefOf.WoodLog, 4, 0, stackCount: 75);
+        var sword = AddBill(bench, "Make_MeleeWeapon_LongSword");
+        CheckState(context, "no colonists", sword, BillStateKind.Blocked, "No one is assigned to");
+
+        var smith = context.Worker(-3, 0, WorkTypeDefOf.Smithing);
+        var crafting = smith.skills.GetSkill(SkillDefOf.Crafting);
+        crafting.Level = 0;
+        var needed = sword.recipe.skillRequirements.First();
+        CheckState(context, "unskilled smith", sword, BillStateKind.Blocked, $"Needs {needed.skill.LabelCap} {needed.minLevel}");
+        crafting.Level = 10;
+        CheckState(context, "skilled smith", sword, BillStateKind.Ready, "Ready");
+        sword.allowedSkillRange = new IntRange(15, 20);
+        CheckState(context, "skill range", sword, BillStateKind.Blocked, "15 to 20");
+        sword.allowedSkillRange = new IntRange(0, 20);
+        var other = context.Worker(-5, 0, WorkTypeDefOf.Hauling);
+        sword.SetPawnRestriction(other);
+        CheckState(context, "restricted to a hauler", sword, BillStateKind.Blocked, "isn't assigned to");
+        return Task.CompletedTask;
+    }
+
+    private static Task IngredientReasons(
+        ScenarioContext context
+    )
+    {
+        var bench = Smithy(context);
+        context.Place(ThingDefOf.WoodLog, 4, 0, stackCount: 75);
+        var smith = context.Worker(-3, 0, WorkTypeDefOf.Smithing);
+        smith.skills.GetSkill(SkillDefOf.Crafting).Level = 10;
+        var knife = AddBill(bench, "Make_MeleeWeapon_Knife");
+        knife.ingredientFilter.SetDisallowAll();
+        knife.ingredientFilter.SetAllow(ThingDefOf.Steel, true);
+        CheckState(context, "no steel", knife, BillStateKind.Blocked, "Missing");
+        CheckState(context, "names the one thing allowed", knife, BillStateKind.Blocked, "steel");
+        var few = context.Place(ThingDefOf.Steel, 3, 0, stackCount: 5);
+        CheckState(context, "too little steel", knife, BillStateKind.Blocked, "have 5");
+        few.stackCount = 75;
+        CheckState(context, "enough steel", knife, BillStateKind.Ready, "Ready");
+        few.SetForbidden(true, false);
+        CheckState(context, "forbidden steel", knife, BillStateKind.Blocked, "Missing");
+        few.SetForbidden(false, false);
+        knife.ingredientSearchRadius = 1f;
+        CheckState(context, "steel out of the bill's radius", knife, BillStateKind.Blocked, "Missing");
+        return Task.CompletedTask;
+    }
+
+    private static Task BenchReasons(
+        ScenarioContext context
+    )
+    {
+        var stove = Stove(context);
+        var cook = context.Worker(-3, 0, DefDatabase<WorkTypeDef>.GetNamed("Cooking"));
+        cook.skills.GetSkill(SkillDefOf.Cooking).Level = 10;
+        context.Place(ThingDef.Named("RawPotatoes"), 3, 0, stackCount: 75);
+        var meal = AddBill(stove, "CookMealSimple");
+        Stage.Power(stove, false);
+        CheckState(context, "no power", meal, BillStateKind.Blocked, "no power");
+        Stage.Power(stove, true);
+        CheckState(context, "powered, with potatoes", meal, BillStateKind.Ready, "Ready");
+        return Task.CompletedTask;
+    }
+
+    // A real bill job, so the state agrees with what the game does when it says "ready"
+    private static async Task Working(
+        ScenarioContext context
+    )
+    {
+        var stove = Stove(context);
+        Stage.Power(stove, true);
+        var cook = context.Worker(-3, 0, DefDatabase<WorkTypeDef>.GetNamed("Cooking"));
+        cook.skills.GetSkill(SkillDefOf.Cooking).Level = 10;
+        context.Place(ThingDef.Named("RawPotatoes"), 3, 0, stackCount: 75);
+        var meal = AddBill(stove, "CookMealSimple");
+        CheckState(context, "before anyone starts", meal, BillStateKind.Ready, "Ready");
+        await context.Until("the cook takes the bill", () => cook.CurJob?.bill == meal, 2500);
+        CheckState(context, "while cooking", meal, BillStateKind.Working, cook.LabelShortCap);
+    }
+
+    private static Task ProgressText(
+        ScenarioContext context
+    )
+    {
+        context.Check("reads 43/10", BillCards.TryProgress("43/10", out var have, out var target) && have == 43 && target == 10);
+        context.Check("reads 0 / 3", BillCards.TryProgress("0 / 3", out have, out target) && have == 0 && target == 3);
+        context.Check("a repeat count has no progress", !BillCards.TryProgress("5x", out _, out _));
+        return Task.CompletedTask;
+    }
+
+    private static List<RecipeHolder> Holders(
+        Building_WorkTable bench
+    ) => bench.def.AllRecipes.Where(recipe => recipe.AvailableNow).Select(recipe => new RecipeHolder(recipe.LabelCap, recipe)).ToList();
+
+    private static Task Batches(
+        ScenarioContext context
+    )
+    {
+        var stove = Stove(context);
+        var before = RecipeList.MakeableOnly;
+        RecipeList.MakeableOnly = false;
+        try
+        {
+            var all = Holders(stove);
+            var single = all.First(holder => holder.recipe.defName == "CookMealSimple");
+            var bulk = all.First(holder => holder.recipe.defName == "CookMealSimpleBulk");
+            var shown = RecipeList.Shown(all, stove);
+            context.Check("the simple meal keeps its row", shown.Contains(single));
+            context.Check("the x4 meal's own row is gone", !shown.Contains(bulk));
+            var batches = RecipeList.BatchesOf(single);
+            context.Check($"its row has both sizes, smallest first: {batches?.Select(RecipeList.Amount).ToStringSafeEnumerable()}",
+                batches != null && batches.SequenceEqual([single, bulk]));
+            var lost = all.Where(holder => !shown.Contains(holder) && !shown.Any(row => RecipeList.BatchesOf(row)?.Contains(holder) == true)).ToList();
+            context.Check($"every recipe is a row or on one: {string.Join(", ", lost.Select(holder => holder.recipe.defName))}", lost.Count == 0);
+        }
+        finally
+        {
+            RecipeList.MakeableOnly = before;
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private static Task Makeable(
+        ScenarioContext context
+    )
+    {
+        var bench = Smithy(context);
+        var knife = DefDatabase<RecipeDef>.GetNamed("Make_MeleeWeapon_Knife");
+        bool Can()
+        {
+            Stock.Forget();
+            return RecipeList.CanMake(knife, bench, Workers.On(bench.Map));
+        }
+
+        context.Check("nothing to make it from, no one to make it", !Can());
+        var smith = context.Worker(-3, 0, WorkTypeDefOf.Smithing);
+        smith.skills.GetSkill(SkillDefOf.Crafting).Level = 10;
+        context.Check("a smith but no steel", !Can());
+        context.Place(ThingDefOf.Steel, 3, 0, stackCount: 75);
+        context.Check("a smith and steel", Can());
+        return Task.CompletedTask;
+    }
+
+    private static Task StockCounts(
+        ScenarioContext context
+    )
+    {
+        Stock.Forget();
+        var before = Stock.Of(context.Map).Count(ThingDefOf.Steel);
+        var steel = context.Place(ThingDefOf.Steel, 3, 0, stackCount: 40);
+        context.Place(ThingDefOf.Steel, 5, 0, stackCount: 20);
+        Stock.Forget();
+        context.Check("counts both stacks", Stock.Of(context.Map).Count(ThingDefOf.Steel) == before + 60);
+        steel.SetForbidden(true, false);
+        Stock.Forget();
+        context.Check("leaves out the forbidden one", Stock.Of(context.Map).Count(ThingDefOf.Steel) == before + 20);
+        return Task.CompletedTask;
+    }
+
+    private static Task Badges(
+        ScenarioContext context
+    )
+    {
+        var pairs = DefDatabase<ThingDef>.AllDefs.Where(def => def.IsWorkTable && !def.AllRecipes.NullOrEmpty())
+            .SelectMany(def => def.AllRecipes.Distinct().Select(recipe => (def, recipe, badge: IconBadges.Of(def, recipe)))).ToList();
+        context.Check("some recipes that share a picture are labelled", pairs.Any(pair => pair.badge != null));
+        foreach (var (def, recipe, badge) in pairs.Where(pair => pair.badge != null))
+        {
+            var icon = TabBillsDrawer.GetIcon(recipe, null);
+            context.Check($"{recipe.defName} at {def.defName} is labelled {badge} but shares its picture with nothing",
+                def.AllRecipes.Any(other => other != recipe && TabBillsDrawer.GetIcon(other, null) == icon));
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private static async Task TabDraws(
+        ScenarioContext context
+    )
+    {
+        var bench = Smithy(context);
+        var selected = AddBill(bench, "Make_MeleeWeapon_Knife");
+        var satisfied = AddBill(bench, "Make_MeleeWeapon_LongSword");
+        satisfied.repeatMode = BillRepeatModeDefOf.TargetCount;
+        satisfied.targetCount = 0;
+        AddBill(bench, "Make_MeleeWeapon_Mace").suspended = true;
+        var mode = NiceBillTab.Settings.RecipeListMode;
+        var makeable = RecipeList.MakeableOnly;
+        var groupingBefore = BillThingsMod.Settings.grouping;
+        var errorsBefore = ErrorCount();
+        try
+        {
+            Stage.Select(bench);
+            Find.MainTabsRoot.SetCurrentTab(MainButtonDefOf.Inspect, false);
+            InspectPaneUtility.OpenTab(typeof(ITab_Bills));
+            for (var view = 0; view < 3; view++)
+            {
+                NiceBillTab.Settings.RecipeListMode = view;
+                RecipeList.MakeableOnly = view == 1;
+                await Task.Delay(300);
+                context.Check($"recipe list view {view} drew without errors", ErrorCount() == errorsBefore);
+            }
+
+            foreach (var grouping in new[] { QueueGrouping.Product, QueueGrouping.Policy, QueueGrouping.Mine })
+            {
+                BillThingsMod.Settings.grouping = grouping;
+                if (grouping == QueueGrouping.Mine)
+                    BillGroups.Instance.Make("drawn", [selected, satisfied]).collapsed = true;
+                await Task.Delay(300);
+                context.Check($"the queue grouped {grouping} drew without errors", ErrorCount() == errorsBefore);
+            }
+
+            BillCards.GoTo(selected);
+            await Task.Delay(300);
+            context.Check("going to a bill in a collapsed group opens the group", !BillGroups.Instance.Of(selected).collapsed);
+            context.Check("a selected bill drew without errors", ErrorCount() == errorsBefore);
+            context.Check("going to a bill selects it", TabBillsDrawer.Selections.Any(selection => selection.SelectedBill == selected));
+        }
+        finally
+        {
+            NiceBillTab.Settings.RecipeListMode = mode;
+            RecipeList.MakeableOnly = makeable;
+            BillThingsMod.Settings.grouping = groupingBefore;
+            TabBillsDrawer.SelectBill(null);
+            Find.Selector.ClearSelection();
+        }
+    }
+
+    private static int ErrorCount() => Log.Messages.Where(message => message.type == LogMessageType.Error).Sum(message => message.repeats);
+}
