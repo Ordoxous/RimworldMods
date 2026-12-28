@@ -50,7 +50,7 @@ The table is generated from `tools/profiles/profiles.json`. To add or change a p
 | `tweaks-esmolas` | both | 8 | As tweaks, plus Performance Esmolas (Workshop), for the esmolas suite. |
 | `tweaks-territories` | both | 9 | As tweaks, plus Map Mode Framework and Faction Territories and Vassalage (Workshop), for the territories suite. |
 | `tweaks-giddyup` | both | 8 | As tweaks, plus Giddy-Up 2 - Continued (Workshop), on a 160x160 map, for the giddyup suite (riders taking their mounts back, which needs room for 50+ cell trips). |
-| `tweaks-mods` | both | 27 | As tweaks, plus Odyssey and every mod a tweak targets (Workshop): Mechanoid Upgrades, Complex Jobs, Simple Improve, BiotechPatch, VSE, Medieval Tailor, VFE Power and Production, Vanilla Temperature, Mecha Weapon Changer, ReSplice, Dubs Bad Hygiene, Fantasy Biotech and their dependencies. |
+| `tweaks-mods` | both | 28 | As tweaks, plus Odyssey and every mod a tweak targets (Workshop): Mechanoid Upgrades, Complex Jobs, Simple Improve, BiotechPatch, VSE, Medieval Tailor, VFE Power and Production, Vanilla Temperature, Mecha Weapon Changer, ReSplice, Dubs Bad Hygiene, Fantasy Biotech, World Map in Motion and their dependencies. |
 | `tweaks-multifloors` | both | 16 | As tweaks, plus Prepatcher and MultiFloors (Workshop), for the shutdown-zone tweaks across levels. |
 | `tweaks-multifloors-readouts` | headless | 17 | As tweaks-multifloors-headless, plus Toggleable Readouts (Workshop), for the fork's compat with its resource list. |
 | `tweaks-multifloors-profiling` | windowed | 11 | As tweaks-multifloors, plus Dubs Performance Analyzer, for timing MultiFloors' levels (its Analyzer.xml tabs, and ordo/run_scenarios with profile: true). Windowed, because DPA logs an error when nothing is drawn. |

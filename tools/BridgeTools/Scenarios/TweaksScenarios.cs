@@ -97,6 +97,8 @@ public static partial class TweaksScenarios
         new("gravship_diagonal_lamps_off", "gravship settings", context => DiagonalLampsGravshipScenario(context, on: false), requiresMod: DiagonalLampsMods),
         new("gravship_attachment_blueprints_fly", "gravship", context => AttachmentBlueprintsGravshipScenario(context, on: true), requiresMod: "Ludeon.RimWorld.Odyssey"),
         new("gravship_attachment_blueprints_off", "gravship settings", context => AttachmentBlueprintsGravshipScenario(context, on: false), requiresMod: "Ludeon.RimWorld.Odyssey"),
+        new("gravship_spark_on_marker", "gravship worldmap", context => WorldMapInMotionGravshipScenario(context, on: true), requiresMod: "choco.worldmapinmotion", needsWindow: true),
+        new("gravship_spark_off", "gravship worldmap settings", context => WorldMapInMotionGravshipScenario(context, on: false), requiresMod: "choco.worldmapinmotion", needsWindow: true),
         new("tools_category", "tools", context => ToolsCategory(context, requireTools: false)),
         new("tools_category_power_tools", "tools", context => ToolsCategory(context, requireTools: true), requiresMod: "setosa.power.tools"),
         new("tools_work_jackhammer_away_for_walks", "tools tools_work", context => ToolsWalkWithoutJackhammer(context, on: true), requiresMod: PowerTools),

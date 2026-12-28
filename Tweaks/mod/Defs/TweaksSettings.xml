@@ -726,7 +726,7 @@
                 <key>WorldMapInMotionGravship</key>
                 <defaultValue>true</defaultValue>
                 <label>World Map in Motion: gravship effects stay on the ship</label>
-                <tooltip>World Map in Motion draws a flying gravship's glow, spark and trail high above the planet, while the gravship's own marker sits on the ground. Unless the camera looks straight down at the ship, the effects then float several tiles away from it. With this on, they're drawn at ground level, on the ship.</tooltip>
+                <tooltip>World Map in Motion draws a flying gravship's glow, spark and trail high above the planet, while the gravship's own marker sits on the ground. Unless the camera looks straight down at the ship, the effects then float several tiles away from it. The glow and spark are also placed a few tiles behind the ship. With this on, they're drawn at ground level, on the ship.</tooltip>
               </li>
             </settings>
           </li>
