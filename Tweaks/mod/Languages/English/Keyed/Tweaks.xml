@@ -2,6 +2,9 @@
 <LanguageData>
   <Ordo_Tweaks_NeedsMods>Needs {0}, which isn't active.</Ordo_Tweaks_NeedsMods>
 
+  <Ordo_Tweaks_ToolsPanel>Tools</Ordo_Tweaks_ToolsPanel>
+  <Ordo_Tweaks_ToolTooHeavy>tool heavier than {0}</Ordo_Tweaks_ToolTooHeavy>
+  <Ordo_Tweaks_ToolSlotsFull>already carries {0} tools</Ordo_Tweaks_ToolSlotsFull>
   <Ordo_Tweaks_GearPsycastersOnly>only psycasters can use this</Ordo_Tweaks_GearPsycastersOnly>
   <Ordo_Tweaks_GearMechanitorsOnly>only mechanitors can use this</Ordo_Tweaks_GearMechanitorsOnly>
 

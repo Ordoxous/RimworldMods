@@ -335,10 +335,52 @@
         <mods><li>PeteTimesSix.SimpleSidearms</li></mods>
         <settings>
           <li Class="XmlExtensions.Setting.Checkbox">
+            <key>ToolsSeparateLimits</key>
+            <defaultValue>true</defaultValue>
+            <label>Tools apart from sidearms</label>
+            <tooltip>Tools (weapons that boost a work stat, such as the drill or a pickaxe) no longer count towards Simple Sidearms' slot and weight limits for your colonists. They have the limits below instead, so a colonist can carry the tools for their work and still all their weapons, and they show in a Tools panel beside the sidearms. A tool set as a colonist's preferred or forced weapon counts as a weapon. Tools still count towards what a colonist can carry.\n\nWith Auto Arm, it no longer swaps a sidearm for a tool or a tool for a sidearm, and while colonists fetch tools for their main work (below), it leaves picking up tools to that.</tooltip>
+          </li>
+        </settings>
+      </li>
+      <li Class="Ordo.Tweaks.RequiresMods">
+        <label>Simple Sidearms</label>
+        <mods><li>PeteTimesSix.SimpleSidearms</li></mods>
+        <settings>
+          <li Class="XmlExtensions.Setting.ToggleableSettings">
+            <key>ToolsSeparateLimits</key>
+            <padLeft>24</padLeft>
+            <caseTrue>
+              <li Class="XmlExtensions.Setting.Slider">
+                <key>ToolsCarried</key>
+                <defaultValue>3</defaultValue>
+                <label>Most tools a colonist carries: {key}</label>
+                <tooltip>All their tools, fetched or given. Colonists don't put down tools they already carry over this.</tooltip>
+                <min>1</min>
+                <max>8</max>
+                <decimals>0</decimals>
+              </li>
+              <li Class="XmlExtensions.Setting.Slider">
+                <key>ToolsMaxMass</key>
+                <defaultValue>7</defaultValue>
+                <label>Heaviest tool a colonist picks up: {key} kg</label>
+                <tooltip>Setosa's jackhammer is 7 kg, its chainsaw and power saw 6.5, its auger 8.5 and its drill 3.</tooltip>
+                <min>1</min>
+                <max>15</max>
+                <decimals>1</decimals>
+              </li>
+            </caseTrue>
+          </li>
+        </settings>
+      </li>
+      <li Class="Ordo.Tweaks.RequiresMods">
+        <label>Simple Sidearms</label>
+        <mods><li>PeteTimesSix.SimpleSidearms</li></mods>
+        <settings>
+          <li Class="XmlExtensions.Setting.Checkbox">
             <key>ToolsFetch</key>
             <defaultValue>true</defaultValue>
             <label>Colonists fetch tools for their main work</label>
-            <tooltip>Colonists pick up a tool from storage for the work they mainly do, best tools to the most skilled, within Simple Sidearms' weight and slot limits (its default limits are too low for heavy tools such as the jackhammer). They carry it back to storage when the work is no longer theirs for a day, or they get a better one. Tools you gave them yourself are never put back. Needs Simple Sidearms' "Tool use autoswitch". With Auto Arm, fetched tools are marked forced so it doesn't swap them for weapons, and outfit policies apply.</tooltip>
+            <tooltip>Colonists pick up a tool from storage for the work they mainly do, best tools to the most skilled, within the tool limits above, or with those off, Simple Sidearms' weight and slot limits (its default ones are too low for heavy tools such as the jackhammer). They carry it back to storage when the work is no longer theirs for a day, or they get a better one. Tools you gave them yourself are never put back. Needs Simple Sidearms' "Tool use autoswitch". With Auto Arm, fetched tools are marked forced so it doesn't swap them for weapons, and outfit policies apply.</tooltip>
           </li>
         </settings>
       </li>

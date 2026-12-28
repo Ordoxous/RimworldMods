@@ -90,6 +90,7 @@ All are on by default.
 | `LimitHemogenFarming`, `HemogenPackCap` | BiotechPatch's "hemogen farm anyone" only queues extractions while the base has fewer packs than the cap (default 30), counting every MultiFloors level | BiotechPatch | `src/HemogenTilSet.cs`, a prefix on `Comp_HemogenFarm.CompTick` |
 | `ToolsCategory` | A "tools" stockpile category under Weapons, holding weapons whose equipped stat offsets help work | Always (useful with a mod that adds tools, such as Setosa's Power Tools) | `src/ToolsCategory.cs`, `Defs/ToolsCategoryDef.xml` |
 | `ToolsSwitchForWork` | Takes over Simple Sidearms' tool autoswitch: the tool is picked by the stats each work uses (`ToolWorkDef`, or the recipe), by the sum of its bonuses, with any penalty ruling it out; work with no skill switches too; a tool that slows walking is put away for walks | Simple Sidearms (with its "Tool use autoswitch" on) | `src/ToolsForWork.cs`, a prefix on `ToilMaker_MakeToil_Patches.CheckForTools`; `src/ToolWork.cs`, `Defs/ToolWork.xml` |
+| `ToolsSeparateLimits`, `ToolsCarried`, `ToolsMaxMass` | Tools take none of Simple Sidearms' slots or weight for the player's colonists, and have limits of their own: 3 per colonist, up to 7 kg each. See "Tools apart from sidearms" under Tools for work |
 | `ToolsFetch`, `ToolsPerPawn`, `ToolsMainWorkPriority` | Colonists fetch tools from storage for their main work (priority 1-2 by default, or passions without manual priorities), best tools to the most skilled, at most 2 each, and hand them back a day after the work stops being main. With Auto Arm, fetched tools are forced sidearms and outfit policies apply | Simple Sidearms | `src/ToolsFetch.cs`, `Patches/ToolsFetch.xml` |
 | `VseCriticalLearnRateOther` | Vanilla Skills Expanded's Critical passion learns other skills at 0.75 (0.25-1) | VSE | `Patches/VSE_Critical_Passions.xml` |
 | `BlacksmithGlovesWorkSpeed` | Medieval Tailor's blacksmith gloves give +25% global work speed (0-50%) | Medieval Tailor | `Patches/BlacksmithGlovesAreUseful.xml` |
@@ -265,6 +266,20 @@ Code: `src/ToolWork.cs` (`ToolWorkDef`, `ToolStats`: the stats and the score), `
 - **The test profile** is a new `tweaks-tools`, not `tweaks-mods`, so Simple Sidearms' weapon switching can't change the other suites.
 
 Pawns fetch a tool from storage for the work they mainly do, hold it only while doing that work, and keep it between jobs. Simple Sidearms carries the tool: inventory, memory, re-fetching a lost one, and its weight and slot limits. Tweaks decides which tool, when to switch, and when to fetch or hand one back. It never replaces or drops a combat weapon.
+
+### Tools apart from sidearms (`ToolsSeparateLimits`, 2026-12-28)
+
+Asked for so colonists can carry the tools for their work without giving up weapons. Code: `src/ToolLimits.cs`.
+
+- **Counting.** Postfixes on Simple Sidearms' `StatCalculator.countForLimitType` and `weightForLimitType` take the colonist's tools out, so every limit it has (total, melee, ranged) is for weapons only.
+- **Picking up.** A prefix on `CanPickupSidearmInstance` answers for tools: `ToolsCarried` (all of a colonist's tools, fetched or given), `ToolsMaxMass` each, and free carrying capacity. Simple Sidearms' menu, Auto Arm and `ToolsFetch` all ask it. `CanPickupSidearmType` is left alone: it also decides what generated pawns come with. For the same reason only colonists on a map or in a caravan count.
+- **What is a tool** is `ToolsCategory.IsTool`, as for fetching, so a dwarf axe or a scythe is one. A tool that is the colonist's preferred, default or forced weapon in Simple Sidearms counts as a weapon.
+- **Auto Arm** judges a tool by how it fights. It no longer gives up a sidearm for a tool or the other way round (`FindSidearmToReplace`), and with `ToolsFetch` on it doesn't add tools (`CreateAddSidearmJob`), which filled the slots with tools the colonist had no work for. Better copies of a tool, and tools as the main weapon, are still its business.
+- **Panel** (`src/ToolsPanel.cs`). Tools show in a "Tools" panel of their own right after Simple Sidearms', with those remembered but missing, and not among the weapons. It draws and takes clicks through a `Gizmo_SidearmsList` holding only the tools, so the buttons do what they always did. A left click that makes a tool the preferred or forced weapon therefore moves it to the weapons, where it takes a weapon slot, until that's cleared with a right click.
+  - The patch on `Pawn.GetGizmos` has to be a pass-through postfix (one that returns the result), like Simple Sidearms': Harmony runs those after all the others, whatever the priority.
+  - The icon drawing is called by reflection: its signatures name `UnityEngine.CoreModule`, which mods here aren't built against.
+- **Left:** tools over the limits aren't put down. With every tool slot taken, a better tool isn't fetched until one is free, even when it would replace a fetched one.
+- Scenarios `tools_limits_*`, `tools_panel_apart`, and `tools_panel_draws` (needs a window: draws the panel, saves a screenshot and clicks its buttons).
 
 ### What the parent mods already do (read from their code, 2026-11-22)
 
@@ -615,6 +630,7 @@ Every scenario was seen to fail (bar the `levels` ones noted above):
   - Fixed: the tools category caught only 1 of Setosa's Power Tools' 7 tools, because it was built before Setosa applied their work offsets.
   - Kept as they were, against the review: ReSplice's gene vault and repository do need the minifiable patch (on 1.7, vanilla's `GeneBuildingBase` sets no `minifiedDef`), and the VFE fabrication bench patch works (the bench ends up minifiable, with a mass and no load error).
   - The csproj's references now have their real names.
+- **2026-12-28, tools apart from sidearms.** `ToolsSeparateLimits` (above): tools have limits and a panel of their own instead of taking weapon slots.
 
 ## Checked and still needed (2026-11-14)
 

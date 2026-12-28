@@ -61,6 +61,8 @@ public static class ToolsForWork
             "a pawn with no preferred melee weapon can take out a tool that slows walking, such as the jackhammer, as their everyday weapon",
             postfix: new HarmonyMethod(typeof(ToolsForWork), nameof(Postfix_findBestMeleeWeapon))
         );
+        ToolLimits.Patch(harmony);
+        ToolsPanel.Patch(harmony);
     }
 
     // Simple Sidearms' preference, for a pawn with no preferred melee weapon, takes the carried melee weapon with the best

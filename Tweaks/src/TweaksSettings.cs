@@ -71,6 +71,9 @@ internal static class TweaksSettings
     public static bool ToolsSwitchForWork => ToolsForWork.SimpleSidearmsActive && GetBool("ToolsSwitchForWork", true);
     // Also off with Simple Sidearms' own tool autoswitch off: fetched tools would never come out
     public static bool ToolsFetch => ToolsForWork.SimpleSidearmsActive && GetBool("ToolsFetch", true) && ToolsForWork.SidearmsToolAutoSwitch();
+    public static bool ToolsSeparateLimits => ToolsForWork.SimpleSidearmsActive && GetBool("ToolsSeparateLimits", true);
+    public static int ToolsCarried => Mathf.Clamp(Mathf.RoundToInt(GetFloat("ToolsCarried", 3f)), 1, 8);
+    public static float ToolsMaxMass => Mathf.Clamp(GetFloat("ToolsMaxMass", 7f), 1f, 15f);
     public static int ToolsPerPawn => Mathf.Clamp(Mathf.RoundToInt(GetFloat("ToolsPerPawn", 2f)), 1, 4);
     public static int ToolsMainWorkPriority => Mathf.Clamp(Mathf.RoundToInt(GetFloat("ToolsMainWorkPriority", 2f)), 1, 9);
 
