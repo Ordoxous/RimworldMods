@@ -163,6 +163,7 @@ A post recalled for a danger records the reason and the last tick it was there (
 - 2026-12-26: a threat or bad weather passing no longer sends the herd back into a temperature it can't stand. The later danger replaced the reason, and the temperature was only checked for a post recalled for it.
 - 2026-12-28: a sick animal is led back to its pen by itself and stays there until it has recovered, and so is a wounded one until its wounds are tended or healed, with a setting. Two more scenarios.
 - 2026-12-28: animals boarding a gravship are untied from their posts and left alone by handlers; the launch dialog follows "Board colony animals"; an animal whose rope the game dropped no longer stays on its post's list. Two more scenarios.
+- 2026-12-29: `ai_launch_boards_then_cancel` crashed whenever its random handler could pilot (Intellectual), as the launch then went on without role assignments. The handler now can't, on purpose. No change to the mod.
 
 ## Plan
 

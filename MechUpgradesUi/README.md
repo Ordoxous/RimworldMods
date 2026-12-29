@@ -117,6 +117,7 @@ Every behaviour scenario was seen to fail with a fault planted by hot reload, in
 
 - **2026-12-13, sharing policies.** "Load upgrade set..." became "Load or share...", a menu that also copies this policy or every policy to the clipboard as one line of text and pastes policies from it as new ones (`PolicySharing`), to carry them into another save or give them to someone.
 
+- **2026-12-29, fixed in the MultiFloors fork: mechs climbed to an upgrader on another level and didn't go in.** Since 2026-12-26 the fork only let a pawn enter a machine that had been told to wait for them, which holds for a player's order but not for a mech's own trip. `ai_upgrader_on_other_level` caught it.
 - **2026-11-22, MultiFloors.** Auto upgraders on other levels are used, through the stairs (Dependencies, above). 36/36 on `mechupgradesui-multifloors-headless`, and 34/34 on `mechupgradesui-headless`, where the two `levels` scenarios skip. Neither was seen to fail against a broken build.
 
 - **2026-11-14, ranking upgrades.**

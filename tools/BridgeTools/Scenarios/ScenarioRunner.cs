@@ -329,7 +329,7 @@ public sealed class ScenarioRunner
         }
         catch (Exception exception)
         {
-            context.Fail($"threw {exception.GetType().Name}: {exception.Message}");
+            context.Fail($"threw {exception.GetType().Name}: {exception.Message}{Where(exception)}");
         }
 
         try
@@ -338,7 +338,7 @@ public sealed class ScenarioRunner
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            context.Fail($"cleanup threw {exception.GetType().Name}: {exception.Message}");
+            context.Fail($"cleanup threw {exception.GetType().Name}: {exception.Message}{Where(exception)}");
         }
 
         var newErrors = LoggedErrorCount() - errorsBefore;
@@ -349,6 +349,15 @@ public sealed class ScenarioRunner
         }
 
         return context;
+    }
+
+    // The innermost calls of an exception, without file paths
+    private static string Where(
+        Exception exception
+    )
+    {
+        var frames = (exception.GetBaseException().StackTrace ?? "").Split('\n').Select(line => line.Trim()).Where(line => line.StartsWith("at ")).Take(5).Select(line => line.Split(" in ")[0]);
+        return " " + string.Join(" < ", frames);
     }
 
     // Counts repeats, because the log merges an error that's the same as the one before it into a single entry

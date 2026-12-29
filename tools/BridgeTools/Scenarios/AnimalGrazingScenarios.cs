@@ -1188,7 +1188,9 @@ public static class AnimalGrazingScenarios
             var post = Post(context, 6, -4, 4);
             var cows = new[] { TiedCow(context, post, 7, -4), TiedCow(context, post, 6, -5) };
             string Cows() => string.Join("; ", cows.Select(Where));
+            // Not a pilot, which takes Intellectual, so the launch gets as far as sending the animals and no further
             var handler = Handler(context);
+            TestColonist.MakeIncapable(handler, WorkTags.Intellectual);
 
             var ritual = Find.IdeoManager.IdeosListForReading.SelectMany(ideo => ideo.PreceptsListForReading).OfType<Precept_GravshipLaunch>().FirstOrDefault();
             context.Check("the game has the gravship launch ritual", ritual != null);
@@ -1199,7 +1201,8 @@ public static class AnimalGrazingScenarios
             Ordo.AnimalGrazing.GrazingUtility.RecallForLaunch(map);
             context.Check("the pen would take the recalled cow before the launch", AnimalPenUtility.GetPenAnimalShouldBeTakenTo(handler, cows[0], out _) != null);
 
-            // The game's own start of the launch. Without fuel or a pilot it makes no ritual lord, but sends the animals all the same
+            context.Check("nobody here can pilot", ritual.behavior.CanStartRitualNow(target, ritual) != null);
+            // The game's own start of the launch. Without a pilot it makes no ritual lord, but sends the animals all the same
             ritual.behavior.TryExecuteOn(target, null, ritual, null, assignments);
             context.Check($"both cows are to board: {engine.pawnsToBoard?.Count}", engine.pawnsToBoard != null && cows.All(engine.pawnsToBoard.Contains));
             context.Check($"both are untied: {Cows()}; the post lists {post.TiedAnimals.Count}", cows.All(cow => !cow.roping.IsRoped && GrazingUtility.PostTiedTo(cow) == null) && post.TiedAnimals.Count == 0);

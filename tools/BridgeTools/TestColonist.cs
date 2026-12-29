@@ -81,6 +81,19 @@ public static class TestColonist
         }
     }
 
+    // Makes a colonist incapable of exactly this kind of work, by a backstory of the base game, for a scenario about that
+    public static void MakeIncapable(
+        Pawn pawn,
+        WorkTags work
+    )
+    {
+        pawn.story.Adulthood = DefDatabase<BackstoryDef>.AllDefs
+            .Where(def => def.slot == BackstorySlot.Adulthood && def.modContentPack?.IsCoreMod == true && def.workDisables == work && def.forcedTraits.NullOrEmpty())
+            .OrderBy(def => def.defName, StringComparer.Ordinal).FirstOrDefault() ?? throw new InvalidOperationException($"No backstory only disables {work}");
+        pawn.Notify_DisabledWorkTypesChanged();
+        pawn.skills.Notify_SkillDisablesChanged();
+    }
+
     // What differs from the colonist described above, such as what a mod adds as pawns are generated
     public static IEnumerable<string> Wrong(
         Pawn pawn
