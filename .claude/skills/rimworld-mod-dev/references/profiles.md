@@ -59,6 +59,7 @@ The table is generated from `tools/profiles/profiles.json`. To add or change a p
 | `tweaks-multifloors-readouts` | headless | 17 | As tweaks-multifloors-headless, plus Toggleable Readouts (Workshop), for the fork's compat with its resource list. |
 | `tweaks-multifloors-profiling` | windowed | 11 | As tweaks-multifloors, plus Dubs Performance Analyzer, for timing MultiFloors' levels (its Analyzer.xml tabs, and ordo/run_scenarios with profile: true). Windowed, because DPA logs an error when nothing is drawn. |
 | `tweaks-multifloors-reads` | headless | 22 | As tweaks-multifloors-headless, plus Vanilla Expanded Framework, Vanilla Books Expanded, Nice Bill Tab, Architect Icons, Better Architect Menu and Simple Improve (Workshop), for the fork's swaps of what they read from one level. |
+| `tweaks-multifloors-machines` | headless | 14 | As tweaks-multifloors-headless, plus Odyssey, Vanilla Expanded Framework, VFE Security, Vanilla Ranching Expanded, Vanilla Gravship Expanded and ReSplice: Core (Workshop), for the fork's supplies for their machines. |
 | `tweaks-multifloors-odyssey` | both | 20 | As tweaks-multifloors, plus Ideology and Odyssey, for rituals and gravship launches across levels. |
 | `tweaks-multifloors-bpc` | headless | 21 | As tweaks-multifloors-odyssey-headless, plus Better Pawn Control (Workshop), for the fork's compat with its policies and emergency button. |
 | `blueprintmaterials-multifloors` | both | 6 | As blueprintmaterials, plus Prepatcher and MultiFloors (Workshop), for materials stocked on other levels. |
