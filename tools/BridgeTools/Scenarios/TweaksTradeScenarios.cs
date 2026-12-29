@@ -34,14 +34,7 @@ public static partial class TweaksScenarios
             Quality(context.Place(Knife, 2, 0, steel), QualityCategory.Normal);
             context.Place(ThingDefOf.Silver, 0, 1, stackCount: 500);
             context.Place(DefDatabase<ThingDef>.GetNamed("RawPotatoes"), 1, 1, stackCount: 20);
-            // A colonist incapable of social work has no trade price improvement, and pricing logs an error for them
             var negotiator = context.Colonist(0, -3);
-            for (var tries = 0; negotiator.skills.GetSkill(SkillDefOf.Social).TotallyDisabled && tries < 20; tries++)
-            {
-                negotiator.Destroy();
-                negotiator = context.Colonist(0, -3);
-            }
-
             Ship = new TradeShip(DefDatabase<TraderKindDef>.GetNamed("Orbital_CombatSupplier"));
             _map.passingShipManager.AddShip(Ship);
             var excellent = ThingMaker.MakeThing(Knife, steel);

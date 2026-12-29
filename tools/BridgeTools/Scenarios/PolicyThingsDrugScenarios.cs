@@ -102,7 +102,7 @@ public static class PolicyThingsDrugScenarios
         return DrugGroups.Get(group.id);
     }
 
-    // A colonist who will take any drug: no teetotaler or drug-desire trait, undrafted
+    // An undrafted colonist on the policy. Colonists have no traits, so they'll take any drug.
     private static Pawn DrugTaker(
         ScenarioContext context,
         DrugPolicy policy
@@ -110,9 +110,6 @@ public static class PolicyThingsDrugScenarios
     {
         var pawn = context.Colonist(0, 0);
         pawn.drafter.Drafted = false;
-        var trait = pawn.story?.traits?.GetTrait(TraitDefOf.DrugDesire);
-        if (trait != null)
-            pawn.story.traits.RemoveTrait(trait);
         pawn.drugs.CurrentPolicy = policy;
         return pawn;
     }

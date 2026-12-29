@@ -48,7 +48,7 @@ Profiles: `policythings` and `policythings-headless`; `policythings-multifloors-
 
 `ordo/stage_loadingpolicy` places a shuttle with the starter policy beside knives of every quality (`window: true` opens the policy window). Wait for a save to finish loading before calling it.
 
-**Results, 2026-12-29, with haulers rechecked:** all 33 of the mod's scenarios pass, `loading_upgraded_on_the_way` among them. `carry_group_count` failed once and passed when rerun: its random colonist can start out carrying drugs.
+**Results, 2026-12-29, with haulers rechecked:** all 33 of the mod's scenarios pass, `loading_upgraded_on_the_way` among them. `carry_group_count` failed once because its random colonist started out carrying drugs; since then every test colonist is the same one (`TestColonist`).
 
 **Results, 2026-12-28:** 26 of 26 pass (25 on `policythings-headless`, with the 13 drug scenarios among them, and `loading_other_levels` on `policythings-multifloors-headless`). In the windowed profile the button and the window were checked by screenshot, and a save made halfway through loading carried on after it was loaded. Not yet checked: a real flight there and back (`loading_unload_pauses` only despawns and respawns the shuttle as a launch does), the window with Allowed Things' panel, and the player's whole mod list.
 

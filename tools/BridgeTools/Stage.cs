@@ -214,7 +214,8 @@ public abstract class Stage
         // would make whether a target moves come down to chance.
         var kindDef = DefDatabase<PawnKindDef>.GetNamed(kind);
         var adultAge = kindDef.RaceProps.lifeStageAges.Last().minAge + 0.5f;
-        var pawn = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kindDef, fixedBiologicalAge: adultAge, fixedChronologicalAge: adultAge));
+        var pawn = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kindDef, fixedBiologicalAge: adultAge, fixedChronologicalAge: adultAge,
+            canGeneratePawnRelations: false, fixedGender: Sex(kindDef)));
 
         // Generated pawns can arrive with old injuries, and health has to start at 100% to spot new ones
         pawn.health.RemoveAllHediffs();
@@ -246,6 +247,30 @@ public abstract class Stage
         return pawn;
     }
 
+    // Male where the kind has a choice: no milk, eggs or pregnancies to turn up in a test
+    private static Gender? Sex(
+        PawnKindDef kindDef
+    ) => !kindDef.RaceProps.hasGenders ? null
+        : kindDef.fixedGender ?? (kindDef.RaceProps.forceGender != Gender.None ? kindDef.RaceProps.forceGender : Gender.Male);
+
+    private int _colonists;
+
+    // Every colonist of a stage comes from here (see TestColonist), numbered from 1
+    private Pawn SpawnColonist(
+        int x,
+        int z,
+        bool dressed,
+        Action<Pawn> beforeSpawn = null
+    )
+    {
+        var pawn = TestColonist.Make(++_colonists, dressed);
+        beforeSpawn?.Invoke(pawn);
+        GenSpawn.Spawn(pawn, Cell(x, z), Map);
+        _spawned.Add(pawn);
+        TestColonist.FillNeeds(pawn);
+        return pawn;
+    }
+
     // A drafted colonist, who stays put and is what manhunters go after. Unarmed so they don't win the fight, and by
     // default unclothed because apparel can absorb a hit and leave no injury to check for.
     public Pawn Colonist(
@@ -254,16 +279,7 @@ public abstract class Stage
         bool dressed = false
     )
     {
-        var pawn = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
-        pawn.health.RemoveAllHediffs();
-        pawn.equipment?.DestroyAllEquipment();
-        if (!dressed)
-        {
-            pawn.apparel?.DestroyAll();
-        }
-
-        GenSpawn.Spawn(pawn, Cell(x, z), Map);
-        _spawned.Add(pawn);
+        var pawn = SpawnColonist(x, z, dressed);
         pawn.drafter.Drafted = true;
         return pawn;
     }
@@ -290,70 +306,35 @@ public abstract class Stage
         return thing;
     }
 
-    // A colonist who can do the given work and does nothing else, undrafted so they go and do it. Generated colonists can be
-    // incapable of a work type, so this keeps generating until one is capable.
+    // A colonist who does the given work and nothing else, undrafted so they go and do it
     public Pawn Worker(
         int x,
         int z,
         params WorkTypeDef[] work
-    ) => Worker(x, z, WorkTags.None, work);
+    )
+    {
+        var pawn = SpawnColonist(x, z, dressed: true);
+        foreach (var workType in DefDatabase<WorkTypeDef>.AllDefsListForReading)
+        {
+            pawn.workSettings.SetPriority(workType, work.Contains(workType) ? 1 : 0);
+        }
 
-    // A worker who carries weapons. One incapable of violence puts them away, as Simple Sidearms has it (about 1 in 8). Nothing
-    // in their pockets: some come with beer, which is a melee weapon, and Auto Arm has them drop it before anything else.
+        // Working whatever the hour: otherwise they may go skygazing mid-scenario, as happened on long runs whose clock had
+        // reached recreation time
+        for (var hour = 0; hour < 24; hour++)
+        {
+            pawn.timetable.SetAssignment(hour, TimeAssignmentDefOf.Work);
+        }
+
+        return pawn;
+    }
+
+    // A worker whose scenario gives them weapons. Any worker can carry them, so this only says what they're for.
     public Pawn ArmedWorker(
         int x,
         int z,
         params WorkTypeDef[] work
-    )
-    {
-        var pawn = Worker(x, z, WorkTags.Violent, work);
-        pawn.inventory.DestroyAll();
-        return pawn;
-    }
-
-    private Pawn Worker(
-        int x,
-        int z,
-        WorkTags capableOf,
-        WorkTypeDef[] work
-    )
-    {
-        for (var attempt = 0; attempt < 20; attempt++)
-        {
-            var pawn = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
-            if (work.Any(pawn.WorkTypeIsDisabled) || (pawn.CombinedDisabledWorkTags & capableOf) != 0)
-            {
-                pawn.Discard(true);
-                continue;
-            }
-
-            pawn.health.RemoveAllHediffs();
-            pawn.equipment?.DestroyAllEquipment();
-            GenSpawn.Spawn(pawn, Cell(x, z), Map);
-            _spawned.Add(pawn);
-            pawn.workSettings.EnableAndInitialize();
-            foreach (var workType in DefDatabase<WorkTypeDef>.AllDefsListForReading)
-            {
-                pawn.workSettings.SetPriority(workType, work.Contains(workType) ? 1 : 0);
-            }
-
-            // Working whatever the hour, with no need to see to first: otherwise it may go skygazing mid-scenario, as
-            // happened on long runs whose clock had reached recreation time
-            foreach (var need in pawn.needs.AllNeeds)
-            {
-                need.CurLevelPercentage = 1f;
-            }
-
-            for (var hour = 0; hour < 24; hour++)
-            {
-                pawn.timetable.SetAssignment(hour, TimeAssignmentDefOf.Work);
-            }
-
-            return pawn;
-        }
-
-        throw new InvalidOperationException($"No colonist capable of {string.Join(", ", work.Select(workType => workType.defName))} in 20 tries");
-    }
+    ) => Worker(x, z, work);
 
     // A blueprint the player placed, as the Architect places it. Floors take no stuff.
     public Blueprint_Build Blueprint(
@@ -506,13 +487,8 @@ public abstract class Stage
         int z
     )
     {
-        var pawn = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
-        pawn.health.RemoveAllHediffs();
-
         // Installed before spawning, which skips the "mechlink installed" letter
-        pawn.health.AddHediff(HediffDefOf.MechlinkImplant, pawn.health.hediffSet.GetBrain());
-        GenSpawn.Spawn(pawn, Cell(x, z), Map);
-        _spawned.Add(pawn);
+        var pawn = SpawnColonist(x, z, dressed: true, beforeSpawn: made => made.health.AddHediff(HediffDefOf.MechlinkImplant, made.health.hediffSet.GetBrain()));
         pawn.drafter.Drafted = true;
         return pawn;
     }

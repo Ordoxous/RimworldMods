@@ -46,7 +46,7 @@ public static partial class TweaksScenarios
                 Find.World.pocketMaps.Add(parent);
                 Current.Game.CurrentMap = first;
 
-                there = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
+                there = TestColonist.Make(2);
                 GenSpawn.Spawn(there, second.Center, second);
 
                 Find.Selector.ClearSelection();

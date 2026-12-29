@@ -73,22 +73,9 @@ public static class LegendaryIsUniqueScenarios
         int skill
     )
     {
-        // A generated colonist can be incapable of the skill, which then counts as level 0 whatever it's set to
-        for (var attempt = 0; attempt < 20; attempt++)
-        {
-            var pawn = context.Colonist(attempt, 0);
-            var record = pawn.skills.GetSkill(recipe.workSkill);
-            if (record.TotallyDisabled)
-            {
-                pawn.Destroy();
-                continue;
-            }
-
-            record.Level = skill;
-            return pawn;
-        }
-
-        throw new InvalidOperationException($"No colonist capable of {recipe.workSkill.defName} in 20 tries");
+        var pawn = context.Colonist(0, 0);
+        pawn.skills.GetSkill(recipe.workSkill).Level = skill;
+        return pawn;
     }
 
     // What finishing the bill makes, as the game's own toil does it

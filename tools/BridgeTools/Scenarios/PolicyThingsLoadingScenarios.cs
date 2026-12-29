@@ -235,8 +235,13 @@ public static class PolicyThingsLoadingScenarios
             // Unloading by hand would pause the policy
             site.Transporter.innerContainer.ClearAndDestroyContents();
             await context.Step(1 + round * 31 % 250);
-            // A new hauler each time, from either side: how much they can carry differs, and so how stacks are split
+            // A new hauler each time, from either side, every third one without an arm: how much they can carry decides how stacks are split
             var hauler = context.Worker(round % 2 == 0 ? -1 : -8, round % 5 - 2, WorkTypeDefOf.Hauling);
+            if (round % 3 == 1)
+            {
+                var lost = (Hediff_MissingPart)hauler.health.AddHediff(HediffDefOf.MissingBodyPart, hauler.RaceProps.body.AllParts.First(part => part.def.defName == "Arm"));
+                lost.IsFresh = false; // healed over, or it bleeds and they go for treatment
+            }
             var knife = site.PlaceKnife(QualityCategory.Normal, -5, 0);
             var steel = new[] { context.Place(ThingDefOf.Steel, -4, 1, stackCount: 75), context.Place(ThingDefOf.Steel, round % 3 == 0 ? -3 : -4, 2, stackCount: 40) };
             int Aboard() => site.Transporter.innerContainer.TotalStackCountOfDef(ThingDefOf.Steel);

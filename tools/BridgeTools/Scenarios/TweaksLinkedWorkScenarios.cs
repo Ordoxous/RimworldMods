@@ -154,16 +154,9 @@ public static partial class TweaksScenarios
         }
 
         LinkedWork.Toggle(type);
-        Pawn newcomer = null;
-        for (var tries = 0; tries < 50 && (newcomer == null || newcomer.WorkTypeIsDisabled(type)); tries++)
-        {
-            newcomer?.Destroy();
-            newcomer = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
-        }
-
+        var newcomer = TestColonist.Make(9);
         try
         {
-            newcomer.workSettings.EnableAndInitialize();
             newcomer.workSettings.SetPriority(type, 1);
             GenSpawn.Spawn(newcomer, context.Map.Center, context.Map);
             LinkedWork.AdoptNewcomers();
@@ -175,7 +168,7 @@ public static partial class TweaksScenarios
         }
         finally
         {
-            newcomer?.Destroy();
+            newcomer.Destroy();
         }
 
         // The tab's row copy and paste, from a colonist whose linked level was different when copied
