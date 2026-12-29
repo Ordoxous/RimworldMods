@@ -32,7 +32,7 @@ public static class LoadingPlan
         var room = Room(transporter, policy) - playerEntries.Sum(entry => entry.AnyThing.GetStatValue(StatDefOf.Mass) * entry.CountToTransfer);
         foreach (var carried in TransporterUtility.ThingsBeingHauledTo(self, map).ToList())
         {
-            if (carried is Pawn || playerThings.Contains(carried) || TransferableUtility.TransferableMatching(carried, playerEntries, TransferAsOneMode.PodsOrCaravanPacking) != null)
+            if (carried is Pawn || !policy.filter.Allows(carried) || playerThings.Contains(carried) || TransferableUtility.TransferableMatching(carried, playerEntries, TransferAsOneMode.PodsOrCaravanPacking) != null)
                 continue;
             room -= carried.GetStatValue(StatDefOf.Mass) * carried.stackCount;
             Add(entries, carried, carried.stackCount);

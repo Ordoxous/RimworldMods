@@ -31,9 +31,10 @@ Started 2026-12-28, to replace picking every weapon and piece of apparel below e
 | A shuttle's policy, its button, and keeping the load list | `CompLoadingPolicy.cs`, added by `mod/Patches/Transporters.xml` |
 | What to load now | `LoadingPlan.cs` |
 | The window | `Dialog_ManageLoadingPolicies.cs` |
-| Pausing on unload, and quiet messages | `LoadingPatches.cs` |
+| Pausing on unload, quiet messages, and haulers giving up what's no longer allowed | `LoadingPatches.cs` |
 
 - **It only writes the transporter's `leftToLoad`.** The game's own haulers do the rest, and the MultiFloors fork's from other levels. Every 250 ticks, and right after an edit, the comp takes its entries off and makes them again, so an item that was used, forbidden or ruled out just drops off.
+- **Haulers already on their way** are checked too: the game's job doesn't look at the list again once it has started, so an item upgraded after the hauler set out (Vanilla Psycasts Expanded's quality psycast) was still loaded. `MakeNewToils_Postfix` fails the job when the policy no longer allows its item (`CompLoadingPolicy.Refuses`), and remakes the list so nobody is sent for it again. What the player asked for in the load window is still brought.
 - **The player's own entries** (from the load window) are left alone and count towards the mass. The comp remembers the entry objects it made (`made`), and their things (`ours`) to know them after a save. Things alone don't do: `Pawn_CarryTracker` adds the part of a stack a hauler splits off to the entry, and a used-up stack's id, and so its hash, is reset. Either way the entry looked like the player's, stayed on the list and was counted twice. `loading_counts_add_up` hauls the same steel with 24 random haulers to catch that.
 - **Mass:** cargo stays under the capacity less the free mass; with people aboard, everything stays under the capacity. What haulers are already carrying is counted first, then items by market value per kg, so the best go when not all fit.
 - **Only spawned items**, so it never empties outfit stands or bookcases, which the game's load window does list.
@@ -46,6 +47,8 @@ Started 2026-12-28, to replace picking every weapon and piece of apparel below e
 Profiles: `policythings` and `policythings-headless`; `policythings-multifloors-headless` for `loading_other_levels`. Suite `loading` in `tools/BridgeTools/Scenarios/PolicyThingsLoadingScenarios.cs`; `loading_old_drug_groups` is in `setup`.
 
 `ordo/stage_loadingpolicy` places a shuttle with the starter policy beside knives of every quality (`window: true` opens the policy window). Wait for a save to finish loading before calling it.
+
+**Results, 2026-12-29, with haulers rechecked:** all 33 of the mod's scenarios pass, `loading_upgraded_on_the_way` among them. `carry_group_count` failed once and passed when rerun: its random colonist can start out carrying drugs.
 
 **Results, 2026-12-28:** 26 of 26 pass (25 on `policythings-headless`, with the 13 drug scenarios among them, and `loading_other_levels` on `policythings-multifloors-headless`). In the windowed profile the button and the window were checked by screenshot, and a save made halfway through loading carried on after it was loaded. Not yet checked: a real flight there and back (`loading_unload_pauses` only despawns and respawns the shuttle as a launch does), the window with Allowed Things' panel, and the player's whole mod list.
 

@@ -25,6 +25,7 @@ public static class PolicyThingsLoadingScenarios
         new("loading_picks_allowed", "loading", PicksAllowed, requiresMod: Odyssey),
         new("loading_hauled_and_topped_up", "loading", HauledAndToppedUp, requiresMod: Odyssey),
         new("loading_counts_add_up", "loading", CountsAddUp, requiresMod: Odyssey),
+        new("loading_upgraded_on_the_way", "loading", UpgradedOnTheWay, requiresMod: Odyssey),
         new("loading_mass_limit", "loading", MassLimit, requiresMod: Odyssey),
         new("loading_beside_the_player", "loading", BesideThePlayer, requiresMod: Odyssey),
         new("loading_unload_pauses", "loading", UnloadPauses, requiresMod: Odyssey),
@@ -255,6 +256,41 @@ public static class PolicyThingsLoadingScenarios
             context.Check($"round {round}: all aboard, nothing wanted: {Aboard()} steel, {site.List}", Aboard() == 115 && Wanted() == 0);
             hauler.Destroy();
         }
+    }
+
+    // A hauler already fetching or carrying a knife gives it up when its quality is raised past the policy, unless the player
+    // asked for it
+    private static async Task UpgradedOnTheWay(
+        ScenarioContext context
+    )
+    {
+        using var site = new Site(context);
+        var hauler = context.Worker(-1, 0, WorkTypeDefOf.Hauling);
+        site.Comp.SetPolicy(site.Policy);
+        bool Fetching(Thing thing) => hauler.CurJobDef == JobDefOf.HaulToTransporter && hauler.CurJob.targetA.Thing == thing;
+        void Upgrade(Thing thing) => thing.TryGetComp<CompQuality>().SetQuality(QualityCategory.Excellent, ArtGenerationContext.Colony);
+
+        foreach (var carried in new[] { false, true })
+        {
+            var when = carried ? "carried" : "fetched";
+            var knife = site.PlaceKnife(QualityCategory.Good, -5, carried ? 2 : -2);
+            site.Comp.Sync();
+            await context.Until($"a good knife is being {when}", () => Fetching(knife) && (hauler.carryTracker.CarriedThing == knife) == carried, 3000);
+            Upgrade(knife);
+            await context.Step(2);
+            context.Check($"made excellent while {when}, the hauler gives it up: {hauler.CurJobDef?.defName} {hauler.CurJob?.targetA}", !Fetching(knife));
+            context.Check($"and it's off the list: {site.List}", !site.Listed(knife));
+            await context.Step(1000);
+            context.Check("it isn't loaded later either", !site.Aboard(knife) && !site.Listed(knife) && !knife.Destroyed);
+        }
+
+        var asked = site.PlaceKnife(QualityCategory.Excellent, -5, 0);
+        if (!site.Transporter.LoadingInProgressOrReadyToLaunch)
+            TransporterUtility.InitiateLoading(new[] { site.Transporter });
+        var byHand = new TransferableOneWay();
+        byHand.things.Add(asked);
+        site.Transporter.AddToTheToLoadList(byHand, 1);
+        await context.Until("an excellent knife the player asked for is loaded", () => site.Aboard(asked), 3000);
     }
 
     private static Task MassLimit(

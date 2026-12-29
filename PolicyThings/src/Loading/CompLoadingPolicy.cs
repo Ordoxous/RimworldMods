@@ -70,6 +70,21 @@ public class CompLoadingPolicy : ThingComp
     public bool OnlyOursLeft => Policy != null && !paused
         && (Transporter.leftToLoad == null || Transporter.leftToLoad.TrueForAll(entry => entry is not { HasAnyThing: true, CountToTransfer: > 0 } || IsOurs(entry)));
 
+    // A thing on its way here that the policy has stopped allowing, as when its quality is raised after a hauler sets out. The
+    // game's hauling job doesn't look at the list again once it has started. What the player asked for is never refused.
+    public bool Refuses(
+        Thing thing
+    ) => Policy != null && thing is not (null or Pawn) && !policy.filter.Allows(thing) && Active && !AskedForByPlayer(thing);
+
+    private bool AskedForByPlayer(
+        Thing thing
+    )
+    {
+        var entries = Transporter.leftToLoad?.Where(entry => entry is { HasAnyThing: true, CountToTransfer: > 0 } && !IsOurs(entry)).ToList();
+        return entries != null && (entries.Any(entry => entry.things.Contains(thing))
+            || TransferableUtility.TransferableMatching(thing, entries, TransferAsOneMode.PodsOrCaravanPacking) != null);
+    }
+
     public void SetPolicy(
         LoadingPolicy value
     )
