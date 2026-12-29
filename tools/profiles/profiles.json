@@ -325,6 +325,16 @@
     "variants": ["headless"],
     "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "imranfish.xmlextensions", "biotechpatch.1trickpwnyta", "drilledhead.mechaweaponchanger", "gogatio.mechanoidupgrades", "mrhydralisk.forgetfulmechresurrection", "avilmask.nonunopinata", "wvc.sergkart.biotech.moremechanoidsworkmodes", "brrainz.rimbridgeserver", "ordo.tweaks"]
   },
+  "tweaks-puah": {
+    "description": "As tweaks, plus Pick Up And Haul and Apex Mechanoids with Vanilla Expanded Framework (Workshop), for the mech_leftovers suite.",
+    "variants": ["headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "imranfish.xmlextensions", "oskarpotocki.vanillafactionsexpanded.core", "wvc.sergkart.biotech.moremechanoidsworkmodes", "memegoddess.pickupandhaul", "mortis.apexmechanoids", "brrainz.rimbridgeserver", "ordo.tweaks"]
+  },
+  "tweaks-multifloors-puah": {
+    "description": "As tweaks, plus Prepatcher, MultiFloors and Pick Up And Haul (Workshop), for the mech_leftovers suite on a level.",
+    "variants": ["headless"],
+    "mods": ["brrainz.harmony", "zetrith.prepatcher", "ludeon.rimworld", "ludeon.rimworld.biotech", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "telardo.multifloors", "memegoddess.pickupandhaul", "brrainz.rimbridgeserver", "ordo.tweaks"]
+  },
   "tweaks-extras": {
     "description": "As tweaks, plus the mods that few of its scenarios need, in one start: Perishable Spoil Time Filter, Performance Esmolas, Map Mode Framework and Faction Territories and Vassalage, Drag Select and Auto Surgery Policy (Workshop). tweaks-spoiltime and the like have them one at a time, to find which mod a failure comes from.",
     "variants": ["headless"],

@@ -13,6 +13,8 @@
         <WorkshopReference Include="FactionTerritories" WorkshopId="3626725895" />
         <!-- Optional, as above: Fluffy's Work Tab (its 1.6 folder serves 1.7 too), for linked work types -->
         <WorkshopReference Include="WorkTab" WorkshopId="3453549086" />
+        <!-- Optional, as above: Pick Up And Haul - Continued, for mechs putting away what is stuck in their inventory -->
+        <WorkshopReference Include="PickUpAndHaul" WorkshopId="3526273433" />
     </ItemGroup>
 
     <!-- tools/ holds scripts run on their own (dotnet run tools/X.cs), not the mod's code -->

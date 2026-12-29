@@ -785,6 +785,18 @@
             </settings>
           </li>
           <li Class="Ordo.Tweaks.RequiresMods">
+            <label>Pick Up And Haul</label>
+            <mods><li>MemeGoddess.PickUpAndHaul</li></mods>
+            <settings>
+              <li Class="XmlExtensions.Setting.Checkbox">
+                <key>MechsUnloadLeftovers</key>
+                <defaultValue>true</defaultValue>
+                <label>Pick Up And Haul: mechs put away things stuck in their inventory</label>
+                <tooltip>Pick Up And Haul sometimes loses track of something a pawn hauled. A mech then carries it around for good. With this on, a mech at home that has run out of work takes such things to storage, or drops them if nothing accepts them, before it wanders, charges or shuts down. Mechs from Apex Mechanoids are left alone, since some carry food on purpose.</tooltip>
+              </li>
+            </settings>
+          </li>
+          <li Class="Ordo.Tweaks.RequiresMods">
             <label>Real Faction Guest and RimJobWorld</label>
             <mods><li>Mlie.RealFactionGuest</li><li>rim.job.world</li></mods>
             <settings>

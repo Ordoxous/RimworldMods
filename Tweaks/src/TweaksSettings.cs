@@ -57,6 +57,8 @@ internal static class TweaksSettings
         MechMissingWeapon.Active && ModCompatibility && GetBool("MechsRegainWeapons", true);
     public static bool MechsKeepWeaponWithoutManipulation =>
         MechKeepWeapon.Active && ModCompatibility && GetBool("MechsKeepWeaponWithoutManipulation", true);
+    public static bool MechsUnloadLeftovers =>
+        MechLeftovers.Active && ModCompatibility && GetBool("MechsUnloadLeftovers", true);
     public static bool ImmersiveFilterGravship =>
         Tweaks.ImmersiveFilterGravship.Active && ModCompatibility && GetBool("ImmersiveFilterGravship", true);
     public static bool DiagonalLampsGravship =>

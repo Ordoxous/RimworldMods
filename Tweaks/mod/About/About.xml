@@ -73,6 +73,7 @@
     <li>HellRevenger.QuickArea</li>
     <li>weefbellington.disconnectedzones</li>
     <li>als.biotechgravship</li>
+    <li>MemeGoddess.PickUpAndHaul</li>
   </loadAfter>
   <packageId>Ordo.Tweaks</packageId>
   <description>Various configurable tweaks</description>
