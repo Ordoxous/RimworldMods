@@ -94,6 +94,7 @@ public static partial class TweaksScenarios
         new("bills_count_cache", "bills settings", BillsCountCache),
         new("bwm_count_unique_and_unfinished", "bills bwm_count", context => BwmCountUniqueAndUnfinishedScenario(context, on: true), requiresMod: BwmCountMods),
         new("bwm_count_unique_and_unfinished_off", "bills bwm_count settings", context => BwmCountUniqueAndUnfinishedScenario(context, on: false), requiresMod: BwmCountMods),
+        new("bwm_count_unfinished_shared", "bills bwm_count", BwmCountUnfinishedSharedScenario, requiresMod: BwmId + "," + NoJobAuthorsId),
         new("levels_bwm_count_unfinished", "bills bwm_count levels", BwmCountUnfinishedLevelsScenario, requiresMod: BwmCountMods + "," + MultiFloorsId),
         new("substructure_replace_transparent", "substructure", context => ReplaceSubstructureScenario(context, on: true), requiresMod: TransparentSubstructureId),
         new("substructure_replace_off", "substructure settings", context => ReplaceSubstructureScenario(context, on: false), requiresMod: TransparentSubstructureId),

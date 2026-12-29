@@ -22,7 +22,7 @@ namespace Ordo.Tweaks;
 /// <c>ShouldDoNow</c>, so 4 revolvers and 1 unfinished one would end a "until 5" bill with the fifth left on the bench
 /// whenever its maker was interrupted. So unfinished items stop new ones being started but never stop one being
 /// finished: while the bill would want more without its unfinished items and one of its recipe is waiting, the bill
-/// stays active ("resume only") for the pawns who can resume one (its maker), and no one starts a new one.
+/// stays active ("resume only") for the pawns who can resume one (its maker, or anyone with No Job Authors), and no one starts a new one.
 /// The unique form is found as BWM's filter can't: by the unique def's description link to its base weapon, or its
 /// def name less "_Unique" (vanilla, Vanilla Weapons Expanded and the others in the author's list follow both).
 /// </summary>
@@ -325,27 +325,29 @@ public static class BwmCountUniqueAndUnfinished
          && state.ResumeOnlyTick >= 0 && state.ResumeOnlyTick == Find.TickManager.TicksGame;
 
     // An unfinished item vanilla's work giver would resume for this bill: its bound one, or one of its recipe made by
-    // the pawn (any pawn when null), as WorkGiver_DoBill.ClosestUnfinishedThingForBill finds them
+    // the pawn (any pawn when null), as WorkGiver_DoBill.ClosestUnfinishedThingForBill finds them. No Job Authors lets
+    // anyone resume the bound one, and hides who made it; one no bill holds is resumed only with some of its settings.
     private static bool AnyResumable(
         Bill_ProductionWithUft bill,
         Pawn pawn
     )
     {
+        var shared = SharedAuthors.For(bill.recipe);
         if (bill.BoundUft != null)
         {
-            return pawn == null || bill.BoundWorker == pawn;
+            return pawn == null || shared || bill.BoundWorker == pawn;
         }
 
         var map = bill.Map;
-        if (map == null || bill.recipe.unfinishedThingDef == null)
+        if (map == null || bill.recipe.unfinishedThingDef == null || shared && !SharedAuthors.TakeUpUnbound)
         {
             return false;
         }
 
         foreach (var thing in map.listerThings.ThingsOfDef(bill.recipe.unfinishedThingDef))
         {
-            if (thing is UnfinishedThing unfinished && unfinished.Recipe == bill.recipe && unfinished.Creator != null
-                && (pawn == null || unfinished.Creator == pawn))
+            if (thing is UnfinishedThing unfinished && unfinished.Recipe == bill.recipe
+                && (shared || unfinished.Creator != null && (pawn == null || unfinished.Creator == pawn)))
             {
                 return true;
             }

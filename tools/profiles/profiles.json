@@ -182,6 +182,11 @@
     "variants": ["windowed", "headless"],
     "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "brrainz.rimbridgeserver", "ordo.tweaks"]
   },
+  "tweaks-nojobauthors": {
+    "description": "As tweaks, plus Odyssey, Better Workbench Management and No Job Authors (Workshop), for the bwm_count suite with unfinished items that anyone can finish.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "ludeon.rimworld.odyssey", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "falconne.bwm", "doug.nojobauthors", "brrainz.rimbridgeserver", "ordo.tweaks"]
+  },
   "tweaks-disallowedzone": {
     "description": "As tweaks, plus DisallowedZone, for mechs and mech hauling against the zone.",
     "variants": ["windowed", "headless"],

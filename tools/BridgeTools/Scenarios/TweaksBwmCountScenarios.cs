@@ -12,6 +12,7 @@ namespace Ordo.BridgeTools.Scenarios;
 public static partial class TweaksScenarios
 {
     private const string BwmId = "falconne.BWM";
+    private const string NoJobAuthorsId = "doug.nojobauthors";
     private const string BwmCountKey = "BwmCountUniqueAndUnfinished";
     private const string BwmCountMods = BwmId + ",Ludeon.RimWorld.Odyssey";
 
@@ -52,6 +53,12 @@ public static partial class TweaksScenarios
         var uft = (UnfinishedThing)context.Place(uftDef, -6, 3, stuff: uftDef.MadeFromStuff ? GenStuff.DefaultStuffFor(uftDef) : null);
         Traverse.Create(uft).Field("recipeInt").SetValue(recipe);
         uft.Creator = maker;
+        // With No Job Authors anyone may finish it, but only when a bill holds it
+        var shared = ModsConfig.IsActive(NoJobAuthorsId);
+        if (shared)
+        {
+            uft.BoundBill = bill;
+        }
 
         var counter = recipe.WorkerCounter;
         var tryFind = AccessTools.Method(typeof(WorkGiver_DoBill), "TryFindBestBillIngredients");
@@ -83,7 +90,7 @@ public static partial class TweaksScenarios
             context.Check("at 3, the bill is resume only", Ordo.Tweaks.BwmCountUniqueAndUnfinished.ResumeOnly(bill));
             context.Check("at 3, the bill isn't paused", !bill.paused);
             context.Check("its maker may take the bill", bill.PawnAllowedToStartAnew(maker));
-            context.Check("another colonist may not", !bill.PawnAllowedToStartAnew(other));
+            context.Check(shared ? "another colonist may too" : "another colonist may not", bill.PawnAllowedToStartAnew(other) == shared);
             context.Check("no ingredients are searched for a new revolver", !SearchesIngredients(maker));
 
             bill.targetCount = 2;
@@ -123,6 +130,77 @@ public static partial class TweaksScenarios
             uft.Destroy();
         }
 
+        Ordo.Tweaks.BillCountCache.Clear();
+    }
+
+    // With No Job Authors: a "Do until you have 1" knife bill whose one knife was left unfinished by a smith who no longer
+    // smiths. Another smith finishes it, and nobody starts a second. An item no bill holds is resumed only with No Job
+    // Authors' setting to finish unfinished items first.
+    private static async Task BwmCountUnfinishedSharedScenario(
+        ScenarioContext context
+    )
+    {
+        var recipe = DefDatabase<RecipeDef>.GetNamed("Make_MeleeWeapon_Knife");
+        var knife = recipe.products[0].thingDef;
+        var bench = (Building_WorkTable)context.Build(ThingDef.Named("FueledSmithy"), 0, 0);
+        context.Place(ThingDefOf.WoodLog, 4, 0, stackCount: 75);
+        context.Place(ThingDefOf.Steel, 3, 0, stackCount: 75);
+        bench.GetComp<CompRefuelable>()?.Refuel(20f);
+        var maker = context.Worker(-3, 0, WorkTypeDefOf.Smithing);
+        var other = context.Worker(-3, 2, WorkTypeDefOf.Smithing);
+        other.skills.GetSkill(SkillDefOf.Crafting).Level = 10;
+        other.drafter.Drafted = true;
+        maker.workSettings.SetPriority(WorkTypeDefOf.Smithing, 0);
+
+        var bill = (Bill_ProductionWithUft)recipe.MakeNewBill();
+        bill.repeatMode = BillRepeatModeDefOf.TargetCount;
+        bill.targetCount = 1;
+        bill.SetStoreMode(BillStoreModeDefOf.DropOnFloor);
+        bench.BillStack.AddBill(bill);
+        var uft = (UnfinishedThing)context.Place(recipe.unfinishedThingDef, 3, -2, stuff: ThingDefOf.Steel);
+        uft.Creator = maker;
+        uft.BoundBill = bill;
+        uft.workLeft = bill.GetWorkAmount(uft) * 0.1f;
+        // Finishing it needs what it was made from
+        var steel = ThingMaker.MakeThing(ThingDefOf.Steel);
+        steel.stackCount = 30;
+        uft.ingredients.Add(steel);
+
+        bool Wanted()
+        {
+            Ordo.Tweaks.BillCountCache.Clear();
+            return bill.ShouldDoNow();
+        }
+
+        await WithSetting(BwmCountKey, "true", async () =>
+        {
+            context.Check("the bill stays active to finish the knife", Wanted() && Ordo.Tweaks.BwmCountUniqueAndUnfinished.ResumeOnly(bill));
+            context.Check("another smith may take it", bill.PawnAllowedToStartAnew(other));
+
+            uft.BoundBill = null;
+            var settings = AccessTools.Field("NoJobAuthors.Mod_NoJobAuthors:Settings").GetValue(null);
+            var first = AccessTools.Field(settings.GetType(), "forceFinishUnfinishedFirst");
+            var was = first.GetValue(settings);
+            try
+            {
+                first.SetValue(settings, false);
+                context.Check("no longer bound, nobody takes it up", !Wanted());
+                first.SetValue(settings, true);
+                context.Check("with unfinished items first, it's taken up", Wanted() && Ordo.Tweaks.BwmCountUniqueAndUnfinished.ResumeOnly(bill));
+                context.Check("by another smith too", bill.PawnAllowedToStartAnew(other));
+            }
+            finally
+            {
+                first.SetValue(settings, was);
+            }
+
+            uft.BoundBill = bill;
+            other.drafter.Drafted = false;
+            await context.Until("the other smith finishes it", () => uft.Destroyed, 5000);
+            var made = context.Map.listerThings.ThingsOfDef(knife).Count;
+            context.Check($"one knife is made: {made}", made == 1);
+            context.Check("the bill is satisfied", !Wanted());
+        });
         Ordo.Tweaks.BillCountCache.Clear();
     }
 

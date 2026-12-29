@@ -43,6 +43,7 @@ The table is generated from `tools/profiles/profiles.json`. To add or change a p
 | `legendaryisunique` | both | 5 | Harmony, Core, Odyssey, RimBridgeServer and LegendaryIsUnique. |
 | `legendaryisunique-vse` | both | 7 | As legendaryisunique, plus Vanilla Expanded Framework and Vanilla Skills Expanded (Workshop), for the mod's VSE quality path. |
 | `tweaks` | both | 7 | Harmony, Core, Biotech, XML Extensions, WVC - Work Modes, RimBridgeServer and Tweaks: Tweaks' hard dependencies only, for its vanilla tweaks. |
+| `tweaks-nojobauthors` | both | 10 | As tweaks, plus Odyssey, Better Workbench Management and No Job Authors (Workshop), for the bwm_count suite with unfinished items that anyone can finish. |
 | `tweaks-disallowedzone` | both | 8 | As tweaks, plus DisallowedZone, for mechs and mech hauling against the zone. |
 | `tweaks-tools` | both | 11 | As tweaks, plus Simple Sidearms, Auto Arm, Setosa's Power Tools and Dark Ages: Medieval Tools (Workshop), for the tools-for-work tweaks. |
 | `tweaks-autosurgery` | both | 8 | As tweaks, plus Auto Surgery Policy (Workshop), for the autosurgery suite. |

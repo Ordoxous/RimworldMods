@@ -2,11 +2,12 @@ using System;
 using HarmonyLib;
 using Verse;
 
-namespace Ordo.BillThings;
+namespace Ordo;
 
 // No Job Authors (optional) lets anyone the bill allows finish an item. It makes UnfinishedThing.Creator null and the
 // creator's name "Everyone", so neither says who can finish it. Its members are internal, so they're looked up by name.
-public static class SharedAuthors
+// A mod that lists doug.nojobauthors in its About.xml gets this compiled in (Directory.Build.targets, ModUsesNoJobAuthors).
+internal static class SharedAuthors
 {
     private static readonly Func<RecipeDef, bool> shared = Lookup();
 
@@ -17,7 +18,7 @@ public static class SharedAuthors
         var method = AccessTools.Method("NoJobAuthors.NJA_Features:ShouldUseSharedAuthoring", [typeof(RecipeDef)]);
         if (method != null && method.IsStatic && method.ReturnType == typeof(bool))
             return method.CreateDelegate<Func<RecipeDef, bool>>();
-        Log.Warning("[BillThings] No Job Authors has changed: bills with unfinished items may say the wrong colonist has to finish them.");
+        Log.Warning($"[{typeof(SharedAuthors).Assembly.GetName().Name}] No Job Authors has changed: unfinished items are treated as if only whoever started them can finish them.");
         return null;
     }
 

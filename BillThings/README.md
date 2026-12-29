@@ -62,7 +62,7 @@ A policy is a named set of bill settings, like an apparel or drug policy. Every 
 - `RecipeRows` adds to the rows with a prefix, which takes clicks before the row does, and a postfix, which draws. `RecipeList` changes the list passed to `DrawRecipeList`. All run after the Expansion's prefixes.
 - `Stock` lists the map's usable items every 2 seconds while the tab is open. `Missing` follows `WorkGiver_DoBill`'s ingredient matching, but doesn't check paths or reservations.
 - `BillState` results last 1 second, and at most 2 are renewed in a frame.
-- `SharedAuthors` asks No Job Authors whether a recipe's unfinished items are anyone's. That mod makes `UnfinishedThing.Creator` null and the creator's name "Everyone". By default nobody takes up an item no bill holds; two of its settings change that.
+- `SharedAuthors` (`shared/NoJobAuthors`) asks No Job Authors whether a recipe's unfinished items are anyone's. That mod makes `UnfinishedThing.Creator` null and the creator's name "Everyone". By default nobody takes up an item no bill holds; two of its settings change that.
 - `BillGroups` (a `GameComponent`) keeps the groups. The bench's own list stays the one order of the bills. A bill put between two of a group joins it; nothing else reorders or joins on its own, and a group split by something else shows as several sections.
 - `QueueGroups` draws the headers as part of a section's first card, which gets taller, and makes a collapsed group's cards 0 high. Nice Bill Tab does the dragging; `HandleBillDrop` is replaced, and `FindDrop` decides where a drop goes.
 - `RecipeTypes` gives each recipe its path of categories. Kinds the game has no category for are `ThingCategoryDef`s kept out of the `DefDatabase`. `RecipeGroups` builds Nice Bill Tab's tree from them.
