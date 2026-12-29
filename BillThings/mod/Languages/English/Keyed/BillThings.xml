@@ -132,10 +132,12 @@
   <Ordo_BillThings_Working>{0} is working on it</Ordo_BillThings_Working>
   <Ordo_BillThings_TextDone>{0} ({1} done)</Ordo_BillThings_TextDone>
   <Ordo_BillThings_WillFinish>{0} will finish it</Ordo_BillThings_WillFinish>
+  <Ordo_BillThings_AnyoneFinishes>Waiting for a worker to finish it</Ordo_BillThings_AnyoneFinishes>
   <Ordo_BillThings_ItemForbidden>The unfinished item is forbidden</Ordo_BillThings_ItemForbidden>
   <Ordo_BillThings_StarterAway>Only {0} can finish it, and isn't available</Ordo_BillThings_StarterAway>
   <Ordo_BillThings_StarterNotAllowed>Only {0} can finish it, and the bill doesn't allow them</Ordo_BillThings_StarterNotAllowed>
   <Ordo_BillThings_UnfinishedTip>{0}\n\n{1} started it, and only they can finish it.\nDone: {2}\nWork left: {3}</Ordo_BillThings_UnfinishedTip>
+  <Ordo_BillThings_AnyoneTip>{0}\n\nAnyone the bill allows can finish it.\nDone: {1}\nWork left: {2}</Ordo_BillThings_AnyoneTip>
   <Ordo_BillThings_WorkerTip>{0} is working on it.\nDone: {1}</Ordo_BillThings_WorkerTip>
   <Ordo_BillThings_InProgress>In progress</Ordo_BillThings_InProgress>
   <Ordo_BillThings_Ready>Ready, waiting for a worker</Ordo_BillThings_Ready>

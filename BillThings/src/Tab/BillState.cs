@@ -105,7 +105,7 @@ public class BillState
         {
             var problem = FinishingProblem(bill, bench, pawns, work);
             if (problem == null)
-                return new BillState(BillStateKind.Ready, "Ordo_BillThings_WillFinish".Translate(work.StarterName), work, true);
+                return new BillState(BillStateKind.Ready, WillFinish(bill, work), work, true);
             // The bill waits for the item it's bound to; without one, someone else starts another
             if (work.Bound)
                 blocked = problem;
@@ -117,7 +117,17 @@ public class BillState
             : new BillState(BillStateKind.Ready, "Ordo_BillThings_Ready".Translate(), work);
     }
 
-    // Why the colonist who started the item can't finish it here, or null
+    private static string WillFinish(
+        Bill bill,
+        BillWork work
+    )
+    {
+        if (!work.Shared)
+            return "Ordo_BillThings_WillFinish".Translate(work.StarterName);
+        return bill.PawnRestriction is { } only ? "Ordo_BillThings_WillFinish".Translate(only.LabelShortCap) : "Ordo_BillThings_AnyoneFinishes".Translate();
+    }
+
+    // Why the colonist who started the item, or anyone when they can all finish it, can't finish it here, or null
     private static string FinishingProblem(
         Bill bill,
         Building_WorkTable bench,
@@ -127,6 +137,8 @@ public class BillState
     {
         if (work.Item.IsForbidden(Faction.OfPlayer))
             return "Ordo_BillThings_ItemForbidden".Translate();
+        if (work.Shared)
+            return WorkerProblem(bill, bench, pawns);
         var starter = work.Item.Creator;
         var givers = Workers.GiversFor(bench.def, bill.recipe);
         if (!pawns.Contains(starter) || starter.Downed || givers.Count > 0 && !Workers.Assigned(starter, givers))

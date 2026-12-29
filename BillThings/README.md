@@ -19,7 +19,7 @@ Every part has a switch in the mod settings, all on by default.
 - Each card says what the bill is doing, or why nothing is happening (`BillState`).
 - Satisfied bills are one line. Selecting one opens its full card. They keep their place in the queue, which is its priority.
 - "Do until X" bills have a progress bar: amber under the target, green at it, blue over it with a notch at the target. One-line cards only colour the count. It reads the "3/10" text, so other mods' modes get one too.
-- A bar under the icon shows how far along the item being made is: bright while someone works on it, grey while it lies unfinished. The state says who is on it or who will finish it, and the icon's tooltip has the work left. Only the colonist who started an item can finish it, so the card says when they can't.
+- A bar under the icon shows how far along the item being made is: bright while someone works on it, grey while it lies unfinished. The state says who is on it or who will finish it, and the icon's tooltip has the work left. Only the colonist who started an item can finish it, so the card says when they can't. With No Job Authors anyone the bill allows can, and the card says that instead.
 - Buttons show only on the card under the mouse and on the selected one.
 
 ### Bill groups
@@ -62,6 +62,7 @@ A policy is a named set of bill settings, like an apparel or drug policy. Every 
 - `RecipeRows` adds to the rows with a prefix, which takes clicks before the row does, and a postfix, which draws. `RecipeList` changes the list passed to `DrawRecipeList`. All run after the Expansion's prefixes.
 - `Stock` lists the map's usable items every 2 seconds while the tab is open. `Missing` follows `WorkGiver_DoBill`'s ingredient matching, but doesn't check paths or reservations.
 - `BillState` results last 1 second, and at most 2 are renewed in a frame.
+- `SharedAuthors` asks No Job Authors whether a recipe's unfinished items are anyone's. That mod makes `UnfinishedThing.Creator` null and the creator's name "Everyone". By default nobody takes up an item no bill holds; two of its settings change that.
 - `BillGroups` (a `GameComponent`) keeps the groups. The bench's own list stays the one order of the bills. A bill put between two of a group joins it; nothing else reorders or joins on its own, and a group split by something else shows as several sections.
 - `QueueGroups` draws the headers as part of a section's first card, which gets taller, and makes a collapsed group's cards 0 high. Nice Bill Tab does the dragging; `HandleBillDrop` is replaced, and `FindDrop` decides where a drop goes.
 - `RecipeTypes` gives each recipe its path of categories. Kinds the game has no category for are `ThingCategoryDef`s kept out of the `DefDatabase`. `RecipeGroups` builds Nice Bill Tab's tree from them.
@@ -106,10 +107,14 @@ Those bills keep their own value, and `Mismatches` reports them for the "(!)" ma
 
 `pwsh -NoProfile -File tools/test_matrix.ps1 -Mod BillThings` runs all but the `needsWindow` scenarios.
 
-- Profiles, each windowed and headless: `billthings` (Nice Bill Tab alone) and `billthings-billmods` (BWM, the Expansion, TD Find Lib and Everybody Gets One too).
+- Profiles, each windowed and headless: `billthings` (Nice Bill Tab alone), `billthings-nojobauthors` (No Job Authors too) and `billthings-billmods` (BWM, the Expansion, TD Find Lib and Everybody Gets One too).
 - `save_old_library` needs a `Mod_BillPolicies_BillPoliciesMod.xml` in the profile's `Config`. Delete `Mod_BillThings_BillThingsMod.xml` there to test the import again.
 - Suites: `setup`, `state`, `recipes`, `groups`, `sync`, `bills`, `save`, `ego`, `ui`.
 - `ordo/stage_billtab` opens the tab on a bench with a bill in each state (`view` for the recipe list, `grouping` for the queue). `ordo/stage_billpolicies` opens the policy windows.
+
+Results, 2026-12-29, game 1.7.5041, with No Job Authors support:
+
+- `billthings-billmods` headless: 40/40. `billthings-nojobauthors` headless: 9/9 of the `state` suite. The two scenarios that need a window weren't run again. No Job Authors' own settings weren't tried.
 
 Results, 2026-12-28, game 1.7.5041:
 
@@ -132,6 +137,7 @@ Results, 2026-12-28, game 1.7.5041:
 - 2026-12-24: with MultiFloors, the stockpile list takes in every level of a home, not just levels with a colonist on them at the time (`src/MultiFloorsLevels.cs`). Not yet tested in game.
 - 2026-12-28: became part of Bill Things, with the clearer bills tab, bill groups and recipe groups. Fixed library entries losing their repeat and store modes when the game restarted.
 - 2026-12-28: progress and starter of unfinished items on the cards.
+- 2026-12-29: with No Job Authors, bills with an unfinished item no longer say "Only Everyone can finish it".
 
 ## Open questions
 

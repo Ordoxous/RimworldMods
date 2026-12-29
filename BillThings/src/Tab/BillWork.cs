@@ -8,7 +8,7 @@ using Verse.AI;
 namespace Ordo.BillThings;
 
 // The one of a bill's items that's been started: who's at it, or the unfinished item left lying and who started it.
-// The game lets only the colonist who started an item finish it.
+// The game lets only the colonist who started an item finish it, unless No Job Authors is there (Shared).
 public class BillWork
 {
     private readonly Bill bill;
@@ -57,13 +57,16 @@ public class BillWork
     {
         if (bill.recipe.unfinishedThingDef is not { } def || bill.suspended)
             return null;
+        var shared = SharedAuthors.For(bill.recipe);
+        if (shared && !SharedAuthors.TakeUpUnbound)
+            return null;
         UnfinishedThing best = null;
         foreach (var level in MultiFloorsStack.WithLevels(bench.Map))
         {
             foreach (var thing in level.listerThings.ThingsOfDef(def))
             {
-                if (thing is UnfinishedThing { Initialized: true, BoundBill: null, Creator: { Dead: false, Destroyed: false } creator } item
-                    && creator.Faction == Faction.OfPlayer && item.Recipe == bill.recipe && !item.IsForbidden(Faction.OfPlayer)
+                if (thing is UnfinishedThing { Initialized: true, BoundBill: null } item
+                    && (shared || item.Creator is { Dead: false, Destroyed: false } creator && creator.Faction == Faction.OfPlayer) && item.Recipe == bill.recipe && !item.IsForbidden(Faction.OfPlayer)
                     && (best == null || item.workLeft < best.workLeft) && Accepts(bill, item))
                     best = item;
             }
@@ -79,6 +82,9 @@ public class BillWork
     ) => item.ingredients.TrueForAll(ingredient => bill.IsFixedOrAllowedIngredient(ingredient.def));
 
     public bool Bound => Item?.BoundBill == bill;
+
+    // Anyone the bill allows can finish the item, and who started it isn't known
+    public bool Shared => Item != null && SharedAuthors.For(bill.recipe);
 
     public string StarterName => Item.Creator?.LabelShortCap ?? Item.creatorName;
 
@@ -115,6 +121,8 @@ public class BillWork
         var done = Done?.ToStringPercent();
         if (Item == null)
             return done == null ? null : "Ordo_BillThings_WorkerTip".Translate(Worker.LabelShortCap, done).ToString();
+        if (done != null && Shared)
+            return "Ordo_BillThings_AnyoneTip".Translate(Item.LabelCap, done, Item.workLeft.ToStringWorkAmount()).ToString();
         return done == null ? null : "Ordo_BillThings_UnfinishedTip".Translate(Item.LabelCap, StarterName, done, Item.workLeft.ToStringWorkAmount()).ToString();
     }
 }

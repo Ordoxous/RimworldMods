@@ -299,6 +299,12 @@
     "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.odyssey", "brrainz.rimbridgeserver", "falconne.bwm", "andromeda.nicebilltab", "hicon.nicebilltabexpansion", "memegoddess.tdfindlib", "memegoddess.everybodygetsone", "ordo.billthings"],
     "saveFrom": "billpolicies"
   },
+  "billthings-nojobauthors": {
+    "description": "As billthings, plus No Job Authors: unfinished items that anyone can finish.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.odyssey", "brrainz.rimbridgeserver", "andromeda.nicebilltab", "doug.nojobauthors", "ordo.billthings"],
+    "saveFrom": "billpolicies"
+  },
   "tweaks-multifloors-bedrolls": {
     "description": "As tweaks-multifloors-headless, plus Use Bedrolls (Workshop), for the forks compat with its home beds.",
     "variants": ["headless"],

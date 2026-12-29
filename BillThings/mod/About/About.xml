@@ -30,6 +30,7 @@
     <li>Memegoddess.TDFindLib</li>
     <li>Memegoddess.EverybodyGetsOne</li>
     <li>telardo.MultiFloors</li>
+    <li>doug.nojobauthors</li>
   </loadAfter>
   <packageId>Ordo.BillThings</packageId>
   <description>Everything about bills: a clearer bills tab, bill groups, and crafting policies. Made for Nice Bill Tab, and works with Nice Bill Tab - Expansion's side-by-side layout.
