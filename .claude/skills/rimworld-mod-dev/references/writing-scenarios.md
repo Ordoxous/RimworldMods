@@ -35,6 +35,7 @@ A scenario gets a `ScenarioContext` (a `Stage` in `tools/BridgeTools/Stage.cs`):
 
 ## Practices that came from real flakes
 
+- **No fixed `Task.Delay` for something the game does by itself**, such as a window drawing: `await context.Frames(5)` waits for whole frames, and `await context.Soon("what", () => condition)` for a condition, in real time without ticks. A fixed wait is too short on a busy computer. Only a wait for time itself is one, such as a cache that expires after a quarter of a second.
 - Wait for effects with `Until` instead of checking straight away: explosions spread over several ticks, and spray projectiles land one after another.
 - On failure, report the pawns' state (`Describe`) so a rare flake can be diagnosed from one run.
 - Check visual effects with scenarios (a mote appeared and went), not by eye. Motes aren't in the map's normal thing lists, so expose the last one from the mod (as `HediffComp_Overlay.LastMote` does).

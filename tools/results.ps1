@@ -8,7 +8,7 @@ function Get-CurrentPrint([string]$packageId) {
     $install = Get-Install
     if (-not $install.Prints.ContainsKey($packageId)) {
         $dir = $install.ModDirs[$packageId]
-        $install.Prints[$packageId] = if (-not $dir) { $null } elseif (Test-OurMod $packageId) { Get-Fingerprint $dir } else { Get-StampFingerprint $dir }
+        $install.Prints[$packageId] = if (-not $dir) { $null } elseif (Test-OurMod $packageId) { Get-CodePrint $dir } else { Get-StampFingerprint $dir }
     }
     return $install.Prints[$packageId]
 }

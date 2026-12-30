@@ -85,7 +85,7 @@ public sealed class BillThingsTabTools
         {
             // Once the tab has drawn this bench: it clears the selection when the bench changes
             var bill = table.BillStack[select];
-            Task.Delay(400, cancellationToken).ContinueWith(_ => LongEventHandler.ExecuteWhenFinished(() => TabBillsDrawer.SelectBill(bill)), cancellationToken);
+            _ = SelectOnceDrawn(table, bill, cancellationToken);
         }
 
         return new
@@ -97,6 +97,21 @@ public sealed class BillThingsTabTools
                 return new { bill.LabelCap, state = state.Kind.ToString(), state.Text };
             }).ToList(),
         };
+    }
+
+    // Once the tab has drawn this bench, for up to 10 s
+    private static async Task SelectOnceDrawn(
+        Building_WorkTable table,
+        Bill bill,
+        CancellationToken cancellationToken
+    )
+    {
+        for (var i = 0; i < 200 && TabBillsDrawer.LastSelTable != table; i++)
+        {
+            await Task.Delay(50, cancellationToken);
+        }
+
+        LongEventHandler.ExecuteWhenFinished(() => TabBillsDrawer.SelectBill(bill));
     }
 
     // A policy on every other bill, to see its name on the cards

@@ -25,7 +25,7 @@ The table is generated from `tools/profiles/profiles.json`. To add or change a p
 | `naturetab-royalty` | headless | 5 | As naturetab, plus Royalty, for the anima tree. |
 | `naturetab-profiling` | windowed | 5 | As naturetab, plus Dubs Performance Analyzer, for timing the Nature tab. Windowed, because DPA logs an error when nothing is drawn. |
 | `naturetab-animaltab` | both | 6 | As naturetab, plus Ideology and Animal Tab (Fluffy.AnimalTab), whose window the Animals page hosts. Animal Tab logs an error without Ideology. |
-| `naturetab-numbers` | both | 7 | As naturetab-animaltab, plus Numbers (Mehni.Numbers), whose Wildlife (and optionally Animals) window the pages host. |
+| `naturetab-numbers` | both | 8 | As naturetab-animaltab, plus Numbers (Mehni.Numbers), whose Wildlife (and optionally Animals) window the pages host. Royalty for the anima tree. |
 | `player-modlist` | headless | the player's | The user's active mod list as it was at the last sync, with a copy of their settings and a test Prefs.xml, for loading copies of their saves. Takes minutes to start; never run it windowed. Needs the Steam client. |
 | `animalgrazing` | both | 4 | Harmony, Core, RimBridgeServer and AnimalGrazing. |
 | `animalgrazing-odyssey` | both | 5 | As animalgrazing, plus Odyssey, for the off-gravship alert. |
@@ -55,7 +55,7 @@ The table is generated from `tools/profiles/profiles.json`. To add or change a p
 | `tweaks-esmolas` | both | 8 | As tweaks, plus Performance Esmolas (Workshop), for the esmolas suite. |
 | `tweaks-territories` | both | 9 | As tweaks, plus Map Mode Framework and Faction Territories and Vassalage (Workshop), for the territories suite. |
 | `tweaks-giddyup` | both | 8 | As tweaks, plus Giddy-Up 2 - Continued (Workshop), on a 160x160 map, for the giddyup suite (riders taking their mounts back, which needs room for 50+ cell trips). |
-| `tweaks-mods` | both | 28 | As tweaks, plus Odyssey and every mod a tweak targets (Workshop): Mechanoid Upgrades, Complex Jobs, Simple Improve, BiotechPatch, VSE, Medieval Tailor, VFE Power and Production, Vanilla Temperature, Mecha Weapon Changer, ReSplice, Dubs Bad Hygiene, Fantasy Biotech, World Map in Motion and their dependencies. |
+| `tweaks-mods` | both | 34 | As tweaks, plus Odyssey and every mod a tweak targets (Workshop): Mechanoid Upgrades, Complex Jobs, Simple Improve, BiotechPatch, VSE, Medieval Tailor, VFE Power and Production, Vanilla Temperature, Mecha Weapon Changer, ReSplice, Dubs Bad Hygiene, Fantasy Biotech, World Map in Motion and their dependencies. Also the mods of tweaks-mechgear, tweaks-tools and tweaks-worktab, so one windowed game draws all of Tweaks' UI. |
 | `tweaks-misc` | headless | 13 | As tweaks, plus Ideology and mods with a tweak or two each: Miniaturization and two [sbz] mini buildings (duplicate categories) and Nudity Matters More with RimJobWorld (biosculpter). |
 | `tweaks-multifloors` | both | 16 | As tweaks, plus Prepatcher and MultiFloors (Workshop), for the shutdown-zone tweaks across levels. |
 | `tweaks-multifloors-tools` | headless | 16 | As tweaks-tools, plus MultiFloors, Work Tab and I Clearly Have Enough (Workshop), for fetching tools, work priorities and build costs across levels. |
@@ -71,7 +71,7 @@ The table is generated from `tools/profiles/profiles.json`. To add or change a p
 | `saddlebound-mountownership` | both | 7 | As saddlebound, plus Mount Ownership (Workshop), for the pleasure ride's handling of assigned mounts. |
 | `sillyanimalthings-modlist` | both | 35 | As sillyanimalthings-biotech, plus all four DLCs and every mod in the main modlist that adds animals (Alpha Animals, VAE and its add-ons, Megafauna, Biomes!, ReGrowth, Dark Ages Beasts, VFE Insectoids 2, ...) and their dependencies (Workshop). |
 | `billthings` | both | 6 | Harmony, Core, Odyssey, RimBridgeServer, Nice Bill Tab and BillThings (Bill Things): Nice Bill Tab's own layout. Odyssey only because the copied save has it. |
-| `billthings-billmods` | both | 10 | As billthings, plus Better Workbench Management, Nice Bill Tab - Expansion, TD Find Lib and Everybody Gets One: the player's bill mods together, with the side-by-side layout, the person counter and per-person modes. |
+| `billthings-billmods` | both | 11 | As billthings, plus Better Workbench Management, Nice Bill Tab - Expansion, TD Find Lib and Everybody Gets One: the player's bill mods together, with the side-by-side layout, the person counter and per-person modes. Also No Job Authors. |
 | `billthings-nojobauthors` | both | 7 | As billthings, plus No Job Authors: unfinished items that anyone can finish. |
 | `tweaks-multifloors-bedrolls` | headless | 17 | As tweaks-multifloors-headless, plus Use Bedrolls (Workshop), for the forks compat with its home beds. |
 | `tweaks-multifloors-compat` | headless | 29 | As tweaks-multifloors-odyssey-headless, plus Royalty, VEF, VFE Empire, Alpha Memes, Vanilla Traits Expanded, Sensible Bed Ownership and Use Bedrolls (Workshop), for the forks compat with them. |
@@ -80,9 +80,10 @@ The table is generated from `tools/profiles/profiles.json`. To add or change a p
 | `tweaks-multifloors-puah` | headless | 10 | As tweaks, plus Prepatcher, MultiFloors and Pick Up And Haul (Workshop), for the mech_leftovers suite on a level. |
 | `tweaks-autocast` | headless | 11 | As tweaks, plus Royalty, Vanilla Expanded Framework, Vanilla Psycasts Expanded and Better Autocast (Workshop), for the autocast suite. |
 | `tweaks-multifloors-autocast` | headless | 13 | As tweaks-autocast, plus Prepatcher and MultiFloors (Workshop), for the autocast suite with an enemy on another level. |
-| `tweaks-extras` | headless | 13 | As tweaks, plus the mods that few of its scenarios need, in one start: Perishable Spoil Time Filter, Performance Esmolas, Map Mode Framework and Faction Territories and Vassalage, Drag Select and Auto Surgery Policy (Workshop). tweaks-spoiltime and the like have them one at a time, to find which mod a failure comes from. |
+| `tweaks-extras` | headless | 29 | As tweaks, plus in one start the mods that a few of its scenarios need each and that work together: those of tweaks-spoiltime, -esmolas, -territories, -dragselect, -autosurgery, -misc, -autocast, -worktab, -puah and -nojobauthors, with Royalty, Ideology and Odyssey. Those have them a few at a time, to find which mod a failure comes from. |
 | `tweaks-multifloors-extras` | headless | 23 | As tweaks-multifloors-odyssey-headless, plus Better Pawn Control, Toggleable Readouts and Romance On The Rim (Workshop), for the fork's compat with them in one start. |
-| `multifloors-mods` | both | 9 | Prepatcher, MultiFloors and Giddy-Up 2 (Workshop) with Saddlebound and ColonistBarJobs, for mounts on other levels and colonists taking the stairs to work. |
+| `tweaks-multifloors-mods` | headless | 52 | As tweaks-multifloors, plus in one start every mod of tweaks-multifloors-extras, -machines, -modmachines, -reads, -tools, -puah and -autocast. Those have them a few at a time, to find which mod a failure comes from. |
+| `multifloors-mods` | both | 15 | Prepatcher, MultiFloors, Giddy-Up 2 and Mechanoid Upgrades (Workshop) with Saddlebound, ColonistBarJobs, MechUpgradesUi, PolicyThings and BlueprintMaterials, for their scenarios on other levels. They share it only for those (sharedFor). |
 | `wallcabinets` | both | 9 | Harmony, Core, Biotech, Odyssey, RimBridgeServer, Vanilla Expanded Framework, VFE Production, Vanilla Gravship Expanded and WallCabinets (Wall Cabinets). Biotech only because the copied save has it. |
 | `wallcabinets-extras` | both | 13 | As wallcabinets, plus Dubs Bad Hygiene, Progression: Production and Better Architect Menu with its Architect Icons (Workshop), for the patches for them. |
 <!-- profiles:end -->

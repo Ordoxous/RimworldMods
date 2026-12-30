@@ -189,7 +189,8 @@ public sealed class ScenarioRunner
         [ToolParameter(Description = "Run each scenario this many times, to find one that only fails now and then. It fails if any run does")] int repeat = 1,
         [ToolParameter(Description = "The seed of the game's random numbers for each scenario's first run; every repeat takes the next one. Failures say their seed, unless it's 1")] int seed = 1,
         [ToolParameter(Description = "List every scenario's result, passes and skips too, instead of only those worth a look")] bool details = false,
-        [ToolParameter(Description = "Time every method of the mods under test with Dubs Performance Analyzer and report the totals. Needs DPA loaded and a window: without rendering DPA logs an error, which fails the scenarios.")] bool profile = false
+        [ToolParameter(Description = "Time every method of the mods under test with Dubs Performance Analyzer and report the totals. Needs DPA loaded and a window: without rendering DPA logs an error, which fails the scenarios.")] bool profile = false,
+        [ToolParameter(Description = "A file to add a line of JSON to as each scenario starts and ends, for tools/test_matrix.ps1")] string progressFile = null
     )
     {
         if (Find.CurrentMap == null)
@@ -265,6 +266,7 @@ public sealed class ScenarioRunner
                 if (ScenarioResult.SkipFor(scenario) is { } skip)
                 {
                     results.Add(skip);
+                    Progress(progressFile, skip.Report());
                     continue;
                 }
 
@@ -276,6 +278,7 @@ public sealed class ScenarioRunner
                 var result = new ScenarioResult { Name = scenario.Name, Status = ScenarioResult.Pass, Runs = Math.Max(1, repeat) };
                 results.Add(result);
                 unfinished = result;
+                Progress(progressFile, new { name = scenario.Name, status = "running" });
                 clock.Restart();
                 for (var run = 1; run <= Math.Max(1, repeat); run++)
                 {
@@ -312,6 +315,7 @@ public sealed class ScenarioRunner
 
                 result.Seconds = clock.Elapsed.TotalSeconds;
                 unfinished = null;
+                Progress(progressFile, result.Report());
                 if (profiler != null)
                 {
                     await profiler.AfterScenario(scenario.Name);
@@ -327,6 +331,7 @@ public sealed class ScenarioRunner
                 unfinished.Status = ScenarioResult.Fail;
                 unfinished.FailedRuns++;
                 (unfinished.Failures ??= new()).Add($"cut off after {unfinished.Seconds:F0} s, before it finished: the run was stopped or reached its time limit");
+                Progress(progressFile, unfinished.Report());
             }
 
             // A run cut short by the bridge's timeout still records what it finished
@@ -366,6 +371,17 @@ public sealed class ScenarioRunner
             recorded,
             profile = profiler?.Report()
         };
+    }
+
+    private static void Progress(
+        string file,
+        object line
+    )
+    {
+        if (file != null)
+        {
+            File.AppendAllText(file, System.Text.Json.JsonSerializer.Serialize(line) + "\n");
+        }
     }
 
     private static async Task<ScenarioContext> RunOne(
@@ -449,6 +465,39 @@ public sealed class ScenarioContext : Stage
     public void NotChecked(
         string what
     ) => LeftOut.Add(what);
+
+    // Waits for something that happens by itself in real time, such as a window drawing, without game ticks passing. Fails if it
+    // doesn't. Use this or Frames, not a fixed Task.Delay, which is too short on a busy computer and too long on any other.
+    public async Task<bool> Soon(
+        string description,
+        Func<bool> condition,
+        int seconds = 10
+    )
+    {
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        while (!condition())
+        {
+            if (clock.Elapsed.TotalSeconds > seconds)
+            {
+                Fail($"didn't happen within {seconds} s: {description}");
+                return false;
+            }
+
+            await Task.Delay(10, CancellationToken);
+        }
+
+        return true;
+    }
+
+    // Lets the game go through this many whole frames, each of which draws every open window once when there's a window
+    public Task<bool> Frames(
+        int count
+    )
+    {
+        // The current frame may have drawn already
+        var last = UnityEngine.Time.frameCount + count;
+        return Soon($"{count} frames", () => UnityEngine.Time.frameCount > last, 30);
+    }
 
     // Saves a picture of the window to the profile's Screenshots folder, to look at later, and fails the scenario if it isn't
     // written: the game only asks for the capture, and says nothing when none comes. The last run's picture is deleted first, so

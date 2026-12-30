@@ -50,7 +50,7 @@ public sealed class ScenarioExecutor : ITestExecutor
 
         var start = new ProcessStartInfo("pwsh") { WorkingDirectory = root, UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
         var mods = string.Join(',', wanted.Keys.Select(key => key.Split('/')[0]).Distinct());
-        foreach (var argument in new[] { "-NoProfile", "-File", Path.Combine(root, "tools", "test_matrix.ps1"), "-Mod", mods, "-Deploy", "-Windowed", "-TestsFile", testsFile, "-EventsFile", eventsFile })
+        foreach (var argument in new[] { "-NoProfile", "-File", Path.Combine(root, "tools", "test_matrix.ps1"), "-Mod", mods, "-Deploy", "-Windowed", "-Keep", "-TestsFile", testsFile, "-EventsFile", eventsFile })
         {
             start.ArgumentList.Add(argument);
         }
@@ -62,6 +62,7 @@ public sealed class ScenarioExecutor : ITestExecutor
 
         var output = new List<string>();
         var left = new Dictionary<string, TestCase>(wanted);
+        var started = new HashSet<string>();
         try
         {
             using var process = Process.Start(start);
@@ -96,7 +97,7 @@ public sealed class ScenarioExecutor : ITestExecutor
                     unfinished = lines[^1];
                     foreach (var line in lines[..^1].Where(line => line.Trim().Length > 0))
                     {
-                        Handle(line, Path.Combine(root, "RimworldMods.slnx"), wanted, left, handle);
+                        Handle(line, Path.Combine(root, "RimworldMods.slnx"), wanted, left, started, handle);
                     }
                 }
                 while (!ended);
@@ -133,7 +134,7 @@ public sealed class ScenarioExecutor : ITestExecutor
         }
     }
 
-    private static void Handle(string line, string solution, Dictionary<string, TestCase> wanted, Dictionary<string, TestCase> left, IFrameworkHandle handle)
+    private static void Handle(string line, string solution, Dictionary<string, TestCase> wanted, Dictionary<string, TestCase> left, HashSet<string> started, IFrameworkHandle handle)
     {
         using var json = JsonDocument.Parse(line);
         var root = json.RootElement;
@@ -144,12 +145,8 @@ public sealed class ScenarioExecutor : ITestExecutor
 
         switch (Text("event"))
         {
-            case "run":
-                foreach (var key in root.GetProperty("tests").EnumerateArray().Select(item => item.GetString()).Where(left.ContainsKey))
-                {
-                    handle.RecordStart(wanted[key]);
-                }
-
+            case "start" when Text("test") is { } key && left.TryGetValue(key, out var starting) && started.Add(key):
+                handle.RecordStart(starting);
                 break;
             case "debug":
                 var pid = root.GetProperty("pid").GetInt32();
@@ -167,7 +164,7 @@ public sealed class ScenarioExecutor : ITestExecutor
                 var notes = new[] { ("Profile", Text("profile")), ("Leaked", Lines("leaks")), ("Not checked", Lines("notChecked")) }
                     .Where(note => note.Item2 != null).Select(note => $"{note.Item1}: {note.Item2}");
                 var outcome = Text("status") switch { "pass" => TestOutcome.Passed, "skip" => TestOutcome.Skipped, _ => TestOutcome.Failed };
-                Record(handle, test, outcome, Lines("failures") ?? Text("reason"), root.TryGetProperty("seconds", out var seconds) && seconds.ValueKind == JsonValueKind.Number ? seconds.GetDouble() : 0, string.Join(Environment.NewLine, notes));
+                Record(handle, test, outcome, Lines("failures") ?? Text("reason"), root.TryGetProperty("seconds", out var seconds) && seconds.ValueKind == JsonValueKind.Number ? seconds.GetDouble() : 0, string.Join(Environment.NewLine, notes), started.Contains(name));
                 break;
         }
     }
@@ -186,7 +183,7 @@ public sealed class ScenarioExecutor : ITestExecutor
         Process.Start(start)?.Dispose();
     }
 
-    private static void Record(IFrameworkHandle handle, TestCase test, TestOutcome outcome, string message, double seconds, string output = null)
+    private static void Record(IFrameworkHandle handle, TestCase test, TestOutcome outcome, string message, double seconds, string output = null, bool started = false)
     {
         var result = new TestResult(test) { Outcome = outcome, ErrorMessage = message, Duration = TimeSpan.FromSeconds(seconds) };
         if (!string.IsNullOrEmpty(output))
@@ -194,7 +191,11 @@ public sealed class ScenarioExecutor : ITestExecutor
             result.Messages.Add(new TestResultMessage(TestResultMessage.StandardOutCategory, output));
         }
 
-        handle.RecordStart(test);
+        if (!started)
+        {
+            handle.RecordStart(test);
+        }
+
         handle.RecordResult(result);
         handle.RecordEnd(test, outcome);
     }

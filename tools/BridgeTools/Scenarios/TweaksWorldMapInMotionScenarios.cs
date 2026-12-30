@@ -78,11 +78,8 @@ public static partial class TweaksScenarios
                 Find.WorldCameraDriver.JumpTo(ship.DrawPos);
                 Find.WorldCameraDriver.altitude = Find.WorldCameraDriver.desiredAltitude = 140f;
                 // The planet is drawn after a long event the first time it's opened
-                await Task.Delay(500);
-                for (var i = 0; i < 100 && LongEventHandler.AnyEventNowOrWaiting; i++)
-                {
-                    await Task.Delay(100);
-                }
+                await context.Frames(10);
+                await context.Soon("the planet is made", () => !LongEventHandler.AnyEventNowOrWaiting, 30);
 
                 // The log and startup dialogs would cover the ship in the screenshot. Closing Vanilla Expanded Framework's
                 // dialog about a new faction opens the one for the next faction
@@ -95,10 +92,11 @@ public static partial class TweaksScenarios
                 }
 
                 Find.WorldCameraDriver.altitude = Find.WorldCameraDriver.desiredAltitude = 140f;
-                await Task.Delay(1500);
+                await context.Frames(60);
                 SparksDrawn.Clear();
                 harmony.Patch(draw, prefix: new HarmonyMethod(typeof(TweaksScenarios), nameof(RecordSpark)));
-                await Task.Delay(500);
+                await context.Soon("a spark is drawn", () => SparksDrawn.Count > 0);
+                await context.Frames(5);
                 await context.Screenshot(on ? "gravship_spark_on" : "gravship_spark_off");
 
                 context.Check("the spark was drawn", SparksDrawn.Count > 0);
@@ -114,10 +112,11 @@ public static partial class TweaksScenarios
 
                 // Near the end, a glow ahead of the ship as it lands, 0.04 above the effects' height (0.13 when on)
                 ship.traveledPct = 0.98f;
-                await Task.Delay(300);
+                await context.Frames(10);
                 SparksDrawn.Clear();
                 sparkMaterial = glowMaterial;
-                await Task.Delay(300);
+                await context.Soon("a glow is drawn", () => SparksDrawn.Count > 0);
+                await context.Frames(5);
                 context.Check("glows were drawn", SparksDrawn.Count > 0);
                 var onMarker = SparksDrawn.Any(g => Mathf.Abs(g.Alt - (on ? 0.17f : 0.04f)) < 0.0001f && Vector3.Distance(g.Pos, ship.DrawPos) / tileSize < 0.05f);
                 // The lens over the launch and landing sites magnifies a snapshot of what's drawn before it: on, that leaves out the ship's
@@ -128,10 +127,11 @@ public static partial class TweaksScenarios
                     Find.WorldCameraDriver.JumpTo(ship.DrawPos);
                     // Close enough that vanilla draws the marker, not the icon that would cover it
                     Find.WorldCameraDriver.altitude = Find.WorldCameraDriver.desiredAltitude = 140f;
-                    await Task.Delay(1000);
+                    await context.Frames(30);
                     context.Check($"the marker isn't covered by its icon at {name}", ExpandableWorldObjectsUtility.RawTransitionPct == 0f);
                     LensQueues.Clear();
-                    await Task.Delay(300);
+                    await context.Soon($"the {name} lens is drawn", () => LensQueues.Count > 0);
+                    await context.Frames(5);
                     await context.Screenshot($"gravship_lens_{name}_{(on ? "on" : "off")}");
                     var marker = ship.Material.renderQueue;
                     // Settlement smoke, up to 0.14 high, hides later things that are lower

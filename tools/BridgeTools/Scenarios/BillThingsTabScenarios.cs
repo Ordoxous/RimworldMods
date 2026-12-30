@@ -419,7 +419,7 @@ public static class BillThingsTabScenarios
             {
                 NiceBillTab.Settings.RecipeListMode = view;
                 RecipeList.MakeableOnly = view == 1;
-                await Task.Delay(300);
+                await context.Frames(5);
                 context.Check($"recipe list view {view} drew without errors", ErrorCount() == errorsBefore);
             }
 
@@ -428,12 +428,12 @@ public static class BillThingsTabScenarios
                 BillThingsMod.Settings.grouping = grouping;
                 if (grouping == QueueGrouping.Mine)
                     BillGroups.Instance.Make("drawn", [selected, satisfied]).collapsed = true;
-                await Task.Delay(300);
+                await context.Frames(5);
                 context.Check($"the queue grouped {grouping} drew without errors", ErrorCount() == errorsBefore);
             }
 
             BillCards.GoTo(selected);
-            await Task.Delay(300);
+            await context.Frames(5);
             context.Check("going to a bill in a collapsed group opens the group", !BillGroups.Instance.Of(selected).collapsed);
             context.Check("a selected bill drew without errors", ErrorCount() == errorsBefore);
             context.Check("going to a bill selects it", TabBillsDrawer.Selections.Any(selection => selection.SelectedBill == selected));

@@ -84,6 +84,25 @@ public sealed class RuntimeTools
         };
     }
 
+    private static Timer ending;
+
+    // tools/test_matrix.ps1 -Keep leaves a game running for the next run, and this ends it when none comes. Only for the games that
+    // script starts, which hold nothing to lose: the player's own game has these tools too.
+    [Tool("ordo/keep_game", Description = "End a test game that tools/test_matrix.ps1 started after this many minutes, or with 0, don't any more")]
+    public static object KeepGame(
+        [ToolParameter(Description = "Minutes from now")] int minutes
+    )
+    {
+        if (Environment.GetEnvironmentVariable("ORDO_TEST_GAME") != "1")
+        {
+            return new { success = false, message = "tools/test_matrix.ps1 didn't start this game" };
+        }
+
+        ending?.Dispose();
+        ending = minutes > 0 ? new Timer(_ => Process.GetCurrentProcess().Kill(), null, TimeSpan.FromMinutes(minutes), Timeout.InfiniteTimeSpan) : null;
+        return new { success = true };
+    }
+
     [Tool("ordo/long_events", Description = "Show the state of the game's long event (loading) queue, read by reflection. markDisplayed marks the current event as shown on screen, which a synchronous event waits for.")]
     public static object LongEvents(
         [ToolParameter(Description = "Mark the current event as displayed so a synchronous event can run without a window")] bool markDisplayed = false

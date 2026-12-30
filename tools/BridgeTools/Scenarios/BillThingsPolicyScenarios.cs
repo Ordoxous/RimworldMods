@@ -347,7 +347,7 @@ public static partial class BillThingsPolicyScenarios
 
         var billWindow = new Dialog_BillConfig(a, bench.Position);
         Find.WindowStack.Add(billWindow);
-        await Task.Delay(300);
+        await context.Frames(5);
         context.Check("the bill window drew without errors", ErrorCount() == errorsBefore);
         billWindow.Close(false);
 
@@ -356,7 +356,7 @@ public static partial class BillThingsPolicyScenarios
         foreach (var page in new[] { Dialog_ManageCraftingPolicies.Page.Settings, Dialog_ManageCraftingPolicies.Page.Bills, Dialog_ManageCraftingPolicies.Page.NewBills })
         {
             manage.page = page;
-            await Task.Delay(300);
+            await context.Frames(5);
             context.Check($"the manage window's {page} page drew without errors", ErrorCount() == errorsBefore);
         }
 
@@ -364,7 +364,7 @@ public static partial class BillThingsPolicyScenarios
 
         var picker = new Dialog_AddBills(policy);
         Find.WindowStack.Add(picker);
-        await Task.Delay(300);
+        await context.Frames(5);
         context.Check("the add bills window drew without errors", ErrorCount() == errorsBefore);
         picker.Close(false);
     }

@@ -181,7 +181,7 @@ public static partial class TweaksScenarios
                 stage.Items.CacheTransferables();
                 context.Check("the items list has the knives' group", Tweaks.TransferDialog.StateOf(stage.Items).Entries?
                     .Any(section => section.Any(e => e.IsHeader && e.Group.Def == stage.Knife)) == true);
-                await Task.Delay(1500);
+                await context.Frames(30);
                 await context.Screenshot("transfer_dialog");
             }
             finally

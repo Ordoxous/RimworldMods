@@ -252,10 +252,12 @@ public static partial class TweaksScenarios
         ToolStats.ForJob(job, stats);
         context.Check($"a surgery bill uses success chance: [{string.Join(", ", stats.Select(stat => stat.defName))}]", stats.Contains(StatDefOf.MedicalSurgerySuccessChance));
         context.Check($"the bonesaw is ruled out for it: score {ToolStats.Score(bonesaw, stats)}", ToolStats.Score(bonesaw, stats) < 0f);
-        var doctorStats = ToolStats.ForWorkType(WorkTypeDefOf.Doctor);
-        context.Check($"and for the Doctor work type: score {ToolStats.Score(bonesaw, doctorStats)}", ToolStats.Score(bonesaw, doctorStats) < 0f);
+        // Complex Jobs moves surgery to a work type of its own
+        var surgeon = DefDatabase<WorkGiverDef>.GetNamed("DoBillsMedicalHumanOperation").workType;
+        var doctorStats = ToolStats.ForWorkType(surgeon);
+        context.Check($"and for the {surgeon.defName} work type: score {ToolStats.Score(bonesaw, doctorStats)}", ToolStats.Score(bonesaw, doctorStats) < 0f);
 
-        var doctor = context.ArmedWorker(0, 0, WorkTypeDefOf.Doctor);
+        var doctor = context.ArmedWorker(0, 0, surgeon);
         GiveKnife(doctor);
         var carried = GiveTool(doctor, "DA_MeleeWeapon_Hacksaw");
         context.Check("a doctor carrying only the bonesaw has no tool for the surgery", ToolsForWork.Switching.BestCarried(doctor, stats) == null);

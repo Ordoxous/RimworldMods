@@ -54,7 +54,7 @@ Tools that don't work here: Reloader and Rimworld-Doorstop need Unity's Mono run
 
 ## Scenarios as unit tests in Rider
 
-`tools/ScenarioTests` makes the scenarios in BridgeTools show as tests, under the class and method that implement them. Running them deploys their mods and BridgeTools to the user's slot, then runs `test_matrix.ps1` with `-TestsFile` and `-EventsFile`. Debugging them adds `-WaitForDebugger`: one game at a time, whose scenarios wait until `ordo/runtime_info` says a debugger is attached.
+`tools/ScenarioTests` makes the scenarios in BridgeTools show as tests, under the class and method that implement them. Running them deploys their mods and BridgeTools to the user's slot, then runs `test_matrix.ps1` with `-TestsFile` and `-EventsFile`. Debugging them adds `-WaitForDebugger`: one game at a time, whose scenarios wait until `ordo/runtime_info` says a debugger is attached. Each result shows as its scenario ends: `ordo/run_scenarios` writes them to its `progressFile`. The game stays running for the next run (`-Keep`), unless it was debugged, failed or had a window.
 
 - **Scenarios are found by a regular expression** over the source (`ScenarioSource.cs`), so an entry must keep the form `new("name", "suites", Method, ...)` or `new("name", "suites", context => Method(context, ...), ...)`, and its class must be in `ScenarioSets.cs`. Rider looks again after BridgeTools is built.
 - **What Rider needs** (2026.3, read from its decompiled code and log): the `TestProjectMasks` entry in `RimworldMods.sln.DotSettings`; a reference to `Microsoft.NET.Test.Sdk`; BridgeTools' `.deps.json`; and a `*.TestAdapter.dll` below the folder of BridgeTools' DLL. When tests are missing, search `backend.*.log` for `BridgeTools,net10.0,VsTest`.

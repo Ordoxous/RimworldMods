@@ -6,7 +6,8 @@ mod list. Also rewrites the profile table in the rimworld-mod-dev skill (profile
 .DESCRIPTION
 profiles.json holds, per data folder: a description, the mods in load order, and the variants to make ("windowed" is <name>,
 "headless" is <name>-headless). "@player" in the mods stands for the player's own active mods as they are at the sync; it keeps
-their list out of the repo. "prefs" (test or showcase) and "saveFrom" are only used to create a folder: existing Prefs.xml,
+their list out of the repo. "sharedFor" names a mod whose scenarios
+our mods in that profile share it for (see Find-Hosts in test_matrix.ps1). "prefs" (test or showcase) and "saveFrom" are only used to create a folder: existing Prefs.xml,
 mod settings, saves and caches are never touched.
 
 Profiles in GABS that the manifest doesn't have are listed, and removed from config.json with -Prune <names> (or All). Their data folders are

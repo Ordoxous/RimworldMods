@@ -296,10 +296,7 @@ public static partial class TweaksScenarios
         Find.WindowStack.Add(window);
         try
         {
-            for (var frames = 0; frames < 120 && !window.Done; frames++)
-            {
-                await Task.Delay(16);
-            }
+            await context.Soon("the probe window draws", () => window.Done);
         }
         finally
         {
@@ -321,7 +318,8 @@ public static partial class TweaksScenarios
         Find.MainTabsRoot.SetCurrentTab(DefDatabase<MainButtonDef>.GetNamed("Work"), playSound: false);
         try
         {
-            await Task.Delay(500);
+            await context.Soon("the Work tab opens", () => (Find.MainTabsRoot.OpenTab?.TabWindow as MainTabWindow_PawnTable)?.table != null);
+            await context.Frames(5);
             var table = ((MainTabWindow_PawnTable)Find.MainTabsRoot.OpenTab.TabWindow).table;
             var worker = table.columns.First(def => def.workType == type && def.Worker is PawnColumnWorker_WorkPriority).Worker;
             var header = new Rect(20f, 10f, 40f, 50f);
@@ -356,7 +354,7 @@ public static partial class TweaksScenarios
             pawns[0].workSettings.SetPriority(mixed, 1);
             pawns[1].workSettings.SetPriority(mixed, 2);
             LinkedWork.Toggle(mixed);
-            await Task.Delay(600);
+            await context.Frames(10);
             await context.Screenshot("linked_work_tab");
 
             await DrawInProbe(context, "alt-click on the header again", () =>

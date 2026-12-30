@@ -67,7 +67,16 @@ function Get-BuildInfo([string]$project, [string]$mvid) {
     if (Test-Path -LiteralPath $file) { Get-Content -LiteralPath $file -Raw | ConvertFrom-Json }
 }
 
-# A mod folder's content as one hash. Must match ResultStore.ContentFingerprint in BridgeTools.
+# A mod folder's content as one hash with only the code of our DLLs, which test results go by. The same source file is in BridgeTools.
+function Get-CodePrint([string]$dir) {
+    if (-not (Test-Path -LiteralPath $dir)) { return $null }
+    if (-not ('Ordo.BridgeTools.CodePrint' -as [type])) {
+        Add-Type -Path (Join-Path $PSScriptRoot 'BridgeTools\CodePrint.cs') -ReferencedAssemblies 'System.Runtime', 'System.Linq', 'System.Collections', 'System.Security.Cryptography', 'System.Reflection.Metadata', 'System.Collections.Immutable', 'System.Memory', 'System.Runtime.Extensions'
+    }
+    return [Ordo.BridgeTools.CodePrint]::OfFolder($dir)
+}
+
+# A mod folder's exact content as one hash
 function Get-Fingerprint([string]$dir) {
     if (-not (Test-Path -LiteralPath $dir)) { return $null }
     $files = [Collections.Generic.SortedDictionary[string, string]]::new([StringComparer]::Ordinal)
@@ -151,12 +160,35 @@ function Sync-Folder([string]$source, [string]$target) {
 
 # Every running test game, in any slot, however it was started
 function Get-TestGames {
+    $kept = @((Get-Slots | ForEach-Object { Get-KeptGame $_ }).Id)
     foreach ($process in Get-CimInstance Win32_Process -Filter "Name='RimWorld.exe'") {
         $slot = Get-Slots | Where-Object { "$($process.ExecutablePath)" -like "$($_.Dir)\*" }
         if (-not $slot) { continue }
         $data = if ($process.CommandLine -match '-savedatafolder=([^"]+?)"?(\s+-|\s*$)') { $Matches[1].Trim() }
-        [pscustomobject]@{ Id = $process.ProcessId; Slot = $slot.Number; Data = $data; Profile = $data ? (Split-Path -Leaf $data) : 'unknown'; Started = $process.CreationDate }
+        [pscustomobject]@{ Id = $process.ProcessId; Slot = $slot.Number; Data = $data; Profile = $data ? (Split-Path -Leaf $data) : 'unknown'; Started = $process.CreationDate; Kept = $kept -contains $process.ProcessId }
     }
+}
+
+# A game test_matrix.ps1 -Keep left running in a slot for its next run, or nothing. It ends itself when that doesn't come
+# (ordo/keep_game), and anything else that wants its slot, profile folder or place among the games stops it.
+function Get-KeptGame($slot) {
+    $file = Join-Path $StateDir "slots\$($slot.Number)-kept.json"
+    if (-not (Test-Path -LiteralPath $file)) { return $null }
+    try { $note = Get-Content -LiteralPath $file -Raw | ConvertFrom-Json } catch { return $null }
+    $process = Get-Process -Id $note.Id -ErrorAction SilentlyContinue
+    if (-not $process -or $process.ProcessName -ne 'RimWorld' -or $process.StartTime.ToUniversalTime().Ticks -ne $note.Started) { return $null }
+    return $note
+}
+
+function Set-KeptGame($slot, $note) { [IO.File]::WriteAllText((Join-Path $StateDir "slots\$($slot.Number)-kept.json"), ($note | ConvertTo-Json)) }
+function Clear-KeptGame($slot) { [IO.File]::Delete((Join-Path $StateDir "slots\$($slot.Number)-kept.json")) }
+
+function Stop-KeptGame($slot) {
+    $game = Get-KeptGame $slot
+    Clear-KeptGame $slot
+    if (-not $game) { return }
+    $process = Get-Process -Id $game.Id -ErrorAction SilentlyContinue
+    if ($process) { try { $process.Kill(); [void]$process.WaitForExit(15000) } catch { } }
 }
 
 # The test game GABS runs in this session's slot, with its bridge, or nothing
@@ -173,6 +205,10 @@ function Get-TestGame($slot = (Get-Slot $script:SlotNumber)) {
 # Why another test game can't start now, or nothing. Ask and start within one Invoke-Exclusive.
 function Get-GameProblem([string]$data) {
     $games = @(Get-TestGames)
+    # Kept games make room
+    $full = $games.Count -ge (Get-GameLimit)
+    foreach ($game in $games | Where-Object Kept) { if ($full -or $game.Data -eq $data) { Stop-KeptGame (Get-Slot $game.Slot); $stopped = $true } }
+    if ($stopped) { $games = @(Get-TestGames) }
     if ($data -and ($same = $games | Where-Object Data -eq $data | Select-Object -First 1)) { return "profile folder $($same.Profile) is in use by the test game in slot $($same.Slot) (pid $($same.Id))" }
     # Starts through GABS whose game isn't there yet
     $starting = @(Get-Slots | Where-Object { $slot = $_; ($games.Slot -notcontains $slot.Number) -and (Get-SlotHolder $slot).Starting }).Count
@@ -252,7 +288,8 @@ function Get-SlotHolder($slot) {
         $process = Get-Process -Id $note.pid -ErrorAction SilentlyContinue
         if ($process -and $process.StartTime.ToUniversalTime().Ticks -eq $note.pidStarted) { return [pscustomobject]@{ Owner = $note.owner; What = $note.what; Script = $note.id; Starting = $false } }
     }
-    $game = Get-Process -Name RimWorld -ErrorAction SilentlyContinue | Where-Object Path -like "$($slot.Dir)\*" | Select-Object -First 1
+    $kept = (Get-KeptGame $slot).Id
+    $game = Get-Process -Name RimWorld -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$($slot.Dir)\*" -and $_.Id -ne $kept } | Select-Object -First 1
     if ($game) { return [pscustomobject]@{ Owner = $note ? $note.owner : 'unknown'; What = "a test game, pid $($game.Id), since $($game.StartTime.ToString('HH:mm'))"; Script = $null; Starting = $false } }
     if (-not $note) { return $null }
     $idle = ((Get-Date).ToUniversalTime() - ([datetime]$note.at).ToUniversalTime()).TotalSeconds
@@ -291,6 +328,7 @@ function Use-Slot([string]$what, [string]$me = (Get-Me), [int]$only = 0, [switch
             $slot = $free | Sort-Object { $note = Read-Slot $_; $note ? ([datetime]$note.at).ToUniversalTime().Ticks : 0 } -Stable | Select-Object -First 1
             if (-not $slot) { return "No test slot is free. $(($order | ForEach-Object { Show-Holder (Get-Slot $_) $me }) -join '; '). Leave them alone and wait: a slot is free $SlotMinutes minutes after its last use." }
         }
+        if ($Starting -or (Read-Slot $slot).owner -ne $me) { Stop-KeptGame $slot }
         $note = [ordered]@{ owner = $me; what = $what; root = $RepoRoot; at = (Get-Date).ToUniversalTime().ToString('o'); starting = [bool]$Starting }
         if ($Script) {
             $note.id = [guid]::NewGuid().ToString()

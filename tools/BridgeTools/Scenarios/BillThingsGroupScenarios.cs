@@ -216,7 +216,7 @@ public static class BillThingsGroupScenarios
         {
             BillThingsMod.Settings.grouping = QueueGrouping.Mine;
             Find.WindowStack.Add(window);
-            await Task.Delay(200);
+            await context.Frames(3);
 
             async Task Drag(
                 string what,
@@ -228,7 +228,8 @@ public static class BillThingsGroupScenarios
                 window.Events.Enqueue((EventType.mouseDown, from));
                 window.Events.Enqueue((EventType.mouseDrag, to));
                 window.Events.Enqueue((EventType.mouseUp, to));
-                await Task.Delay(300);
+                await context.Soon($"the window took the mouse events ({what})", () => window.Events.Count == 0);
+                await context.Frames(2);
                 Expect(context, what, bench, expected);
             }
 

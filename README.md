@@ -63,7 +63,7 @@ The project name, assembly name and deployed folder under `RimWorld\Mods` are th
 | `tools/ProcessAudioCapture` | Records only the game's sound, for the showcase |
 | `tools/decompile_mods.ps1` | Keeps a decompiled copy of the game and every active mod at `C:\Users\Ben\RimWorldDecompiled`, redoing only changed DLLs, then runs `index_mods.ps1` |
 | `tools/index_mods.ps1` | Indexes every installed mod into tables beside the decompiled copy (`index\`): mods, defs, XML patches, types and Harmony targets |
-| `tools/test_matrix.ps1` | Runs the whole scenario suites of one or more mods over the fewest headless profiles, several games at a time (`-Windowed` adds the scenarios that need a window); `-Report` shows what has passed on the current game and mod builds |
+| `tools/test_matrix.ps1` | Runs the whole scenario suites of one or more mods over the fewest headless profiles, several games at a time (`-Windowed` adds the scenarios that need a window, `-Changed` takes only what your work since master affects); `-Report` shows what has passed on the current game and mod builds |
 | `tools/ScenarioTests` | Shows the scenarios as unit tests in Rider, to run or debug from there; `test_matrix.ps1` runs them |
 | `tools/return_focus.ps1` | Gives keyboard focus back when a windowed test game takes it on launch; start it in the background before starting a windowed profile |
 | `.run/Deploy.ps1` | Builds one mod, or with `All` the whole solution at once, and deploys to the test install |

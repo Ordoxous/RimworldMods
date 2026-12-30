@@ -496,8 +496,7 @@ public static partial class TweaksScenarios
             Find.WindowStack.Add(window);
             try
             {
-                for (var frames = 0; frames < 120 && !window.Done; frames++)
-                    await Task.Delay(16);
+                await context.Soon("the probe window draws", () => window.Done);
             }
             finally
             {
@@ -577,7 +576,7 @@ public static partial class TweaksScenarios
             {
                 context.Check("the dialog lists the knives' group", Tweaks.TradeDialog.Entries?.Any(e => e.IsHeader && e.Group.Def == stage.Knife) == true);
                 // A screenshot in the profile's Screenshots folder, to look at the layout
-                await Task.Delay(1500);
+                await context.Frames(30);
                 await context.Screenshot("trade_dialog");
             }
             finally

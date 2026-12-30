@@ -108,7 +108,7 @@ public static class ResultStore
             .Concat(tested.Select(mod => mod.PackageId))
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
         var mods = LoadedModManager.RunningModsListForReading.Where(mod => needed.Contains(mod.PackageId)).Select(mod => (mod.PackageId, mod.RootDir)).ToList();
-        fingerprints = Task.Run(() => mods.ToDictionary(mod => mod.PackageId, mod => IsOurs(mod.PackageId) ? ContentFingerprint(mod.RootDir) : StampFingerprint(mod.RootDir), StringComparer.OrdinalIgnoreCase));
+        fingerprints = Task.Run(() => mods.ToDictionary(mod => mod.PackageId, mod => IsOurs(mod.PackageId) ? CodePrint.OfFolder(mod.RootDir) : StampFingerprint(mod.RootDir), StringComparer.OrdinalIgnoreCase));
 
         // Beside the companion DLL. RimBridgeServer may load that from a copy, so it's looked up from the game's folder.
         var file = Path.Combine(AppContext.BaseDirectory, "BridgeTools", "Ordo", "scenarios.json");
@@ -151,24 +151,6 @@ public static class ResultStore
             .Select(file => $"{Path.GetRelativePath(root, file.FullName).Replace('\\', '/').ToLowerInvariant()}|{file.Length}|{file.LastWriteTimeUtc.Ticks}")
             .OrderBy(line => line, StringComparer.Ordinal);
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join("\n", lines))))[..16].ToLowerInvariant();
-    }
-
-    // Get-Fingerprint in tools/common.ps1 must compute the same
-    private static string ContentFingerprint(
-        string root
-    )
-    {
-        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-        var files = System.IO.Directory.GetFiles(root, "*", SearchOption.AllDirectories)
-            .Select(file => (Path: file, Name: Path.GetRelativePath(root, file).Replace('\\', '/').ToLowerInvariant()))
-            .OrderBy(file => file.Name, StringComparer.Ordinal);
-        foreach (var file in files)
-        {
-            hash.AppendData(Encoding.UTF8.GetBytes(file.Name + "\n"));
-            hash.AppendData(File.ReadAllBytes(file.Path));
-        }
-
-        return Convert.ToHexString(hash.GetHashAndReset())[..16].ToLowerInvariant();
     }
 
     // The hash of a mod's scenario code in this game's bridge tools, or null when they weren't deployed with one

@@ -224,10 +224,7 @@ public static partial class TweaksScenarios
         Find.WindowStack.Add(window);
         try
         {
-            for (var frames = 0; frames < 120 && !window.Done; frames++)
-            {
-                await Task.Delay(16);
-            }
+            await context.Soon("the probe window draws", () => window.Done);
         }
         finally
         {
