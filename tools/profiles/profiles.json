@@ -267,6 +267,11 @@
     "variants": ["headless"],
     "mods": ["brrainz.harmony", "zetrith.prepatcher", "ludeon.rimworld", "ludeon.rimworld.biotech", "ludeon.rimworld.odyssey", "imranfish.xmlextensions", "oskarpotocki.vanillafactionsexpanded.core", "telardo.multifloors", "vanillaexpanded.vfesecurity", "vanillaexpanded.ranching", "vanillaexpanded.gravship", "resplice.xotr.core", "brrainz.rimbridgeserver", "ordo.tweaks"]
   },
+  "tweaks-multifloors-modmachines": {
+    "description": "As tweaks-multifloors-headless, plus Vanilla Expanded Framework, VFE Medieval 2 and Pirates, VRE Android and Sanguophage, Alpha Genes, Apex Mechanoids, Mechanoid Upgrades, Dubs Bad Hygiene and Dubs Paint Shop (Workshop), for the fork's supplies for their machines.",
+    "variants": ["headless"],
+    "mods": ["brrainz.harmony", "zetrith.prepatcher", "ludeon.rimworld", "ludeon.rimworld.biotech", "imranfish.xmlextensions", "oskarpotocki.vanillafactionsexpanded.core", "telardo.multifloors", "dubwise.dubsbadhygiene", "dubwise.dubspaintshop", "gogatio.mechanoidupgrades", "mortis.apexmechanoids", "sarg.alphagenes", "oskarpotocki.vfe.medieval2", "oskarpotocki.vfe.pirates", "vanillaracesexpanded.android", "vanillaracesexpanded.sanguophage", "brrainz.rimbridgeserver", "ordo.tweaks"]
+  },
   "tweaks-multifloors-odyssey": {
     "description": "As tweaks-multifloors, plus Ideology and Odyssey, for rituals and gravship launches across levels.",
     "variants": ["windowed", "headless"],
