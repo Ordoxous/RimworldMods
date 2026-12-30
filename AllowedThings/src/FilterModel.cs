@@ -148,7 +148,8 @@ public sealed class FilterModel
     {
         if (!relevant.TryGetValue(node, out var list))
             relevant[node] = list = Conditions.Where(condition => node.All.Any(def => ConditionRules.CanApply(condition, def))).ToList();
-        return list;
+        // One that's off always shows, to be turned on again
+        return list.Where(condition => !Filter.Allows(condition) || !ConditionRules.PointlessAlone(condition, list)).ToList();
     }
 
     public void Refresh()

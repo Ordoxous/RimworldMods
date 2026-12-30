@@ -46,6 +46,13 @@ public static class ConditionRules
         return false;
     }
 
+    // The only one of its group among these, in a group that says nothing with one
+    public static bool PointlessAlone(
+        SpecialThingFilterDef condition,
+        List<SpecialThingFilterDef> among
+    ) => Groups.Any(group => group.notAlone && group.members.Any(member => member.Defs.Contains(condition)) &&
+                             group.members.Count(member => member.Defs.Any(among.Contains)) < 2);
+
     public static string ShortLabel(
         SpecialThingFilterDef condition
     ) => Groups.SelectMany(group => group.members).FirstOrDefault(member => member.Defs.Contains(condition))?.label ?? condition.label;

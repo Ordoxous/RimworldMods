@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kept out of the game's own list in a save, so the mod can still be removed: see OwnToggles.cs -->
+<Defs>
+
+  <SpecialThingFilterDef>
+    <defName>Ordo_AllowWithQuality</defName>
+    <label>allow with quality</label>
+    <description>Allow things that have a quality, such as weapons, most apparel, furniture and art. The quality range still applies to them.</description>
+    <parentCategory>Root</parentCategory>
+    <allowedByDefault>true</allowedByDefault>
+    <saveKey>ordoAllowWithQuality</saveKey>
+    <workerClass>Ordo.AllowedThings.SpecialThingFilterWorker_WithQuality</workerClass>
+  </SpecialThingFilterDef>
+
+  <SpecialThingFilterDef>
+    <defName>Ordo_AllowWithoutQuality</defName>
+    <label>allow without quality</label>
+    <description>Allow things that never have a quality, such as materials, food and skulls. The quality range doesn't affect them.</description>
+    <parentCategory>Root</parentCategory>
+    <allowedByDefault>true</allowedByDefault>
+    <saveKey>ordoAllowWithoutQuality</saveKey>
+    <workerClass>Ordo.AllowedThings.SpecialThingFilterWorker_WithoutQuality</workerClass>
+  </SpecialThingFilterDef>
+
+</Defs>

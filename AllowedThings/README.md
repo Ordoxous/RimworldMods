@@ -1,8 +1,8 @@
 # AllowedThings
 
-A new panel for the game's item filter, wherever it's shown: stockpiles and shelves, bill ingredients, apparel, food and reading policies, pens, and other mods' windows. It replaces only the window. Filters stay vanilla's `ThingFilter`, and it can be added or removed at any time: a save holds nothing of it but the id of the preset a storage follows, which the game skips without the mod.
+A new panel for the game's item filter, wherever it's shown: stockpiles and shelves, bill ingredients, apparel, food and reading policies, pens, and other mods' windows. It replaces only the window. Filters stay vanilla's `ThingFilter`, and it can be added or removed at any time: a save holds nothing of it but the id of the preset a storage follows and which quality toggles are off, which the game skips without the mod.
 
-**Status (2026-12-26): all 5 steps are done.** All 32 scenarios pass, and the mod logs no errors. Seen in a window for step 5: a storage that differs from its preset, "In stock", folded conditions, None then Ctrl+Z, and the storage overview. Not seen: the preset preview tips, preset renaming and deleting, and anything dragged with the mouse. Seen with other mods: a pen with its animals expanded (Vanilla Ranching Expanded), the stair and splitter tabs, apparel (with Auto Arm), food and reading policies, the output filter, the spoil time slider, Mint Menus' click on a name, and Defaults' and Adaptive Storage Global Settings' windows at the main menu. Checked in a window: the storage tab (list and icons, 640 and 440 px wide), pen animals, wind turbine auto-cut, a cooking bill and an apparel policy. From step 4: undo after None, listing what's stored but not allowed, saving a preset, and both menus. Not checked yet: the preset menu's rename and delete buttons, dragging with a real mouse (resizing a tab, painting across ticks) and speed with a full mod list.
+**Status (2026-12-30): all 5 steps are done.** All 34 scenarios pass. The quality toggles have not been seen in a window yet. Seen in a window for step 5: a storage that differs from its preset, "In stock", folded conditions, None then Ctrl+Z, and the storage overview. Not seen: the preset preview tips, preset renaming and deleting, and anything dragged with the mouse. Seen with other mods: a pen with its animals expanded (Vanilla Ranching Expanded), the stair and splitter tabs, apparel (with Auto Arm), food and reading policies, the output filter, the spoil time slider, Mint Menus' click on a name, and Defaults' and Adaptive Storage Global Settings' windows at the main menu. Checked in a window: the storage tab (list and icons, 640 and 440 px wide), pen animals, wind turbine auto-cut, a cooking bill and an apparel policy. From step 4: undo after None, listing what's stored but not allowed, saving a preset, and both menus. Not checked yet: the preset menu's rename and delete buttons, dragging with a real mouse (resizing a tab, painting across ticks) and speed with a full mod list.
 
 ## Dependencies
 
@@ -14,6 +14,7 @@ A new panel for the game's item filter, wherever it's shown: stockpiles and shel
 - **Category ticks, All and None change items only.** In vanilla, unticking a category also turns off the "allow ..." toggles under it, and Clear all and Allow all turn every toggle on. Here toggles change only when clicked.
 - **A toggle hides the items it rules out.** With Fresh off, meals go, as a meal is always fresh. A corpse stays until rotten (and dessicated) are off too. Hidden items keep their ticks. A line says how many are hidden and by what, with a button to show them. When everything ticked is hidden, it says in red that the filter accepts nothing.
 - **Allowing changes only the items shown; forbidding also changes hidden ones,** so nothing forbidden comes back with a toggle.
+- **"Has quality" and "no quality" are the mod's own toggles** (2026-12-30), as the quality range leaves things without a quality alone. They go by the kind of item, not by category. They show only where both kinds are listed, or while one is off. The original panel lists them too.
 - **Never per category rules** (quality for apparel only): they need a patch on `ThingFilter.Allows`, a hot path, and save data.
 - **Copies and presets change only the items and conditions their screen listed.** A food policy pasted into a stockpile leaves the weapons alone. The priority isn't part of them.
 - **Presets remember whole categories,** ticked or unticked, for items of mods added later: they go as the nearest category that was whole. Items that were there but not listed by the screen aren't taken for new ones (`notListed` in the file). A category that was mixed leaves new items as they are.
@@ -32,6 +33,7 @@ A prefix on `ThingFilterUI.DoThingFilterConfigWindow` draws the panel in place o
 | `FilterPanel` | Layout and selection, kept per `ThingFilterUI.UIState`. Under 420 px wide the category pane becomes a menu |
 | `FilterModel` | Categories, items, counts and what's ruled out. Rebuilt every 5 s, counted again after an edit or every 0.5 s, since other code can change a filter |
 | `ConditionRules`, `ConditionGroupDef` | Which toggles belong together, and which items they rule out |
+| `OwnToggles` | The quality toggles. Saved beside the game's list of turned off toggles, as an unknown one in that list loads as null and makes the filter throw once the mod is removed |
 | `ItemList` | The rows. Each item's row is drawn by vanilla's `Listing_TreeThingFilter.DoThingDef`, so other mods' patches on it still work |
 | `ItemTile` | An item in the icon view; right-click for its info card |
 | `StockCounter` | How much is on the map and the other MultiFloors levels, stored or not. Counted for the items in view, kept for 1 s. A pen's animals are the colony's own |
@@ -89,7 +91,7 @@ Every active mod in the player's list whose DLL names the panel, its tree or the
 
 **To look at a screen:** `ordo/stage_allowedthings` opens each one by name (`screen`: storage, menu, presets, item, preset-name, follow, overview, pen, stairs, splitter, apparel, food, reading, output, defaults-storage, defaults-bill, asgs).
 
-**Scenarios** (`tools/BridgeTools/Scenarios/AllowedThingsScenarios.cs`), each passed on 2026-12-26 on `allowedthings-mods`, which has every mod they need. The current build has not run on `allowedthings`, `allowedthings-autoarm` or `allowedthings-tweaks`; the 23 scenarios of step 4 passed there. Those for a mod skip without it:
+**Scenarios** (`tools/BridgeTools/Scenarios/AllowedThingsScenarios.cs`), all passed on 2026-12-30: 29 on `allowedthings-autoarm`, and the 5 that need other mods on `allowedthings-mods`. That build has not run on `allowedthings` or `allowedthings-tweaks`; the 23 scenarios of step 4 passed there. Those for a mod skip without it:
 
 | Suite | Scenario | What it checks |
 |---|---|---|
@@ -103,6 +105,8 @@ Every active mod in the player's list whose DLL names the panel, its tree or the
 | `conditions` | `conditions_apparel_and_weapons_as_one` | The merged toggles, and that each still rules out only its own |
 | | `conditions_fresh_off_hides_food` | Fresh off hides meals, not corpses or steel; ticks are kept |
 | | `conditions_all_states_off_hides_corpses` | Every freshness off hides corpses; "accepts nothing" |
+| | `conditions_quality_or_none` | Each quality toggle rules out only its own, packed furniture included; hidden for food |
+| | `conditions_quality_saved_apart` | Saved, loaded, and harmless without the mod |
 | `stock` | `stock_counts_the_map` | Things on the floor count, resources or not |
 | `history` | `history_undo_and_redo` | Undo, redo, and that other changes are left alone |
 | | `history_a_drag_is_one_step` | The events of a drag, and of the click on undo |

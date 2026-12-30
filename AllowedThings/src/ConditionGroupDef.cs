@@ -9,6 +9,7 @@ public class ConditionGroupDef : Def
 {
     public float order;
     public bool exhaustive;
+    public bool notAlone;
     public List<ConditionMember> members = new();
 }
 

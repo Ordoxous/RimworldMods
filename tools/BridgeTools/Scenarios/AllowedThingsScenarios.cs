@@ -30,6 +30,8 @@ public static class AllowedThingsScenarios
         new("conditions_apparel_and_weapons_as_one", "conditions", ApparelAndWeaponsAsOne),
         new("conditions_fresh_off_hides_food", "conditions", FreshOffHidesFood),
         new("conditions_all_states_off_hides_corpses", "conditions", AllStatesOffHidesCorpses),
+        new("conditions_quality_or_none", "conditions", QualityOrNone),
+        new("conditions_quality_saved_apart", "conditions", QualitySavedApart),
         new("stock_counts_the_map", "stock", StockCountsTheMap),
         new("history_undo_and_redo", "history", UndoAndRedo),
         new("history_a_drag_is_one_step", "history", DragIsOneStep),
@@ -732,6 +734,69 @@ public static class AllowedThingsScenarios
         context.Check("a category: steel is forbidden", !filter.Allows(ThingDefOf.Steel));
         context.Check("its hidden items keep their ticks", !filter.Allows(ThingDefOf.MealSimple) && filter.Allows(ThingDefOf.MealFine));
         context.Check("and conditions stay", !filter.Allows(Toggle("AllowFresh")));
+        return Task.CompletedTask;
+    }
+
+    private static Task QualityOrNone(
+        ScenarioContext context
+    )
+    {
+        var with = Toggle("Ordo_AllowWithQuality");
+        var without = Toggle("Ordo_AllowWithoutQuality");
+        var filter = Everything();
+        var model = Model(filter);
+        var shirt = ThingMaker.MakeThing(ThingDef.Named("Apparel_BasicShirt"), ThingDefOf.Cloth);
+        var steel = ThingMaker.MakeThing(ThingDefOf.Steel);
+        var chair = ThingMaker.MakeThing(ThingDef.Named("DiningChair"), ThingDefOf.WoodLog).MakeMinified();
+        context.Check("both are on at first, and take a shirt, steel and a packed chair",
+            filter.Allows(with) && filter.Allows(without) && filter.Allows(shirt) && filter.Allows(steel) && filter.Allows(chair));
+        var root = model.ConditionsFor(model.Root);
+        context.Check("both show for all items", root.Contains(with) && root.Contains(without));
+        var foods = model.Find(ThingCategoryDefOf.Foods);
+        context.Check("neither for food, which never has a quality", !model.ConditionsFor(foods).Contains(with) && !model.ConditionsFor(foods).Contains(without));
+
+        filter.SetAllow(without, false);
+        model.MarkDirty();
+        model.Refresh();
+        context.Check("without 'no quality', steel goes", !filter.Allows(steel) && model.Blocked(ThingDefOf.Steel));
+        context.Check("the shirt and the packed chair stay", filter.Allows(shirt) && filter.Allows(chair) && !model.Blocked(shirt.def));
+        context.Check($"the reason given is no quality: {model.BlockedBy()}", model.BlockedBy() == "no quality");
+        context.Check("and it shows for food while it's off", model.ConditionsFor(foods).Contains(without));
+
+        filter.SetAllow(without, true);
+        filter.SetAllow(with, false);
+        model.MarkDirty();
+        model.Refresh();
+        context.Check("without 'has quality', the shirt and the packed chair go", !filter.Allows(shirt) && !filter.Allows(chair) && model.Blocked(shirt.def));
+        context.Check("and steel stays", filter.Allows(steel) && !model.Blocked(ThingDefOf.Steel));
+        return Task.CompletedTask;
+    }
+
+    // The game loads an unknown toggle in its own list as null, and then throws at every item
+    private static Task QualitySavedApart(
+        ScenarioContext context
+    )
+    {
+        var without = Toggle("Ordo_AllowWithoutQuality");
+        var tainted = Toggle("AllowDeadmansApparel");
+        var settings = new StorageSettings();
+        settings.filter.SetAllow(ThingDefOf.Steel, true);
+        settings.filter.SetAllow(tainted, false);
+
+        string Saved() => Scribe.saver.DebugOutputFor(settings).Replace("<saveable", "<settings").Replace("</saveable", "</settings");
+
+        context.Check("with ours on, nothing of ours is saved", !Saved().Contains("Ordo_"));
+        settings.filter.SetAllow(without, false);
+        var xml = Saved();
+        context.Check("it's off after saving too", !settings.filter.Allows(without) && !settings.filter.Allows(tainted));
+        context.Check("the game's own list has only its own", !xml.Contains("<li>Ordo_") && xml.Contains("<li>AllowDeadmansApparel</li>"));
+        var read = Reloaded(xml);
+        context.Check("both are off when loaded", read != null && !read.filter.Allows(without) && !read.filter.Allows(tainted));
+
+        // As the game reads it with the mod gone: nothing takes the extra line
+        var gone = Reloaded(xml.Replace(OwnToggles.Label, "nosuchlabel"));
+        context.Check("without the mod, the filter loads whole",
+            gone != null && !gone.filter.disallowedSpecialFilters.Contains(null) && gone.filter.Allows(ThingMaker.MakeThing(ThingDefOf.Steel)));
         return Task.CompletedTask;
     }
 

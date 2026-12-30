@@ -5,8 +5,22 @@
     filter: one defName, or several with commas between, which are then turned on and off together
     exhaustive: a thing that can match any member always matches one of them, so an item is ruled out once every member it
                 can match is off
+    notAlone: shown only where two or more of the members can apply, or one is off: "no quality" says nothing about a meal
 -->
 <Defs>
+
+  <!-- The toggles are this mod's own, in SpecialThingFilters.xml -->
+  <Ordo.AllowedThings.ConditionGroupDef>
+    <defName>Ordo_Condition_Quality</defName>
+    <label>quality</label>
+    <order>5</order>
+    <exhaustive>true</exhaustive>
+    <notAlone>true</notAlone>
+    <members>
+      <li><filter>Ordo_AllowWithQuality</filter><label>has quality</label></li>
+      <li><filter>Ordo_AllowWithoutQuality</filter><label>no quality</label></li>
+    </members>
+  </Ordo.AllowedThings.ConditionGroupDef>
 
   <Ordo.AllowedThings.ConditionGroupDef>
     <defName>Ordo_Condition_Freshness</defName>
