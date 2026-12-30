@@ -172,6 +172,7 @@ public sealed class ScenarioRunner
         [ToolParameter(Description = "Only run scenarios whose name contains this")] string filter = null,
         [ToolParameter(Description = "Only run scenarios with exactly these names, separated by spaces or commas")] string names = null,
         [ToolParameter(Description = "Run each scenario this many times, to find one that only fails now and then. It fails if any run does")] int repeat = 1,
+        [ToolParameter(Description = "The seed of the game's random numbers for each scenario's first run; every repeat takes the next one. Failures say their seed, unless it's 1")] int seed = 1,
         [ToolParameter(Description = "List every scenario's result, passes and skips too, instead of only those worth a look")] bool details = false,
         [ToolParameter(Description = "Time every method of the mods under test with Dubs Performance Analyzer and report the totals. Needs DPA loaded and a window: without rendering DPA logs an error, which fails the scenarios.")] bool profile = false
     )
@@ -263,13 +264,15 @@ public sealed class ScenarioRunner
                     // game passes no time until then
                     Find.Autosaver.ticksSinceSave = 0;
 
+                    var number = seed + run - 1;
+                    SteadyGame.Begin(scenario.Name, number);
                     var before = LeakCheck.Take(map);
                     var context = await RunOne(scenario, bridge, map, sites[nextSite++ % sites.Count], cancellationToken);
                     if (context.Failures.Count > 0)
                     {
                         result.Status = ScenarioResult.Fail;
                         result.FailedRuns++;
-                        (result.Failures ??= new()).AddRange(result.Runs > 1 ? context.Failures.Select(failure => $"run {run} of {result.Runs}: {failure}") : context.Failures);
+                        (result.Failures ??= new()).AddRange(result.Runs > 1 || number != 1 ? context.Failures.Select(failure => $"seed {number}: {failure}") : context.Failures);
                     }
 
                     if (context.LeftOut.Count > 0)
@@ -292,6 +295,7 @@ public sealed class ScenarioRunner
         }
         finally
         {
+            SteadyGame.End();
             // A run cut short by the bridge's timeout still records what it finished
             recorded = sets.ToDictionary(
                 set => set.Mod.PackageId,
@@ -413,11 +417,12 @@ public sealed class ScenarioContext : Stage
         string what
     ) => LeftOut.Add(what);
 
-    public override Task Step(
+    public override async Task Step(
         int ticks
     )
     {
-        return StepTicks(ticks);
+        await StepTicks(ticks);
+        SteadyGame.Reseed();
     }
 
     public override Task CleanUp()

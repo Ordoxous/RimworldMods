@@ -29,6 +29,7 @@ Exit codes: 0 nothing failed, 1 a scenario failed or a run broke, 3 no slot was 
 .EXAMPLE
 pwsh -NoProfile -File tools/test_matrix.ps1 -Mod NatureTab
 pwsh -NoProfile -File tools/test_matrix.ps1 -Mod NatureTab -Only new_scenario -Repeat 10
+pwsh -NoProfile -File tools/test_matrix.ps1 -Mod NatureTab -Only new_scenario -Seed 7
 pwsh -NoProfile -File tools/test_matrix.ps1 -Mod All -Stale          # whatever hasn't passed on the current builds
 pwsh -NoProfile -File tools/test_matrix.ps1 -Report            # every mod
 pwsh -NoProfile -File tools/test_matrix.ps1 -Mod Tweaks -PlanOnly       # the profiles it would start, and what can't run
@@ -56,6 +57,8 @@ param(
     [int]$MaxMods = 100,
     # Run each scenario this many times in its game, to find one that only fails now and then. Do it for new and changed ones
     [ValidateRange(1, 1000)] [int]$Repeat = 1,
+    # The random seed of each scenario's first run; every repeat takes the next. Replays a failure that names its seed
+    [ValidateRange(1, 1000000)] [int]$Seed = 1,
     # At most this many games at a time, below the limit for all sessions. Each takes one or two cores and under 1 GB
     [int]$Parallel = 0,
     [int]$StartTimeoutSeconds = 300,
@@ -258,7 +261,7 @@ function Stop-Game($game) {
 # Runs the scenarios, one mod after another, in the background. Each output is a mod's result.
 function Start-Run($game) {
     $requests = foreach ($group in $game.Runs | Group-Object Mod) {
-        [pscustomobject]@{ Mod = $group.Name; Arguments = @{ mod = $group.Group[0].Id; details = $true; names = $group.Group.Name -join ' '; repeat = $Repeat; _rimBridgeTimeoutMs = $RunTimeoutSeconds * 1000 } | ConvertTo-Json -Compress }
+        [pscustomobject]@{ Mod = $group.Name; Arguments = @{ mod = $group.Group[0].Id; details = $true; names = $group.Group.Name -join ' '; repeat = $Repeat; seed = $Seed; _rimBridgeTimeoutMs = $RunTimeoutSeconds * 1000 } | ConvertTo-Json -Compress }
     }
     $game.Waiting = $false
     Remove-Job $game.Job -Force

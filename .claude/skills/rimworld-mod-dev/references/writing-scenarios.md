@@ -16,6 +16,7 @@ A scenario states its starting conditions; it never takes what the game happens 
 - **The exception** is a scenario about generation itself (`real_faction_guest_nymphs`): use `Rand.PushState(seed)`, or enough pawns that chance can't decide it.
 - **Check the starting point** when a wrong one could pass or fail for another reason, such as "carries none of the group's drugs" before "short of the group's 2".
 - **Run a new or changed scenario 10 times before committing it**: `tools/test_matrix.ps1 -Mod <Mod> -Only <name> -Repeat 10` (or `repeat` for `ordo/run_scenarios`). The runs share one game, so also run the whole suite once.
+- **Chance is seeded** (`SteadyGame`): the game's random numbers follow from the scenario's name and a seed, 1 in a normal run and 1 to 10 with `-Repeat 10`. A failure names its seed, and the same command replays it exactly. `-Seed 7` runs only that seed: the dice are the same, but thing IDs and the clock, which carry on from the runs before and decide when a pawn thinks, are not. Weather is clear and only changes if a game condition or the scenario changes it.
 - **A failure that passes on a rerun is a bug to fix, not a pass.** The report lists it as `FLAKY` with its last failure, until the scenario or the shared helpers change.
 
 ## Helpers
