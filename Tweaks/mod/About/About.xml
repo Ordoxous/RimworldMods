@@ -74,6 +74,7 @@
     <li>weefbellington.disconnectedzones</li>
     <li>als.biotechgravship</li>
     <li>MemeGoddess.PickUpAndHaul</li>
+    <li>dev.tobot.vpe.betterautocast</li>
   </loadAfter>
   <packageId>Ordo.Tweaks</packageId>
   <description>Various configurable tweaks</description>

@@ -75,6 +75,8 @@ The table is generated from `tools/profiles/profiles.json`. To add or change a p
 | `tweaks-mechgear` | headless | 12 | As tweaks, plus the mods that decide what happens to a mech's weapon on death and resurrection (Workshop): Mecha Weapon Changer, Non Uno Pinata, Mechanoid Upgrades, BiotechPatch and Forgetful Mech Resurrection. |
 | `tweaks-puah` | headless | 10 | As tweaks, plus Pick Up And Haul and Apex Mechanoids with Vanilla Expanded Framework (Workshop), for the mech_leftovers suite. |
 | `tweaks-multifloors-puah` | headless | 10 | As tweaks, plus Prepatcher, MultiFloors and Pick Up And Haul (Workshop), for the mech_leftovers suite on a level. |
+| `tweaks-autocast` | headless | 11 | As tweaks, plus Royalty, Vanilla Expanded Framework, Vanilla Psycasts Expanded and Better Autocast (Workshop), for the autocast suite. |
+| `tweaks-multifloors-autocast` | headless | 13 | As tweaks-autocast, plus Prepatcher and MultiFloors (Workshop), for the autocast suite with an enemy on another level. |
 | `tweaks-extras` | headless | 13 | As tweaks, plus the mods that few of its scenarios need, in one start: Perishable Spoil Time Filter, Performance Esmolas, Map Mode Framework and Faction Territories and Vassalage, Drag Select and Auto Surgery Policy (Workshop). tweaks-spoiltime and the like have them one at a time, to find which mod a failure comes from. |
 | `tweaks-multifloors-extras` | headless | 22 | As tweaks-multifloors-odyssey-headless, plus Better Pawn Control and Toggleable Readouts (Workshop), for the fork's compat with both in one start. |
 | `multifloors-mods` | both | 9 | Prepatcher, MultiFloors and Giddy-Up 2 (Workshop) with Saddlebound and ColonistBarJobs, for mounts on other levels and colonists taking the stairs to work. |

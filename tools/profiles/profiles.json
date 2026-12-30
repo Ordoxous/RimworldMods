@@ -345,6 +345,16 @@
     "variants": ["headless"],
     "mods": ["brrainz.harmony", "zetrith.prepatcher", "ludeon.rimworld", "ludeon.rimworld.biotech", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "telardo.multifloors", "memegoddess.pickupandhaul", "brrainz.rimbridgeserver", "ordo.tweaks"]
   },
+  "tweaks-autocast": {
+    "description": "As tweaks, plus Royalty, Vanilla Expanded Framework, Vanilla Psycasts Expanded and Better Autocast (Workshop), for the autocast suite.",
+    "variants": ["headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.royalty", "ludeon.rimworld.biotech", "imranfish.xmlextensions", "oskarpotocki.vanillafactionsexpanded.core", "vanillaexpanded.vpsycastse", "dev.tobot.vpe.betterautocast", "wvc.sergkart.biotech.moremechanoidsworkmodes", "brrainz.rimbridgeserver", "ordo.tweaks"]
+  },
+  "tweaks-multifloors-autocast": {
+    "description": "As tweaks-autocast, plus Prepatcher and MultiFloors (Workshop), for the autocast suite with an enemy on another level.",
+    "variants": ["headless"],
+    "mods": ["brrainz.harmony", "zetrith.prepatcher", "ludeon.rimworld", "ludeon.rimworld.royalty", "ludeon.rimworld.biotech", "imranfish.xmlextensions", "oskarpotocki.vanillafactionsexpanded.core", "vanillaexpanded.vpsycastse", "dev.tobot.vpe.betterautocast", "wvc.sergkart.biotech.moremechanoidsworkmodes", "telardo.multifloors", "brrainz.rimbridgeserver", "ordo.tweaks"]
+  },
   "tweaks-extras": {
     "description": "As tweaks, plus the mods that few of its scenarios need, in one start: Perishable Spoil Time Filter, Performance Esmolas, Map Mode Framework and Faction Territories and Vassalage, Drag Select and Auto Surgery Policy (Workshop). tweaks-spoiltime and the like have them one at a time, to find which mod a failure comes from.",
     "variants": ["headless"],
