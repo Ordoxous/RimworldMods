@@ -1,5 +1,5 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="Run - All" type="RimworldRunConfiguration" factoryName="RimworldRunConfiguration" folderName="Run">
+  <configuration default="false" name="Run - All" type="RimworldRunConfiguration" factoryName="RimworldRunConfiguration">
     <option name="commandLineOptions" value="-popupwindow" />
     <option name="modListPath" value="$PROJECT_DIR$/.run/modlists/All.xml" />
     <option name="saveFilePath" value="" />

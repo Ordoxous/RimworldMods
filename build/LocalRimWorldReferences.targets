@@ -37,7 +37,7 @@
             <InstalledRimWorldVersionPatch>$(InstalledRimWorldVersion.Split('.')[2])</InstalledRimWorldVersionPatch>
         </PropertyGroup>
 
-        <Message Text="RimWorld version: $(InstalledRimWorldVersion)" Importance="high"/>
+        <Message Text="RimWorld version: $(InstalledRimWorldVersion)" Importance="normal"/>
     </Target>
 
     <Target Name="ResolveRimRefVersion">
@@ -48,7 +48,7 @@
             <RimRefVersionPatch Condition="'$(RimRefVersion)' != ''">$(RimRefVersion.Split('.')[2].Split('-')[0])</RimRefVersionPatch>
         </PropertyGroup>
 
-        <Message Text="Krafs.Rimworld.Ref version: $(RimRefVersion)" Importance="high"/>
+        <Message Text="Krafs.Rimworld.Ref version: $(RimRefVersion)" Importance="normal"/>
     </Target>
 
     <!--
@@ -86,7 +86,7 @@
             <LocalRimWorldReferenced>false</LocalRimWorldReferenced>
             <LocalRimWorldReferenced Condition="'@(_RimRefReference)' != ''">true</LocalRimWorldReferenced>
         </PropertyGroup>
-        <Message Text="Local RimWorld referenced: $(LocalRimWorldReferenced) (@(_RimRefReference->Count()) assemblies from $(LocalRimWorldDirectory))" Importance="high"/>
+        <Message Text="Local RimWorld referenced: $(LocalRimWorldReferenced) (@(_RimRefReference->Count()) assemblies from $(LocalRimWorldDirectory))" Importance="normal"/>
     </Target>
 
 </Project>
