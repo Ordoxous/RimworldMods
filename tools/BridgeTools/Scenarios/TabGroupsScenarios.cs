@@ -18,6 +18,7 @@ public static class TabGroupsScenarios
     // buttons between groups
     public static readonly List<Scenario> All = new()
     {
+        new("setup_no_load_errors", "setup", context => LoadErrors.Check(context, "Ordo.TabGroups")),
         new("setup_groups_and_patches", "setup", GroupsAndPatches),
         new("bar_members_hidden_hotkeys_kept", "bar", MembersHiddenHotkeysKept),
         new("bar_group_hidden_when_no_member_shows", "bar", GroupHiddenWhenNoMemberShows),

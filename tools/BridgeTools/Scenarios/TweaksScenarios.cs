@@ -317,31 +317,17 @@ public static partial class TweaksScenarios
         return def;
     }
 
-    // The whole log since startup: the patches apply and their defs are checked at load, before any scenario runs
+    // The patches apply and their defs are checked at load, before any scenario runs
     private static Task NoLoadErrors(
         ScenarioContext context
     )
     {
-        var errors = Log.Messages
-            .Where(message => message.type == LogMessageType.Error)
-            .Select(message => message.text)
-            .Where(text => Touched.Any(name => text.Contains(name)))
-            .Distinct()
-            .ToList();
-        context.Check($"no load errors about a def Tweaks touches: [{string.Join(" | ", errors.Take(6))}]", errors.Count == 0);
-
         // An optional mod's type reached while the mod is missing, such as a cached delegate's static field that dev mode's
         // ReportProbablyMissingAttributes reads. The error names only the other mod's assembly, not Tweaks.
         var referenced = typeof(Ordo.Tweaks.ShowArmorIndicators).Assembly.GetReferencedAssemblies().Select(name => $"from assembly '{name.Name},").ToList();
-        var typeLoads = Log.Messages
-            .Where(message => message.type == LogMessageType.Error)
-            .Select(message => message.text)
-            .Where(text => text.Contains("Could not load type") && referenced.Any(text.Contains))
-            .Distinct()
-            .ToList();
+        var typeLoads = LoadErrors.With("Could not load type", referenced);
         context.Check($"no type from a mod Tweaks references failed to load: [{string.Join(" | ", typeLoads.Take(3))}]", typeLoads.Count == 0);
-        context.Check("the log still holds its first messages, so nothing from startup was dropped", !Log.reachedMaxMessagesLimit);
-        return Task.CompletedTask;
+        return LoadErrors.Check(context, "Ordo.Tweaks", Touched);
     }
 
     // A default lives in the settings menu, in TweaksSettings.cs and in each patch. The menu's must match the C# ones, which
@@ -913,28 +899,31 @@ public static partial class TweaksScenarios
         return mech;
     }
 
-    private static async Task HaulDownedMech(
+    private static Task HaulDownedMech(
         ScenarioContext context
+    ) => HaulsDownedMech(context, chargerFree: false);
+
+    private static async Task HaulsDownedMech(
+        ScenarioContext context,
+        bool chargerFree
     )
     {
         var mech = DownedMech(context, 0, 0);
+        if (chargerFree)
+        {
+            await FreeCharger(context, mech, 6, 6);
+        }
+
         var cells = CellRect.CenteredOn(context.Cell(10, 0), 1).Cells.ToList();
         var zone = ShutdownZone(context, cells);
-        try
+        var hauler = context.Worker(-6, 0, WorkTypeDefOf.Hauling);
+        var hauled = false;
+        await context.Until($"the hauler takes the mech to the zone: hauler {Stage.Describe(hauler)}; mech at {mech.PositionHeld}", () =>
         {
-            var hauler = context.Worker(-6, 0, WorkTypeDefOf.Hauling);
-            var hauled = false;
-            await context.Until($"the hauler takes the mech to the zone: hauler {Stage.Describe(hauler)}; mech at {mech.PositionHeld}", () =>
-            {
-                hauled |= hauler.CurJobDef?.defName == "HaulMechForRepair";
-                return mech.Spawned && cells.Contains(mech.Position);
-            }, 2500);
-            context.Check("it was the tweak's job that moved it", hauled);
-        }
-        finally
-        {
-            zone.Delete();
-        }
+            hauled |= hauler.CurJobDef?.defName == "HaulMechForRepair";
+            return mech.Spawned && cells.Contains(mech.Position);
+        }, 2500);
+        context.Check("it was the tweak's job that moved it", hauled);
     }
 
     private static async Task HaulDownedMechOff(
@@ -944,21 +933,14 @@ public static partial class TweaksScenarios
         var mech = DownedMech(context, 0, 0);
         var start = mech.Position;
         var zone = ShutdownZone(context, CellRect.CenteredOn(context.Cell(10, 0), 1).Cells);
-        try
+        await WithSetting("HaulDownedMechs", "false", async () =>
         {
-            await WithSetting("HaulDownedMechs", "false", async () =>
-            {
-                var hauler = context.Worker(-6, 0, WorkTypeDefOf.Hauling);
-                var giver = DefDatabase<WorkGiverDef>.GetNamed("Ordo_HaulMechForRepair").Worker;
-                context.Check("with the setting off, the work giver skips", giver.ShouldSkip(hauler));
-                await context.Step(600);
-                context.Check($"the mech stayed where it was: {mech.PositionHeld}, hauler {Stage.Describe(hauler)}", mech.Spawned && mech.Position == start);
-            });
-        }
-        finally
-        {
-            zone.Delete();
-        }
+            var hauler = context.Worker(-6, 0, WorkTypeDefOf.Hauling);
+            var giver = DefDatabase<WorkGiverDef>.GetNamed("Ordo_HaulMechForRepair").Worker;
+            context.Check("with the setting off, the work giver skips", giver.ShouldSkip(hauler));
+            await context.Step(600);
+            context.Check($"the mech stayed where it was: {mech.PositionHeld}, hauler {Stage.Describe(hauler)}", mech.Spawned && mech.Position == start);
+        });
     }
 
     // A light-mech charger on a power net: a charged battery nearby, which it connects to by itself
@@ -989,53 +971,25 @@ public static partial class TweaksScenarios
         var charger = await FreeCharger(context, mech, 6, 6);
         var cells = CellRect.CenteredOn(context.Cell(10, 0), 1).Cells.ToList();
         var zone = ShutdownZone(context, cells);
-        try
+        var hauler = context.Worker(-6, 0, WorkTypeDefOf.Hauling);
+        context.Check("the tweak has no job for it while a charger is free", !DownedGiver.HasJobOnThing(hauler, mech));
+        var tweak = false;
+        var vanilla = false;
+        await context.Until($"the hauler takes the mech to the charger: hauler {Stage.Describe(hauler)}; mech {Stage.Describe(mech)} at {mech.PositionHeld}", () =>
         {
-            var hauler = context.Worker(-6, 0, WorkTypeDefOf.Hauling);
-            context.Check("the tweak has no job for it while a charger is free", !DownedGiver.HasJobOnThing(hauler, mech));
-            var tweak = false;
-            var vanilla = false;
-            await context.Until($"the hauler takes the mech to the charger: hauler {Stage.Describe(hauler)}; mech {Stage.Describe(mech)} at {mech.PositionHeld}", () =>
-            {
-                tweak |= hauler.CurJobDef?.defName == "HaulMechForRepair";
-                vanilla |= hauler.CurJobDef == JobDefOf.HaulMechToCharger;
-                return mech.Spawned && hauler.carryTracker.CarriedThing == null && (mech.Position == charger.InteractionCell || cells.Contains(mech.Position));
-            }, 2500);
-            context.Check("the tweak's job never ran", !tweak);
-            context.Check("vanilla's HaulMechToCharger carried it", vanilla);
-            context.Check($"the mech is at the charger, not in the zone: {mech.Position}, charger at {charger.InteractionCell}", mech.Position == charger.InteractionCell);
-        }
-        finally
-        {
-            zone.Delete();
-        }
+            tweak |= hauler.CurJobDef?.defName == "HaulMechForRepair";
+            vanilla |= hauler.CurJobDef == JobDefOf.HaulMechToCharger;
+            return mech.Spawned && hauler.carryTracker.CarriedThing == null && (mech.Position == charger.InteractionCell || cells.Contains(mech.Position));
+        }, 2500);
+        context.Check("the tweak's job never ran", !tweak);
+        context.Check("vanilla's HaulMechToCharger carried it", vanilla);
+        context.Check($"the mech is at the charger, not in the zone: {mech.Position}, charger at {charger.InteractionCell}", mech.Position == charger.InteractionCell);
     }
 
     // At full energy a downed mech isn't vanilla's to take to a charger, so the tweak still carries it to the zone
-    private static async Task HaulDownedMechFullChargerFree(
+    private static Task HaulDownedMechFullChargerFree(
         ScenarioContext context
-    )
-    {
-        var mech = DownedMech(context, 0, 0);
-        await FreeCharger(context, mech, 6, 6);
-        var cells = CellRect.CenteredOn(context.Cell(10, 0), 1).Cells.ToList();
-        var zone = ShutdownZone(context, cells);
-        try
-        {
-            var hauler = context.Worker(-6, 0, WorkTypeDefOf.Hauling);
-            var hauled = false;
-            await context.Until($"the hauler takes the mech to the zone: hauler {Stage.Describe(hauler)}; mech at {mech.PositionHeld}", () =>
-            {
-                hauled |= hauler.CurJobDef?.defName == "HaulMechForRepair";
-                return mech.Spawned && cells.Contains(mech.Position);
-            }, 2500);
-            context.Check("it was the tweak's job that moved it", hauled);
-        }
-        finally
-        {
-            zone.Delete();
-        }
-    }
+    ) => HaulsDownedMech(context, chargerFree: true);
 
     private static WorkGiver_Scanner UnpoweredGiver => (WorkGiver_Scanner)DefDatabase<WorkGiverDef>.GetNamed("Ordo_HaulMechToShutdownZone").Worker;
 
@@ -1082,15 +1036,8 @@ public static partial class TweaksScenarios
         var mech = await UnpoweredMech(context, 0, 0);
         var cells = CellRect.CenteredOn(context.Cell(10, 0), 1).Cells.ToList();
         var zone = ShutdownZone(context, cells);
-        try
-        {
-            var hauler = context.Worker(-6, 0, WorkTypeDefOf.Hauling);
-            await HauledToZone(context, mech, hauler, cells);
-        }
-        finally
-        {
-            zone.Delete();
-        }
+        var hauler = context.Worker(-6, 0, WorkTypeDefOf.Hauling);
+        await HauledToZone(context, mech, hauler, cells);
     }
 
     // A charger with no power net can't charge anything, so vanilla has nowhere to take the mech. The tweak picks the zone cell
@@ -1104,18 +1051,11 @@ public static partial class TweaksScenarios
         context.Check("the charger can't charge the mech", !charger.CanPawnChargeCurrently(mech));
         var cells = Enumerable.Range(-8, 18).Select(x => context.Cell(x, 2)).ToList();
         var zone = ShutdownZone(context, cells);
-        try
+        var nearest = cells.OrderBy(cell => cell.DistanceToSquared(charger.InteractionCell)).First();
+        var hauler = context.Worker(-6, -6, WorkTypeDefOf.Hauling);
+        if (await HauledToZone(context, mech, hauler, cells))
         {
-            var nearest = cells.OrderBy(cell => cell.DistanceToSquared(charger.InteractionCell)).First();
-            var hauler = context.Worker(-6, -6, WorkTypeDefOf.Hauling);
-            if (await HauledToZone(context, mech, hauler, cells))
-            {
-                context.Check($"it was put on the zone cell nearest the charger: {mech.Position}, nearest {nearest}, charger at {charger.InteractionCell}", mech.Position == nearest);
-            }
-        }
-        finally
-        {
-            zone.Delete();
+            context.Check($"it was put on the zone cell nearest the charger: {mech.Position}, nearest {nearest}, charger at {charger.InteractionCell}", mech.Position == nearest);
         }
     }
 
@@ -1129,22 +1069,15 @@ public static partial class TweaksScenarios
         await FreeCharger(context, mech, 6, 6);
         var cells = CellRect.CenteredOn(context.Cell(10, 0), 1).Cells.ToList();
         var zone = ShutdownZone(context, cells);
-        try
+        var hauler = context.Worker(-6, 0, WorkTypeDefOf.Hauling);
+        context.Check("the tweak has no job while a charger is free", !UnpoweredGiver.HasJobOnThing(hauler, mech));
+        var tweak = false;
+        await context.Until($"the hauler takes the mech to the charger: hauler {Stage.Describe(hauler)}; mech {Stage.Describe(mech)}", () =>
         {
-            var hauler = context.Worker(-6, 0, WorkTypeDefOf.Hauling);
-            context.Check("the tweak has no job while a charger is free", !UnpoweredGiver.HasJobOnThing(hauler, mech));
-            var tweak = false;
-            await context.Until($"the hauler takes the mech to the charger: hauler {Stage.Describe(hauler)}; mech {Stage.Describe(mech)}", () =>
-            {
-                tweak |= hauler.CurJobDef?.defName == "Ordo_HaulMechToShutdownZone";
-                return mech.CurJobDef == JobDefOf.MechCharge;
-            }, 2500);
-            context.Check("the tweak's job never ran", !tweak);
-        }
-        finally
-        {
-            zone.Delete();
-        }
+            tweak |= hauler.CurJobDef?.defName == "Ordo_HaulMechToShutdownZone";
+            return mech.CurJobDef == JobDefOf.MechCharge;
+        }, 2500);
+        context.Check("the tweak's job never ran", !tweak);
     }
 
     // A lifter set to haul at priority 1 is killed and resurrected. With the tweak, it hauls at 1 again; without, vanilla's
@@ -1184,20 +1117,13 @@ public static partial class TweaksScenarios
         var mech = await UnpoweredMech(context, 0, 0);
         var start = mech.Position;
         var zone = ShutdownZone(context, CellRect.CenteredOn(context.Cell(10, 0), 1).Cells);
-        try
+        await WithSetting("HaulUnpoweredMechs", "false", async () =>
         {
-            await WithSetting("HaulUnpoweredMechs", "false", async () =>
-            {
-                var hauler = context.Worker(-6, 0, WorkTypeDefOf.Hauling);
-                context.Check("with the setting off, the work giver skips", UnpoweredGiver.ShouldSkip(hauler));
-                await context.Step(600);
-                context.Check($"the mech stayed where it was: {mech.PositionHeld}, hauler {Stage.Describe(hauler)}", mech.Spawned && mech.Position == start);
-            });
-        }
-        finally
-        {
-            zone.Delete();
-        }
+            var hauler = context.Worker(-6, 0, WorkTypeDefOf.Hauling);
+            context.Check("with the setting off, the work giver skips", UnpoweredGiver.ShouldSkip(hauler));
+            await context.Step(600);
+            context.Check($"the mech stayed where it was: {mech.PositionHeld}, hauler {Stage.Describe(hauler)}", mech.Spawned && mech.Position == start);
+        });
     }
 
     // A hauler takes the mech to destMap, where jobName (a same-map job) finishes the trip and done becomes true. With
@@ -1302,15 +1228,8 @@ public static partial class TweaksScenarios
         using var level = new UpperLevel(context);
         await level.FreeCharger(context, mech);
         var zone = ShutdownZone(context, CellRect.CenteredOn(context.Cell(-6, -8), 1).Cells);
-        try
-        {
-            var hauler = context.Worker(-6, 0, WorkTypeDefOf.Hauling);
-            await ChargedUpstairs(context, mech, hauler, level);
-        }
-        finally
-        {
-            zone.Delete();
-        }
+        var hauler = context.Worker(-6, 0, WorkTypeDefOf.Hauling);
+        await ChargedUpstairs(context, mech, hauler, level);
     }
 
     // A mech already waiting in a zone on the ground, which the zone tweaks leave alone, still goes to a charger that's
@@ -1321,25 +1240,18 @@ public static partial class TweaksScenarios
     {
         var cells = CellRect.CenteredOn(context.Cell(-6, -8), 1).Cells.ToList();
         var zone = ShutdownZone(context, cells);
-        try
+        // Hauled into the zone by the zone tweak, as in play: left to itself it shuts down wherever its energy need
+        // picks, which can be just outside
+        var mech = await UnpoweredMech(context, 0, 0);
+        var hauler = context.Worker(-6, 0, WorkTypeDefOf.Hauling);
+        if (!await HauledToZone(context, mech, hauler, cells))
         {
-            // Hauled into the zone by the zone tweak, as in play: left to itself it shuts down wherever its energy need
-            // picks, which can be just outside
-            var mech = await UnpoweredMech(context, 0, 0);
-            var hauler = context.Worker(-6, 0, WorkTypeDefOf.Hauling);
-            if (!await HauledToZone(context, mech, hauler, cells))
-            {
-                return;
-            }
+            return;
+        }
 
-            using var level = new UpperLevel(context);
-            await level.FreeCharger(context, mech);
-            await ChargedUpstairs(context, mech, hauler, level);
-        }
-        finally
-        {
-            zone.Delete();
-        }
+        using var level = new UpperLevel(context);
+        await level.FreeCharger(context, mech);
+        await ChargedUpstairs(context, mech, hauler, level);
     }
 
     // While CarriedTo watches a hauler: each job it ends, with how and at which toil, since a job that fails as it starts
@@ -1375,7 +1287,6 @@ public static partial class TweaksScenarios
         await CarriedTo(context, mech, hauler, level.Map, "the zone upstairs", "HaulMechForRepair", crossLevel: false,
             () => mech.Spawned && mech.Map == level.Map && cells.Contains(mech.Position));
     }
-
 
     // Weapons that raise a work stat when equipped, and nothing else, are in the tools category, wherever they came from.
     // Vanilla and the other tested mods have no such weapon, so the check is only meaningful with a mod that adds tools:

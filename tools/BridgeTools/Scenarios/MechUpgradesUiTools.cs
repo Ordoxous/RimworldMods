@@ -12,19 +12,12 @@ public sealed class MechUpgradesUiTools
         CancellationToken cancellationToken
     )
     {
-        if (Find.CurrentMap == null)
+        var stage = ScenarioContext.OnClearedMap(bridge, cancellationToken, out var problem);
+        if (stage == null)
         {
-            return new { success = false, message = "No map is loaded" };
+            return problem;
         }
 
-        var map = Find.CurrentMap;
-        StageSites.ClearOfVisitors(map);
-        var sites = StageSites.FindAndClear(map);
-        if (sites.Count == 0)
-        {
-            return new { success = false, message = $"No clear {StageSites.Radius * 2}-cell site" };
-        }
-
-        return MechUpgradesUiScenarios.Demo(new ScenarioContext(bridge, map, sites[0], cancellationToken));
+        return MechUpgradesUiScenarios.Demo(stage);
     }
 }

@@ -17,6 +17,33 @@ public static partial class TweaksScenarios
 
     private const string AutoSurgeryKey = "AutoSurgeryImmuneHediffs";
 
+    // A policy whose only rule orders a recipe under this condition
+    private static (SurgeryPolicy, SurgeryRule) AutoSurgeryRule(int id, string label, RecipeDef recipe, SurgeryCondition condition)
+    {
+        var group = new SurgeryConditionGroup();
+        group.conditions.Add(condition);
+        var policy = new SurgeryPolicy(id, "Ordo test: " + label);
+        var rule = new SurgeryRule { label = label, recipe = recipe, minHealth = 0f, intervalValue = 1f, intervalUnit = IntervalUnit.Hours };
+        rule.conditionGroups.Add(group);
+        policy.rules.Add(rule);
+        return (policy, rule);
+    }
+
+    // Whether the rule orders its recipe for this pawn now. A fresh rule each time, so the interval never holds it back: its key
+    // is the rule's new uniqueID
+    private static bool AutoSurgeryOrders(Pawn pawn, SurgeryPolicy policy, SurgeryRule rule, AutoSurgeryManager manager)
+    {
+        rule.uniqueID = System.Guid.NewGuid().ToString();
+        pawn.BillStack.Clear();
+        var keys = manager.lastExecutedTicks.Keys.ToHashSet();
+        AutoSurgeryWorker.ProcessPawn(pawn, policy, manager, Find.TickManager.TicksGame);
+        var ordered = pawn.BillStack.Bills.Any(bill => bill.recipe == rule.recipe);
+        pawn.BillStack.Clear();
+        foreach (var key in manager.lastExecutedTicks.Keys.Where(key => !keys.Contains(key)).ToList())
+            manager.lastExecutedTicks.Remove(key);
+        return ordered;
+    }
+
     // Orders with the infection not yet immune, not at full immunity, and with the setting off orders at full immunity too
     private static Task AutoSurgeryImmunityScenario(
         ScenarioContext context,
@@ -42,26 +69,9 @@ public static partial class TweaksScenarios
             var record = pawn.health.immunity.GetImmunityRecord(HediffDefOf.WoundInfection);
 
             var condition = new SurgeryCondition { type = ConditionType.RequiredHediff, hediffDef = HediffDefOf.WoundInfection };
-            var group = new SurgeryConditionGroup();
-            group.conditions.Add(condition);
-            var policy = new SurgeryPolicy(-4242, "Ordo test: antibiotics");
-            var rule = new SurgeryRule { label = "Antibiotics", recipe = recipe, minHealth = 0f, intervalValue = 1f, intervalUnit = IntervalUnit.Hours };
-            rule.conditionGroups.Add(group);
-            policy.rules.Add(rule);
+            var (policy, rule) = AutoSurgeryRule(-4242, "Antibiotics", recipe, condition);
 
-            // A fresh rule each time, so the interval never holds it back: its key is the rule's new uniqueID
-            bool Orders()
-            {
-                rule.uniqueID = System.Guid.NewGuid().ToString();
-                pawn.BillStack.Clear();
-                var keys = manager.lastExecutedTicks.Keys.ToHashSet();
-                AutoSurgeryWorker.ProcessPawn(pawn, policy, manager, Find.TickManager.TicksGame);
-                var ordered = pawn.BillStack.Bills.Any(bill => bill.recipe == recipe);
-                pawn.BillStack.Clear();
-                foreach (var key in manager.lastExecutedTicks.Keys.Where(key => !keys.Contains(key)).ToList())
-                    manager.lastExecutedTicks.Remove(key);
-                return ordered;
-            }
+            bool Orders() => AutoSurgeryOrders(pawn, policy, rule, manager);
 
             try
             {

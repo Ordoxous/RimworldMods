@@ -204,6 +204,8 @@ public sealed class ScenarioRunner
             return new { success = false, message = setsError };
         }
 
+        LoadErrors.Note();
+
         ScenarioProfiler profiler = null;
         if (profile)
         {
@@ -400,6 +402,7 @@ public sealed class ScenarioRunner
         }
         catch (OperationCanceledException)
         {
+            context.RestoreKept();
             throw;
         }
         catch (Exception exception)
@@ -436,7 +439,7 @@ public sealed class ScenarioRunner
     }
 
     // Counts repeats, because the log merges an error that's the same as the one before it into a single entry
-    private static int LoggedErrorCount()
+    public static int LoggedErrorCount()
     {
         return Log.Messages.Where(message => message.type == LogMessageType.Error).Sum(message => message.repeats);
     }
@@ -444,6 +447,32 @@ public sealed class ScenarioRunner
 
 public sealed class ScenarioContext : Stage
 {
+    // For the ordo/stage_* tools: clears the map and gives a stage on it, or null and what the tool should answer instead
+    public static ScenarioContext OnClearedMap(
+        IRimBridgeContext bridge,
+        CancellationToken cancellationToken,
+        out object problem
+    )
+    {
+        problem = null;
+        var map = Find.CurrentMap;
+        if (map == null)
+        {
+            problem = new { success = false, message = "No map is loaded" };
+            return null;
+        }
+
+        StageSites.ClearOfVisitors(map);
+        var sites = StageSites.FindAndClear(map);
+        if (sites.Count == 0)
+        {
+            problem = new { success = false, message = $"No clear {StageSites.Radius * 2}-cell site" };
+            return null;
+        }
+
+        return new ScenarioContext(bridge, map, sites[0], cancellationToken);
+    }
+
     public ScenarioContext(
         IRimBridgeContext bridge,
         Map map,

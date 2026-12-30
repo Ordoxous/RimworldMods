@@ -203,26 +203,19 @@ public static partial class TweaksScenarios
         // The copy is made with manual priorities off, as in the test save, and read with them on: it must keep the stored
         // number, not the 3 that GetPriority reads while they're off
         var playSettings = Find.PlaySettings;
-        var manual = playSettings.useWorkPriorities;
-        try
-        {
-            playSettings.useWorkPriorities = false;
-            var copied = Worker(0, 2, 0);
-            var kept = Worker(2, 3, 4);
-            var none = Worker(4, 0, 0);
-            SurgeryOperationsSplit.CopySurgeryPriority(new List<Pawn> { copied, kept, none });
-            playSettings.useWorkPriorities = true;
-            context.Check($"Surgery 2 and no Operations gets Operations 2: {copied.workSettings.GetPriority(operations)}",
-                copied.workSettings.GetPriority(operations) == 2);
-            context.Check($"an Operations priority already set is kept: {kept.workSettings.GetPriority(operations)}",
-                kept.workSettings.GetPriority(operations) == 4);
-            context.Check($"no Surgery leaves Operations off: {none.workSettings.GetPriority(operations)}",
-                none.workSettings.GetPriority(operations) == 0);
-        }
-        finally
-        {
-            playSettings.useWorkPriorities = manual;
-        }
+        context.Keep(() => playSettings.useWorkPriorities);
+        playSettings.useWorkPriorities = false;
+        var copied = Worker(0, 2, 0);
+        var kept = Worker(2, 3, 4);
+        var none = Worker(4, 0, 0);
+        SurgeryOperationsSplit.CopySurgeryPriority(new List<Pawn> { copied, kept, none });
+        playSettings.useWorkPriorities = true;
+        context.Check($"Surgery 2 and no Operations gets Operations 2: {copied.workSettings.GetPriority(operations)}",
+            copied.workSettings.GetPriority(operations) == 2);
+        context.Check($"an Operations priority already set is kept: {kept.workSettings.GetPriority(operations)}",
+            kept.workSettings.GetPriority(operations) == 4);
+        context.Check($"no Surgery leaves Operations off: {none.workSettings.GetPriority(operations)}",
+            none.workSettings.GetPriority(operations) == 0);
 
         return Task.CompletedTask;
     }

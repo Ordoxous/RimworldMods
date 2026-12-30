@@ -21,6 +21,7 @@ public static class NatureTabScenarios
     // for the Harvest and Cancel buttons
     public static readonly List<Scenario> All = new()
     {
+        new("setup_no_load_errors", "setup", context => LoadErrors.Check(context, "Ordo.NatureTab")),
         new("setup_main_button", "setup", MainButton),
         new("survey_counts_ready_soon_and_yield", "survey", CountsReadySoonAndYield),
         new("survey_skips_unharvestable_and_fogged", "survey", SkipsUnharvestableAndFogged),
@@ -468,18 +469,11 @@ public static class NatureTabScenarios
         // The game adds home area around a new zone cell; the stage's cleanup takes it away again
         var zone = new Zone_Growing(context.Map.zoneManager);
         context.Map.zoneManager.RegisterZone(zone);
-        try
-        {
-            zone.AddCell(plant.Position);
-            zone.SetPlantDefToGrow(potato);
-            context.Check("in a potato zone it is cultivated and left out", Count(Row(context, potato, Wild)) == before);
-            context.Check("listed with the Cultivated toggle",
-                Count(Row(context, potato, new FloraFilter { includeCultivated = true })) == before + 1);
-        }
-        finally
-        {
-            zone.Delete();
-        }
+        zone.AddCell(plant.Position);
+        zone.SetPlantDefToGrow(potato);
+        context.Check("in a potato zone it is cultivated and left out", Count(Row(context, potato, Wild)) == before);
+        context.Check("listed with the Cultivated toggle",
+            Count(Row(context, potato, new FloraFilter { includeCultivated = true })) == before + 1);
         return Task.CompletedTask;
     }
 
@@ -863,7 +857,6 @@ public static class NatureTabScenarios
         }
         finally
         {
-            pasture.Delete();
             if (second != null)
                 PocketMapUtility.DestroyPocketMap(second);
         }

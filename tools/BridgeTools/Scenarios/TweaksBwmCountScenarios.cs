@@ -43,7 +43,7 @@ public static partial class TweaksScenarios
         bill.repeatMode = BillRepeatModeDefOf.TargetCount;
         bill.targetCount = 3;
         table.BillStack.AddBill(bill);
-        Stockpile(context.Map, context.Cell(-10, -10));
+        Stage.Stockpile(context.Map, context.Cell(-10, -10));
         context.Place(revolver, -10, -10);
         context.Place(unique, -10, -9);
 
@@ -218,10 +218,6 @@ public static partial class TweaksScenarios
         }
 
         using var level = new UpperLevel(context);
-        if (level.Map == null)
-        {
-            return;
-        }
 
         var revolver = Thing(context, "Gun_Revolver");
         var recipe = DefDatabase<RecipeDef>.AllDefsListForReading.FirstOrDefault(r => r.products is { Count: 1 } p && p[0].thingDef == revolver && r.unfinishedThingDef != null);

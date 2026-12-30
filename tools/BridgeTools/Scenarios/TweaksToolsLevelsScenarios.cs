@@ -15,18 +15,6 @@ public static partial class TweaksScenarios
     // The stack's assignments, wherever they're kept
     private static MapComponent_ToolAssignments StackAssignments(ScenarioContext context) => ToolsFetch.AssignmentsFor(context.Map);
 
-    private static Zone_Stockpile StockpileOn(Map map, IntVec3 center)
-    {
-        var zone = new Zone_Stockpile(StorageSettingsPreset.DefaultStockpile, map.zoneManager);
-        map.zoneManager.RegisterZone(zone);
-        foreach (var cell in CellRect.CenteredOn(center, 1))
-        {
-            zone.AddCell(cell);
-        }
-
-        return zone;
-    }
-
     private static ThingWithComps PlaceToolOn(Map map, string defName, IntVec3 cell)
     {
         var tool = MakeWeapon(defName);
@@ -44,7 +32,7 @@ public static partial class TweaksScenarios
         await WithWorkPriorities(async () =>
         {
             using var level = new UpperLevel(context);
-            StockpileOn(level.Map, context.Cell(10, 10));
+            Stage.Stockpile(level.Map, context.Cell(10, 10));
             var pickaxe = PlaceToolOn(level.Map, "DA_MeleeWeapon_Pickaxe", context.Cell(10, 10));
             var miner = context.ArmedWorker(0, 0, WorkTypeDefOf.Mining);
             level.MoveHere(miner, context.Cell(4, 10));
@@ -61,7 +49,7 @@ public static partial class TweaksScenarios
         await WithWorkPriorities(async () =>
         {
             using var level = new UpperLevel(context);
-            StockpileOn(level.Map, context.Cell(10, 10));
+            Stage.Stockpile(level.Map, context.Cell(10, 10));
             var pickaxe = PlaceToolOn(level.Map, "DA_MeleeWeapon_Pickaxe", context.Cell(10, 10));
             var miner = context.ArmedWorker(0, 0, WorkTypeDefOf.Mining);
             StackAssignments(context).Refresh();
@@ -84,13 +72,13 @@ public static partial class TweaksScenarios
         await WithWorkPriorities(async () =>
         {
             using var level = new UpperLevel(context);
-            var ground = Stockpile(context, -6, 0);
+            var ground = Stage.Stockpile(context.Map, context.Cell(-6, 0));
             var miner = context.ArmedWorker(0, 0, WorkTypeDefOf.Mining);
             var pickaxe = PlaceTool(context, "DA_MeleeWeapon_Pickaxe", -6, 0);
             StackAssignments(context).Refresh();
             await context.Until($"the miner picks it up: miner {Stage.Describe(miner)}", () => Carries(miner, pickaxe), 1500);
             ground.Delete();
-            StockpileOn(level.Map, context.Cell(10, 10));
+            Stage.Stockpile(level.Map, context.Cell(10, 10));
             miner.workSettings.SetPriority(WorkTypeDefOf.Mining, 0);
             StackAssignments(context).Refresh();
             context.Check("with mining off, it's to be handed back", StackAssignments(context).ToHandBack(miner).Contains(pickaxe));

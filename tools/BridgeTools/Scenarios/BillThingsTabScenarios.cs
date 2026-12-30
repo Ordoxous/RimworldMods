@@ -40,16 +40,6 @@ public static class BillThingsTabScenarios
         ScenarioContext context
     ) => (Building_WorkTable)context.Build(ThingDef.Named("ElectricStove"), 0, 0);
 
-    private static Bill_Production AddBill(
-        Building_WorkTable bench,
-        string recipe
-    )
-    {
-        var bill = (Bill_Production)DefDatabase<RecipeDef>.GetNamed(recipe).MakeNewBill();
-        bench.BillStack.AddBill(bill);
-        return bill;
-    }
-
     private static void CheckState(
         ScenarioContext context,
         string when,
@@ -76,7 +66,7 @@ public static class BillThingsTabScenarios
         ScenarioContext context
     )
     {
-        var bill = AddBill(Smithy(context), "Make_MeleeWeapon_Knife");
+        var bill = Stage.AddBill(Smithy(context), "Make_MeleeWeapon_Knife");
         bill.suspended = true;
         CheckState(context, "suspended", bill, BillStateKind.Suspended, "Suspended");
         bill.suspended = false;
@@ -99,7 +89,7 @@ public static class BillThingsTabScenarios
         context.Place(ThingDefOf.Steel, 3, 0, stackCount: 75);
         context.Place(ThingDefOf.Steel, 5, 0, stackCount: 75);
         context.Place(ThingDefOf.WoodLog, 4, 0, stackCount: 75);
-        var sword = AddBill(bench, "Make_MeleeWeapon_LongSword");
+        var sword = Stage.AddBill(bench, "Make_MeleeWeapon_LongSword");
         CheckState(context, "no colonists", sword, BillStateKind.Blocked, "No one is assigned to");
 
         var smith = context.Worker(-3, 0, WorkTypeDefOf.Smithing);
@@ -126,7 +116,7 @@ public static class BillThingsTabScenarios
         context.Place(ThingDefOf.WoodLog, 4, 0, stackCount: 75);
         var smith = context.Worker(-3, 0, WorkTypeDefOf.Smithing);
         smith.skills.GetSkill(SkillDefOf.Crafting).Level = 10;
-        var knife = AddBill(bench, "Make_MeleeWeapon_Knife");
+        var knife = Stage.AddBill(bench, "Make_MeleeWeapon_Knife");
         knife.ingredientFilter.SetDisallowAll();
         knife.ingredientFilter.SetAllow(ThingDefOf.Steel, true);
         CheckState(context, "no steel", knife, BillStateKind.Blocked, "Missing");
@@ -151,7 +141,7 @@ public static class BillThingsTabScenarios
         var cook = context.Worker(-3, 0, DefDatabase<WorkTypeDef>.GetNamed("Cooking"));
         cook.skills.GetSkill(SkillDefOf.Cooking).Level = 10;
         context.Place(ThingDef.Named("RawPotatoes"), 3, 0, stackCount: 75);
-        var meal = AddBill(stove, "CookMealSimple");
+        var meal = Stage.AddBill(stove, "CookMealSimple");
         Stage.Power(stove, false);
         CheckState(context, "no power", meal, BillStateKind.Blocked, "no power");
         Stage.Power(stove, true);
@@ -169,7 +159,7 @@ public static class BillThingsTabScenarios
         var cook = context.Worker(-3, 0, DefDatabase<WorkTypeDef>.GetNamed("Cooking"));
         cook.skills.GetSkill(SkillDefOf.Cooking).Level = 10;
         context.Place(ThingDef.Named("RawPotatoes"), 3, 0, stackCount: 75);
-        var meal = AddBill(stove, "CookMealSimple");
+        var meal = Stage.AddBill(stove, "CookMealSimple");
         CheckState(context, "before anyone starts", meal, BillStateKind.Ready, "Ready");
         await context.Until("the cook takes the bill", () => cook.CurJob?.bill == meal, 2500);
         CheckState(context, "while cooking", meal, BillStateKind.Working, cook.LabelShortCap);
@@ -189,10 +179,10 @@ public static class BillThingsTabScenarios
         context.Place(ThingDefOf.WoodLog, 4, 0, stackCount: 75);
         var smith = context.Worker(-3, 0, WorkTypeDefOf.Smithing);
         smith.skills.GetSkill(SkillDefOf.Crafting).Level = 10;
-        var knife = (Bill_ProductionWithUft)AddBill(bench, "Make_MeleeWeapon_Knife");
+        var knife = (Bill_ProductionWithUft)Stage.AddBill(bench, "Make_MeleeWeapon_Knife");
         knife.ingredientFilter.SetDisallowAll();
         knife.ingredientFilter.SetAllow(ThingDefOf.Steel, true);
-        var second = AddBill(bench, "Make_MeleeWeapon_Knife");
+        var second = Stage.AddBill(bench, "Make_MeleeWeapon_Knife");
         second.ingredientFilter.SetDisallowAll();
         second.ingredientFilter.SetAllow(ThingDefOf.Steel, true);
         CheckState(context, "nothing started", knife, BillStateKind.Blocked, "Missing");
@@ -231,7 +221,7 @@ public static class BillThingsTabScenarios
         starter.skills.GetSkill(SkillDefOf.Crafting).Level = 10;
         other.skills.GetSkill(SkillDefOf.Crafting).Level = 10;
         other.drafter.Drafted = true;
-        var knife = (Bill_ProductionWithUft)AddBill(bench, "Make_MeleeWeapon_Knife");
+        var knife = (Bill_ProductionWithUft)Stage.AddBill(bench, "Make_MeleeWeapon_Knife");
         var item = LeaveUnfinished(context, knife, starter, 3, 0.4f);
         // Finishing it needs what it was made from
         var steel = ThingMaker.MakeThing(ThingDefOf.Steel);
@@ -289,7 +279,7 @@ public static class BillThingsTabScenarios
         bench.GetComp<CompRefuelable>()?.Refuel(20f);
         var smith = context.Worker(-3, 0, WorkTypeDefOf.Smithing);
         smith.skills.GetSkill(SkillDefOf.Crafting).Level = 10;
-        var knife = (Bill_ProductionWithUft)AddBill(bench, "Make_MeleeWeapon_Knife");
+        var knife = (Bill_ProductionWithUft)Stage.AddBill(bench, "Make_MeleeWeapon_Knife");
         await context.Until("a tenth is done", () => knife.BoundUft is { Initialized: true } item && item.workLeft < 0.9f * knife.GetWorkAmount(item), 4000);
         CheckState(context, "while smithing", knife, BillStateKind.Working, smith.LabelShortCap + " is working on it (");
         smith.drafter.Drafted = true;
@@ -401,15 +391,15 @@ public static class BillThingsTabScenarios
     )
     {
         var bench = Smithy(context);
-        var selected = AddBill(bench, "Make_MeleeWeapon_Knife");
-        var satisfied = AddBill(bench, "Make_MeleeWeapon_LongSword");
+        var selected = Stage.AddBill(bench, "Make_MeleeWeapon_Knife");
+        var satisfied = Stage.AddBill(bench, "Make_MeleeWeapon_LongSword");
         satisfied.repeatMode = BillRepeatModeDefOf.TargetCount;
         satisfied.targetCount = 0;
-        AddBill(bench, "Make_MeleeWeapon_Mace").suspended = true;
+        Stage.AddBill(bench, "Make_MeleeWeapon_Mace").suspended = true;
         var mode = NiceBillTab.Settings.RecipeListMode;
         var makeable = RecipeList.MakeableOnly;
         var groupingBefore = BillThingsMod.Settings.grouping;
-        var errorsBefore = ErrorCount();
+        var errorsBefore = ScenarioRunner.LoggedErrorCount();
         try
         {
             Stage.Select(bench);
@@ -420,7 +410,7 @@ public static class BillThingsTabScenarios
                 NiceBillTab.Settings.RecipeListMode = view;
                 RecipeList.MakeableOnly = view == 1;
                 await context.Frames(5);
-                context.Check($"recipe list view {view} drew without errors", ErrorCount() == errorsBefore);
+                context.Check($"recipe list view {view} drew without errors", ScenarioRunner.LoggedErrorCount() == errorsBefore);
             }
 
             foreach (var grouping in new[] { QueueGrouping.Product, QueueGrouping.Policy, QueueGrouping.Mine })
@@ -429,13 +419,13 @@ public static class BillThingsTabScenarios
                 if (grouping == QueueGrouping.Mine)
                     BillGroups.Instance.Make("drawn", [selected, satisfied]).collapsed = true;
                 await context.Frames(5);
-                context.Check($"the queue grouped {grouping} drew without errors", ErrorCount() == errorsBefore);
+                context.Check($"the queue grouped {grouping} drew without errors", ScenarioRunner.LoggedErrorCount() == errorsBefore);
             }
 
             BillCards.GoTo(selected);
             await context.Frames(5);
             context.Check("going to a bill in a collapsed group opens the group", !BillGroups.Instance.Of(selected).collapsed);
-            context.Check("a selected bill drew without errors", ErrorCount() == errorsBefore);
+            context.Check("a selected bill drew without errors", ScenarioRunner.LoggedErrorCount() == errorsBefore);
             context.Check("going to a bill selects it", TabBillsDrawer.Selections.Any(selection => selection.SelectedBill == selected));
         }
         finally
@@ -447,6 +437,4 @@ public static class BillThingsTabScenarios
             Find.Selector.ClearSelection();
         }
     }
-
-    private static int ErrorCount() => Log.Messages.Where(message => message.type == LogMessageType.Error).Sum(message => message.repeats);
 }

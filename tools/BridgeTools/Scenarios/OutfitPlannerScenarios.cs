@@ -20,6 +20,7 @@ public static class OutfitPlannerScenarios
     // export
     public static readonly List<Scenario> All = new()
     {
+        new("setup_no_load_errors", "setup", context => LoadErrors.Check(context, "Ordo.OutfitPlanner")),
         new("setup_main_button", "setup", MainButton),
         new("catalog_lists_craftable_apparel", "catalog", ListsCraftable),
         new("catalog_clashes_follow_vanilla", "catalog", ClashesFollowVanilla),

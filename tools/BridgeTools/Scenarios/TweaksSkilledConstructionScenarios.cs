@@ -124,27 +124,20 @@ public static partial class TweaksScenarios
         if (furnish == null)
             return Task.CompletedTask;
 
-        var wasManual = Find.PlaySettings.useWorkPriorities;
+        context.Keep(() => Find.PlaySettings.useWorkPriorities);
         Find.PlaySettings.useWorkPriorities = true;
-        try
-        {
-            var old = context.Worker(0, 0, WorkTypeDefOf.Construction);
-            old.workSettings.SetPriority(WorkTypeDefOf.Construction, 2);
-            old.workSettings.SetPriority(furnish, 0);
-            context.Check("an old pawn's priority is copied", SkilledConstruction.CopyPriority(old) && old.workSettings.GetPriority(furnish) == 2);
+        var old = context.Worker(0, 0, WorkTypeDefOf.Construction);
+        old.workSettings.SetPriority(WorkTypeDefOf.Construction, 2);
+        old.workSettings.SetPriority(furnish, 0);
+        context.Check("an old pawn's priority is copied", SkilledConstruction.CopyPriority(old) && old.workSettings.GetPriority(furnish) == 2);
 
-            var set = context.Worker(1, 0, WorkTypeDefOf.Construction, furnish);
-            set.workSettings.SetPriority(WorkTypeDefOf.Construction, 2);
-            set.workSettings.SetPriority(furnish, 4);
-            context.Check("a pawn's own furnishing priority stays", !SkilledConstruction.CopyPriority(set) && set.workSettings.GetPriority(furnish) == 4);
+        var set = context.Worker(1, 0, WorkTypeDefOf.Construction, furnish);
+        set.workSettings.SetPriority(WorkTypeDefOf.Construction, 2);
+        set.workSettings.SetPriority(furnish, 4);
+        context.Check("a pawn's own furnishing priority stays", !SkilledConstruction.CopyPriority(set) && set.workSettings.GetPriority(furnish) == 4);
 
-            var idle = context.Worker(2, 0);
-            context.Check("a pawn that doesn't construct doesn't furnish", !SkilledConstruction.CopyPriority(idle) && idle.workSettings.GetPriority(furnish) == 0);
-        }
-        finally
-        {
-            Find.PlaySettings.useWorkPriorities = wasManual;
-        }
+        var idle = context.Worker(2, 0);
+        context.Check("a pawn that doesn't construct doesn't furnish", !SkilledConstruction.CopyPriority(idle) && idle.workSettings.GetPriority(furnish) == 0);
 
         return Task.CompletedTask;
     }

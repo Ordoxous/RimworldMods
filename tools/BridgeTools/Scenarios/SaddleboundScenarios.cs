@@ -167,16 +167,9 @@ public static partial class SaddleboundScenarios
         ScenarioContext context
     )
     {
-        var errors = Log.Messages
-            .Where(message => message.type == LogMessageType.Error)
-            .Select(message => message.text)
-            .Where(text => text.Contains("Saddlebound") || text.Contains("Ordo_"))
-            .ToList();
-        context.Check($"no load errors mention the mod: [{string.Join(" | ", errors)}]", errors.Count == 0);
-
         context.Check("the Horde Riders meme loaded", SaddleboundDefOf.Ordo_HordeRiders != null);
         context.Check("the player has an ideoligion to test with", Faction.OfPlayer.ideos?.PrimaryIdeo != null);
-        return Task.CompletedTask;
+        return LoadErrors.Check(context, "Ordo.Saddlebound");
     }
 
     private static Task GiddyUpApi(
@@ -363,10 +356,6 @@ public static partial class SaddleboundScenarios
         var rider = context.Colonist(0, 0);
         using var _ = Use(rider, "Ordo_Riding_Essential");
         using var level = new UpperLevel(context);
-        if (level.Map == null)
-        {
-            return Task.CompletedTask;
-        }
 
         RidingTracker.Instance.SetLastRideTick(rider, Now - 5 * GenDate.TicksPerDay);
         var none = StateOf(rider, "Ordo_RidingEssential");

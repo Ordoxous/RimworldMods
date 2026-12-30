@@ -92,18 +92,6 @@ public static partial class TweaksScenarios
         }
     }
 
-    private static Zone_Stockpile Stockpile(ScenarioContext context, int x, int z)
-    {
-        var zone = new Zone_Stockpile(StorageSettingsPreset.DefaultStockpile, context.Map.zoneManager);
-        context.Map.zoneManager.RegisterZone(zone);
-        foreach (var cell in CellRect.CenteredOn(context.Cell(x, z), 1))
-        {
-            zone.AddCell(cell);
-        }
-
-        return zone;
-    }
-
     private static readonly List<Thing> PlacedTools = new();
 
     // A tool on the ground, in its default material
@@ -264,7 +252,7 @@ public static partial class TweaksScenarios
         doctor.inventory.innerContainer.Remove(carried);
         carried.Destroy();
 
-        Stockpile(context, 6, 0);
+        Stage.Stockpile(context.Map, context.Cell(6, 0));
         PlaceTool(context, "DA_MeleeWeapon_Hacksaw", 6, 0);
         await WithWorkPriorities(async () =>
         {
@@ -367,7 +355,7 @@ public static partial class TweaksScenarios
     {
         await WithWorkPriorities(() => WithSetting("ToolsFetch", on ? "true" : "false", async () =>
         {
-            Stockpile(context, 6, 0);
+            Stage.Stockpile(context.Map, context.Cell(6, 0));
             var pickaxe = PlaceTool(context, "DA_MeleeWeapon_Pickaxe", 6, 0);
             var miner = context.ArmedWorker(0, 0, WorkTypeDefOf.Mining);
             var other = context.ArmedWorker(0, 4, WorkTypeDefOf.Mining);
@@ -394,7 +382,7 @@ public static partial class TweaksScenarios
     {
         await WithWorkPriorities(async () =>
         {
-            Stockpile(context, 6, 0);
+            Stage.Stockpile(context.Map, context.Cell(6, 0));
             var pickaxe = PlaceTool(context, "DA_MeleeWeapon_Pickaxe", 6, 0);
             var novice = context.ArmedWorker(0, 4, WorkTypeDefOf.Mining);
             var expert = context.ArmedWorker(0, 0, WorkTypeDefOf.Mining);
@@ -413,7 +401,7 @@ public static partial class TweaksScenarios
     {
         await WithWorkPriorities(async () =>
         {
-            Stockpile(context, 6, 0);
+            Stage.Stockpile(context.Map, context.Cell(6, 0));
             var pickaxe = PlaceTool(context, "DA_MeleeWeapon_Pickaxe", 6, 0);
             var miner = context.ArmedWorker(0, 0, WorkTypeDefOf.Mining);
             // The policy Auto Arm reads for weapons: a weapon policy with SplitWeaponPolicies on, else an apparel policy
@@ -457,7 +445,7 @@ public static partial class TweaksScenarios
     {
         await WithWorkPriorities(async () =>
         {
-            Stockpile(context, 6, 0);
+            Stage.Stockpile(context.Map, context.Cell(6, 0));
             var pickaxe = PlaceTool(context, "DA_MeleeWeapon_Pickaxe", 6, 0);
             var miner = context.ArmedWorker(0, 0, WorkTypeDefOf.Mining);
             Assignments(context).Refresh();
@@ -475,7 +463,7 @@ public static partial class TweaksScenarios
         await WithWorkPriorities(async () =>
         {
             // No home area: handing back no longer needs one
-            Stockpile(context, 6, 0);
+            Stage.Stockpile(context.Map, context.Cell(6, 0));
             var pickaxe = PlaceTool(context, "DA_MeleeWeapon_Pickaxe", 6, 0);
             var miner = context.ArmedWorker(0, 0, WorkTypeDefOf.Mining);
             Assignments(context).Refresh();
@@ -625,7 +613,7 @@ public static partial class TweaksScenarios
     {
         await WithWorkPriorities(async () =>
         {
-            Stockpile(context, 8, 0);
+            Stage.Stockpile(context.Map, context.Cell(8, 0));
             var pickaxe = PlaceTool(context, "DA_MeleeWeapon_Pickaxe", 8, 0);
             var expert = context.ArmedWorker(0, 0, WorkTypeDefOf.Mining);
             var novice = context.ArmedWorker(0, 4, WorkTypeDefOf.Mining);
@@ -663,7 +651,7 @@ public static partial class TweaksScenarios
     {
         await WithWorkPriorities(async () =>
         {
-            Stockpile(context, 6, 0);
+            Stage.Stockpile(context.Map, context.Cell(6, 0));
             var pickaxe = PlaceTool(context, "DA_MeleeWeapon_Pickaxe", 6, 0);
             var miner = context.ArmedWorker(0, 0, WorkTypeDefOf.Mining);
             var field = SidearmsToolAutoSwitch(out var settings);
@@ -689,7 +677,7 @@ public static partial class TweaksScenarios
     {
         await WithWorkPriorities(async () =>
         {
-            Stockpile(context, 6, 0);
+            Stage.Stockpile(context.Map, context.Cell(6, 0));
             var miner = context.ArmedWorker(0, 0, WorkTypeDefOf.Mining);
             var old = await Fetched(context, miner, "DA_MeleeWeapon_Pickaxe", 6, 0);
             Assignments(context).Refresh();
@@ -707,7 +695,7 @@ public static partial class TweaksScenarios
     {
         await WithWorkPriorities(async () =>
         {
-            Stockpile(context, 6, 0);
+            Stage.Stockpile(context.Map, context.Cell(6, 0));
             var miner = context.ArmedWorker(0, 0, WorkTypeDefOf.Mining);
             var other = context.ArmedWorker(0, 4, WorkTypeDefOf.Hauling);
             var pickaxe = await Fetched(context, miner, "DA_MeleeWeapon_Pickaxe", 6, 0);
@@ -740,7 +728,7 @@ public static partial class TweaksScenarios
     {
         await WithWorkPriorities(async () =>
         {
-            var zone = Stockpile(context, 6, 0);
+            var zone = Stage.Stockpile(context.Map, context.Cell(6, 0));
             var miner = context.ArmedWorker(0, 0, WorkTypeDefOf.Mining);
             var pickaxe = await Fetched(context, miner, "DA_MeleeWeapon_Pickaxe", 6, 0);
             zone.Delete();
@@ -755,7 +743,7 @@ public static partial class TweaksScenarios
     // priority 1 and two slots, the pickaxe and the scythe, not the broom. Without manual priorities, a cleaner gets a broom.
     private static async Task ToolsSkilledWorkFirst(ScenarioContext context)
     {
-        Stockpile(context, 6, 0);
+        Stage.Stockpile(context.Map, context.Cell(6, 0));
         var pickaxe = PlaceTool(context, "DA_MeleeWeapon_Pickaxe", 5, 0);
         var scythe = PlaceTool(context, "DA_MeleeWeapon_Scythe", 6, 0);
         var broom = PlaceTool(context, "DA_MeleeWeapon_Broom", 7, 0);
@@ -773,18 +761,11 @@ public static partial class TweaksScenarios
             await Task.CompletedTask;
         });
 
-        var was = Find.PlaySettings.useWorkPriorities;
+        context.Keep(() => Find.PlaySettings.useWorkPriorities);
         Find.PlaySettings.useWorkPriorities = false;
-        try
-        {
-            var cleaner = context.ArmedWorker(0, 0, WorkTypeDefOf.Cleaning);
-            Assignments(context).Refresh();
-            context.Check($"without manual priorities, a cleaner is sent for the broom: [{string.Join(", ", Assignments(context).ToFetch(cleaner).Select(tool => tool.def.defName))}]", Assignments(context).ToFetch(cleaner).Contains(broom));
-        }
-        finally
-        {
-            Find.PlaySettings.useWorkPriorities = was;
-        }
+        var cleaner = context.ArmedWorker(0, 0, WorkTypeDefOf.Cleaning);
+        Assignments(context).Refresh();
+        context.Check($"without manual priorities, a cleaner is sent for the broom: [{string.Join(", ", Assignments(context).ToFetch(cleaner).Select(tool => tool.def.defName))}]", Assignments(context).ToFetch(cleaner).Contains(broom));
     }
 
     // A worker Simple Sidearms counts as melee (a melee passion and none for shooting, whatever the levels), holding an
@@ -845,7 +826,7 @@ public static partial class TweaksScenarios
     {
         await WithWorkPriorities(async () =>
         {
-            Stockpile(context, 6, 0);
+            Stage.Stockpile(context.Map, context.Cell(6, 0));
             var (miner, gun) = MeleePawnWithGun(context, WorkTypeDefOf.Mining);
             var pickaxe = await Fetched(context, miner, "DA_MeleeWeapon_Pickaxe", 6, 0);
             var equip = AccessTools.Method(AccessTools.TypeByName("PeteTimesSix.SimpleSidearms.Utilities.WeaponAssingment"), "equipSpecificWeaponFromInventory");
@@ -869,7 +850,7 @@ public static partial class TweaksScenarios
     {
         await WithSetting("ToolsPerPawn", "1", () => WithoutSidearmWeightLimit(() => WithWorkPriorities(async () =>
         {
-            Stockpile(context, 6, 0);
+            Stage.Stockpile(context.Map, context.Cell(6, 0));
             var miner = context.ArmedWorker(0, 0, WorkTypeDefOf.Mining);
             var pickaxe = await Fetched(context, miner, "DA_MeleeWeapon_Pickaxe", 6, 0);
             var jackhammer = PlaceTool(context, "AdvancedTool_Jackhammer", 6, 1);

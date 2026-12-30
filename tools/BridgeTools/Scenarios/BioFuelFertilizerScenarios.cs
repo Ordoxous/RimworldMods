@@ -15,6 +15,7 @@ public static class BioFuelFertilizerScenarios
     // Suites: "setup" for the comps and patch, "fertility" for the bonus, "fuel" for burning it, "ai" for delivery
     public static readonly List<Scenario> All = new()
     {
+        new("setup_no_load_errors", "setup", context => LoadErrors.Check(context, "Ordo.BioFuelFertilizer")),
         new("setup_growers_take_biopacks", "setup", GrowersTakeBiopacks),
         new("fertility_bonus_while_fueled", "fertility", BonusWhileFueled),
         new("fuel_burns_while_powered", "fuel", BurnsWhilePowered),

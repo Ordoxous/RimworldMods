@@ -57,31 +57,24 @@ public static partial class TweaksScenarios
             var mech = LeftoversMech(context);
             var cell = context.Cell(-4, -4);
             var zone = storage ? NoStorageZone(context.Map, cell, StorageSettingsPreset.DefaultStockpile) : null;
-            try
+            var steel = PutInInventory(context, mech, ThingDefOf.Steel, 37);
+            if (!on)
             {
-                var steel = PutInInventory(context, mech, ThingDefOf.Steel, 37);
-                if (!on)
-                {
-                    await context.Step(3000);
-                    context.Check($"it still holds the steel: job {mech.CurJobDef}", mech.inventory.innerContainer.Contains(steel));
-                    return;
-                }
-
-                if (storage)
-                {
-                    await context.Until("the steel is in the stockpile", () => StoredCount(context.Map, cell, ThingDefOf.Steel) == 37, 3000);
-                }
-                else
-                {
-                    await context.Until("the steel is dropped", () => steel.Spawned && steel.stackCount == 37, 3000);
-                }
-
-                context.Check("its inventory is empty", mech.inventory.innerContainer.Count == 0);
+                await context.Step(3000);
+                context.Check($"it still holds the steel: job {mech.CurJobDef}", mech.inventory.innerContainer.Contains(steel));
+                return;
             }
-            finally
+
+            if (storage)
             {
-                zone?.Delete();
+                await context.Until("the steel is in the stockpile", () => StoredCount(context.Map, cell, ThingDefOf.Steel) == 37, 3000);
             }
+            else
+            {
+                await context.Until("the steel is dropped", () => steel.Spawned && steel.stackCount == 37, 3000);
+            }
+
+            context.Check("its inventory is empty", mech.inventory.innerContainer.Count == 0);
         });
     }
 
@@ -93,23 +86,16 @@ public static partial class TweaksScenarios
         var mech = LeftoversMech(context);
         var cell = context.Cell(-4, -4);
         var zone = NoStorageZone(context.Map, cell, StorageSettingsPreset.DefaultStockpile);
-        try
+        mech.GetMechControlGroup().SetWorkMode(MechWorkModeDefOf.SelfShutdown);
+        if (!await context.Until("the mech shuts itself down", () => mech.CurJobDef == JobDefOf.SelfShutdown, 3000))
         {
-            mech.GetMechControlGroup().SetWorkMode(MechWorkModeDefOf.SelfShutdown);
-            if (!await context.Until("the mech shuts itself down", () => mech.CurJobDef == JobDefOf.SelfShutdown, 3000))
-            {
-                return;
-            }
+            return;
+        }
 
-            PutInInventory(context, mech, ThingDefOf.Steel, 37);
-            mech.jobs.EndCurrentJob(Verse.AI.JobCondition.InterruptForced);
-            await context.Until("the steel is in the stockpile", () => StoredCount(context.Map, cell, ThingDefOf.Steel) == 37, 3000);
-            await context.Until("it shuts down again", () => mech.CurJobDef == JobDefOf.SelfShutdown, 3000);
-        }
-        finally
-        {
-            zone.Delete();
-        }
+        PutInInventory(context, mech, ThingDefOf.Steel, 37);
+        mech.jobs.EndCurrentJob(Verse.AI.JobCondition.InterruptForced);
+        await context.Until("the steel is in the stockpile", () => StoredCount(context.Map, cell, ThingDefOf.Steel) == 37, 3000);
+        await context.Until("it shuts down again", () => mech.CurJobDef == JobDefOf.SelfShutdown, 3000);
     }
 
     // What the player set as not for sale was put there on purpose; the rest still goes

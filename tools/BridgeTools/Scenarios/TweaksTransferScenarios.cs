@@ -18,17 +18,13 @@ public static partial class TweaksScenarios
         public readonly Dialog_LoadTransporters Dialog;
         public readonly ThingDef Knife;
         private readonly CompTransporter _transporter;
-        private readonly Zone_Stockpile _stockpile;
 
         public TransferStage(ScenarioContext context)
         {
             Knife = DefDatabase<ThingDef>.GetNamed("MeleeWeapon_Knife");
             var pod = context.Build(DefDatabase<ThingDef>.GetNamed("TransportPod"), -6, -6);
             _transporter = pod.TryGetComp<CompTransporter>();
-            _stockpile = new Zone_Stockpile(StorageSettingsPreset.DefaultStockpile, context.Map.zoneManager);
-            context.Map.zoneManager.RegisterZone(_stockpile);
-            foreach (var cell in CellRect.CenteredOn(context.Cell(-2, -6), 1))
-                _stockpile.AddCell(cell);
+            Stage.Stockpile(context.Map, context.Cell(-2, -6));
             Quality(context.Place(Knife, -3, -7, ThingDefOf.Steel), QualityCategory.Poor);
             Quality(context.Place(Knife, -2, -7, ThingDefOf.Steel), QualityCategory.Normal);
             Quality(context.Place(Knife, -1, -7, ThingDefOf.Steel), QualityCategory.Excellent);
@@ -65,7 +61,6 @@ public static partial class TweaksScenarios
         {
             Dialog.Close(false);
             _transporter.CancelLoad();
-            _stockpile.Delete();
             ResetTradeFilters();
         }
     }

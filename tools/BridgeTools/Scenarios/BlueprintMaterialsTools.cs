@@ -14,25 +14,17 @@ public sealed class BlueprintMaterialsTools
         CancellationToken cancellationToken
     )
     {
-        if (Find.CurrentMap == null)
+        var stage = ScenarioContext.OnClearedMap(bridge, cancellationToken, out var problem);
+        if (stage == null)
         {
-            return new { success = false, message = "No map is loaded" };
+            return problem;
         }
 
-        var map = Find.CurrentMap;
-        StageSites.ClearOfVisitors(map);
-        var sites = StageSites.FindAndClear(map);
-        if (sites.Count == 0)
-        {
-            return new { success = false, message = $"No clear {StageSites.Radius * 2}-cell site" };
-        }
-
-        var stage = new ScenarioContext(bridge, map, sites[0], cancellationToken);
         stage.Place(ThingDefOf.BlocksGranite, 0, 3, stackCount: 75);
         stage.Place(ThingDefOf.Steel, 2, 3, stackCount: 75);
         var walls = Enumerable.Range(-2, 5).Select(x => stage.Blueprint(ThingDefOf.Wall, x, 0, ThingDefOf.WoodLog)).Cast<Thing>().ToArray();
         Stage.Select(walls);
-        Find.CameraDriver.JumpToCurrentMapLoc(sites[0]);
+        Find.CameraDriver.JumpToCurrentMapLoc(stage.Cell(0, 0));
 
         return new
         {

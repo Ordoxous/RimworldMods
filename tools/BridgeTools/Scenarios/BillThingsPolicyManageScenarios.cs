@@ -28,13 +28,13 @@ public static partial class BillThingsPolicyScenarios
 
         var tailor = Tailor(context, -6);
         var smithy = Smithy(context, 0);
-        var parka = AddBill(tailor, "Make_Apparel_Parka");
+        var parka = Stage.AddBill(tailor, "Make_Apparel_Parka");
         context.Check($"a parka on the tailoring bench gets the bench's policy: {Policies.PolicyOf(parka)?.label}", Policies.PolicyOf(parka) == tailoring);
-        var knife = AddBill(smithy, "Make_MeleeWeapon_Knife");
+        var knife = Stage.AddBill(smithy, "Make_MeleeWeapon_Knife");
         context.Check($"a knife, with no weapons policy, gets the one for any bill: {Policies.PolicyOf(knife)?.label}", Policies.PolicyOf(knife) == any);
 
         Policies.SetScope(tailoring, NewBillScope.ForBench(ThingDef.Named("HandTailoringBench")), false);
-        var duster = AddBill(tailor, "Make_Apparel_Duster");
+        var duster = Stage.AddBill(tailor, "Make_Apparel_Duster");
         context.Check($"with the bench scope off, a duster gets the apparel policy: {Policies.PolicyOf(duster)?.label}", Policies.PolicyOf(duster) == apparel);
 
         Policies.SetScope(tailoring, NewBillScope.ForKind(ProductKind.Apparel), true);
@@ -56,8 +56,8 @@ public static partial class BillThingsPolicyScenarios
     {
         using var temp = new TempPolicies();
         var tailor = Tailor(context, -6);
-        var a = AddBill(tailor, "Make_Apparel_Parka");
-        var b = AddBill(tailor, "Make_Apparel_Duster");
+        var a = Stage.AddBill(tailor, "Make_Apparel_Parka");
+        var b = Stage.AddBill(tailor, "Make_Apparel_Duster");
         var benches = Dialog_AddBills.Benches();
         var entry = benches.FirstOrDefault(group => group.bench == tailor);
         context.Check($"the tailoring bench is listed with its 2 bills: {entry.bills?.Count}", entry.bills != null && entry.bills.Contains(a) && entry.bills.Contains(b));
@@ -74,10 +74,10 @@ public static partial class BillThingsPolicyScenarios
     )
     {
         using var temp = new TempPolicies();
-        var parka = AddBill(Tailor(context, -6), "Make_Apparel_Parka");
+        var parka = Stage.AddBill(Tailor(context, -6), "Make_Apparel_Parka");
         parka.repeatMode = BillRepeatModeDefOf.TargetCount;
         var policy = Policies.MakeFromBill(parka);
-        var smelt = AddBill((Building_WorkTable)context.Build(ThingDef.Named("ElectricSmelter"), 0, 0), "SmeltWeapon");
+        var smelt = Stage.AddBill((Building_WorkTable)context.Build(ThingDef.Named("ElectricSmelter"), 0, 0), "SmeltWeapon");
         Policies.Assign(smelt, policy);
 
         Policies.Mismatches(smelt, found);
@@ -103,8 +103,8 @@ public static partial class BillThingsPolicyScenarios
     {
         using var temp = new TempPolicies();
         var tailor = Tailor(context, -6);
-        var a = AddBill(tailor, "Make_Apparel_Parka");
-        var b = AddBill(tailor, "Make_Apparel_Duster");
+        var a = Stage.AddBill(tailor, "Make_Apparel_Parka");
+        var b = Stage.AddBill(tailor, "Make_Apparel_Duster");
         a.targetCount = 4;
         b.targetCount = 9;
         var policy = Policies.MakeFromBill(a);
@@ -132,12 +132,9 @@ public static partial class BillThingsPolicyScenarios
     {
         using var temp = new TempPolicies();
         using var backup = new LibraryBackup();
-        var zone = new Zone_Stockpile(StorageSettingsPreset.DefaultStockpile, context.Map.zoneManager);
-        context.Map.zoneManager.RegisterZone(zone);
+        var zone = Stage.Stockpile(context.Map, context.Cell(-10, -10));
         try
         {
-            foreach (var cell in CellRect.CenteredOn(context.Cell(-10, -10), 1))
-                zone.AddCell(cell);
             var colonist = context.Colonist(-4, 4);
             var policy = Policies.MakeNew("library test");
             policy.settings.qualityRange = new QualityRange(QualityCategory.Good, QualityCategory.Legendary);
@@ -183,8 +180,8 @@ public static partial class BillThingsPolicyScenarios
     {
         using var temp = new TempPolicies();
         var tailor = Tailor(context, -6);
-        var a = AddBill(tailor, "Make_Apparel_Parka");
-        var b = AddBill(tailor, "Make_Apparel_Duster");
+        var a = Stage.AddBill(tailor, "Make_Apparel_Parka");
+        var b = Stage.AddBill(tailor, "Make_Apparel_Duster");
         var policy = Policies.MakeFromBill(a);
         Policies.Assign(b, policy);
         context.Check("the person counter is shared by default, and starts as EGO's default",
@@ -220,14 +217,14 @@ public static partial class BillThingsPolicyScenarios
         using var temp = new TempPolicies();
         var perPerson = DefDatabase<BillRepeatModeDef>.GetNamed("TD_XPerPerson");
         var tailor = Tailor(context, -6);
-        var a = AddBill(tailor, "Make_Apparel_Parka");
+        var a = Stage.AddBill(tailor, "Make_Apparel_Parka");
         a.repeatMode = perPerson;
         a.targetCount = 1;
         var policy = Policies.MakeFromBill(a);
-        var b = AddBill(tailor, "Make_Apparel_Duster");
+        var b = Stage.AddBill(tailor, "Make_Apparel_Duster");
         Policies.Assign(b, policy);
         context.Check($"the duster takes X per person: {b.repeatMode.defName}", b.repeatMode == perPerson);
-        var smelt = AddBill((Building_WorkTable)context.Build(ThingDef.Named("ElectricSmelter"), 0, 0), "SmeltWeapon");
+        var smelt = Stage.AddBill((Building_WorkTable)context.Build(ThingDef.Named("ElectricSmelter"), 0, 0), "SmeltWeapon");
         Policies.Assign(smelt, policy);
         Policies.Mismatches(smelt, found);
         context.Check($"a smelting bill keeps its mode and is flagged: {smelt.repeatMode.defName}, {found.Count}",

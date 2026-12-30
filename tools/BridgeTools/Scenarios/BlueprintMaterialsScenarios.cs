@@ -18,6 +18,7 @@ public static class BlueprintMaterialsScenarios
     // "setup" for where the gizmo appears
     public static readonly List<Scenario> All = new()
     {
+        new("setup_no_load_errors", "setup", context => LoadErrors.Check(context, "Ordo.BlueprintMaterials")),
         new("setup_where_the_gizmo_appears", "setup", WhereTheGizmoAppears),
         new("visuals_gizmos_draw", "visuals setup", GizmosDraw, needsWindow: true),
 
@@ -452,10 +453,6 @@ public static class BlueprintMaterialsScenarios
     )
     {
         using var level = new UpperLevel(context);
-        if (level.Map == null)
-        {
-            return Task.CompletedTask;
-        }
 
         var steel = ThingMaker.MakeThing(Steel);
         steel.stackCount = Stack;

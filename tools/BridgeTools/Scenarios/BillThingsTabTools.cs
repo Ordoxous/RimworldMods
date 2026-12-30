@@ -23,16 +23,14 @@ public sealed class BillThingsTabTools
         int grouping = 1
     )
     {
-        if (Find.CurrentMap == null)
-            return new { success = false, message = "No map is loaded" };
-        var map = Find.CurrentMap;
-        StageSites.ClearOfVisitors(map);
-        var sites = StageSites.FindAndClear(map);
-        if (sites.Count == 0)
-            return new { success = false, message = $"No clear {StageSites.Radius * 2}-cell site" };
+        var stage = ScenarioContext.OnClearedMap(bridge, cancellationToken, out var problem);
+        if (stage == null)
+        {
+            return problem;
+        }
+
         foreach (var research in DefDatabase<ResearchProjectDef>.AllDefs.Where(research => !research.IsFinished))
             Find.ResearchManager.FinishProject(research, doCompletionDialog: false, doCompletionLetter: false);
-        var stage = new ScenarioContext(bridge, map, sites[0], cancellationToken);
         var table = (Building_WorkTable)stage.Build(ThingDef.Named(bench), 0, 0);
         if (table.GetComp<CompPowerTrader>() != null)
             Stage.Power(table, true);

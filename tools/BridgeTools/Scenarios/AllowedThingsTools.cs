@@ -99,10 +99,7 @@ public sealed class AllowedThingsTools
         ScenarioContext stage
     )
     {
-        var zone = new Zone_Stockpile(StorageSettingsPreset.DefaultStockpile, stage.Map.zoneManager);
-        stage.Map.zoneManager.RegisterZone(zone);
-        foreach (var cell in CellRect.CenteredOn(stage.Cell(0, 0), 2))
-            zone.AddCell(cell);
+        var zone = Stage.Stockpile(stage.Map, CellRect.CenteredOn(stage.Cell(0, 0), 2));
         var x = -2;
         foreach (var def in new[] { ThingDefOf.MealSimple, ThingDefOf.Hay, ThingDefOf.Steel })
         {
@@ -134,9 +131,7 @@ public sealed class AllowedThingsTools
         stage.Map.zoneManager.RegisterZone(second);
         for (var x = -2; x <= 2; x++)
             second.AddCell(stage.Cell(x, 5));
-        var third = new Zone_Stockpile(StorageSettingsPreset.DefaultStockpile, stage.Map.zoneManager);
-        stage.Map.zoneManager.RegisterZone(third);
-        third.AddCell(stage.Cell(-2, 7));
+        var third = Stage.Stockpile(stage.Map, CellRect.SingleCell(stage.Cell(-2, 7)));
         Ordo.AllowedThings.Following.Follow(third.settings, preset);
         third.settings.Priority = StoragePriority.Important;
         var group = stage.Map.storageGroups.NewGroup();

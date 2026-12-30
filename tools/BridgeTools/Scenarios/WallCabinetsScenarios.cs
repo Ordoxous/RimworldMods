@@ -13,6 +13,7 @@ public static class WallCabinetsScenarios
     // Suites: "setup" for the defs, "place" for hanging them, "link" for the bonus, "compat" for other mods
     public static readonly List<Scenario> All = new()
     {
+        new("setup_no_load_errors", "setup", context => LoadErrors.Check(context, "Ordo.WallCabinets")),
         new("setup_defs_match_floor_cabinets", "setup", DefsMatch),
         new("place_only_on_walls", "place", OnlyOnWalls),
         new("link_same_bonus_as_floor_cabinet", "link", SameBonus),

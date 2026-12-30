@@ -50,6 +50,7 @@ public static class SillyAnimalThingsScenarios
     // "visuals" for the effects that show what an ability did, and "setup" for the tags and training
     public static readonly List<Scenario> All = new()
     {
+        new("setup_no_load_errors", "setup", context => LoadErrors.Check(context, "Ordo.SillyAnimalThings")),
         new("tags_grant_abilities", "setup", TagsGrantAbilities),
         new("gizmo_needs_training", "setup player", GizmoNeedsTraining),
 

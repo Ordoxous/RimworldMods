@@ -26,10 +26,9 @@ public sealed class UpperLevel : IDisposable
     {
         _entrance = context.Build(ThingDef.Named("MF_BrickStairsMUpA"), StairX, StairZ);
         Map = (Map)AccessTools.Property(_entrance.GetType(), "ConnectedMap").GetValue(_entrance);
-        context.Check($"the stair made a level above: {Map}", Map != null && Map != context.Map);
-        if (Map == null)
+        if (Map == null || Map == context.Map)
         {
-            return;
+            throw new InvalidOperationException($"the stair made no level above: {Map}");
         }
 
         var exit = (Thing)AccessTools.Field(_entrance.GetType(), "Exit").GetValue(_entrance);

@@ -23,7 +23,7 @@ public static partial class TweaksScenarios
         bill.repeatMode = BillRepeatModeDefOf.TargetCount;
         bill.targetCount = 8;
         stove.BillStack.AddBill(bill);
-        Stockpile(context.Map, context.Cell(-10, -10));
+        Stage.Stockpile(context.Map, context.Cell(-10, -10));
         context.Place(meal, -10, -10, stackCount: 2);
         context.Map.resourceCounter.UpdateResourceCounts();
         Ordo.Tweaks.BillCountCache.Clear();
@@ -82,18 +82,4 @@ public static partial class TweaksScenarios
     }
 
     // A 3x3 stockpile, so stored meals count
-    private static Zone_Stockpile Stockpile(
-        Map map,
-        IntVec3 center
-    )
-    {
-        var zone = new Zone_Stockpile(StorageSettingsPreset.DefaultStockpile, map.zoneManager);
-        map.zoneManager.RegisterZone(zone);
-        foreach (var cell in CellRect.CenteredOn(center, 1))
-        {
-            zone.AddCell(cell);
-        }
-
-        return zone;
-    }
 }

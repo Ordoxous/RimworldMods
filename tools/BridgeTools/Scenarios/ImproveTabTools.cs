@@ -16,20 +16,12 @@ public sealed class ImproveTabTools
         CancellationToken cancellationToken
     )
     {
-        if (Find.CurrentMap == null)
+        var stage = ScenarioContext.OnClearedMap(bridge, cancellationToken, out var problem);
+        if (stage == null)
         {
-            return new { success = false, message = "No map is loaded" };
+            return problem;
         }
 
-        var map = Find.CurrentMap;
-        StageSites.ClearOfVisitors(map);
-        var sites = StageSites.FindAndClear(map);
-        if (sites.Count == 0)
-        {
-            return new { success = false, message = $"No clear {StageSites.Radius * 2}-cell site" };
-        }
-
-        var stage = new ScenarioContext(bridge, map, sites[0], cancellationToken);
         var skipped = new List<string>();
 
         Thing Put(string defName, string stuff, int x, int z, QualityCategory quality)
@@ -64,7 +56,7 @@ public sealed class ImproveTabTools
         {
             for (var z = -2; z <= 1; z++)
             {
-                map.roofGrid.SetRoof(stage.Cell(x, z), RoofDefOf.RoofConstructed);
+                stage.Map.roofGrid.SetRoof(stage.Cell(x, z), RoofDefOf.RoofConstructed);
             }
         }
 
@@ -91,7 +83,7 @@ public sealed class ImproveTabTools
         Put("SculptureLarge", "BlocksMarble", 4, -4, QualityCategory.Normal);
 
         int marked = SimpleImproveAdapter.Mark(steelChairs.Take(2).Where(t => t != null), QualityCategory.Excellent);
-        Find.CameraDriver.JumpToCurrentMapLoc(sites[0]);
+        Find.CameraDriver.JumpToCurrentMapLoc(stage.Cell(0, 0));
         Find.MainTabsRoot.SetCurrentTab(DefDatabase<MainButtonDef>.GetNamed("Ordo_Improve"));
 
         return new

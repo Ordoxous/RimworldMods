@@ -176,8 +176,6 @@ public static partial class TweaksScenarios
         var stoolDef = DefDatabase<ThingDef>.GetNamed("Stool");
         var groundBuilder = context.Worker(3, 3, WorkTypeDefOf.Construction);
         using var level = new UpperLevel(context);
-        if (level.Map == null)
-            return Task.CompletedTask;
 
         var walls = ThingDefOf.Wall;
         foreach (var cell in GenAdj.CellsAdjacent8Way(new TargetInfo(context.Cell(12, 12), level.Map)))

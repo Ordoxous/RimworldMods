@@ -31,6 +31,7 @@ public static class MechUpgradesUiScenarios
     // "ai" for the think tree's trips, "player" for manual inserts and "settings" for the mod's options
     public static readonly List<Scenario> All = new()
     {
+        new("setup_no_load_errors", "setup", context => LoadErrors.Check(context, "Ordo.MechUpgradesUi")),
         new("patches_applied", "setup", PatchesApplied),
         new("policy_database", "policy", PolicyDatabase),
         new("policy_keep_and_want", "policy", KeepAndWant),
@@ -596,10 +597,6 @@ public static class MechUpgradesUiScenarios
     )
     {
         using var level = new UpperLevel(context);
-        if (level.Map == null)
-        {
-            return;
-        }
 
         var site = LevelSite(context, level);
         var (a, _) = TwoCompatible(context, site.Mech);
@@ -637,10 +634,6 @@ public static class MechUpgradesUiScenarios
     )
     {
         using var level = new UpperLevel(context);
-        if (level.Map == null)
-        {
-            return Task.CompletedTask;
-        }
 
         var ground = Site.Set(context);
         var upstairs = LevelSite(context, level, ground);

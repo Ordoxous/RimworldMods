@@ -17,6 +17,7 @@ public static class DisallowedZoneScenarios
     // Suites: "setup" for defs and patches, "area" for what pawns may use, "ai" for pawns acting on it, "path" for routes
     public static readonly List<Scenario> All = new()
     {
+        new("setup_no_load_errors", "setup", context => LoadErrors.Check(context, "Ordo.DisallowedZone")),
         new("setup_patches_and_designators", "setup", PatchesAndDesignators),
         new("area_unrestricted_pawns", "area", UnrestrictedPawns),
         new("area_restricted_pawns_follow_changes", "area", RestrictedPawnsFollowChanges),
@@ -254,14 +255,9 @@ public static class DisallowedZoneScenarios
         ScenarioContext context
     )
     {
-        Zone_Stockpile stockpile = null;
         try
         {
-            stockpile = new Zone_Stockpile(StorageSettingsPreset.DefaultStockpile, context.Map.zoneManager);
-            context.Map.zoneManager.RegisterZone(stockpile);
-            for (var x = -16; x <= -13; x++)
-                for (var z = -16; z <= -13; z++)
-                    stockpile.AddCell(context.Cell(x, z));
+            var stockpile = Stage.Stockpile(context.Map, CellRect.FromLimits(context.Cell(-16, -16), context.Cell(-13, -13)));
 
             var colonist = context.Worker(-11, -11, WorkTypeDefOf.Hauling);
             var inZone = context.Place(ThingDefOf.Steel, 4, 4, stackCount: 10);
@@ -279,7 +275,6 @@ public static class DisallowedZoneScenarios
         finally
         {
             Reset(context);
-            stockpile?.Delete(false);
         }
     }
 
@@ -449,14 +444,9 @@ public static class DisallowedZoneScenarios
         ScenarioContext context
     )
     {
-        Zone_Stockpile stockpile = null;
         try
         {
-            stockpile = new Zone_Stockpile(StorageSettingsPreset.DefaultStockpile, context.Map.zoneManager);
-            context.Map.zoneManager.RegisterZone(stockpile);
-            for (var x = -16; x <= -13; x++)
-                for (var z = -16; z <= -13; z++)
-                    stockpile.AddCell(context.Cell(x, z));
+            var stockpile = Stage.Stockpile(context.Map, CellRect.FromLimits(context.Cell(-16, -16), context.Cell(-13, -13)));
 
             var mechanitor = context.Mechanitor(-14, 14);
             var mech = context.ControlledMech("Mech_Lifter", mechanitor, -11, -11);
@@ -472,7 +462,6 @@ public static class DisallowedZoneScenarios
         finally
         {
             Reset(context);
-            stockpile?.Delete(false);
         }
     }
 
@@ -508,7 +497,6 @@ public static class DisallowedZoneScenarios
         finally
         {
             Reset(context);
-            shutdownZone?.Delete();
         }
     }
 
@@ -560,7 +548,6 @@ public static class DisallowedZoneScenarios
         finally
         {
             Reset(context);
-            shutdownZone?.Delete();
             foreach (var thing in spawned)
                 if (!thing.Destroyed)
                     thing.Destroy();

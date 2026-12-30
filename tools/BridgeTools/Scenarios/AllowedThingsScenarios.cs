@@ -20,6 +20,7 @@ public static class AllowedThingsScenarios
     // "mods" for the others that use the panel, "levels" for MultiFloors
     public static readonly List<Scenario> All = new()
     {
+        new("setup_no_load_errors", "setup", context => LoadErrors.Check(context, "Ordo.AllowedThings")),
         new("setup_patch_and_groups", "setup", PatchAndGroups),
         new("items_match_the_original", "items", ItemsMatchOriginal),
         new("items_bulk_edit_notifies_once", "items", BulkEditNotifiesOnce),
@@ -388,12 +389,9 @@ public static class AllowedThingsScenarios
         ScenarioContext context
     )
     {
-        var zone = new Zone_Stockpile(StorageSettingsPreset.DefaultStockpile, context.Map.zoneManager);
-        context.Map.zoneManager.RegisterZone(zone);
+        var zone = Stage.Stockpile(context.Map, CellRect.FromLimits(context.Cell(0, 0), context.Cell(1, 0)));
         try
         {
-            zone.AddCell(context.Cell(0, 0));
-            zone.AddCell(context.Cell(1, 0));
             var steel = ThingMaker.MakeThing(ThingDefOf.Steel);
             steel.stackCount = 30;
             GenSpawn.Spawn(steel, context.Cell(0, 0), context.Map);
@@ -432,7 +430,6 @@ public static class AllowedThingsScenarios
         finally
         {
             Find.Selector.ClearSelection();
-            zone.Delete();
         }
 
         return Task.CompletedTask;
@@ -697,8 +694,6 @@ public static class AllowedThingsScenarios
     )
     {
         using var level = new UpperLevel(context);
-        if (level.Map == null)
-            return Task.CompletedTask;
 
         StockCounter.Clear();
         var before = StockCounter.Count(ThingDefOf.Steel, context.Map);
@@ -922,10 +917,7 @@ public static class AllowedThingsScenarios
         int cells = 2
     )
     {
-        var zone = new Zone_Stockpile(StorageSettingsPreset.DefaultStockpile, context.Map.zoneManager);
-        context.Map.zoneManager.RegisterZone(zone);
-        for (var i = 0; i < cells; i++)
-            zone.AddCell(context.Cell(x + i, 0));
+        var zone = Stage.Stockpile(context.Map, CellRect.FromLimits(context.Cell(x, 0), context.Cell(x + cells - 1, 0)));
         zone.settings.filter.SetAllowAll(Storable);
         return zone;
     }
@@ -981,8 +973,6 @@ public static class AllowedThingsScenarios
         {
             if (preset != null)
                 Presets.Delete(preset);
-            foreach (var zone in zones)
-                zone.Delete();
         }
 
         return Task.CompletedTask;
@@ -1100,24 +1090,17 @@ public static class AllowedThingsScenarios
     )
     {
         var zone = Stockpile(context, 0);
-        try
-        {
-            var steel = ThingMaker.MakeThing(ThingDefOf.Steel);
-            GenSpawn.Spawn(steel, context.Cell(0, 4), context.Map);
-            context.Map.fogGrid.Unfog(steel.Position);
-            steel.SetForbidden(false, false);
-            bool Listed() => Storage.WithoutStorage(new List<Map> { context.Map }).Contains(steel);
+        var steel = ThingMaker.MakeThing(ThingDefOf.Steel);
+        GenSpawn.Spawn(steel, context.Cell(0, 4), context.Map);
+        context.Map.fogGrid.Unfog(steel.Position);
+        steel.SetForbidden(false, false);
+        bool Listed() => Storage.WithoutStorage(new List<Map> { context.Map }).Contains(steel);
 
-            context.Check("steel that the stockpile accepts isn't listed", !Listed());
-            zone.settings.filter.SetAllow(ThingDefOf.Steel, false);
-            context.Check("it is once nothing accepts it", Listed());
-            steel.SetForbidden(true, false);
-            context.Check("but not while it's forbidden", !Listed());
-        }
-        finally
-        {
-            zone.Delete();
-        }
+        context.Check("steel that the stockpile accepts isn't listed", !Listed());
+        zone.settings.filter.SetAllow(ThingDefOf.Steel, false);
+        context.Check("it is once nothing accepts it", Listed());
+        steel.SetForbidden(true, false);
+        context.Check("but not while it's forbidden", !Listed());
 
         return Task.CompletedTask;
     }

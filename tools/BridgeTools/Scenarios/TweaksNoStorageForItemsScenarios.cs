@@ -93,7 +93,6 @@ public static partial class TweaksScenarios
             TweaksMod.Settings.NoStorageNeeded.Clear();
             TweaksMod.Settings.NoStorageNeeded.UnionWith(saved);
             TweaksMod.Settings.Write();
-            steelOnly.Delete();
         }
 
         return Task.CompletedTask;
@@ -105,8 +104,6 @@ public static partial class TweaksScenarios
     {
         NoStorageReady(context);
         using var level = new UpperLevel(context);
-        if (level.Map == null)
-            return Task.CompletedTask;
 
         var dumping = NoStorageZone(context.Map, context.Cell(-6, -6), StorageSettingsPreset.DumpingStockpile);
         NoStorageZone(level.Map, context.Cell(10, 10), StorageSettingsPreset.DefaultStockpile);
@@ -139,7 +136,6 @@ public static partial class TweaksScenarios
         finally
         {
             Find.WindowStack.TryRemove(dialog, false);
-            normal.Delete();
         }
     }
 
@@ -175,11 +171,5 @@ public static partial class TweaksScenarios
         Map map,
         IntVec3 cell,
         StorageSettingsPreset preset
-    )
-    {
-        var zone = new Zone_Stockpile(preset, map.zoneManager);
-        map.zoneManager.RegisterZone(zone);
-        zone.AddCell(cell);
-        return zone;
-    }
+    ) => Stage.Stockpile(map, CellRect.SingleCell(cell), preset);
 }

@@ -16,6 +16,7 @@ public static class AnimalGrazingScenarios
     // Suites: "setup" for defs and patches, "ai" for handlers leading animals out and back
     public static readonly List<Scenario> All = new()
     {
+        new("setup_no_load_errors", "setup", context => LoadErrors.Check(context, "Ordo.AnimalGrazing")),
         new("setup_defs_and_patches", "setup", DefsAndPatches),
         new("ai_graze_up_to_capacity_then_spill", "ai", GrazeUpToCapacityThenSpill),
         new("ai_post_filter_keeps_others_penned", "ai", PostFilterKeepsOthersPenned),

@@ -15,26 +15,17 @@ public sealed class ColonistBarJobsTools
         CancellationToken cancellationToken
     )
     {
-        if (Find.CurrentMap == null)
+        var stage = ScenarioContext.OnClearedMap(bridge, cancellationToken, out var problem);
+        if (stage == null)
         {
-            return new { success = false, message = "No map is loaded" };
+            return problem;
         }
-
-        var map = Find.CurrentMap;
-        StageSites.ClearOfVisitors(map);
-        var sites = StageSites.FindAndClear(map);
-        if (sites.Count == 0)
-        {
-            return new { success = false, message = $"No clear {StageSites.Radius * 2}-cell site" };
-        }
-
-        var stage = new ScenarioContext(bridge, map, sites[0], cancellationToken);
 
         var granite = DefDatabase<ThingDef>.GetNamed("Granite");
         for (var z = -2; z <= 2; z++)
         {
             var rock = stage.Place(granite, -8, z);
-            map.designationManager.AddDesignation(new Designation(rock, DesignationDefOf.Mine));
+            stage.Map.designationManager.AddDesignation(new Designation(rock, DesignationDefOf.Mine));
         }
 
         stage.Place(ThingDefOf.WoodLog, 2, 4, stackCount: 75);
@@ -43,8 +34,8 @@ public sealed class ColonistBarJobsTools
             stage.Blueprint(ThingDefOf.Wall, x, 6, ThingDefOf.WoodLog);
         }
 
-        var stockpile = new Zone_Stockpile(StorageSettingsPreset.DefaultStockpile, map.zoneManager);
-        map.zoneManager.RegisterZone(stockpile);
+        var stockpile = new Zone_Stockpile(StorageSettingsPreset.DefaultStockpile, stage.Map.zoneManager);
+        stage.Map.zoneManager.RegisterZone(stockpile);
         for (var x = 8; x < 11; x++)
         {
             for (var z = 6; z < 9; z++)
@@ -80,14 +71,14 @@ public sealed class ColonistBarJobsTools
             Find.Selector.Select(mechanitor);
         }
 
-        Find.CameraDriver.JumpToCurrentMapLoc(sites[0]);
+        Find.CameraDriver.JumpToCurrentMapLoc(stage.Cell(0, 0));
         Find.TickManager.CurTimeSpeed = TimeSpeed.Normal;
         ColonistBarJobIcons.ClearCache();
 
         return new
         {
             success = true,
-            colonists = map.mapPawns.FreeColonistsSpawned.Concat(map.mapPawns.SpawnedColonyMechs).Select(pawn => new
+            colonists = stage.Map.mapPawns.FreeColonistsSpawned.Concat(stage.Map.mapPawns.SpawnedColonyMechs).Select(pawn => new
             {
                 name = pawn.LabelShort,
                 job = pawn.CurJobDef?.defName,

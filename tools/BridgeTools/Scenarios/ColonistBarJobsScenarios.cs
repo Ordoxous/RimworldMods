@@ -19,6 +19,7 @@ public static class ColonistBarJobsScenarios
     // for icons in the mechanitor's control group gizmos
     public static readonly List<Scenario> All = new()
     {
+        new("setup_no_load_errors", "setup", context => LoadErrors.Check(context, "Ordo.ColonistBarJobs")),
         new("settings_corners_size_and_offsets", "settings", CornersSizeAndOffsets),
         new("settings_activity_row", "settings", ActivityRowPlacement),
         new("setup_defs_textures_and_patch", "setup", DefsTexturesAndPatch),
@@ -266,10 +267,6 @@ public static class ColonistBarJobsScenarios
     {
         ColonistBarJobIcons.ClearCache();
         using var level = new UpperLevel(context);
-        if (level.Map == null)
-        {
-            return;
-        }
 
         var rock = GenSpawn.Spawn(DefDatabase<ThingDef>.GetNamed("Granite"), context.Cell(10, 10), level.Map);
         level.Map.designationManager.AddDesignation(new Designation(rock, DesignationDefOf.Mine));

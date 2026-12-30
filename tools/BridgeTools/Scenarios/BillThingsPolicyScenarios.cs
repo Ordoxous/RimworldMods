@@ -18,6 +18,7 @@ public static partial class BillThingsPolicyScenarios
     // bills, "save" for saving a policy, "ui" for drawing the windows
     public static readonly List<Scenario> All = new()
     {
+        new("setup_no_load_errors", "setup", context => LoadErrors.Check(context, "Ordo.BillThings")),
         new("setup_patches", "setup", PatchesApplied),
         new("sync_shared_and_per_bill", "sync", SharedAndPerBill),
         new("sync_switch_to_shared", "sync", SwitchToShared),
@@ -69,16 +70,6 @@ public static partial class BillThingsPolicyScenarios
         }
     }
 
-    private static Bill_Production AddBill(
-        Building_WorkTable bench,
-        string recipe
-    )
-    {
-        var bill = (Bill_Production)DefDatabase<RecipeDef>.GetNamed(recipe).MakeNewBill();
-        bench.BillStack.AddBill(bill);
-        return bill;
-    }
-
     private static Building_WorkTable Tailor(
         ScenarioContext context,
         int x
@@ -124,8 +115,8 @@ public static partial class BillThingsPolicyScenarios
     )
     {
         using var temp = new TempPolicies();
-        var parka = AddBill(Tailor(context, -6), "Make_Apparel_Parka");
-        var knife = AddBill(Smithy(context, 0), "Make_MeleeWeapon_Knife");
+        var parka = Stage.AddBill(Tailor(context, -6), "Make_Apparel_Parka");
+        var knife = Stage.AddBill(Smithy(context, 0), "Make_MeleeWeapon_Knife");
         parka.repeatMode = BillRepeatModeDefOf.TargetCount;
         parka.targetCount = 3;
         parka.qualityRange = new QualityRange(QualityCategory.Normal, QualityCategory.Legendary);
@@ -170,8 +161,8 @@ public static partial class BillThingsPolicyScenarios
     )
     {
         using var temp = new TempPolicies();
-        var a = AddBill(Tailor(context, -6), "Make_Apparel_Parka");
-        var b = AddBill(Tailor(context, 0), "Make_Apparel_Parka");
+        var a = Stage.AddBill(Tailor(context, -6), "Make_Apparel_Parka");
+        var b = Stage.AddBill(Tailor(context, 0), "Make_Apparel_Parka");
         a.repeatMode = b.repeatMode = BillRepeatModeDefOf.TargetCount;
         a.targetCount = 2;
         b.targetCount = 7;
@@ -199,10 +190,10 @@ public static partial class BillThingsPolicyScenarios
     )
     {
         using var temp = new TempPolicies();
-        var parka = AddBill(Tailor(context, -6), "Make_Apparel_Parka");
+        var parka = Stage.AddBill(Tailor(context, -6), "Make_Apparel_Parka");
         parka.repeatMode = BillRepeatModeDefOf.TargetCount;
         var policy = Policies.MakeFromBill(parka);
-        var smelt = AddBill((Building_WorkTable)context.Build(ThingDef.Named("ElectricSmelter"), 0, 0), "SmeltWeapon");
+        var smelt = Stage.AddBill((Building_WorkTable)context.Build(ThingDef.Named("ElectricSmelter"), 0, 0), "SmeltWeapon");
         context.Check("the smelting bill can't count its products", !smelt.recipe.WorkerCounter.CanCountProducts(smelt));
         Policies.Assign(smelt, policy);
         context.Check($"it keeps its own mode: {smelt.repeatMode.defName}", smelt.repeatMode == BillRepeatModeDefOf.RepeatCount);
@@ -224,8 +215,8 @@ public static partial class BillThingsPolicyScenarios
     )
     {
         using var temp = new TempPolicies();
-        var a = AddBill(Tailor(context, -6), "Make_Apparel_Parka");
-        var b = AddBill(Tailor(context, 0), "Make_Apparel_Parka");
+        var a = Stage.AddBill(Tailor(context, -6), "Make_Apparel_Parka");
+        var b = Stage.AddBill(Tailor(context, 0), "Make_Apparel_Parka");
         a.repeatCount = 5;
         var policy = Policies.MakeFromBill(a);
         Policies.SetShared(policy, PolicyField.RepeatCount, true);
@@ -247,7 +238,7 @@ public static partial class BillThingsPolicyScenarios
     {
         using var temp = new TempPolicies();
         var bench = Tailor(context, -6);
-        var a = AddBill(bench, "Make_Apparel_Parka");
+        var a = Stage.AddBill(bench, "Make_Apparel_Parka");
         var policy = Policies.MakeFromBill(a);
         // As the bill tab's copy and paste do: copy to the clipboard, paste a copy of that
         var clipboard = (Bill_Production)a.Clone();
@@ -258,9 +249,9 @@ public static partial class BillThingsPolicyScenarios
 
         var other = Policies.MakeNew();
         Policies.SetScope(other, NewBillScope.Any, true);
-        var fresh = AddBill(bench, "Make_Apparel_Parka");
+        var fresh = Stage.AddBill(bench, "Make_Apparel_Parka");
         context.Check("a new bill gets the policy for any new bill", Policies.PolicyOf(fresh) == other);
-        var loose = AddBill(bench, "Make_Apparel_Parka");
+        var loose = Stage.AddBill(bench, "Make_Apparel_Parka");
         Policies.Assign(loose, null);
         var looseCopy = (Bill_Production)loose.Clone();
         bench.BillStack.AddBill(looseCopy);
@@ -275,8 +266,8 @@ public static partial class BillThingsPolicyScenarios
     {
         using var temp = new TempPolicies();
         var bench = Tailor(context, -6);
-        var a = AddBill(bench, "Make_Apparel_Parka");
-        var b = AddBill(bench, "Make_Apparel_Parka");
+        var a = Stage.AddBill(bench, "Make_Apparel_Parka");
+        var b = Stage.AddBill(bench, "Make_Apparel_Parka");
         a.ingredientSearchRadius = 25f;
         var policy = Policies.MakeFromBill(a);
         Policies.Assign(b, policy);
@@ -340,15 +331,15 @@ public static partial class BillThingsPolicyScenarios
     {
         using var temp = new TempPolicies();
         var bench = Tailor(context, -6);
-        var a = AddBill(bench, "Make_Apparel_Parka");
+        var a = Stage.AddBill(bench, "Make_Apparel_Parka");
         var policy = Policies.MakeFromBill(a);
-        Policies.Assign(AddBill(bench, "Make_Apparel_Parka"), policy);
-        var errorsBefore = ErrorCount();
+        Policies.Assign(Stage.AddBill(bench, "Make_Apparel_Parka"), policy);
+        var errorsBefore = ScenarioRunner.LoggedErrorCount();
 
         var billWindow = new Dialog_BillConfig(a, bench.Position);
         Find.WindowStack.Add(billWindow);
         await context.Frames(5);
-        context.Check("the bill window drew without errors", ErrorCount() == errorsBefore);
+        context.Check("the bill window drew without errors", ScenarioRunner.LoggedErrorCount() == errorsBefore);
         billWindow.Close(false);
 
         var manage = new Dialog_ManageCraftingPolicies(policy);
@@ -357,7 +348,7 @@ public static partial class BillThingsPolicyScenarios
         {
             manage.page = page;
             await context.Frames(5);
-            context.Check($"the manage window's {page} page drew without errors", ErrorCount() == errorsBefore);
+            context.Check($"the manage window's {page} page drew without errors", ScenarioRunner.LoggedErrorCount() == errorsBefore);
         }
 
         manage.Close(false);
@@ -365,9 +356,7 @@ public static partial class BillThingsPolicyScenarios
         var picker = new Dialog_AddBills(policy);
         Find.WindowStack.Add(picker);
         await context.Frames(5);
-        context.Check("the add bills window drew without errors", ErrorCount() == errorsBefore);
+        context.Check("the add bills window drew without errors", ScenarioRunner.LoggedErrorCount() == errorsBefore);
         picker.Close(false);
     }
-
-    private static int ErrorCount() => Log.Messages.Where(message => message.type == LogMessageType.Error).Sum(message => message.repeats);
 }

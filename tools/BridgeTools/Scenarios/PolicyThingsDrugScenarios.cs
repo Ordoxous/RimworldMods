@@ -21,6 +21,7 @@ public static class PolicyThingsDrugScenarios
     // window's rows and the Assign tab readout
     public static readonly List<Scenario> All = new()
     {
+        new("setup_no_load_errors", "setup", context => LoadErrors.Check(context, "Ordo.PolicyThings")),
         new("setup_defs_and_patches", "setup", DefsAndPatches),
         new("groups_edit_and_save", "groups", EditAndSave),
         new("groups_ready_made_changes", "groups", ReadyMadeChanges),

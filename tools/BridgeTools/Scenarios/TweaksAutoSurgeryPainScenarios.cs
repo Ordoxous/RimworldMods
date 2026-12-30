@@ -37,25 +37,9 @@ public static partial class TweaksScenarios
             pawn.drafter.Drafted = false;
 
             var condition = new SurgeryCondition { type = (ConditionType)PainRangeType, minBloodLoss = 0.15f, maxBloodLoss = 1f };
-            var group = new SurgeryConditionGroup();
-            group.conditions.Add(condition);
-            var policy = new SurgeryPolicy(-4243, "Ordo test: painkillers");
-            var rule = new SurgeryRule { label = "Painkiller", recipe = recipe, minHealth = 0f, intervalValue = 1f, intervalUnit = IntervalUnit.Hours };
-            rule.conditionGroups.Add(group);
-            policy.rules.Add(rule);
+            var (policy, rule) = AutoSurgeryRule(-4243, "Painkiller", recipe, condition);
 
-            bool Orders()
-            {
-                rule.uniqueID = System.Guid.NewGuid().ToString();
-                pawn.BillStack.Clear();
-                var keys = manager.lastExecutedTicks.Keys.ToHashSet();
-                AutoSurgeryWorker.ProcessPawn(pawn, policy, manager, Find.TickManager.TicksGame);
-                var ordered = pawn.BillStack.Bills.Any(bill => bill.recipe == recipe);
-                pawn.BillStack.Clear();
-                foreach (var key in manager.lastExecutedTicks.Keys.Where(key => !keys.Contains(key)).ToList())
-                    manager.lastExecutedTicks.Remove(key);
-                return ordered;
-            }
+            bool Orders() => AutoSurgeryOrders(pawn, policy, rule, manager);
 
             float Pain() => pawn.health.hediffSet.PainTotal;
 

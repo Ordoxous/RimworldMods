@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Threading;
 using System.Threading.Tasks;
 using RimBridgeServer.Sdk;
@@ -118,6 +119,8 @@ public abstract class Stage
     protected readonly CancellationToken CancellationToken;
 
     private readonly List<Thing> _spawned = new();
+
+    private readonly Stack<Action> _kept = new();
 
     protected Stage(
         IRimBridgeContext bridge,
@@ -351,6 +354,59 @@ public abstract class Stage
     }
 
     // Replaces the selection, as clicking and shift-clicking would. CleanUp clears it again.
+    // A stockpile that takes what a new one takes. Cleanup deletes every zone a stage leaves on its map.
+    public static Zone_Stockpile Stockpile(
+        Map map,
+        CellRect cells,
+        StorageSettingsPreset preset = StorageSettingsPreset.DefaultStockpile
+    )
+    {
+        var zone = new Zone_Stockpile(preset, map.zoneManager);
+        map.zoneManager.RegisterZone(zone);
+        foreach (var cell in cells)
+        {
+            zone.AddCell(cell);
+        }
+
+        return zone;
+    }
+
+    // The same, 3x3 around a cell
+    public static Zone_Stockpile Stockpile(
+        Map map,
+        IntVec3 center
+    ) => Stockpile(map, CellRect.CenteredOn(center, 1));
+
+    public static Bill_Production AddBill(
+        Building_WorkTable bench,
+        string recipe
+    )
+    {
+        var bill = (Bill_Production)DefDatabase<RecipeDef>.GetNamed(recipe).MakeNewBill();
+        bench.BillStack.AddBill(bill);
+        return bill;
+    }
+
+    // Notes what a setting (any field or property that can be set) is now, for cleanup to put back
+    public void Keep<T>(
+        Expression<Func<T>> setting
+    )
+    {
+        var was = setting.Compile()();
+        var value = Expression.Parameter(typeof(T));
+        var set = Expression.Lambda<Action<T>>(Expression.Assign(setting.Body, value), value).Compile();
+        _kept.Push(() => set(was));
+    }
+
+    // Also called when a scenario is cut off, which skips the rest of the cleanup
+    public void RestoreKept()
+    {
+        while (_kept.TryPop(out var restore))
+        {
+            restore();
+        }
+    }
+
     public static void Select(
         params Thing[] things
     )
@@ -706,6 +762,7 @@ public abstract class Stage
     // Passes time directly, so waiting for things to land isn't part of what a stage records
     public virtual async Task CleanUp()
     {
+        RestoreKept();
         Find.Selector.ClearSelection();
 
         var rect = CellRect.CenteredOn(Origin, StageSites.Radius + 4).ClipInsideMap(Map);

@@ -15,6 +15,7 @@ public static class ImproveTabScenarios
     // Suites: "setup" for the button def, "survey" for the groups, "mark" for Improve and Cancel
     public static readonly List<Scenario> All = new()
     {
+        new("setup_no_load_errors", "setup", context => LoadErrors.Check(context, "Ordo.ImproveTab")),
         new("setup_main_button", "setup", MainButton),
         new("survey_groups_by_kind_and_material", "survey", GroupsByKindAndMaterial),
         new("survey_art_is_view_only", "survey", ArtIsViewOnly),

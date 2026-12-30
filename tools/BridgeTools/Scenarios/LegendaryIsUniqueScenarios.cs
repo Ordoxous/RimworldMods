@@ -26,6 +26,7 @@ public static class LegendaryIsUniqueScenarios
     // swap and the item's quality, and "settings" for the threshold and chance
     public static readonly List<Scenario> All = new()
     {
+        new("setup_no_load_errors", "setup", context => LoadErrors.Check(context, "Ordo.LegendaryIsUnique")),
         new("setup_variants_and_patches", "setup", VariantsAndPatches),
         new("craft_threshold_matches_quality", "craft quality settings", ThresholdMatchesQuality),
         new("craft_default_needs_legendary", "craft settings", DefaultNeedsLegendary),

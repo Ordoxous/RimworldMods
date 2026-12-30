@@ -65,10 +65,7 @@ public static class PolicyThingsLoadingScenarios
             Shuttle = context.Build(ShuttleDef, 3, 0);
             Transporter = Shuttle.GetComp<CompTransporter>();
             Comp = Shuttle.GetComp<CompLoadingPolicy>();
-            var zone = new Zone_Stockpile(StorageSettingsPreset.DefaultStockpile, context.Map.zoneManager);
-            context.Map.zoneManager.RegisterZone(zone);
-            foreach (var cell in CellRect.FromLimits(context.Cell(-6, -3), context.Cell(-3, 3)))
-                zone.AddCell(cell);
+            var zone = Stage.Stockpile(context.Map, CellRect.FromLimits(context.Cell(-6, -3), context.Cell(-3, 3)));
         }
 
         public Thing PlaceKnife(
@@ -481,12 +478,7 @@ public static class PolicyThingsLoadingScenarios
     {
         using var site = new Site(context);
         using var level = new UpperLevel(context);
-        if (level.Map == null)
-            return Task.CompletedTask;
-        var zone = new Zone_Stockpile(StorageSettingsPreset.DefaultStockpile, level.Map.zoneManager);
-        level.Map.zoneManager.RegisterZone(zone);
-        foreach (var cell in level.ZoneCells(context))
-            zone.AddCell(cell);
+        var zone = Stage.Stockpile(level.Map, context.Cell(10, 10));
         var knife = ThingMaker.MakeThing(Knife, ThingDefOf.Steel);
         knife.TryGetComp<CompQuality>().SetQuality(QualityCategory.Normal, ArtGenerationContext.Colony);
         GenSpawn.Spawn(knife, context.Cell(10, 10), level.Map);

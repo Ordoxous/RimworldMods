@@ -116,7 +116,7 @@ public static partial class TweaksScenarios
     private static Task ToolsLimitsFetchedWithSlotsFull(ScenarioContext context) =>
         WithSetting("ToolsSeparateLimits", "true", () => WithSidearmSlots(1, 1, () => WithWorkPriorities(async () =>
         {
-            Stockpile(context, 6, 0);
+            Stage.Stockpile(context.Map, context.Cell(6, 0));
             var pickaxe = PlaceTool(context, "DA_MeleeWeapon_Pickaxe", 6, 0);
             var miner = context.ArmedWorker(0, 0, WorkTypeDefOf.Mining);
             miner.equipment.DestroyAllEquipment();

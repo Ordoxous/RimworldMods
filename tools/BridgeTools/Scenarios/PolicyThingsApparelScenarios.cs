@@ -156,10 +156,7 @@ public static class PolicyThingsApparelScenarios
         ScenarioContext context
     )
     {
-        var zone = new Zone_Stockpile(StorageSettingsPreset.DefaultStockpile, context.Map.zoneManager);
-        context.Map.zoneManager.RegisterZone(zone);
-        foreach (var cell in CellRect.FromLimits(context.Cell(-4, 0), context.Cell(-2, 0)))
-            zone.AddCell(cell);
+        var zone = Stage.Stockpile(context.Map, CellRect.FromLimits(context.Cell(-4, 0), context.Cell(-2, 0)));
         Thing Store(ThingDef def, QualityCategory quality, int x)
         {
             var thing = context.Place(def, x, 0, ThingDefOf.Cloth);

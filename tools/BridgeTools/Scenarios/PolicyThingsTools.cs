@@ -23,10 +23,7 @@ public sealed class PolicyThingsTools
         {
             var stage = new ScenarioContext(bridge, Find.CurrentMap, StageSites.FindAndClear(Find.CurrentMap)[0], cancellationToken);
             shuttle = stage.Build(DefDatabase<ThingDef>.GetNamed("PassengerShuttle"), 3, 0);
-            var zone = new Zone_Stockpile(StorageSettingsPreset.DefaultStockpile, stage.Map.zoneManager);
-            stage.Map.zoneManager.RegisterZone(zone);
-            foreach (var cell in CellRect.FromLimits(stage.Cell(-6, -3), stage.Cell(-3, 3)))
-                zone.AddCell(cell);
+            var zone = Stage.Stockpile(stage.Map, CellRect.FromLimits(stage.Cell(-6, -3), stage.Cell(-3, 3)));
             var x = 0;
             foreach (var quality in QualityUtility.AllQualityCategories)
             {
