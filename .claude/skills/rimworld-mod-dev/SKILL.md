@@ -13,6 +13,7 @@ Each mod is a folder at the repo root (`SillyAnimalThings`, `Tweaks`, `MechUpgra
 | `tools/BridgeTools/Scenarios` | The in-game regression suite: one `<Mod>Scenarios.cs` per mod, registered in `ScenarioSets.cs` |
 | `tools/BridgeTools/Showcase` | Records captioned clips with sound: one `<Mod>Showcase.cs` per mod, registered in `ShowcaseSets.cs` |
 | `tools/test_matrix.ps1` | Runs a mod's whole suite over the headless profiles it needs, and reports what has passed on the current game and mod builds |
+| `tools/ScenarioTests` | A VSTest adapter that lists the scenarios as unit tests in Rider and runs or debugs them through `test_matrix.ps1` |
 | `tools/HotReloadDelta` | Makes .NET hot reload deltas for a running game (`hot_reload.ps1 -Project <Mod>`, with `-Game Live` for the player's) |
 | `tools/promote.ps1` | Copies deployed builds from the test install into the player's own game |
 | `tools/new_worktree.ps1` | Makes a checkout of its own for a piece of work, so sessions stay out of each other's files |

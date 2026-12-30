@@ -18,6 +18,7 @@
   <Project Path="TabGroups/TabGroups.csproj" />
   <Project Path="SillyAnimalThings/SillyAnimalThings.csproj" />
   <Project Path="tools/BridgeTools/BridgeTools.csproj" />
+  <Project Path="tools/ScenarioTests/ScenarioTests.csproj" />
   <Project Path="Tweaks\Tweaks.csproj" />
   <Project Path="WallCabinets/WallCabinets.csproj" />
 </Solution>

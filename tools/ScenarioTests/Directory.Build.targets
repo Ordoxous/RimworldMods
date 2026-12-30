@@ -1,0 +1,3 @@
+<Project>
+    <!-- Keeps the repo's targets for mods, in the file of this name at its root, away from this project: it runs in Rider, not in the game -->
+</Project>

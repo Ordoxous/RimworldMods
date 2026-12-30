@@ -71,6 +71,9 @@ public sealed class ScenarioResult
     public int Runs = 1;
     public int FailedRuns;
 
+    // How long all its runs took
+    public double Seconds;
+
     // Why it was skipped, and what a profile needs to run it, for tools/test_matrix.ps1
     public string Reason;
     public string RequiresMod;
@@ -114,6 +117,11 @@ public sealed class ScenarioResult
         {
             report["runs"] = Runs;
             report["failedRuns"] = FailedRuns;
+        }
+
+        if (Status != Skip)
+        {
+            report["seconds"] = Math.Round(Seconds, 2);
         }
 
         foreach (var (key, value) in new (string, object)[]
@@ -259,6 +267,7 @@ public sealed class ScenarioRunner
 
                 var result = new ScenarioResult { Name = scenario.Name, Status = ScenarioResult.Pass, Runs = Math.Max(1, repeat) };
                 results.Add(result);
+                var clock = System.Diagnostics.Stopwatch.StartNew();
                 for (var run = 1; run <= result.Runs; run++)
                 {
                     // No autosave during a run. It waits for its "Autosaving" box to be drawn, which a headless game never does, and the
@@ -288,6 +297,7 @@ public sealed class ScenarioRunner
                     }
                 }
 
+                result.Seconds = clock.Elapsed.TotalSeconds;
                 if (profiler != null)
                 {
                     await profiler.AfterScenario(scenario.Name);

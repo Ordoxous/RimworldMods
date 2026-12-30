@@ -4,6 +4,9 @@
         <AssemblyName>Ordo.BridgeTools</AssemblyName>
         <!-- A RimBridgeServer companion, not a mod: no About.xml. It deploys to BridgeTools\Ordo in the game, not Mods -->
         <IsRimWorldMod>false</IsRimWorldMod>
+        <!-- Rider's test runner starts with these. Only the DLL is deployed, so the game never sees them -->
+        <GenerateDependencyFile>true</GenerateDependencyFile>
+        <GenerateRuntimeConfigurationFiles>true</GenerateRuntimeConfigurationFiles>
     </PropertyGroup>
 
     <!-- The host bridge supplies this at runtime, and NuGet doesn't carry the version it ships, so compile against its copy:
@@ -15,6 +18,13 @@
     <!-- The scenarios read every mod's types; the game loads the mods itself, so their DLLs stay out of this output -->
     <ItemGroup>
         <ProjectReference Include="..\..\*\*.csproj" Private="false" />
+    </ItemGroup>
+
+    <!-- Shows the scenarios as unit tests in Rider; builds into a folder beside this project's DLL and isn't deployed -->
+    <ItemGroup>
+        <ProjectReference Include="..\ScenarioTests\ScenarioTests.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" />
+        <!-- Rider only looks for tests in a project that references this; none of it is used -->
+        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" ExcludeAssets="all" />
     </ItemGroup>
 
     <!-- The MultiFloors fork's scenarios live in its private repo, and are compiled in only when it's checked out -->

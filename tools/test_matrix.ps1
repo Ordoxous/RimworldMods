@@ -55,6 +55,12 @@ param(
     [string]$FirstProfile,
     # Profiles with longer mod lists (the player's whole list) take minutes to start and are left out
     [int]$MaxMods = 100,
+    # For the test adapter in tools/ScenarioTests: only the scenarios in this file, one <Mod>/<name> a line, with what happens written
+    # to the other as a line of JSON each
+    [string]$TestsFile,
+    [string]$EventsFile,
+    # Runs one game at a time, without a time limit, and holds its scenarios until a debugger is attached to it
+    [switch]$WaitForDebugger,
     # Run each scenario this many times in its game, to find one that only fails now and then. Do it for new and changed ones
     [ValidateRange(1, 1000)] [int]$Repeat = 1,
     # The random seed of each scenario's first run; every repeat takes the next. Replays a failure that names its seed
@@ -65,8 +71,12 @@ param(
     [int]$RunTimeoutSeconds = 900
 )
 
+if ($WaitForDebugger) { $Parallel = 1; $RunTimeoutSeconds = 86400 }   # Time stands still at a breakpoint
+$testKeys = if ($TestsFile) { [Collections.Generic.HashSet[string]]::new([string[]]@(Get-Content -LiteralPath $TestsFile)) }
+function Write-Event($what) { if ($EventsFile) { [IO.File]::AppendAllText($EventsFile, ($what | ConvertTo-Json -Compress -Depth 10) + "`n") } }
+
 # Repeats take longer, up to an hour
-if (-not $PSBoundParameters.ContainsKey("RunTimeoutSeconds")) { $RunTimeoutSeconds = [math]::Min(3600, $RunTimeoutSeconds * $Repeat) }
+if (-not $WaitForDebugger -and -not $PSBoundParameters.ContainsKey("RunTimeoutSeconds")) { $RunTimeoutSeconds = [math]::Min(3600, $RunTimeoutSeconds * $Repeat) }
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'common.ps1')
@@ -104,7 +114,7 @@ function Get-Requirements([string]$name) {
     $current = if ($Stale) { $results = Get-Results $name; if ($results) { $results.Groups.current } }
     foreach ($scenario in (Get-Content -LiteralPath $file -Raw | ConvertFrom-Json).Scenarios) {
         if ($current -contains $scenario.Name) { continue }
-        if (-not (Test-Wanted $scenario)) { continue }
+        if (-not (Test-Wanted $scenario $name)) { continue }
         # An ability's mod is unknown until a game with it has run, unless the scenario names it
         $needs = @($scenario.RequiresMod, $scenario.AbilityMod | Where-Object { $_ }) -join ','
         $unknown = if ($scenario.RequiresAbility -and -not $scenario.AbilityMod -and -not $scenario.RequiresMod) { "whatever adds the ability $($scenario.RequiresAbility)" }
@@ -112,7 +122,8 @@ function Get-Requirements([string]$name) {
     }
 }
 
-function Test-Wanted($scenario) {
+function Test-Wanted($scenario, [string]$mod) {
+    if ($testKeys) { return $testKeys.Contains("$mod/$($scenario.Name)") }
     if (-not $Only -and -not $Suite) { return $true }
     foreach ($pattern in $Only.Split(',', [StringSplitOptions]'RemoveEmptyEntries, TrimEntries')) { if ($scenario.Name -like $pattern) { return $true } }
     foreach ($pattern in $Suite.Split(',', [StringSplitOptions]'RemoveEmptyEntries, TrimEntries')) { if ($scenario.Suites -like $pattern) { return $true } }
@@ -163,6 +174,7 @@ function Show-Blocked($profiles, $scenarios, [string]$name) {
                elseif ($alone) { $alone -join ' and ' } else { "$($scenario.Needs) together" }
         $has = $long | Where-Object { Test-Runs $_ $scenario } | Sort-Object { $_.Mods.Count } | Select-Object -Last 1
         if ($has) { $why += " (only $($has.Name) does, with $($has.Mods.Count) mods: pass -MaxMods to use it)" }
+        Write-Event @{ event = 'result'; test = $scenario.Key; status = 'skip'; reason = "No headless profile has $why" }
         [pscustomobject]@{ Why = $why; Name = $scenario.Name }
     }
     foreach ($group in $blocked | Group-Object Why) { Write-Host "  ${name}: no headless profile has $($group.Name): $($group.Group.Name -join ', ')" }
@@ -258,6 +270,17 @@ function Stop-Game($game) {
     if (-not $game.Process.HasExited) { $game.Process.Kill(); [void]$game.Process.WaitForExit(15000) }
 }
 
+function Wait-Debugger($game) {
+    Write-Event @{ event = 'debug'; pid = $game.Process.Id }
+    Write-Host "  $($game.Profile.Name) is ready; waiting for a debugger on pid $($game.Process.Id)"
+    $clock = [Diagnostics.Stopwatch]::StartNew()
+    while (-not $game.Process.HasExited -and $clock.Elapsed.TotalSeconds -lt 120) {
+        if ((& (Join-Path $PSScriptRoot 'gabp.ps1') 'ordo/runtime_info' '{"mod":"BridgeTools"}' -Port $game.Port -Token $game.Token -TimeoutSeconds 40 | Out-String | ConvertFrom-Json -Depth 100).debuggerAttached) { return }
+        Start-Sleep -Milliseconds 300
+    }
+    Write-Host "  no debugger was attached to $($game.Profile.Name) in time; running without"
+}
+
 # Runs the scenarios, one mod after another, in the background. Each output is a mod's result.
 function Start-Run($game) {
     $requests = foreach ($group in $game.Runs | Group-Object Mod) {
@@ -289,7 +312,7 @@ function Get-Unknown($profiles, $scenarios) {
     foreach ($name in $names) {
         $id = Get-ModId $name
         $known = Test-Path -LiteralPath (Join-Path $StateDir "requirements\$id.json")
-        if ($known -and ($Stale -or -not ($Only -or $Suite) -or @($scenarios.Mod) -contains $name)) { continue }
+        if ($known -and ($Stale -or -not ($Only -or $Suite -or $TestsFile) -or @($scenarios.Mod) -contains $name)) { continue }
         $able = @($profiles | Where-Object { $_.Mods -contains $id })
         if (-not $able) { continue }
         $usual = $firstProfiles[$name] ?? "$($name.ToLowerInvariant())-headless"
@@ -317,6 +340,10 @@ function Write-Run($game, $result) {
     Write-Host "    $($result.Mod): $($run.passed) passed, $($run.failed) failed, $($run.skipped) skipped$leaks"
     foreach ($leak in $run.results | Where-Object leaks) { Write-Host "      LEAKED $($leak.name): $($leak.leaks -join '; ')" }
     foreach ($unsaved in @($run.recorded.PSObject.Properties.Value) -like 'not recorded*') { Write-Host "      results $unsaved"; $script:ok = $false }
+    foreach ($one in $run.results) {
+        Write-Event @{ event = 'result'; test = "$($result.Mod)/$($one.name)"; status = $one.status; seconds = $one.seconds; profile = $game.Profile.Name; reason = $one.reason
+            failures = @($one.failures | Where-Object { $_ }); leaks = @($one.leaks | Where-Object { $_ }); notChecked = @($one.notChecked | Where-Object { $_ }) }
+    }
     foreach ($failure in $run.results | Where-Object status -eq 'FAIL') {
         $script:ok = $false
         Write-Host "      FAIL $($failure.name)$(if ($failure.runs) { " in $($failure.failedRuns) of $($failure.runs) runs" }): $(($failure.failures | ForEach-Object { ($_ -split "`n")[0] }) -join '; ')"
@@ -387,7 +414,12 @@ function Invoke-Matrix($profiles) {
                     $look = $true
                     $mine = @($game.Runs.Key)
                     $game.Runs = @($scenarios | Where-Object { $here -contains $_.Mod -and ($mine -contains $_.Key -or ($_.Hosts -contains $game.Profile.Name -and $taken.Add($_.Key))) } | Where-Object { Test-Runs $game.Profile $_ })
-                    if ($game.Runs) { Start-Run $game; continue }
+                    if ($game.Runs) {
+                        if ($WaitForDebugger) { Wait-Debugger $game }
+                        Write-Event @{ event = 'run'; profile = $game.Profile.Name; tests = @($game.Runs.Key) }
+                        Start-Run $game
+                        continue
+                    }
                     Write-Host "  $($game.Profile.Name): nothing to run after all"
                 } elseif ($game.Job.State -eq 'Completed') {
                     Write-Host ('  {0} (ready in {1:0} s, ran {2:0} s)' -f $game.Profile.Name, $game.Started, ($game.Clock.Elapsed.TotalSeconds - $game.Started))
