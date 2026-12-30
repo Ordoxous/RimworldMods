@@ -13,7 +13,9 @@ namespace Ordo.Tweaks;
 /// has is missing. A postfix on <c>RecipeDef.PotentiallyMissingIngredients</c> applies only while one of these menus is
 /// built: vanilla's (inside <c>HealthCardUtility.DrawMedOperationsTab</c>, whose button builds the menu at once) and Dubs
 /// Mint Menus' replacement (<c>DubsMintMenus.Patch_HealthCardUtility.recipeOptionsMaker</c>, patched by name). The Numbers
-/// injuries column calls <see cref="MissingIngredients"/> itself. Nothing is patched without MultiFloors.
+/// injuries column calls <see cref="MissingIngredients"/> itself. The warning that the patient's medicine restriction
+/// prevents an ordered surgery also only looked at the patient's level, so it came up even for "best quality medicine"
+/// when the medicine was on another one. Nothing is patched without MultiFloors.
 /// </summary>
 [StaticConstructorOnStartup]
 public static class SurgeryIngredientsAcrossLevels
@@ -57,6 +59,12 @@ public static class SurgeryIngredientsAcrossLevels
             "RecipeDef.PotentiallyMissingIngredients",
             "the health tab's Add bill menu only finds surgery ingredients on the patient's level",
             postfix: new HarmonyMethod(typeof(SurgeryIngredientsAcrossLevels), nameof(Postfix_PotentiallyMissingIngredients))
+        );
+        harmony.TryPatch(
+            AccessTools.Method(typeof(HealthCardUtility), "CanDoRecipeWithMedicineRestriction"),
+            "HealthCardUtility.CanDoRecipeWithMedicineRestriction",
+            "ordering a surgery warns about the medicine restriction when the medicine is on another level",
+            postfix: new HarmonyMethod(typeof(SurgeryIngredientsAcrossLevels), nameof(Postfix_CanDoRecipeWithMedicineRestriction))
         );
     }
 
@@ -111,5 +119,20 @@ public static class SurgeryIngredientsAcrossLevels
         }
 
         __result = MissingIngredients(__instance, map);
+    }
+
+    // Vanilla's check, for the medicine on the other levels
+    public static void Postfix_CanDoRecipeWithMedicineRestriction(IBillGiver giver, RecipeDef recipe, ref bool __result)
+    {
+        if (__result || giver is not Pawn { MapHeld: { } map } patient)
+        {
+            return;
+        }
+
+        var care = WorkGiver_DoBill.GetMedicalCareCategory(patient);
+        __result = ToolsLevels.Stack(map).Skip(1)
+            .SelectMany(level => level.listerThings.ThingsInGroup(ThingRequestGroup.Medicine))
+            .Any(medicine => care.AllowsMedicine(medicine.def)
+                             && recipe.ingredients.Any(ingredient => ingredient.filter.Allows(medicine)));
     }
 }
