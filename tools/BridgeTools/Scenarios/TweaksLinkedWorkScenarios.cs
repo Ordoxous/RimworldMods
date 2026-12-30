@@ -357,8 +357,7 @@ public static partial class TweaksScenarios
             pawns[1].workSettings.SetPriority(mixed, 2);
             LinkedWork.Toggle(mixed);
             await Task.Delay(600);
-            ScreenshotTaker.TakeNonSteamShot("linked_work_tab");
-            await Task.Delay(500);
+            await context.Screenshot("linked_work_tab");
 
             await DrawInProbe(context, "alt-click on the header again", () =>
             {

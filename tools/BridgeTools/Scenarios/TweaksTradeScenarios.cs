@@ -578,11 +578,7 @@ public static partial class TweaksScenarios
                 context.Check("the dialog lists the knives' group", Tweaks.TradeDialog.Entries?.Any(e => e.IsHeader && e.Group.Def == stage.Knife) == true);
                 // A screenshot in the profile's Screenshots folder, to look at the layout
                 await Task.Delay(1500);
-                var suppress = ScreenshotTaker.suppressMessage;
-                ScreenshotTaker.suppressMessage = true;
-                ScreenshotTaker.TakeNonSteamShot("trade_dialog");
-                await Task.Delay(1500);
-                ScreenshotTaker.suppressMessage = suppress;
+                await context.Screenshot("trade_dialog");
             }
             finally
             {

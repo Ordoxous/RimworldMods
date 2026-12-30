@@ -203,7 +203,7 @@ public static partial class TweaksScenarios
             context.Check($"two tools carried: {panel?.Tools.Count}", panel?.Tools.Count == 2);
             context.Check($"two rows of two: width {panel?.GetWidth(500f)}", panel?.GetWidth(500f) == 75f);
             await context.Step(120);
-            ScreenshotTaker.TakeNonSteamShot("tools_panel_draws");
+            await context.Screenshot("tools_panel_draws");
             await context.Step(30);
             context.Check("the pawn is still selected after drawing", Find.Selector.IsSelected(pawn));
 

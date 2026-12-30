@@ -99,11 +99,7 @@ public static partial class TweaksScenarios
                 SparksDrawn.Clear();
                 harmony.Patch(draw, prefix: new HarmonyMethod(typeof(TweaksScenarios), nameof(RecordSpark)));
                 await Task.Delay(500);
-                var suppress = ScreenshotTaker.suppressMessage;
-                ScreenshotTaker.suppressMessage = true;
-                ScreenshotTaker.TakeNonSteamShot(on ? "gravship_spark_on" : "gravship_spark_off");
-                await Task.Delay(1500);
-                ScreenshotTaker.suppressMessage = suppress;
+                await context.Screenshot(on ? "gravship_spark_on" : "gravship_spark_off");
 
                 context.Check("the spark was drawn", SparksDrawn.Count > 0);
                 if (SparksDrawn.Count == 0)
@@ -136,10 +132,7 @@ public static partial class TweaksScenarios
                     context.Check($"the marker isn't covered by its icon at {name}", ExpandableWorldObjectsUtility.RawTransitionPct == 0f);
                     LensQueues.Clear();
                     await Task.Delay(300);
-                    ScreenshotTaker.suppressMessage = true;
-                    ScreenshotTaker.TakeNonSteamShot($"gravship_lens_{name}_{(on ? "on" : "off")}");
-                    await Task.Delay(1000);
-                    ScreenshotTaker.suppressMessage = suppress;
+                    await context.Screenshot($"gravship_lens_{name}_{(on ? "on" : "off")}");
                     var marker = ship.Material.renderQueue;
                     // Settlement smoke, up to 0.14 high, hides later things that are lower
                     var height = ship.DrawAltitude + ship.def.drawAltitudeOffset;

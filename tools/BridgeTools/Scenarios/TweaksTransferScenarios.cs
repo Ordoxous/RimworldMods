@@ -182,11 +182,7 @@ public static partial class TweaksScenarios
                 context.Check("the items list has the knives' group", Tweaks.TransferDialog.StateOf(stage.Items).Entries?
                     .Any(section => section.Any(e => e.IsHeader && e.Group.Def == stage.Knife)) == true);
                 await Task.Delay(1500);
-                var suppress = ScreenshotTaker.suppressMessage;
-                ScreenshotTaker.suppressMessage = true;
-                ScreenshotTaker.TakeNonSteamShot("transfer_dialog");
-                await Task.Delay(1500);
-                ScreenshotTaker.suppressMessage = suppress;
+                await context.Screenshot("transfer_dialog");
             }
             finally
             {

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -416,6 +417,51 @@ public sealed class ScenarioContext : Stage
     public void NotChecked(
         string what
     ) => LeftOut.Add(what);
+
+    // Saves a picture of the window to the profile's Screenshots folder, to look at later, and fails the scenario if it isn't
+    // written: the game only asks for the capture, and says nothing when none comes. The last run's picture is deleted first, so
+    // it can't be taken for this one's. Only for a scenario that needs a window.
+    public async Task Screenshot(
+        string name
+    )
+    {
+        var path = Path.Combine(GenFilePaths.ScreenshotFolderPath, name + ".png");
+        File.Delete(path);
+        var frame = UnityEngine.Time.frameCount;
+        var suppress = ScreenshotTaker.suppressMessage;
+        ScreenshotTaker.suppressMessage = true;
+        try
+        {
+            ScreenshotTaker.TakeNonSteamShot(name);
+            for (var i = 0; i < 100 && !Written(path); i++)
+            {
+                await Task.Delay(100, CancellationToken);
+            }
+        }
+        finally
+        {
+            ScreenshotTaker.suppressMessage = suppress;
+        }
+
+        Check($"the screenshot {name} wasn't saved within 10 seconds, over {UnityEngine.Time.frameCount - frame} frames (a minimized window draws nothing)",
+            Written(path));
+    }
+
+    // Whole, not still being written
+    private static bool Written(
+        string path
+    )
+    {
+        try
+        {
+            using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None);
+            return file.Length > 0;
+        }
+        catch (IOException)
+        {
+            return false;
+        }
+    }
 
     public override async Task Step(
         int ticks
