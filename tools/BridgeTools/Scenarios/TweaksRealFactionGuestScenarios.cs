@@ -33,9 +33,20 @@ public static partial class TweaksScenarios
                 return Task.CompletedTask;
             }
 
+            var ordinary = DefDatabase<PawnKindDef>.GetNamed("Drifter");
             var pawns = new List<Pawn>();
             try
             {
+                for (var i = 0; i < NymphCount; i++)
+                {
+                    // Real Faction Guest has to be swapping at all, or nymphs staying nymphs says nothing. It only does with a modded
+                    // faction to swap to
+                    pawns.Add(PawnGenerator.GeneratePawn(new PawnGenerationRequest(ordinary, faction: null, tile: context.Map.Tile, forceGenerateNewPawn: true)));
+                }
+
+                var swapped = pawns.Count(p => p.kindDef != ordinary);
+                context.Check($"Real Faction Guest swaps some ordinary pawns ({swapped} of {NymphCount})", swapped > 0);
+                var made = pawns.Count;
                 for (var i = 0; i < NymphCount; i++)
                 {
                     // As RJW's NymphService.GenerateNymph
@@ -52,7 +63,7 @@ public static partial class TweaksScenarios
                 }
 
                 var nymphs = pawns.Count(p => p.kindDef == kind && p.story?.traits?.HasTrait(trait) == true);
-                var others = string.Join(", ", pawns.Where(p => p.kindDef != kind).Select(p => p.kindDef.defName).Distinct());
+                var others = string.Join(", ", pawns.Skip(made).Where(p => p.kindDef != kind).Select(p => p.kindDef.defName).Distinct());
                 if (on)
                     context.Check($"all {NymphCount} generated pawns are nymphs ({nymphs}; other kinds: {others})", nymphs == NymphCount);
                 else

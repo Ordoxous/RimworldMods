@@ -22,6 +22,7 @@ The table is generated from `tools/profiles/profiles.json`. To add or change a p
 | `outfitplanner-dlc` | both | 10 | As outfitplanner, plus Royalty and Ideology, for the requirement and ideoligion checks. |
 | `outfitplanner-billmods` | both | 11 | As outfitplanner, plus Better Workbench Management, Nice Bill Tab and Nice Bill Tab - Expansion. |
 | `naturetab` | both | 4 | Harmony, Core, RimBridgeServer and NatureTab (Nature Tab). |
+| `naturetab-royalty` | headless | 5 | As naturetab, plus Royalty, for the anima tree. |
 | `naturetab-profiling` | windowed | 5 | As naturetab, plus Dubs Performance Analyzer, for timing the Nature tab. Windowed, because DPA logs an error when nothing is drawn. |
 | `naturetab-animaltab` | both | 6 | As naturetab, plus Ideology and Animal Tab (Fluffy.AnimalTab), whose window the Animals page hosts. Animal Tab logs an error without Ideology. |
 | `naturetab-numbers` | both | 7 | As naturetab-animaltab, plus Numbers (Mehni.Numbers), whose Wildlife (and optionally Animals) window the pages host. |
@@ -55,7 +56,9 @@ The table is generated from `tools/profiles/profiles.json`. To add or change a p
 | `tweaks-territories` | both | 9 | As tweaks, plus Map Mode Framework and Faction Territories and Vassalage (Workshop), for the territories suite. |
 | `tweaks-giddyup` | both | 8 | As tweaks, plus Giddy-Up 2 - Continued (Workshop), on a 160x160 map, for the giddyup suite (riders taking their mounts back, which needs room for 50+ cell trips). |
 | `tweaks-mods` | both | 28 | As tweaks, plus Odyssey and every mod a tweak targets (Workshop): Mechanoid Upgrades, Complex Jobs, Simple Improve, BiotechPatch, VSE, Medieval Tailor, VFE Power and Production, Vanilla Temperature, Mecha Weapon Changer, ReSplice, Dubs Bad Hygiene, Fantasy Biotech, World Map in Motion and their dependencies. |
+| `tweaks-misc` | headless | 16 | As tweaks, plus Ideology and mods with a tweak or two each: Miniaturization and two [sbz] mini buildings (duplicate categories), Nudity Matters More with RimJobWorld (biosculpter) and Real Faction Guest (nymphs), which needs a modded faction: Vanilla Factions Expanded - Medieval 2. |
 | `tweaks-multifloors` | both | 16 | As tweaks, plus Prepatcher and MultiFloors (Workshop), for the shutdown-zone tweaks across levels. |
+| `tweaks-multifloors-tools` | headless | 16 | As tweaks-tools, plus MultiFloors, Work Tab and I Clearly Have Enough (Workshop), for fetching tools, work priorities and build costs across levels. |
 | `tweaks-multifloors-readouts` | headless | 17 | As tweaks-multifloors-headless, plus Toggleable Readouts (Workshop), for the fork's compat with its resource list. |
 | `tweaks-multifloors-profiling` | windowed | 11 | As tweaks-multifloors, plus Dubs Performance Analyzer, for timing MultiFloors' levels (its Analyzer.xml tabs, and ordo/run_scenarios with profile: true). Windowed, because DPA logs an error when nothing is drawn. |
 | `tweaks-multifloors-reads` | headless | 22 | As tweaks-multifloors-headless, plus Vanilla Expanded Framework, Vanilla Books Expanded, Nice Bill Tab, Architect Icons, Better Architect Menu and Simple Improve (Workshop), for the fork's swaps of what they read from one level. |

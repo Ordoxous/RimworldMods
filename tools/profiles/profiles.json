@@ -76,6 +76,11 @@
     "variants": ["windowed", "headless"],
     "mods": ["brrainz.harmony", "ludeon.rimworld", "brrainz.rimbridgeserver", "ordo.naturetab"]
   },
+  "naturetab-royalty": {
+    "description": "As naturetab, plus Royalty, for the anima tree.",
+    "variants": ["headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.royalty", "brrainz.rimbridgeserver", "ordo.naturetab"]
+  },
   "naturetab-profiling": {
     "description": "As naturetab, plus Dubs Performance Analyzer, for timing the Nature tab. Windowed, because DPA logs an error when nothing is drawn.",
     "variants": ["windowed"],
@@ -242,10 +247,20 @@
     "variants": ["windowed", "headless"],
     "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "ludeon.rimworld.odyssey", "aelanna.transparentsubstructure", "imranfish.xmlextensions", "oskarpotocki.vanillafactionsexpanded.core", "biotechpatch.1trickpwnyta", "drilledhead.mechaweaponchanger", "dubwise.dubsbadhygiene", "gogatio.mechanoidupgrades", "resplice.xotr.core", "tinda.medieval.tailor.continued", "vanillaexpanded.skills", "vanillaexpanded.temperature", "vanillaexpanded.vfepower", "vanillaexpanded.vfeproduction", "oskarpotocki.vfe.medieval2", "vr.fantasy.biotech", "frozensnowfox.complexjobs", "zei33.simpleimprove", "setosa.power.tools", "wvc.sergkart.biotech.moremechanoidsworkmodes", "memegoddess.tdpack", "karshou.storagememory", "choco.worldmapinmotion", "brrainz.rimbridgeserver", "ordo.tweaks"]
   },
+  "tweaks-misc": {
+    "description": "As tweaks, plus Ideology and mods with a tweak or two each: Miniaturization and two [sbz] mini buildings (duplicate categories), Nudity Matters More with RimJobWorld (biosculpter) and Real Faction Guest (nymphs), which needs a modded faction: Vanilla Factions Expanded - Medieval 2.",
+    "variants": ["headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.ideology", "ludeon.rimworld.biotech", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "oskarpotocki.vanillafactionsexpanded.core", "oskarpotocki.vfe.medieval2", "sbz.miniwastepackatomizer", "cyber.miniaturization", "mlie.realfactionguest", "sbz.minimechrecharger", "rim.job.world", "dord.nuditymattersmore", "brrainz.rimbridgeserver", "ordo.tweaks"]
+  },
   "tweaks-multifloors": {
     "description": "As tweaks, plus Prepatcher and MultiFloors (Workshop), for the shutdown-zone tweaks across levels.",
     "variants": ["windowed", "headless"],
     "mods": ["brrainz.harmony", "zetrith.prepatcher", "ludeon.rimworld", "ludeon.rimworld.biotech", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "telardo.multifloors", "falconne.bwm", "memegoddess.tdsbugfixes", "memegoddess.tdfindlib", "memegoddess.everybodygetsone", "kathanon.floatsubmenu", "wsp.groupedbuildings", "cedaro.material.submenu", "brrainz.rimbridgeserver", "ordo.tweaks"]
+  },
+  "tweaks-multifloors-tools": {
+    "description": "As tweaks-tools, plus MultiFloors, Work Tab and I Clearly Have Enough (Workshop), for fetching tools, work priorities and build costs across levels.",
+    "variants": ["headless"],
+    "mods": ["brrainz.harmony", "zetrith.prepatcher", "ludeon.rimworld", "ludeon.rimworld.biotech", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "van.datools", "mlie.iclearlyhaveenough", "petetimessix.simplesidearms", "snues.autoarm", "setosa.power.tools", "telardo.multifloors", "falconne.bwm", "fluffy.worktab", "brrainz.rimbridgeserver", "ordo.tweaks"]
   },
   "tweaks-multifloors-readouts": {
     "description": "As tweaks-multifloors-headless, plus Toggleable Readouts (Workshop), for the fork's compat with its resource list.",

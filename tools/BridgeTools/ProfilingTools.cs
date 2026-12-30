@@ -34,10 +34,25 @@ public sealed class ProfilingTools
         return assembly.GetTypes()
             .Where(type => !type.IsInterface && !type.IsDefined(typeof(CompilerGeneratedAttribute)) && !type.ContainsGenericParameters)
             .SelectMany(type => type.GetMethods(Declared))
-            .Where(method => !method.IsAbstract && !method.IsSpecialName && !method.ContainsGenericParameters && !method.Name.Contains('<') && method.GetMethodBody() != null)
+            .Where(method => !method.IsAbstract && !method.IsSpecialName && !method.ContainsGenericParameters && !method.Name.Contains('<') && HasBody(method))
             .Select(method => $"{method.DeclaringType!.FullName}:{method.Name}")
             .Distinct()
             .OrderBy(target => target, StringComparer.Ordinal)
             .ToList();
+    }
+
+    // Not one that uses a type of a mod that isn't loaded, which can't run or be timed either
+    private static bool HasBody(
+        MethodInfo method
+    )
+    {
+        try
+        {
+            return method.GetMethodBody() != null;
+        }
+        catch (Exception exception) when (exception is TypeLoadException or System.IO.FileNotFoundException)
+        {
+            return false;
+        }
     }
 }
