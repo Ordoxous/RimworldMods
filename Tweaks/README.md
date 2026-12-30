@@ -582,6 +582,7 @@ Every scenario was seen to fail (bar the `levels` ones noted above):
 
 ## History
 
+- **2026-12-30, no startup error without WVC Work Modes.** `MechLeftovers` named WVC's types in its static constructor, which failed when they were missing, with or without Pick Up And Haul. WVC is a requirement of Tweaks, so this showed only in test profiles that leave it out (`tweaks-multifloors-machines`, `-modmachines`). Its types are now named only in `NoInlining` methods called when it's active. The two hauling tweaks still need WVC.
 - **2026-12-29, mechs put away what's stuck in their inventory.** `MechsUnloadLeftovers` (above). In the author's game a dormant lifter had held 37 kibble for about 15 days, a tunneler 62 components and 76 gold, and an agrihand four stacks of crops and wood, all missing from both Pick Up And Haul's list and MultiFloors' `ThingsPickupInInventory`. How they dropped off the list is unknown: it happened before the session whose job history was available. It wasn't Pick Up And Haul's "out of sync" reset, which would have left `unloadEverything` on.
 - **2026-12-29, buildings share interaction spots, one user at a time.** `SharedInteractionSpots` (above).
 - **2026-12-28, mechs keep their weapon without Manipulation.** `MechsKeepWeaponWithoutManipulation` (above), asked for after tracing every way a mech can end up unarmed: with the author's mods this was the main one left, and a mech with arms that's shot dead could lose its weapon this way just before dying.

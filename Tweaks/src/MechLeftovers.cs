@@ -27,6 +27,10 @@ public static class MechLeftovers
 
     public static readonly bool Active = ModsConfig.IsActive("MemeGoddess.PickUpAndHaul");
 
+    // Its types are only named in methods of their own, called when it's there: naming them in the static constructor made that fail
+    // without it, even with nothing to patch
+    private static readonly bool WorkModesActive = ModsConfig.IsActive("wvc.sergkart.biotech.MoreMechanoidsWorkModes");
+
     private static readonly Dictionary<int, int> LastUnload = new();
 
     static MechLeftovers()
@@ -36,19 +40,33 @@ public static class MechLeftovers
 
         // What a mech falls back on once it has no work, in vanilla's work modes and in WVC's
         var harmony = new Harmony(typeof(MechLeftovers).Namespace);
-        foreach (var giver in new[]
-                 {
-                     typeof(JobGiver_Wander), typeof(JobGiver_SelfShutdown),
-                     typeof(RimWorld.JobGiver_GetEnergy_Charger), typeof(RimWorld.JobGiver_GetEnergy_SelfShutdown),
-                     typeof(WVC_WorkModes.JobGiver_GetEnergy_Charger), typeof(WVC_WorkModes.JobGiver_GetEnergy_SelfShutdown),
-                     typeof(WVC_WorkModes.JobGiver_GoToShutdownZone)
-                 })
+        var givers = new List<Type>
+        {
+            typeof(JobGiver_Wander), typeof(JobGiver_SelfShutdown),
+            typeof(JobGiver_GetEnergy_Charger), typeof(JobGiver_GetEnergy_SelfShutdown)
+        };
+        if (WorkModesActive)
+            givers.AddRange(WorkModesGivers());
+
+        foreach (var giver in givers)
         {
             harmony.TryPatch(AccessTools.DeclaredMethod(giver, "TryGiveJob"), $"{giver.FullName}.TryGiveJob",
                 "mechs may keep things stuck in their inventory",
                 postfix: new HarmonyMethod(typeof(MechLeftovers), nameof(Postfix)) { priority = Priority.Last });
         }
     }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static Type[] WorkModesGivers() =>
+    [
+        typeof(WVC_WorkModes.JobGiver_GetEnergy_Charger), typeof(WVC_WorkModes.JobGiver_GetEnergy_SelfShutdown),
+        typeof(WVC_WorkModes.JobGiver_GoToShutdownZone)
+    ];
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static bool IsWorkModesEscort(
+        ThinkNode_JobGiver giver
+    ) => giver is WVC_WorkModes.JobGiver_SmartWanderOverseer;
 
     public static void Postfix(
         ThinkNode_JobGiver __instance,
@@ -60,7 +78,7 @@ public static class MechLeftovers
             return;
 
         // An escort stays with its mechanitor
-        if (__instance is JobGiver_WanderOverseer or WVC_WorkModes.JobGiver_SmartWanderOverseer)
+        if (__instance is JobGiver_WanderOverseer || (WorkModesActive && IsWorkModesEscort(__instance)))
             return;
 
         if (CanUnloadNow(pawn) && UnloadJob(pawn) is { } job)
