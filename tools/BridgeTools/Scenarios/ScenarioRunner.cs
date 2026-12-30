@@ -66,6 +66,10 @@ public sealed class ScenarioResult
     public List<string> Leaks;
     public List<string> NotChecked;
 
+    // How often it ran, and how many of those failed
+    public int Runs = 1;
+    public int FailedRuns;
+
     // Why it was skipped, and what a profile needs to run it, for tools/test_matrix.ps1
     public string Reason;
     public string RequiresMod;
@@ -105,6 +109,12 @@ public sealed class ScenarioResult
     public Dictionary<string, object> Report()
     {
         var report = new Dictionary<string, object> { ["name"] = Name, ["status"] = Status };
+        if (Runs > 1)
+        {
+            report["runs"] = Runs;
+            report["failedRuns"] = FailedRuns;
+        }
+
         foreach (var (key, value) in new (string, object)[]
                  {
                      ("failures", Failures), ("leaks", Leaks), ("notChecked", NotChecked), ("reason", Reason), ("requiresMod", RequiresMod),
@@ -161,6 +171,7 @@ public sealed class ScenarioRunner
         [ToolParameter(Description = "Only run scenarios in these suites, separated by spaces or commas, such as \"charge knockback\"")] string suite = null,
         [ToolParameter(Description = "Only run scenarios whose name contains this")] string filter = null,
         [ToolParameter(Description = "Only run scenarios with exactly these names, separated by spaces or commas")] string names = null,
+        [ToolParameter(Description = "Run each scenario this many times, to find one that only fails now and then. It fails if any run does")] int repeat = 1,
         [ToolParameter(Description = "List every scenario's result, passes and skips too, instead of only those worth a look")] bool details = false,
         [ToolParameter(Description = "Time every method of the mods under test with Dubs Performance Analyzer and report the totals. Needs DPA loaded and a window: without rendering DPA logs an error, which fails the scenarios.")] bool profile = false
     )
@@ -244,28 +255,39 @@ public sealed class ScenarioRunner
                     await profiler.BeforeScenario();
                 }
 
-                // No autosave during a run. It waits for its "Autosaving" box to be drawn, which a headless game never does, and the
-                // game passes no time until then
-                Find.Autosaver.ticksSinceSave = 0;
+                var result = new ScenarioResult { Name = scenario.Name, Status = ScenarioResult.Pass, Runs = Math.Max(1, repeat) };
+                results.Add(result);
+                for (var run = 1; run <= result.Runs; run++)
+                {
+                    // No autosave during a run. It waits for its "Autosaving" box to be drawn, which a headless game never does, and the
+                    // game passes no time until then
+                    Find.Autosaver.ticksSinceSave = 0;
 
-                var before = LeakCheck.Take(map);
-                var context = await RunOne(scenario, bridge, map, sites[nextSite++ % sites.Count], cancellationToken);
+                    var before = LeakCheck.Take(map);
+                    var context = await RunOne(scenario, bridge, map, sites[nextSite++ % sites.Count], cancellationToken);
+                    if (context.Failures.Count > 0)
+                    {
+                        result.Status = ScenarioResult.Fail;
+                        result.FailedRuns++;
+                        (result.Failures ??= new()).AddRange(result.Runs > 1 ? context.Failures.Select(failure => $"run {run} of {result.Runs}: {failure}") : context.Failures);
+                    }
+
+                    if (context.LeftOut.Count > 0)
+                    {
+                        result.NotChecked = context.LeftOut;
+                    }
+
+                    // Reported, not failed: some changes are the point of a scenario, but each one is seen by every later one
+                    if (LeakCheck.Take(map).ChangedSince(before) is { Count: > 0 } leaks)
+                    {
+                        result.Leaks = (result.Leaks ?? new()).Union(leaks).ToList();
+                    }
+                }
+
                 if (profiler != null)
                 {
                     await profiler.AfterScenario(scenario.Name);
                 }
-
-                results.Add(
-                    new ScenarioResult
-                    {
-                        Name = scenario.Name,
-                        Status = context.Failures.Count > 0 ? ScenarioResult.Fail : ScenarioResult.Pass,
-                        Failures = context.Failures.Count > 0 ? context.Failures : null,
-                        NotChecked = context.LeftOut.Count > 0 ? context.LeftOut : null,
-                        // Reported, not failed: some changes are the point of a scenario, but each one is seen by every later one
-                        Leaks = LeakCheck.Take(map).ChangedSince(before) is { Count: > 0 } leaks ? leaks : null
-                    }
-                );
             }
         }
         finally

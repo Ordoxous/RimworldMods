@@ -15,7 +15,8 @@ A scenario states its starting conditions; it never takes what the game happens 
 - **Want variety? List the cases.** `loading_counts_add_up` makes every third hauler one-armed to split stacks differently. Random pawns only cover a case on the runs where it turns up, and a failure can't be repeated.
 - **The exception** is a scenario about generation itself (`real_faction_guest_nymphs`): use `Rand.PushState(seed)`, or enough pawns that chance can't decide it.
 - **Check the starting point** when a wrong one could pass or fail for another reason, such as "carries none of the group's drugs" before "short of the group's 2".
-- **A failure that passes on a rerun is a bug to fix, not a pass.** Write down its message first: the result store keeps one run per build, so the rerun replaces the failure.
+- **Run a new or changed scenario 10 times before committing it**: `tools/test_matrix.ps1 -Mod <Mod> -Only <name> -Repeat 10` (or `repeat` for `ordo/run_scenarios`). The runs share one game, so also run the whole suite once.
+- **A failure that passes on a rerun is a bug to fix, not a pass.** The report lists it as `FLAKY` with its last failure, until the scenario or the shared helpers change.
 
 ## Helpers
 

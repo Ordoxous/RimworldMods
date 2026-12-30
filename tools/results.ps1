@@ -42,6 +42,7 @@ function Get-Results([string]$name) {
     $names = $listed ? $listed.Names : $saved.Scenarios
     $groups = [ordered]@{ current = @(); failing = @(); 'older game' = @(); 'older mod files' = @(); 'older scenarios' = @(); 'other mods changed' = @(); 'never run' = @() }
     $partial = @()
+    $flaky = @()
     $helpers = 0
     foreach ($scenario in $names) {
         $entry = $saved.Results[$scenario]
@@ -51,6 +52,10 @@ function Get-Results([string]$name) {
         } | Select-Object -First 1
         if (-not $run) { $run = $entry.LastRun }
         if (-not $run) { $groups['never run'] += "$scenario ($($entry.LastSkip ?? 'not reached'))"; continue }
+        # Passed and failed with the same build and the test code as it is now, on this build of the mod or an earlier one
+        foreach ($one in $entry.Runs | Where-Object { $_.Passes -and $_.Fails -and $_.Scenarios -eq $testCode[$id] -and $_.Helpers -eq $testCode['shared'] } | Select-Object -First 1) {
+            $flaky += "$scenario (failed $($one.Fails) of $($one.Passes + $one.Fails) runs$(if ($one.Fingerprint -ne $deployed) { ' on another build' }), last in $($one.LastFailure.Profile): $((@($one.LastFailure.Messages)[0] -split "`n")[0]))"
+        }
         $when = "$(([datetime]$run.At).ToLocalTime().ToString('yyyy-MM-dd')), $($run.Profile)"
         $changed = if ($null -eq $run.Needs) { 'not recorded' } else { ($run.Needs.Keys | Where-Object { $run.Needs[$_] -ne (Get-CurrentPrint $_) } | Sort-Object) -join ', ' }
         if ($run.Fingerprint -ne $deployed) {
@@ -64,11 +69,12 @@ function Get-Results([string]$name) {
         else { $groups.current += $scenario; if ($run.Helpers -ne $testCode['shared']) { $helpers++ } }
         if ($run.NotChecked) { $partial += "$scenario ($($run.NotChecked -join '; '))" }
     }
-    return [pscustomobject]@{ Total = @($names).Count; Groups = $groups; Partial = $partial; Helpers = $helpers }
+    return [pscustomobject]@{ Total = @($names).Count; Groups = $groups; Partial = $partial; Helpers = $helpers; Flaky = $flaky }
 }
 
 function Format-Results([string]$name, $results) {
     $counts = @($results.Groups.Keys | Where-Object { $_ -ne 'current' -and $results.Groups[$_] } | ForEach-Object { "$($results.Groups[$_].Count) $_" })
     if ($results.Helpers) { $counts += "$($results.Helpers) before the shared test helpers last changed" }
+    if ($results.Flaky) { $counts += "$($results.Flaky.Count) flaky" }
     '{0,-18} {1}/{2} passed on the current builds{3}' -f $name, $results.Groups.current.Count, $results.Total, $(if ($counts) { ': ' + ($counts -join ', ') })
 }

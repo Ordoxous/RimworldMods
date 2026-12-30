@@ -35,6 +35,19 @@ public static class ResultStore
 
         // What a pass left out, such as drawing in a headless game
         public List<string> NotChecked { get; set; }
+
+        // How often it passed and failed on this build with this test code, and the last failure. Both above zero is a flake:
+        // a rerun that passes adds to the count and doesn't replace the failure.
+        public int Passes { get; set; }
+        public int Fails { get; set; }
+        public Failure LastFailure { get; set; }
+    }
+
+    public sealed class Failure
+    {
+        public DateTime At { get; set; }
+        public string Profile { get; set; }
+        public List<string> Messages { get; set; }
     }
 
     public sealed class Entry
@@ -164,6 +177,22 @@ public static class ResultStore
     ) => a.Game == b.Game && a.Fingerprint == b.Fingerprint && a.Scenarios == b.Scenarios
         && (a.Needs ?? new()).OrderBy(need => need.Key, StringComparer.Ordinal).SequenceEqual((b.Needs ?? new()).OrderBy(need => need.Key, StringComparer.Ordinal));
 
+    // Counts what the same build and test code did before. Hot reloaded code goes by one name whatever it holds, so it isn't counted.
+    private static void AddEarlier(
+        Run run,
+        Run earlier
+    )
+    {
+        if (earlier == null || earlier.Helpers != run.Helpers || $"{run.Fingerprint}{run.Scenarios}{run.Helpers}{string.Concat((run.Needs ?? new()).Values)}".Contains("+hot"))
+        {
+            return;
+        }
+
+        run.Passes += earlier.Passes;
+        run.Fails += earlier.Fails;
+        run.LastFailure ??= earlier.LastFailure;
+    }
+
     // Adds a run's results to the mod's file. Results are only a record, so a problem here is reported and the run stands.
     public static string Save(
         ModContentPack mod,
@@ -228,8 +257,16 @@ public static class ResultStore
                         .ToDictionary(id => id.ToLowerInvariant(), id => LoadedModManager.RunningModsListForReading.FirstOrDefault(running => Same(running.PackageId, id)) is { } needed ? Current(needed) : null),
                     Profile = Path.GetFileName(GenFilePaths.SaveDataFolderPath.TrimEnd('/', '\\')),
                     Failures = result.Failures,
-                    NotChecked = result.NotChecked
+                    NotChecked = result.NotChecked,
+                    Passes = result.Runs - result.FailedRuns,
+                    Fails = result.FailedRuns
                 };
+                if (result.FailedRuns > 0)
+                {
+                    entry.LastRun.LastFailure = new Failure { At = entry.LastRun.At, Profile = entry.LastRun.Profile, Messages = result.Failures };
+                }
+
+                AddEarlier(entry.LastRun, entry.Runs.FirstOrDefault(run => SameBuild(run, entry.LastRun)));
                 entry.Runs.RemoveAll(run => SameBuild(run, entry.LastRun));
                 entry.Runs.Insert(0, entry.LastRun);
                 if (entry.Runs.Count > BuildsKept)

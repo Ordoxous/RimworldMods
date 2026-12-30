@@ -28,6 +28,7 @@ Exit codes: 0 nothing failed, 1 a scenario failed or a run broke, 3 no slot was 
 
 .EXAMPLE
 pwsh -NoProfile -File tools/test_matrix.ps1 -Mod NatureTab
+pwsh -NoProfile -File tools/test_matrix.ps1 -Mod NatureTab -Only new_scenario -Repeat 10
 pwsh -NoProfile -File tools/test_matrix.ps1 -Mod All -Stale          # whatever hasn't passed on the current builds
 pwsh -NoProfile -File tools/test_matrix.ps1 -Report            # every mod
 pwsh -NoProfile -File tools/test_matrix.ps1 -Mod Tweaks -PlanOnly       # the profiles it would start, and what can't run
@@ -53,11 +54,16 @@ param(
     [string]$FirstProfile,
     # Profiles with longer mod lists (the player's whole list) take minutes to start and are left out
     [int]$MaxMods = 100,
+    # Run each scenario this many times in its game, to find one that only fails now and then. Do it for new and changed ones
+    [ValidateRange(1, 1000)] [int]$Repeat = 1,
     # At most this many games at a time, below the limit for all sessions. Each takes one or two cores and under 1 GB
     [int]$Parallel = 0,
     [int]$StartTimeoutSeconds = 300,
     [int]$RunTimeoutSeconds = 900
 )
+
+# Repeats take longer, up to an hour
+if (-not $PSBoundParameters.ContainsKey("RunTimeoutSeconds")) { $RunTimeoutSeconds = [math]::Min(3600, $RunTimeoutSeconds * $Repeat) }
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'common.ps1')
@@ -252,7 +258,7 @@ function Stop-Game($game) {
 # Runs the scenarios, one mod after another, in the background. Each output is a mod's result.
 function Start-Run($game) {
     $requests = foreach ($group in $game.Runs | Group-Object Mod) {
-        [pscustomobject]@{ Mod = $group.Name; Arguments = @{ mod = $group.Group[0].Id; details = $true; names = $group.Group.Name -join ' '; _rimBridgeTimeoutMs = $RunTimeoutSeconds * 1000 } | ConvertTo-Json -Compress }
+        [pscustomobject]@{ Mod = $group.Name; Arguments = @{ mod = $group.Group[0].Id; details = $true; names = $group.Group.Name -join ' '; repeat = $Repeat; _rimBridgeTimeoutMs = $RunTimeoutSeconds * 1000 } | ConvertTo-Json -Compress }
     }
     $game.Waiting = $false
     Remove-Job $game.Job -Force
@@ -310,7 +316,7 @@ function Write-Run($game, $result) {
     foreach ($unsaved in @($run.recorded.PSObject.Properties.Value) -like 'not recorded*') { Write-Host "      results $unsaved"; $script:ok = $false }
     foreach ($failure in $run.results | Where-Object status -eq 'FAIL') {
         $script:ok = $false
-        Write-Host "      FAIL $($failure.name): $(($failure.failures | ForEach-Object { ($_ -split "`n")[0] }) -join '; ')"
+        Write-Host "      FAIL $($failure.name)$(if ($failure.runs) { " in $($failure.failedRuns) of $($failure.runs) runs" }): $(($failure.failures | ForEach-Object { ($_ -split "`n")[0] }) -join '; ')"
     }
     # A skip here means the requirement recorded is wrong: say so rather than try other profiles for it
     foreach ($skip in $run.results | Where-Object status -eq 'skip') { $script:ok = $false; Write-Host "      SKIPPED $($skip.name): $($skip.reason), though its requirements are met" }
@@ -409,6 +415,7 @@ function Show-Report([string]$name, [switch]$Full) {
     Write-Host (Format-Results $name $results)
     if ($Full) {
         foreach ($key in $results.Groups.Keys | Where-Object { $_ -ne 'current' }) { $results.Groups[$key] | ForEach-Object { Write-Host "    ${key}: $_" } }
+        $results.Flaky | ForEach-Object { Write-Host "    FLAKY: $_" }
         $results.Partial | ForEach-Object { Write-Host "    passed in part: $_" }
     }
 }
