@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- A marker with no effects, given by HemogenExtractedMarker (src) when a hemogen pack is extracted, so other mods' conditions
+     (Auto Surgery Policy's Forbid Hediff) can tell the blood loss of an extraction from a wound's. An extraction leaves 45%
+     blood loss, which takes 54000 ticks to fall under 15%, where it stops affecting the pawn; the marker outlasts that. -->
+<Defs>
+
+    <HediffDef MayRequire="Ludeon.RimWorld.Biotech">
+        <defName>Ordo_HemogenExtracted</defName>
+        <label>hemogen extracted</label>
+        <description>A hemogen pack was extracted from this person recently. This has no effect of its own, but surgery policies can use it to tell the blood loss of an extraction from that of a wound.</description>
+        <hediffClass>HediffWithComps</hediffClass>
+        <initialSeverity>1</initialSeverity>
+        <isBad>false</isBad>
+        <everCurableByItem>false</everCurableByItem>
+        <comps>
+            <li Class="HediffCompProperties_Disappears">
+                <showRemainingTime>true</showRemainingTime>
+                <disappearsAfterTicks>60000</disappearsAfterTicks><!-- 1 day -->
+            </li>
+        </comps>
+    </HediffDef>
+
+</Defs>
