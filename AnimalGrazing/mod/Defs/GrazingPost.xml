@@ -7,12 +7,13 @@
     <label>grazing post</label>
     <description>A lone fence post for grazing livestock, built from wood, metal or stone like a fence. Handlers lead animals out of their pen and tie them here, where they eat the grass within reach and wander nearby. Set it to recall, and the animals are led back to their pen.\n\nThe post takes a set number of animals, and its animal filter says which ones.</description>
     <drawerType>MapMeshAndRealTime</drawerType>
-    <!-- The fence atlas, linking to nothing (no linkFlags), so it draws the lone-post piece in the material's look and colour, as a
-         fence of that material would -->
+    <!-- The fence atlas, linking to nothing (no linkFlags, nor in the asymmetricLink the game wants with that linkType), so it
+         draws the lone-post piece in the material's look and colour, as a fence of that material would -->
     <graphicData>
       <texPath>Things/Building/Linked/Fence</texPath>
       <graphicClass>Graphic_Appearances</graphicClass>
       <linkType>Asymmetric</linkType>
+      <asymmetricLink />
       <shadowData>
         <volume>(0.1, 0.5, 0.1)</volume>
         <offset>(0,0,-0.23)</offset>
