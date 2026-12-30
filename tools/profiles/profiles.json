@@ -361,9 +361,9 @@
     "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "brrainz.rimbridgeserver", "simplephysics.perishablespoiltimefilter", "arkymn.performanceesmolas", "nozome.mapmodeframework", "jaeger972.factionterritories", "telardo.dragselect", "tlupatac.autosurgerypolicy", "ordo.tweaks"]
   },
   "tweaks-multifloors-extras": {
-    "description": "As tweaks-multifloors-odyssey-headless, plus Better Pawn Control and Toggleable Readouts (Workshop), for the fork's compat with both in one start.",
+    "description": "As tweaks-multifloors-odyssey-headless, plus Better Pawn Control, Toggleable Readouts and Romance On The Rim (Workshop), for the fork's compat with them in one start.",
     "variants": ["headless"],
-    "mods": ["brrainz.harmony", "zetrith.prepatcher", "ludeon.rimworld", "ludeon.rimworld.biotech", "ludeon.rimworld.ideology", "ludeon.rimworld.odyssey", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "telardo.multifloors", "falconne.bwm", "memegoddess.tdsbugfixes", "memegoddess.tdfindlib", "memegoddess.everybodygetsone", "kathanon.floatsubmenu", "wsp.groupedbuildings", "cedaro.material.submenu", "sugarcube.directionallights.framework", "sugarcube.directionallights.lamps", "voult.betterpawncontrol", "owlchemist.toggleablereadouts", "brrainz.rimbridgeserver", "ordo.tweaks"]
+    "mods": ["brrainz.harmony", "zetrith.prepatcher", "ludeon.rimworld", "ludeon.rimworld.biotech", "ludeon.rimworld.ideology", "ludeon.rimworld.odyssey", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "telardo.multifloors", "falconne.bwm", "memegoddess.tdsbugfixes", "memegoddess.tdfindlib", "memegoddess.everybodygetsone", "kathanon.floatsubmenu", "wsp.groupedbuildings", "cedaro.material.submenu", "sugarcube.directionallights.framework", "sugarcube.directionallights.lamps", "voult.betterpawncontrol", "owlchemist.toggleablereadouts", "telardo.romanceontherim", "brrainz.rimbridgeserver", "ordo.tweaks"]
   },
   "multifloors-mods": {
     "description": "Prepatcher, MultiFloors and Giddy-Up 2 (Workshop) with Saddlebound and ColonistBarJobs, for mounts on other levels and colonists taking the stairs to work.",
