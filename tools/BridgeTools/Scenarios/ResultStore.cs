@@ -36,6 +36,11 @@ public static class ResultStore
         // What a pass left out, such as drawing in a headless game
         public List<string> NotChecked { get; set; }
 
+        // How long one run took on average, and whether the game had a window, which makes it slower. Nothing under a debugger,
+        // where it includes the time spent at breakpoints.
+        public double? Seconds { get; set; }
+        public bool Windowed { get; set; }
+
         // How often it passed and failed on this build with this test code, and the last failure. Both above zero is a flake:
         // a rerun that passes adds to the count and doesn't replace the failure.
         public int Passes { get; set; }
@@ -258,6 +263,8 @@ public static class ResultStore
                     Profile = Path.GetFileName(GenFilePaths.SaveDataFolderPath.TrimEnd('/', '\\')),
                     Failures = result.Failures,
                     NotChecked = result.NotChecked,
+                    Seconds = System.Diagnostics.Debugger.IsAttached ? null : Math.Round(result.Seconds / result.Runs, 2),
+                    Windowed = ScenarioContext.HasWindow,
                     Passes = result.Runs - result.FailedRuns,
                     Fails = result.FailedRuns
                 };

@@ -33,6 +33,10 @@
         <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
         <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
         <DebugType>embedded</DebugType>
+        <!-- Without the commit in its version and its PDB (Source Link), a DLL only changes when its source does, so a commit
+             doesn't make its test results old -->
+        <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+        <EnableSourceLink>false</EnableSourceLink>
         <!-- For hot reload: see SaveCompilerArguments in Directory.Build.targets -->
         <ProvideCommandLineArgs>true</ProvideCommandLineArgs>
         <!-- RimWorld loads assemblies itself and never reads a .deps.json, so don't put one in the mod -->

@@ -43,6 +43,7 @@ function Get-Results([string]$name) {
     $groups = [ordered]@{ current = @(); failing = @(); 'older game' = @(); 'older mod files' = @(); 'older scenarios' = @(); 'other mods changed' = @(); 'never run' = @() }
     $partial = @()
     $flaky = @()
+    $times = @()
     $helpers = 0
     foreach ($scenario in $names) {
         $entry = $saved.Results[$scenario]
@@ -67,14 +68,23 @@ function Get-Results([string]$name) {
         elseif ($run.Scenarios -ne $testCode[$id]) { $groups['older scenarios'] += "$scenario ($when)" }
         elseif ($changed) { $groups['other mods changed'] += "$scenario ($when; $changed)" }
         else { $groups.current += $scenario; if ($run.Helpers -ne $testCode['shared']) { $helpers++ } }
+        if ($null -ne $run.Seconds) {
+            # Against the runs on earlier builds, windowed or not alike: a slow run now and then is only a busy computer
+            $before = @($entry.Runs | Where-Object { $_.At -lt $run.At -and $null -ne $_.Seconds -and $_.Status -eq 'pass' -and [bool]$_.Windowed -eq [bool]$run.Windowed } | ForEach-Object Seconds | Sort-Object)
+            $usual = if ($before) { $before[[math]::Floor($before.Count / 2)] }
+            $times += [pscustomobject]@{ Name = $scenario; Seconds = $run.Seconds; Usual = $usual; Slower = $null -ne $usual -and $run.Seconds -gt 2 * $usual -and $run.Seconds -gt $usual + 5 }
+        }
         if ($run.NotChecked) { $partial += "$scenario ($($run.NotChecked -join '; '))" }
     }
-    return [pscustomobject]@{ Total = @($names).Count; Groups = $groups; Partial = $partial; Helpers = $helpers; Flaky = $flaky }
+    return [pscustomobject]@{ Total = @($names).Count; Groups = $groups; Partial = $partial; Helpers = $helpers; Flaky = $flaky; Times = $times }
 }
 
 function Format-Results([string]$name, $results) {
     $counts = @($results.Groups.Keys | Where-Object { $_ -ne 'current' -and $results.Groups[$_] } | ForEach-Object { "$($results.Groups[$_].Count) $_" })
     if ($results.Helpers) { $counts += "$($results.Helpers) before the shared test helpers last changed" }
     if ($results.Flaky) { $counts += "$($results.Flaky.Count) flaky" }
-    '{0,-18} {1}/{2} passed on the current builds{3}' -f $name, $results.Groups.current.Count, $results.Total, $(if ($counts) { ': ' + ($counts -join ', ') })
+    $slower = @($results.Times | Where-Object Slower).Count
+    if ($slower) { $counts += "$slower much slower than before" }
+    $time = if ($results.Times) { ' ({0:0} s)' -f ($results.Times | Measure-Object Seconds -Sum).Sum }
+    '{0,-18} {1}/{2} passed on the current builds{3}{4}' -f $name, $results.Groups.current.Count, $results.Total, $time, $(if ($counts) { ': ' + ($counts -join ', ') })
 }

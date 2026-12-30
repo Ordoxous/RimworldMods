@@ -30,13 +30,18 @@ public sealed class Scenario
     // The features it covers, so that ordo/run_scenarios can run just the suite for one of them
     public readonly string[] Suites;
 
+    // What it may leave changed, separated by commas: the starts of LeakCheck's lines, such as "research, area 'Home'". Any other
+    // change fails it, because every later scenario sees it.
+    public readonly string[] MayLeak;
+
     public Scenario(
         string name,
         string suites,
         Func<ScenarioContext, Task> run,
         string requiresAbility = null,
         string requiresMod = null,
-        bool needsWindow = false
+        bool needsWindow = false,
+        string mayLeak = null
     )
     {
         Name = name;
@@ -45,6 +50,7 @@ public sealed class Scenario
         RequiresAbility = requiresAbility;
         RequiresMod = requiresMod;
         NeedsWindow = needsWindow;
+        MayLeak = mayLeak?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) ?? Array.Empty<string>();
     }
 
     public bool InAnySuite(
@@ -248,6 +254,8 @@ public sealed class ScenarioRunner
         }
 
         var results = new List<ScenarioResult>();
+        ScenarioResult unfinished = null;
+        var clock = new System.Diagnostics.Stopwatch();
         var nextSite = 0;
         Dictionary<string, string> recorded;
         try
@@ -267,9 +275,11 @@ public sealed class ScenarioRunner
 
                 var result = new ScenarioResult { Name = scenario.Name, Status = ScenarioResult.Pass, Runs = Math.Max(1, repeat) };
                 results.Add(result);
-                var clock = System.Diagnostics.Stopwatch.StartNew();
-                for (var run = 1; run <= result.Runs; run++)
+                unfinished = result;
+                clock.Restart();
+                for (var run = 1; run <= Math.Max(1, repeat); run++)
                 {
+                    result.Runs = run;
                     // No autosave during a run. It waits for its "Autosaving" box to be drawn, which a headless game never does, and the
                     // game passes no time until then
                     Find.Autosaver.ticksSinceSave = 0;
@@ -278,26 +288,30 @@ public sealed class ScenarioRunner
                     SteadyGame.Begin(scenario.Name, number);
                     var before = LeakCheck.Take(map);
                     var context = await RunOne(scenario, bridge, map, sites[nextSite++ % sites.Count], cancellationToken);
+                    if (LeakCheck.Take(map).ChangedSince(before) is { Count: > 0 } leaks)
+                    {
+                        result.Leaks = (result.Leaks ?? new()).Union(leaks).ToList();
+                        foreach (var leak in leaks.Where(leak => !scenario.MayLeak.Any(allowed => leak.StartsWith(allowed, StringComparison.Ordinal))))
+                        {
+                            context.Fail($"leaked, for every later scenario to see: {leak}");
+                        }
+                    }
+
                     if (context.Failures.Count > 0)
                     {
                         result.Status = ScenarioResult.Fail;
                         result.FailedRuns++;
-                        (result.Failures ??= new()).AddRange(result.Runs > 1 || number != 1 ? context.Failures.Select(failure => $"seed {number}: {failure}") : context.Failures);
+                        (result.Failures ??= new()).AddRange(repeat > 1 || number != 1 ? context.Failures.Select(failure => $"seed {number}: {failure}") : context.Failures);
                     }
 
                     if (context.LeftOut.Count > 0)
                     {
                         result.NotChecked = context.LeftOut;
                     }
-
-                    // Reported, not failed: some changes are the point of a scenario, but each one is seen by every later one
-                    if (LeakCheck.Take(map).ChangedSince(before) is { Count: > 0 } leaks)
-                    {
-                        result.Leaks = (result.Leaks ?? new()).Union(leaks).ToList();
-                    }
                 }
 
                 result.Seconds = clock.Elapsed.TotalSeconds;
+                unfinished = null;
                 if (profiler != null)
                 {
                     await profiler.AfterScenario(scenario.Name);
@@ -307,6 +321,14 @@ public sealed class ScenarioRunner
         finally
         {
             SteadyGame.End();
+            if (unfinished != null)
+            {
+                unfinished.Seconds = clock.Elapsed.TotalSeconds;
+                unfinished.Status = ScenarioResult.Fail;
+                unfinished.FailedRuns++;
+                (unfinished.Failures ??= new()).Add($"cut off after {unfinished.Seconds:F0} s, before it finished: the run was stopped or reached its time limit");
+            }
+
             // A run cut short by the bridge's timeout still records what it finished
             recorded = sets.ToDictionary(
                 set => set.Mod.PackageId,

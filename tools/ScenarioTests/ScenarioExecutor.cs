@@ -50,7 +50,7 @@ public sealed class ScenarioExecutor : ITestExecutor
 
         var start = new ProcessStartInfo("pwsh") { WorkingDirectory = root, UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
         var mods = string.Join(',', wanted.Keys.Select(key => key.Split('/')[0]).Distinct());
-        foreach (var argument in new[] { "-NoProfile", "-File", Path.Combine(root, "tools", "test_matrix.ps1"), "-Mod", mods, "-Deploy", "-TestsFile", testsFile, "-EventsFile", eventsFile })
+        foreach (var argument in new[] { "-NoProfile", "-File", Path.Combine(root, "tools", "test_matrix.ps1"), "-Mod", mods, "-Deploy", "-Windowed", "-TestsFile", testsFile, "-EventsFile", eventsFile })
         {
             start.ArgumentList.Add(argument);
         }

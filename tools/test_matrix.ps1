@@ -8,7 +8,8 @@ No single profile runs a whole suite: scenarios for an optional mod or DLC skip 
 declared in its code, and every test game writes that for its mods to ~/.gabs/rimworld/requirements. This reads it to choose
 the fewest profiles for all the mods asked for, before starting any: the one that can run the most, then the one that adds the
 most, and so on. A scenario runs where the fewest of our other mods are loaded, so a mod is still tested on its own. Scenarios
-that no headless profile can run are listed with what they need, and no game is started for them. As a game starts it brings
+that no profile can run are listed with what they need, and no game is started for them. Those that need a window only run with
+-Windowed, in a windowed game, one of those at a time; tools/return_focus.ps1 gives focus back when its window takes it. As a game starts it brings
 the file up to date, so scenarios just added are planned too.
 
 Starting a game takes 15 to 45 s and most runs a few, so up to 4 games run at once, over all sessions together (1 while the
@@ -31,6 +32,7 @@ pwsh -NoProfile -File tools/test_matrix.ps1 -Mod NatureTab
 pwsh -NoProfile -File tools/test_matrix.ps1 -Mod NatureTab -Only new_scenario -Repeat 10
 pwsh -NoProfile -File tools/test_matrix.ps1 -Mod NatureTab -Only new_scenario -Seed 7
 pwsh -NoProfile -File tools/test_matrix.ps1 -Mod All -Stale          # whatever hasn't passed on the current builds
+pwsh -NoProfile -File tools/test_matrix.ps1 -Mod All -Stale -Windowed   # the same, with the scenarios that need a window
 pwsh -NoProfile -File tools/test_matrix.ps1 -Report            # every mod
 pwsh -NoProfile -File tools/test_matrix.ps1 -Mod Tweaks -PlanOnly       # the profiles it would start, and what can't run
 pwsh -NoProfile -File tools/test_matrix.ps1 -Mod Tweaks -Requirements   # every requirement, with the profiles that meet it
@@ -44,6 +46,8 @@ param(
     [switch]$Deploy,
     # Only scenarios that haven't passed on the current builds
     [switch]$Stale,
+    # Also run the scenarios that need a window, in windowed games
+    [switch]$Windowed,
     # List the profiles that would be started and what can't run, without starting any
     [switch]$PlanOnly,
     # List what the scenarios need, by requirement, with the profiles that meet it. Starts nothing
@@ -88,11 +92,13 @@ function Get-Profiles {
     $config = (Get-Content -LiteralPath (Join-Path $GabsDir 'config.json') -Raw | ConvertFrom-Json).games.rimworld.profiles
     foreach ($entry in $config.PSObject.Properties) {
         $data = @($entry.Value.args) -like '-savedatafolder=*' | Select-Object -First 1
-        if (-not $data -or @($entry.Value.args) -notcontains '-Headless') { continue }
+        $window = @($entry.Value.args) -notcontains '-Headless'
+        # Those with only a windowed variant are for profiling and showcases
+        if (-not $data -or ($window -and -not (($Windowed -or $Requirements) -and $config."$($entry.Name)-headless"))) { continue }
         $list = Join-Path ($data -replace '^-savedatafolder=', '') 'Config\ModsConfig.xml'
         if (-not (Test-Path -LiteralPath $list)) { continue }
         $mods = @(([xml][IO.File]::ReadAllText($list)).ModsConfigData.activeMods.li | ForEach-Object { ([string]$_).Trim().ToLowerInvariant() -replace '_steam$', '' })
-        [pscustomobject]@{ Name = $entry.Name; Mods = $mods; Args = @($entry.Value.args); Data = ($data -replace '^-savedatafolder=', '') }
+        [pscustomobject]@{ Name = $entry.Name; Windowed = $window; Mods = $mods; Args = @($entry.Value.args); Data = ($data -replace '^-savedatafolder=', '') }
     }
 }
 
@@ -131,13 +137,13 @@ function Test-Wanted($scenario, [string]$mod) {
 }
 
 # Whether a profile can run a scenario at all
-function Test-Runs($profile, $scenario) { -not $scenario.NeedsWindow -and -not $scenario.Unknown -and (Test-Requires $profile "$($scenario.Id),$($scenario.Needs)") }
+function Test-Runs($profile, $scenario) { [bool]$scenario.NeedsWindow -eq $profile.Windowed -and -not $scenario.Unknown -and (Test-Requires $profile "$($scenario.Id),$($scenario.Needs)") }
 
 # The profiles to run a scenario in: of those that can, the ones with the fewest of our own mods that it doesn't need
 $hosts = @{}
 function Get-Hosts($profiles, $scenario) {
-    if ($scenario.NeedsWindow -or $scenario.Unknown) { return }
-    $key = "$($scenario.Id)|$($scenario.Needs)"
+    if ($scenario.Unknown) { return }
+    $key = "$($scenario.Id)|$($scenario.Needs)|$($scenario.NeedsWindow)"
     if (-not $hosts.ContainsKey($key)) { $hosts[$key] = @(Find-Hosts $profiles $scenario) }
     $hosts[$key]
 }
@@ -163,21 +169,22 @@ function Get-Best($profiles, $scenarios) {
     return $best
 }
 
-# The scenarios no headless profile can run, by what they need
+# The scenarios no profile can run, by what they need
 function Show-Blocked($profiles, $scenarios, [string]$name) {
+    $kind = $Windowed ? 'profile' : 'headless profile'
     $long = @(Get-Profiles | Where-Object { $_.Mods.Count -gt $MaxMods })
     $blocked = foreach ($scenario in $scenarios) {
         if ($profiles | Where-Object { Test-Runs $_ $scenario }) { continue }
         # The requirements nothing meets are the ones to add to a profile; when each is met somewhere, it's the combination
         $alone = @($scenario.Needs.Split(',', [StringSplitOptions]'RemoveEmptyEntries, TrimEntries') | Where-Object { $need = $_; -not ($profiles | Where-Object { Test-Requires $_ $need }) })
-        $why = if ($scenario.NeedsWindow) { 'a window' } elseif ($scenario.Unknown) { $scenario.Unknown }
+        $why = if ($scenario.NeedsWindow -and -not $Windowed) { 'a window (pass -Windowed)' } elseif ($scenario.Unknown) { $scenario.Unknown }
                elseif ($alone) { $alone -join ' and ' } else { "$($scenario.Needs) together" }
         $has = $long | Where-Object { Test-Runs $_ $scenario } | Sort-Object { $_.Mods.Count } | Select-Object -Last 1
         if ($has) { $why += " (only $($has.Name) does, with $($has.Mods.Count) mods: pass -MaxMods to use it)" }
-        Write-Event @{ event = 'result'; test = $scenario.Key; status = 'skip'; reason = "No headless profile has $why" }
+        Write-Event @{ event = 'result'; test = $scenario.Key; status = 'skip'; reason = "No $kind has $why" }
         [pscustomobject]@{ Why = $why; Name = $scenario.Name }
     }
-    foreach ($group in $blocked | Group-Object Why) { Write-Host "  ${name}: no headless profile has $($group.Name): $($group.Group.Name -join ', ')" }
+    foreach ($group in $blocked | Group-Object Why) { Write-Host "  ${name}: no $kind has $($group.Name): $($group.Group.Name -join ', ')" }
 }
 
 function Show-Requirements([string]$name) {
@@ -240,7 +247,9 @@ function Start-Game($best) {
     # Counted and started in one go, so sessions together stay within the limit
     $process = Invoke-Exclusive {
         $script:why = Get-GameProblem $best.Profile.Data
-        if (-not $why) { Start-Process (Join-Path $TestGameDir 'RimWorld.exe') -ArgumentList ($best.Profile.Args | ForEach-Object { "`"$_`"" }) -WorkingDirectory $TestGameDir -PassThru -WindowStyle Hidden `
+        # Watching before the window appears; it ends by itself
+        if (-not $why -and $best.Profile.Windowed) { [void](Start-Process pwsh -ArgumentList '-NoProfile', '-File', "`"$(Join-Path $PSScriptRoot 'return_focus.ps1')`"" -WindowStyle Hidden -PassThru) }
+        if (-not $why) { Start-Process (Join-Path $TestGameDir 'RimWorld.exe') -ArgumentList ($best.Profile.Args | ForEach-Object { "`"$_`"" }) -WorkingDirectory $TestGameDir -PassThru -WindowStyle ($best.Profile.Windowed ? 'Normal' : 'Hidden') `
         -Environment @{ GABS_GAME_ID = 'rimworld'; GABP_SERVER_PORT = "$port"; GABP_TOKEN = $token } -RedirectStandardOutput $log -RedirectStandardError "$log.err" }
     }
     if (-not $process) { return $null }
@@ -313,7 +322,7 @@ function Get-Unknown($profiles, $scenarios) {
         $id = Get-ModId $name
         $known = Test-Path -LiteralPath (Join-Path $StateDir "requirements\$id.json")
         if ($known -and ($Stale -or -not ($Only -or $Suite -or $TestsFile) -or @($scenarios.Mod) -contains $name)) { continue }
-        $able = @($profiles | Where-Object { $_.Mods -contains $id })
+        $able = @($profiles | Where-Object { $_.Mods -contains $id -and -not $_.Windowed })
         if (-not $able) { continue }
         $usual = $firstProfiles[$name] ?? "$($name.ToLowerInvariant())-headless"
         [pscustomobject]@{ Mod = $name; Profile = ($able | Where-Object Name -eq $usual) ?? ($able | Sort-Object { $_.Mods.Count } | Select-Object -First 1); Runs = @() }
@@ -379,6 +388,8 @@ function Invoke-Matrix($profiles) {
                 if ($running.Count -and $running.Count -ge [math]::Ceiling((Get-GameLimit) / [math]::Max(1, $sharing))) { $retry.Restart(); $pause = 3; break }
                 # Profiles in use in another slot wait their turn
                 $busy = @((Get-TestGames).Data)
+                # One window at a time, so none covers another
+                if ($running.Profile.Windowed -contains $true) { $busy += @($profiles | Where-Object Windowed).Data }
                 $next = if ($queue.Count -and $busy -notcontains $queue.Peek().Profile.Data) { $queue.Dequeue() } else {
                     Get-Best @($profiles | Where-Object { -not $tried.Contains($_.Name) -and $busy -notcontains $_.Data }) @($scenarios | Where-Object { -not $taken.Contains($_.Key) })
                 }
@@ -452,6 +463,9 @@ function Show-Report([string]$name, [switch]$Full) {
         foreach ($key in $results.Groups.Keys | Where-Object { $_ -ne 'current' }) { $results.Groups[$key] | ForEach-Object { Write-Host "    ${key}: $_" } }
         $results.Flaky | ForEach-Object { Write-Host "    FLAKY: $_" }
         $results.Partial | ForEach-Object { Write-Host "    passed in part: $_" }
+        $results.Times | Where-Object Slower | ForEach-Object { Write-Host "    SLOWER: $($_.Name) took $($_.Seconds) s, usually $($_.Usual) s" }
+        $slow = @($results.Times | Where-Object Seconds -ge 5 | Sort-Object Seconds -Descending | Select-Object -First 5)
+        if ($slow) { Write-Host "    slowest: $(($slow | ForEach-Object { '{0} {1:0} s' -f $_.Name, $_.Seconds }) -join ', ')" }
     }
 }
 
@@ -469,7 +483,7 @@ if ($Requirements) {
 
 $passed = $true
 $profiles = @(Get-Profiles | Where-Object { $_.Mods.Count -le $MaxMods })
-if ($FirstProfile -and $profiles.Name -notcontains $FirstProfile) { throw "$FirstProfile isn't a headless profile" }
+if ($FirstProfile -and $profiles.Name -notcontains $FirstProfile) { throw "$FirstProfile isn't a profile this can run (windowed ones need -Windowed)" }
 if (-not $Parallel) { $Parallel = $MaxGames }
 if (-not $Report) {
     if (-not $Mod) { throw 'Pass -Mod (All for every mod), or -Report.' }

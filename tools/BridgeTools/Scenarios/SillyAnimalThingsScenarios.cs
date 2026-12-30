@@ -743,9 +743,10 @@ public static class SillyAnimalThingsScenarios
         context.Colonist(2, 0);
         var boomrat = context.Spawn("Boomrat", 0, 0, PawnMode.Manhunter);
 
-        if (!await context.Until("the boomrat fire bursts", () => Stage.OnCooldown(boomrat, FireBurst) || boomrat.Dead, 300) || boomrat.Dead)
+        // The burst hits its caster too, and burns some boomrats to death, so a dead one may well have burst first
+        if (!await context.Until("the boomrat fire bursts", () => Stage.OnCooldown(boomrat, FireBurst) || boomrat.Dead, 300) || !Stage.OnCooldown(boomrat, FireBurst))
         {
-            context.Fail(Stage.Describe(boomrat));
+            context.Fail($"it died without a fire burst: {Stage.Describe(boomrat)}");
             return;
         }
 
