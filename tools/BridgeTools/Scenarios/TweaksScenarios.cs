@@ -201,6 +201,8 @@ public static partial class TweaksScenarios
         new("surgery_split_bills", "surgery", SurgerySplitBills),
         new("surgery_split_priorities", "surgery", SurgerySplitPriorities),
         new("levels_surgery_medicine_warning", "surgery levels", LevelsSurgeryMedicineWarning, requiresMod: MultiFloorsId),
+        new("levels_surgery_order_checks", "surgery levels", LevelsSurgeryOrderChecks, requiresMod: MultiFloorsId),
+        new("levels_xenogerm_order", "surgery levels", LevelsXenogermOrder, requiresMod: MultiFloorsId),
         new("esmolas_ticking_container_ticks", "esmolas", context => EsmolasTickingContainersScenario(context, on: true), requiresMod: EsmolasId),
         new("esmolas_ticking_container_off", "esmolas settings", context => EsmolasTickingContainersScenario(context, on: false), requiresMod: EsmolasId),
         new("faction_territories_fast_ownership", "territories", FactionTerritoriesFastOwnershipScenario, requiresMod: FactionTerritoriesId),
