@@ -248,9 +248,9 @@
     "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "ludeon.rimworld.odyssey", "aelanna.transparentsubstructure", "imranfish.xmlextensions", "oskarpotocki.vanillafactionsexpanded.core", "biotechpatch.1trickpwnyta", "drilledhead.mechaweaponchanger", "dubwise.dubsbadhygiene", "gogatio.mechanoidupgrades", "resplice.xotr.core", "tinda.medieval.tailor.continued", "vanillaexpanded.skills", "vanillaexpanded.temperature", "vanillaexpanded.vfepower", "vanillaexpanded.vfeproduction", "oskarpotocki.vfe.medieval2", "vr.fantasy.biotech", "frozensnowfox.complexjobs", "zei33.simpleimprove", "setosa.power.tools", "wvc.sergkart.biotech.moremechanoidsworkmodes", "memegoddess.tdpack", "karshou.storagememory", "choco.worldmapinmotion", "brrainz.rimbridgeserver", "ordo.tweaks"]
   },
   "tweaks-misc": {
-    "description": "As tweaks, plus Ideology and mods with a tweak or two each: Miniaturization and two [sbz] mini buildings (duplicate categories), Nudity Matters More with RimJobWorld (biosculpter) and Real Faction Guest (nymphs), which needs a modded faction: Vanilla Factions Expanded - Medieval 2.",
+    "description": "As tweaks, plus Ideology and mods with a tweak or two each: Miniaturization and two [sbz] mini buildings (duplicate categories) and Nudity Matters More with RimJobWorld (biosculpter).",
     "variants": ["headless"],
-    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.ideology", "ludeon.rimworld.biotech", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "oskarpotocki.vanillafactionsexpanded.core", "oskarpotocki.vfe.medieval2", "sbz.miniwastepackatomizer", "cyber.miniaturization", "mlie.realfactionguest", "sbz.minimechrecharger", "rim.job.world", "dord.nuditymattersmore", "brrainz.rimbridgeserver", "ordo.tweaks"]
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.ideology", "ludeon.rimworld.biotech", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "sbz.miniwastepackatomizer", "cyber.miniaturization", "sbz.minimechrecharger", "rim.job.world", "dord.nuditymattersmore", "brrainz.rimbridgeserver", "ordo.tweaks"]
   },
   "tweaks-multifloors": {
     "description": "As tweaks, plus Prepatcher and MultiFloors (Workshop), for the shutdown-zone tweaks across levels.",

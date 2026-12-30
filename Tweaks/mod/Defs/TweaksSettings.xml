@@ -559,7 +559,7 @@
         <key>ModCompatibility</key>
         <defaultValue>true</defaultValue>
         <label>Apply compatibility fixes *</label>
-        <tooltip>Fixes for how other mods work together, or with the game. Turn this off to rule them all out at once, for example when tracking down a problem. Each fix keeps its own setting for when this is back on. Most need a restart; Real Faction Guest's doesn't.</tooltip>
+        <tooltip>Fixes for how other mods work together, or with the game. Turn this off to rule them all out at once, for example when tracking down a problem. Each fix keeps its own setting for when this is back on. Those marked * need a restart.</tooltip>
       </li>
       <li Class="XmlExtensions.Setting.ToggleableSettings">
         <key>ModCompatibility</key>
@@ -805,18 +805,6 @@
                 <defaultValue>true</defaultValue>
                 <label>Pick Up And Haul: mechs put away things stuck in their inventory</label>
                 <tooltip>Pick Up And Haul sometimes loses track of something a pawn hauled. A mech then carries it around for good. With this on, a mech at home that has run out of work takes such things to storage, or drops them if nothing accepts them, before it wanders, charges or shuts down. Mechs from Apex Mechanoids are left alone, since some carry food on purpose.</tooltip>
-              </li>
-            </settings>
-          </li>
-          <li Class="Ordo.Tweaks.RequiresMods">
-            <label>Real Faction Guest and RimJobWorld</label>
-            <mods><li>Mlie.RealFactionGuest</li><li>rim.job.world</li></mods>
-            <settings>
-              <li Class="XmlExtensions.Setting.Checkbox">
-                <key>RealFactionGuestKeepsNymphs</key>
-                <defaultValue>true</defaultValue>
-                <label>Real Faction Guest: leaves RJW's nymphs alone</label>
-                <tooltip>Real Faction Guest swaps most pawns generated without a faction for a modded faction's pawn, and RJW's nymph events make theirs without one, so most nymphs arrived as ordinary pawns. With this on, nymphs stay nymphs. Real Faction Guest still changes every other pawn.</tooltip>
               </li>
             </settings>
           </li>

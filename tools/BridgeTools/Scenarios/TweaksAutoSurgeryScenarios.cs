@@ -20,9 +20,10 @@ public static partial class TweaksScenarios
     // Orders with the infection not yet immune, not at full immunity, and with the setting off orders at full immunity too
     private static Task AutoSurgeryImmunityScenario(
         ScenarioContext context,
-        bool on
+        bool on,
+        string key = AutoSurgeryKey
     ) =>
-        WithSetting(AutoSurgeryKey, on ? "true" : "false", () =>
+        WithSetting(key, on ? "true" : "false", () =>
         {
             var recipe = DefDatabase<RecipeDef>.GetNamedSilentFail("Administer_Penoxycyline");
             var manager = Current.Game.GetComponent<AutoSurgeryManager>();

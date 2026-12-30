@@ -44,7 +44,6 @@ internal static class TweaksSettings
     public static bool TradeFromTransporters => GetBool("TradeFromTransporters", true);
     // The "Mod compatibility" category toggle; each compatibility setting is on only with it on too
     public static bool ModCompatibility => GetBool("ModCompatibility", true);
-    public static bool RealFactionGuestKeepsNymphs => ModCompatibility && GetBool("RealFactionGuestKeepsNymphs", true);
     public static bool AutoSurgeryImmuneHediffs =>
         AutoSurgeryImmunity.Active && ModCompatibility && GetBool("AutoSurgeryImmuneHediffs", true);
     public static bool AutoSurgeryPainRange =>
