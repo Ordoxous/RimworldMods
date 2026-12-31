@@ -65,6 +65,26 @@ public static partial class TweaksScenarios
         });
     }
 
+    // Two equal pickaxes upstairs: a refresh while the miner is on the way to the stairs, when neither is reserved, doesn't send
+    // them for the other as well
+    private static async Task ToolsLevelsFetchesOneOfTwo(ScenarioContext context)
+    {
+        await WithWorkPriorities(async () =>
+        {
+            using var level = new UpperLevel(context);
+            Stage.Stockpile(level.Map, context.Cell(10, 10));
+            var pickaxes = new[] { PlaceToolOn(level.Map, "DA_MeleeWeapon_Pickaxe", context.Cell(10, 10)), PlaceToolOn(level.Map, "DA_MeleeWeapon_Pickaxe", context.Cell(10, 11)) };
+            var miner = context.ArmedWorker(0, 0, WorkTypeDefOf.Mining);
+            StackAssignments(context).Refresh();
+            await context.Until($"the miner sets off for the stairs: {Stage.Describe(miner)}", () => miner.CurJobDef?.defName == "MF_ChangeLevelThroughStair", 1500);
+            StackAssignments(context).Refresh();
+            context.Check($"on the way to one, they aren't sent for another: [{Fetches(StackAssignments(context), miner)}]", StackAssignments(context).ToFetch(miner).Count == 0);
+            await context.Until($"the miner picks one up: {Stage.Describe(miner)} on {miner.Map}", () => pickaxes.Any(tool => Carries(miner, tool)), 3000);
+            await context.Step(600);
+            context.Check($"they carry one: {pickaxes.Count(tool => Carries(miner, tool))}", pickaxes.Count(tool => Carries(miner, tool)) == 1);
+        });
+    }
+
     // With mining off and no storage on the ground that takes it, the miner carries the fetched pickaxe up to the stockpile
     // there
     private static async Task ToolsLevelsHandBackUpstairs(ScenarioContext context)

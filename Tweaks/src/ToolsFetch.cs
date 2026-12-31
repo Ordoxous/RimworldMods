@@ -92,6 +92,25 @@ public static class ToolsFetch
     [MethodImpl(MethodImplOptions.NoInlining)]
     internal static Job FetchJob(ThingWithComps tool) => JobMaker.MakeJob(SidearmsDefOf.EquipSecondary, tool);
 
+    // The tool the pawn is walking to fetch, or taking the stairs for; null once the job has ended either way
+    internal static ThingWithComps OnTheWayTo(Pawn pawn)
+    {
+        if (!GameComponent_FetchedTools.TryGetPending(pawn, out var id))
+        {
+            return null;
+        }
+
+        var tool = Target(pawn.CurJob);
+        if (tool == null && ToolsLevels.Active)
+        {
+            tool = Target(ToolsLevels.JobOnArrival(pawn));
+        }
+
+        return tool;
+
+        ThingWithComps Target(Job job) => job?.targetA.Thing is ThingWithComps { Spawned: true } target && target.thingIDNumber == id ? target : null;
+    }
+
     // Storage on the pawn's level that takes the tool. Without any, the pawn keeps it rather than leave it on the floor (or,
     // with MultiFloors, takes it to another level's storage).
     internal static bool TryFindStoreCell(Pawn pawn, ThingWithComps tool, out IntVec3 cell) =>
@@ -169,6 +188,13 @@ public class GameComponent_FetchedTools : GameComponent
         {
             Instance._pending[pawn.thingIDNumber] = tool.thingIDNumber;
         }
+    }
+
+    // The tool the pawn was last sent for. A fetch that failed leaves it here, so it doesn't mean they're still on the way.
+    public static bool TryGetPending(Pawn pawn, out int id)
+    {
+        id = 0;
+        return Instance?._pending.TryGetValue(pawn.thingIDNumber, out id) == true;
     }
 
     // Whether this is the tool the pawn was sent for; the fetch is then done
@@ -358,11 +384,16 @@ public class MapComponent_ToolAssignments : MapComponent
         var pawns = maps.SelectMany(level => level.mapPawns.FreeColonistsSpawned).Where(ToolsFetch.CanFetch).ToList();
         // The tools a colonist carries are theirs first; the rest of the supply is what's in storage
         var held = pawns.ToDictionary(pawn => pawn, ToolsFetch.CarriedTools);
+        // One they're on the way to counts as carried below, or they'd be sent for a second one for the same work
+        var onTheWay = pawns.ToDictionary(pawn => pawn, ToolsFetch.OnTheWayTo);
+        var claimed = onTheWay.Values.Where(tool => tool != null).ToHashSet();
         var supply = maps.SelectMany(level => level.listerThings.ThingsInGroup(ThingRequestGroup.Weapon))
             .OfType<ThingWithComps>()
             .Where(tool => ToolsCategory.IsTool(tool.def) && tool.Spawned && !tool.IsForbidden(Faction.OfPlayer) && tool.IsInValidStorage())
             // One reserved is on its way to someone: a pawn walking to fetch it, who must still find it marked fetched
             .Where(tool => !tool.Map.reservationManager.IsReservedByAnyoneOf(tool, Faction.OfPlayer))
+            // Nor is one a pawn is taking the stairs for, which isn't reserved
+            .Where(tool => !claimed.Contains(tool))
             .ToList();
 
         // A stored, unreserved tool is nobody's, whatever happened to it before: a pickup that failed, or one handed back and stored
@@ -375,6 +406,10 @@ public class MapComponent_ToolAssignments : MapComponent
         foreach (var pawn in pawns)
         {
             GameComponent_FetchedTools.SetCarried(pawn, fetchedHeld[pawn]);
+            if (onTheWay[pawn] != null)
+            {
+                held[pawn].Add(onTheWay[pawn]);
+            }
         }
 
         var main = pawns.ToDictionary(pawn => pawn, pawn => MainWork(pawn, fetchedHeld[pawn], now));
@@ -404,7 +439,8 @@ public class MapComponent_ToolAssignments : MapComponent
             // At the cap (tools the player gave don't count), only a replacement: a better tool for work whose current tool
             // was fetched and serves no other main work, so it goes back
             var fetchedCount = fetchedHeld[pawn].Count(tool => main[pawn].Any(other => ToolStats.Score(tool.def, ToolStats.ForWorkType(other)) > 0f))
-                               + wanted[pawn].Count;
+                               + wanted[pawn].Count
+                               + (onTheWay[pawn] == null ? 0 : 1);
             if (fetchedCount >= cap)
             {
                 var replaceable = have > 0f
@@ -462,11 +498,20 @@ public class MapComponent_ToolAssignments : MapComponent
                 _toFetch[pawn] = wanted[pawn];
             }
 
-            // A fetched tool stays while it's the pawn's best for one of their main work types
+            // A fetched tool stays while it's the pawn's best for one of their main work types. Of tools that are equally good,
+            // one stays: each that goes back is out of the comparison for the next.
             var mine = held[pawn].Concat(wanted[pawn]).ToList();
-            var back = fetchedHeld[pawn]
-                .Where(tool => !main[pawn].Any(workType => IsBestFor(tool, mine, ToolStats.ForWorkType(workType))))
-                .ToList();
+            var back = new List<ThingWithComps>();
+            foreach (var tool in fetchedHeld[pawn].OrderBy(tool => tool == pawn.equipment.Primary ? 1 : 0))
+            {
+                var others = mine.Where(other => other != tool).ToList();
+                if (!main[pawn].Any(workType => IsBetterThanAll(tool, others, ToolStats.ForWorkType(workType))))
+                {
+                    back.Add(tool);
+                    mine = others;
+                }
+            }
+
             if (back.Count > 0)
             {
                 _toHandBack[pawn] = back;
@@ -478,6 +523,12 @@ public class MapComponent_ToolAssignments : MapComponent
     {
         var score = ToolStats.Score(tool.def, stats);
         return score > 0f && mine.All(other => ToolStats.Score(other.def, stats) <= score);
+    }
+
+    private static bool IsBetterThanAll(ThingWithComps tool, List<ThingWithComps> others, HashSet<StatDef> stats)
+    {
+        var score = ToolStats.Score(tool.def, stats);
+        return score > 0f && others.All(other => ToolStats.Score(other.def, stats) < score);
     }
 
     // Called by the job giver once a job is given or a tool is dealt with
@@ -562,7 +613,8 @@ public class JobGiver_FetchTool : ThinkNode_JobGiver
         foreach (var tool in assignments.ToFetch(pawn).ToList())
         {
             assignments.Done(pawn, tool);
-            if (!tool.Spawned || pawn.IsQuestLodger() || !ToolsFetch.CanPickUp(pawn, tool))
+            // They may have got one of the kind since it was assigned, such as Simple Sidearms fetching one they had lost
+            if (!tool.Spawned || pawn.IsQuestLodger() || carried.Any(other => other.def == tool.def) || !ToolsFetch.CanPickUp(pawn, tool))
             {
                 continue;
             }

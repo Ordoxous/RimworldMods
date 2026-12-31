@@ -690,6 +690,51 @@ public static partial class TweaksScenarios
         });
     }
 
+    // Two equal pickaxes in storage: a refresh while the miner walks to one doesn't send them for the other as well
+    private static async Task ToolsFetchesOneOfTwo(ScenarioContext context)
+    {
+        await WithWorkPriorities(async () =>
+        {
+            Stage.Stockpile(context.Map, context.Cell(8, 0));
+            var pickaxes = new[] { PlaceTool(context, "DA_MeleeWeapon_Pickaxe", 8, 0), PlaceTool(context, "DA_MeleeWeapon_Pickaxe", 8, 1) };
+            var miner = context.ArmedWorker(0, 0, WorkTypeDefOf.Mining);
+            Assignments(context).Refresh();
+            await context.Until($"the miner sets off: {Stage.Describe(miner)}", () => pickaxes.Contains(miner.CurJob?.targetA.Thing), 1500);
+            Assignments(context).Refresh();
+            context.Check("on the way to one, they aren't sent for the other", Assignments(context).ToFetch(miner).Count == 0);
+            await context.Until($"the miner picks one up: {Stage.Describe(miner)}", () => pickaxes.Any(tool => Carries(miner, tool)), 1500);
+            Assignments(context).Refresh();
+            context.Check("with one, they have nothing to fetch or hand back", !Assignments(context).HasWork(miner));
+            await context.Step(600);
+            context.Check($"they carry one: {pickaxes.Count(tool => Carries(miner, tool))}", pickaxes.Count(tool => Carries(miner, tool)) == 1);
+        });
+    }
+
+    // A miner who already carries two equal fetched pickaxes, from before that was fixed, puts one back and keeps the other
+    private static async Task ToolsSpareCopyGoesBack(ScenarioContext context)
+    {
+        await WithWorkPriorities(async () =>
+        {
+            Stage.Stockpile(context.Map, context.Cell(6, 0));
+            var miner = context.ArmedWorker(0, 0, WorkTypeDefOf.Mining);
+            var pickaxes = new[] { MakeWeapon("DA_MeleeWeapon_Pickaxe"), MakeWeapon("DA_MeleeWeapon_Pickaxe") };
+            foreach (var pickaxe in pickaxes)
+            {
+                PlacedTools.Add(pickaxe);
+                AddAsSidearm(miner, pickaxe);
+                GameComponent_FetchedTools.Remember(pickaxe);
+            }
+
+            Assignments(context).Refresh();
+            context.Check($"one is to go back: {Assignments(context).ToHandBack(miner).Count}", Assignments(context).ToHandBack(miner).Count == 1);
+            await context.Until($"the miner puts one in the stockpile: {Stage.Describe(miner)}", () => pickaxes.Count(tool => tool.Spawned && tool.IsInValidStorage()) == 1, 1500);
+            Assignments(context).Refresh();
+            context.Check("and has nothing more to fetch or hand back", !Assignments(context).HasWork(miner));
+            await context.Step(600);
+            context.Check($"they keep the other: {MemoryState(miner)}", pickaxes.Count(tool => Carries(miner, tool)) == 1);
+        });
+    }
+
     // Fix 7. A fetched tool picked up another way (here by a second colonist, as the player would order) is the player's
     private static async Task ToolsTakenFetchedIsPlayers(ScenarioContext context)
     {

@@ -66,6 +66,10 @@ public static class ToolsLevels
         return CrossLevelJobFactory.MakeChangeLevelThroughStairJob(tool, tool.Map);
     }
 
+    // What a pawn taking the stairs will do on arrival, or null
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    public static Job JobOnArrival(Pawn pawn) => pawn.NextJobThinkResult().Job;
+
     // To the nearest level with storage that takes the tool, still carried; once there, the job giver hands it back on that
     // level. The storage cell is looked for without a carrier, since the pawn isn't on its map; the stair path is checked
     // to reach it (MultiFloors' ReferencePosition, which its path finder reads and clears).
