@@ -19,6 +19,7 @@ public static class BillThingsTabScenarios
         new("state_suspended_satisfied_paused", "state", SuspendedSatisfiedPaused),
         new("state_workers", "state", WorkerReasons),
         new("state_ingredients", "state", IngredientReasons),
+        new("state_ingredients_other_level", "state", IngredientsOnOtherLevel, requiresMod: "telardo.MultiFloors"),
         new("state_bench", "state", BenchReasons),
         new("state_working", "state", Working),
         new("state_progress_text", "state", ProgressText),
@@ -136,6 +137,31 @@ public static class BillThingsTabScenarios
         few.SetForbidden(false, false);
         knife.ingredientSearchRadius = 1f;
         CheckState(context, "steel out of the bill's radius", knife, BillStateKind.Blocked, "Missing");
+        return Task.CompletedTask;
+    }
+
+    // Workers look for ingredients on the bench's level only
+    private static Task IngredientsOnOtherLevel(
+        ScenarioContext context
+    )
+    {
+        using var level = new UpperLevel(context);
+        var bench = Smithy(context);
+        context.Place(ThingDefOf.WoodLog, 4, 0, stackCount: 75);
+        var smith = context.Worker(-3, 0, WorkTypeDefOf.Smithing);
+        smith.skills.GetSkill(SkillDefOf.Crafting).Level = 10;
+        var knife = Stage.AddBill(bench, "Make_MeleeWeapon_Knife");
+        knife.ingredientFilter.SetDisallowAll();
+        knife.ingredientFilter.SetAllow(ThingDefOf.Steel, true);
+        var upstairs = ThingMaker.MakeThing(ThingDefOf.Steel);
+        upstairs.stackCount = 70;
+        GenSpawn.Spawn(upstairs, context.Cell(9, 9), level.Map);
+        upstairs.SetForbidden(false, false);
+        CheckState(context, "steel only upstairs", knife, BillStateKind.Blocked, "steel (70 on other levels)");
+        var few = context.Place(ThingDefOf.Steel, 3, 0, stackCount: 5);
+        CheckState(context, "a little steel here", knife, BillStateKind.Blocked, "steel (have 5, 70 on other levels)");
+        few.stackCount = 75;
+        CheckState(context, "enough steel here", knife, BillStateKind.Ready, "Ready");
         return Task.CompletedTask;
     }
 

@@ -158,6 +158,8 @@
   <Ordo_BillThings_Downed>Downed: {0}</Ordo_BillThings_Downed>
   <Ordo_BillThings_Missing>Missing {0}</Ordo_BillThings_Missing>
   <Ordo_BillThings_MissingHave>{0} (have {1})</Ordo_BillThings_MissingHave>
+  <Ordo_BillThings_MissingElsewhere>{0} ({1} on other levels)</Ordo_BillThings_MissingElsewhere>
+  <Ordo_BillThings_MissingHaveElsewhere>{0} (have {1}, {2} on other levels)</Ordo_BillThings_MissingHaveElsewhere>
 
   <Ordo_BillThings_InStock>{0} in stock</Ordo_BillThings_InStock>
   <Ordo_BillThings_InStockTip>{0} you can reach for: not forbidden, worn or carried. Any quality and condition.</Ordo_BillThings_InStockTip>

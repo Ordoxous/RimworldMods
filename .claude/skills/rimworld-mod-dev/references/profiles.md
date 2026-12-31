@@ -77,6 +77,7 @@ The table is generated from `tools/profiles/profiles.json`. To add or change a p
 | `billthings` | both | 6 | Harmony, Core, Odyssey, RimBridgeServer, Nice Bill Tab and BillThings (Bill Things): Nice Bill Tab's own layout. Odyssey only because the copied save has it. |
 | `billthings-billmods` | both | 12 | As billthings, plus Better Workbench Management, Nice Bill Tab - Expansion, TD Find Lib and Everybody Gets One: the player's bill mods together, with the side-by-side layout, the person counter and per-person modes. Also No Job Authors, and 1trickPwnyta's Defaults for the default bills. |
 | `billthings-nojobauthors` | both | 7 | As billthings, plus No Job Authors: unfinished items that anyone can finish. |
+| `billthings-multifloors` | both | 8 | As billthings, plus Prepatcher and MultiFloors (Workshop), for ingredients on other levels. |
 | `tweaks-multifloors-bedrolls` | headless | 17 | As tweaks-multifloors-headless, plus Use Bedrolls (Workshop), for the forks compat with its home beds. |
 | `tweaks-multifloors-compat` | headless | 29 | As tweaks-multifloors-odyssey-headless, plus Royalty, VEF, VFE Empire, Alpha Memes, Vanilla Traits Expanded, Sensible Bed Ownership and Use Bedrolls (Workshop), for the forks compat with them. |
 | `tweaks-mechgear` | headless | 12 | As tweaks, plus the mods that decide what happens to a mech's weapon on death and resurrection (Workshop): Mecha Weapon Changer, Non Uno Pinata, Mechanoid Upgrades, BiotechPatch and Forgetful Mech Resurrection. |

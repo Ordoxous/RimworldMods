@@ -9,7 +9,7 @@ Everything about bills: a clearer bills tab, bill groups and crafting policies. 
   - Better Workbench Management (`falconne.BWM`): its "Count when away" becomes a policy setting.
   - Everybody Gets One (`Memegoddess.EverybodyGetsOne`, with TD Find Lib): its person counter becomes a policy setting, and its per-person repeat modes are shared like any other.
   - 1trickPwnyta's Defaults (`defaults.1trickPwnyta`): each bench's default bills, shown and updated from its Bills tab.
-  - MultiFloors: workers, items and stockpiles on a base's other levels count.
+  - MultiFloors: workers and stockpiles on a base's other levels count, and so do items in a recipe's stock count. Ingredients must be on the bench's own level; a card says how many are on the others.
 
 ## The bills tab
 
@@ -70,7 +70,7 @@ A policy is a named set of bill settings, like an apparel or drug policy. Every 
 - `BillCards` replaces `TabBillsDrawer.DrawBillPreview` with a prefix. Nice Bill Tab still lays cards out, drags them and handles clicks, using the height the prefix returns. The prefix shrinks `recipePreviewRect` as the original does, because other mods' postfixes read it.
 - `Drawer` holds every private member of the two mods, looked up once. If one the cards need is gone, Nice Bill Tab draws its own cards.
 - `RecipeRows` adds to the rows with a prefix, which takes clicks before the row does, and a postfix, which draws. `RecipeList` changes the list passed to `DrawRecipeList`. All run after the Expansion's prefixes.
-- `Stock` lists the map's usable items every 2 seconds while the tab is open. `Missing` follows `WorkGiver_DoBill`'s ingredient matching, but doesn't check paths or reservations.
+- `Stock` lists the map's usable items every 2 seconds while the tab is open. `Missing` follows `WorkGiver_DoBill`'s ingredient matching, but doesn't check paths or reservations. With MultiFloors only the bench's own level counts, since a worker looks nowhere else, and MultiFloors brings ingredients over only for a bench set to listen to another level.
 - `BillState` results last 1 second, and at most 2 are renewed in a frame.
 - `SharedAuthors` (`shared/NoJobAuthors`) asks No Job Authors whether a recipe's unfinished items are anyone's. That mod makes `UnfinishedThing.Creator` null and the creator's name "Everyone". By default nobody takes up an item no bill holds; two of its settings change that.
 - `BillGroups` (a `GameComponent`) keeps the groups. The bench's own list stays the one order of the bills. A bill put between two of a group joins it; nothing else reorders or joins on its own, and a group split by something else shows as several sections.
@@ -125,10 +125,14 @@ Those bills keep their own value, and `Mismatches` reports them for the "(!)" ma
 
 `pwsh -NoProfile -File tools/test_matrix.ps1 -Mod BillThings` runs all but the `needsWindow` scenarios.
 
-- Profiles, each windowed and headless: `billthings` (Nice Bill Tab alone), `billthings-nojobauthors` (No Job Authors too) and `billthings-billmods` (BWM, the Expansion, TD Find Lib and Everybody Gets One, and Defaults too).
+- Profiles, each windowed and headless: `billthings` (Nice Bill Tab alone), `billthings-nojobauthors` (No Job Authors too), `billthings-multifloors` (MultiFloors too) and `billthings-billmods` (BWM, the Expansion, TD Find Lib and Everybody Gets One, and Defaults too).
 - `save_old_library` needs a `Mod_BillPolicies_BillPoliciesMod.xml` in the profile's `Config`. Delete `Mod_BillThings_BillThingsMod.xml` there to test the import again.
 - Suites: `setup`, `state`, `recipes`, `groups`, `sync`, `bills`, `save`, `ego`, `defaults`, `ui`.
 - `ordo/stage_billtab` opens the tab on a bench with a bill in each state (`view` for the recipe list, `grouping` for the queue, `defaults` for the default bills window). `ordo/stage_billpolicies` opens the policy windows.
+
+Results, 2026-12-31, game 1.7.5041, with ingredients on the bench's own level only:
+
+- All 52 pass: 48 in `billthings-billmods-headless`, 3 windowed in `billthings-billmods`, 1 in `billthings-multifloors-headless`.
 
 Results, 2026-12-31, game 1.7.5041, with default bills:
 

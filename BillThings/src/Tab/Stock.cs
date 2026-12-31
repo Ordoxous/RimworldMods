@@ -6,13 +6,16 @@ using Verse;
 
 namespace Ordo.BillThings;
 
-public readonly struct MissingIngredient(IngredientCount ingredient, ThingDef onlyDef, float needed, float have)
+public readonly struct MissingIngredient(IngredientCount ingredient, ThingDef onlyDef, float needed, float have, int elsewhere)
 {
     public readonly IngredientCount Ingredient = ingredient;
     // The one thing that would do, or null when several would
     public readonly ThingDef OnlyDef = onlyDef;
     public readonly float Needed = needed;
+    // On the bench's own level
     public readonly float Have = have;
+    // Of everything that would do, on the base's other levels
+    public readonly int Elsewhere = elsewhere;
 }
 
 // What's lying on a map and its other MultiFloors levels, or in shelves that hold things inside, for colonists to use:
@@ -91,6 +94,8 @@ public class Stock
 
     // The recipe's ingredients there isn't enough of, by the rules of WorkGiver_DoBill.TryFindBestBillIngredientsInSet.
     // Without a bill, by what a new bill for the recipe would allow. Paths and reservations aren't looked at.
+    // Only the bench's own level counts: a worker looks for ingredients nowhere else, and MultiFloors brings them from
+    // another level only to a bench set to listen to it.
     public List<MissingIngredient> Missing(
         RecipeDef recipe,
         Bill bill,
@@ -104,6 +109,7 @@ public class Stock
             var found = false;
             var best = 0f;
             var mixed = 0f;
+            var elsewhere = 0;
             foreach (var (def, list) in things)
             {
                 if (!ingredient.filter.Allows(def))
@@ -111,8 +117,12 @@ public class Stock
                 var available = -used.GetValueOrDefault(def);
                 foreach (var thing in list)
                 {
-                    if (Usable(thing, ingredient, recipe, bill, bench))
+                    if (!Usable(thing, ingredient, recipe, bill, bench))
+                        continue;
+                    if (thing.MapHeld == bench.Map)
                         available += thing.stackCount;
+                    else
+                        elsewhere += thing.stackCount;
                 }
 
                 if (available <= 0f)
@@ -144,7 +154,7 @@ public class Stock
             {
                 var only = OnlyDef(ingredient, recipe, bill);
                 var needed = only == null ? ingredient.CountFor(recipe) : ingredient.CountRequiredOfFor(only, recipe, bill);
-                missing.Add(new MissingIngredient(ingredient, only, needed, best));
+                missing.Add(new MissingIngredient(ingredient, only, needed, best, elsewhere));
             }
         }
 

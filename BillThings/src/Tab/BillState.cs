@@ -239,6 +239,11 @@ public class BillState
     )
     {
         var text = missing.Needed.ToString("0.##") + "x " + (missing.OnlyDef?.label ?? missing.Ingredient.filter.Summary);
-        return missing.OnlyDef != null && missing.Have > 0f ? "Ordo_BillThings_MissingHave".Translate(text, missing.Have.ToString("0")) : text;
+        var have = missing.OnlyDef != null && missing.Have > 0f ? missing.Have.ToString("0") : null;
+        if (missing.Elsewhere > 0)
+            return have != null
+                ? "Ordo_BillThings_MissingHaveElsewhere".Translate(text, have, missing.Elsewhere)
+                : "Ordo_BillThings_MissingElsewhere".Translate(text, missing.Elsewhere);
+        return have != null ? "Ordo_BillThings_MissingHave".Translate(text, have) : text;
     }
 }

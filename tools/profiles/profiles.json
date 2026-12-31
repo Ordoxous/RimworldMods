@@ -358,6 +358,12 @@
     "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.odyssey", "brrainz.rimbridgeserver", "andromeda.nicebilltab", "doug.nojobauthors", "ordo.billthings"],
     "saveFrom": "sillyanimalthings"
   },
+  "billthings-multifloors": {
+    "description": "As billthings, plus Prepatcher and MultiFloors (Workshop), for ingredients on other levels.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "zetrith.prepatcher", "ludeon.rimworld", "ludeon.rimworld.odyssey", "telardo.multifloors", "brrainz.rimbridgeserver", "andromeda.nicebilltab", "ordo.billthings"],
+    "saveFrom": "billthings"
+  },
   "tweaks-multifloors-bedrolls": {
     "description": "As tweaks-multifloors-headless, plus Use Bedrolls (Workshop), for the forks compat with its home beds.",
     "variants": ["headless"],
