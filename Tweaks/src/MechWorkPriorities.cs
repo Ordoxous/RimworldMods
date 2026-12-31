@@ -97,7 +97,12 @@ public class GameComponent_MechWorkPriorities : GameComponent
             foreach (var pawn in _saved.Keys.Where(p => p == null || p.Discarded || !p.Dead).ToList())
                 _saved.Remove(pawn);
         }
-        Scribe_Collections.Look(ref _saved, "saved", LookMode.Reference, LookMode.Deep, ref _keys, ref _values);
+        // Every key is dead, and so destroyed: without saveDestroyedKeys the game writes each as null and the copy is lost.
+        // Saves from before that was passed hold such null keys, which needn't be logged as errors
+        Scribe_Collections.Look(
+            ref _saved, "saved", LookMode.Reference, LookMode.Deep, ref _keys, ref _values,
+            logNullErrors: false, saveDestroyedKeys: true
+        );
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
         {
             _saved ??= new Dictionary<Pawn, SavedWorkPriorities>();

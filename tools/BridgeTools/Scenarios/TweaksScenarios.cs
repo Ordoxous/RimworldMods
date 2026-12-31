@@ -104,6 +104,7 @@ public static partial class TweaksScenarios
         new("haul_unpowered_mech_off", "haul_mechs settings", HaulUnpoweredMechOff),
         new("mech_work_priorities_kept", "mech_priorities", context => MechWorkPrioritiesScenario(context, on: true)),
         new("mech_work_priorities_off", "mech_priorities settings", context => MechWorkPrioritiesScenario(context, on: false)),
+        new("mech_work_priorities_saved", "mech_priorities", MechWorkPrioritiesSaved),
         new("levels_hauler_fetches_mech_upstairs", "haul_mechs levels", LevelsHaulerFetchesMech, requiresMod: MultiFloorsId),
         new("bills_count_cache", "bills settings", BillsCountCache),
         new("bwm_count_unique_and_unfinished", "bills bwm_count", context => BwmCountUniqueAndUnfinishedScenario(context, on: true), requiresMod: BwmCountMods),
@@ -1107,6 +1108,57 @@ public static partial class TweaksScenarios
                 context.Check($"with the setting off, its priority was reset: {priority}", priority is > 1 and <= 4);
             var stored = Current.Game.GetComponent<Ordo.Tweaks.GameComponent_MechWorkPriorities>()?.Take(mech);
             context.Check("no copy of its priorities is left behind", stored == null);
+        });
+    }
+
+    // The game is saved and loaded while the lifter is dead: a dead pawn counts as destroyed, and the game writes a reference to
+    // a destroyed thing as null unless told not to
+    private static async Task MechWorkPrioritiesSaved(
+        ScenarioContext context
+    )
+    {
+        await WithSetting("MechsKeepWorkPriorities", "true", async () =>
+        {
+            var mechanitor = context.Mechanitor(-12, 6);
+            var mech = context.ControlledMech("Mech_Lifter", mechanitor, 0, 0);
+            var hauling = WorkTypeDefOf.Hauling;
+            mech.workSettings.SetPriority(hauling, 1);
+            mech.Kill(null);
+            context.Check($"the lifter died: {Stage.Describe(mech)}", mech.Dead && mech.Corpse != null);
+            await context.Step(60);
+
+            var component = Ordo.Tweaks.GameComponent_MechWorkPriorities.Instance;
+            Ordo.Tweaks.GameComponent_MechWorkPriorities loaded = null;
+            var path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "ordo_mechpriorities_save_test.xml");
+            try
+            {
+                Scribe.saver.InitSaving(path, "test");
+                Scribe_Deep.Look(ref component, "component", Current.Game);
+                Scribe.saver.FinalizeSaving();
+                context.Check("the save names the dead lifter", System.IO.File.ReadAllText(path).Contains($"<li>{mech.GetUniqueLoadID()}</li>"));
+
+                // The mech isn't in this file, so its reference is registered by hand, as the game's own load does
+                Scribe.loader.InitLoading(path);
+                Scribe.loader.crossRefs.loadedObjectDirectory.RegisterLoaded(mech);
+                Scribe_Deep.Look(ref loaded, "component", Current.Game);
+                Scribe.loader.FinalizeLoading();
+            }
+            finally
+            {
+                Scribe.ForceStop();
+                System.IO.File.Delete(path);
+            }
+
+            // Only what was loaded may bring the priority back
+            component.Take(mech);
+            var saved = loaded?.Take(mech);
+            context.Check("its priorities were loaded", saved != null);
+            if (saved != null)
+                component.Set(mech, saved);
+
+            context.Check("the lifter came back", ResurrectionUtility.TryResurrect(mech));
+            var priority = mech.workSettings?.GetPriority(hauling) ?? -1;
+            context.Check($"it hauls at priority 1 again: {priority}", priority == 1);
         });
     }
 
