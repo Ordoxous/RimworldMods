@@ -78,6 +78,24 @@ public static partial class TweaksScenarios
             foreach (var shelf in step.Shelves.Concat(off.Shelves))
                 shelf.Destroy();
         }
+
+        // Map Preview generates maps without most of their managers
+        var manager = context.Map.haulDestinationManager;
+        System.Exception error = null;
+        context.Map.haulDestinationManager = null;
+        try
+        {
+            MapGenerator.GenerateContentsIntoMap(Enumerable.Empty<GenStepWithParams>(), context.Map, 1);
+        }
+        catch (System.Exception e)
+        {
+            error = e;
+        }
+        finally
+        {
+            context.Map.haulDestinationManager = manager;
+        }
+        context.Check("generating a map preview, which has no storage manager, doesn't fail" + (error == null ? "" : ": " + error.Message), error == null);
     }
 
     private static void GenerateShelves(

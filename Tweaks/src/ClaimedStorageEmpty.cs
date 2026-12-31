@@ -51,7 +51,8 @@ public static class ClaimedStorageEmpty
     // The map holds only what its generation steps made: a gravship and a scenario's starting base are placed later
     public static void Postfix_GenerateContentsIntoMap(Map map)
     {
-        if (!TweaksSettings.ClaimedStorageEmpty)
+        // Map Preview generates maps without most of their managers
+        if (!TweaksSettings.ClaimedStorageEmpty || map.haulDestinationManager == null)
             return;
         foreach (var storage in map.haulDestinationManager.AllHaulDestinationsListInPriorityOrder.ToList())
         {
