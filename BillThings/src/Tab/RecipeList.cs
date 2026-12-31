@@ -93,6 +93,7 @@ public static class RecipeList
         var bench = TabBillsDrawer.LastSelTable;
         if (filteredRecipes == null || bench is not { Spawned: true })
             return;
+        QueueGroups.DrawBarOverRecipes(ref y, width);
         // Nice Bill Tab's own layout has no search bar to put it beside
         if (TogglesWidth > 0f && searchFrame != Time.frameCount)
         {

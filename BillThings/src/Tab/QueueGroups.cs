@@ -186,17 +186,31 @@ public static class QueueGroups
     {
         __state = default;
         sectionOf.Clear();
-        if (!Active || filteredBills.Count == 0)
+        if (TabBillsDrawer.LastSelTable == null)
             return;
-        Rebuild(filteredBills);
-        DrawBar(new Rect(Margin, y + 2f, width - 4f - Margin * 2f, BarHeight - 4f));
+        var grouped = Active && filteredBills.Count > 0;
+        var bar = new Rect(Margin, y + 2f, width - 4f - Margin * 2f, BarHeight - 4f);
+        if (grouped)
+            Rebuild(filteredBills);
+        if (DefaultBills.Shown)
+        {
+            var size = grouped ? DefaultBillsUi.ButtonWidth : bar.width;
+            DefaultBillsUi.DrawButton(bar.RightPartPixels(size), TabBillsDrawer.LastSelTable);
+            bar.width -= size + 4f;
+        }
+        else if (!grouped)
+            return;
+        if (grouped)
+            DrawBar(bar);
         y += BarHeight;
+        if (filteredBills.Count == 0)
+            return;
         var current = Event.current;
         if (current.type != EventType.mouseDown)
             return;
         if (current.button == 1)
             __state = (true, Find.WindowStack.FloatMenu);
-        else
+        else if (grouped)
             pressed = filteredBills.Where(bill => headers.TryGetValue(bill, out var header) && header.Contains(current.mousePosition))
                 .Select(bill => sectionOf.GetValueOrDefault(bill)).FirstOrDefault(section => section != null);
     }
@@ -207,19 +221,37 @@ public static class QueueGroups
         (bool rightClick, Window menu) __state
     )
     {
-        if (!Active)
-            return;
-        // Nice Bill Tab made its menu for the card under the mouse; this makes it again with the groups' options
+        // Nice Bill Tab made its menu for the card under the mouse; this makes it again with the options from here
         if (__state.rightClick && Find.WindowStack.FloatMenu is { } menu && menu != __state.menu && menu != headerMenu && ITab_Bills_FillTab_Patch.HoveredBill is { } bill
             && menu.GetType() == typeof(FloatMenu))
         {
-            var options = menu.options.Concat(BillOptions(bill)).ToList();
+            var options = menu.options.ToList();
+            if (Active)
+                options.AddRange(BillOptions(bill));
+            if (DefaultBills.Shown)
+            {
+                var selected = SelectedBills(TabBillsDrawer.LastSelTable);
+                options.AddRange(DefaultBillsUi.BillOptions(selected.Contains(bill) ? selected : [bill], TabBillsDrawer.LastSelTable));
+            }
+
             Find.WindowStack.TryRemove(menu, false);
             Find.WindowStack.Add(new FloatMenu(options));
         }
 
-        if (Event.current.type == EventType.repaint && Drawer.IsDragging() && FindDrop(filteredBills, Event.current.mousePosition) is { } drop)
+        if (Active && Event.current.type == EventType.repaint && Drawer.IsDragging() && FindDrop(filteredBills, Event.current.mousePosition) is { } drop)
             DrawDrop(filteredBills, drop, width);
+    }
+
+    // Without bills, Nice Bill Tab's own layout starts with the recipes and draws no queue
+    public static void DrawBarOverRecipes(
+        ref float y,
+        float width
+    )
+    {
+        if (y > 0f || Drawer.SideBySideOn || !DefaultBills.Shown || TabBillsDrawer.LastSelTable == null)
+            return;
+        DefaultBillsUi.DrawButton(new Rect(Margin, y + 2f, width - 4f - Margin * 2f, BarHeight - 4f), TabBillsDrawer.LastSelTable);
+        y += BarHeight;
     }
 
     private static void DrawDrop(

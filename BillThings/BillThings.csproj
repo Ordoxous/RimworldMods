@@ -7,5 +7,7 @@
              counter's search type -->
         <WorkshopReference Include="Everybody_Gets_One" WorkshopId="3530806680" />
         <WorkshopReference Include="TD_Find_Lib" WorkshopId="3529443295" />
+        <!-- Optional: 1trickPwnyta's Defaults holds the default bills of each workbench -->
+        <WorkshopReference Include="Defaults" WorkshopId="3285178686" />
     </ItemGroup>
 </Project>

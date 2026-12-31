@@ -8,6 +8,7 @@ Everything about bills: a clearer bills tab, bill groups and crafting policies. 
   - Nice Bill Tab - Expansion (`HICON.NiceBillTabExpansion`): its side-by-side layout.
   - Better Workbench Management (`falconne.BWM`): its "Count when away" becomes a policy setting.
   - Everybody Gets One (`Memegoddess.EverybodyGetsOne`, with TD Find Lib): its person counter becomes a policy setting, and its per-person repeat modes are shared like any other.
+  - 1trickPwnyta's Defaults (`defaults.1trickPwnyta`): each bench's default bills, shown and updated from its Bills tab.
   - MultiFloors: workers, items and stockpiles on a base's other levels count.
 
 ## The bills tab
@@ -41,6 +42,15 @@ Click a header to collapse it, drag it to move the whole group, right-click it f
 - **Groups** switches to Nice Bill Tab's category view, with apparel by its outer layer, weapons by melee damage or range, and body parts by where they go. Other recipes keep the game's categories.
 - **Add all** on a group adds a bill for each recipe in it that the bench has none for, as a bill group. It asks first for more than 5.
 
+### Default bills
+
+With 1trickPwnyta's Defaults, **Default bills** in the bar above the queue says how many bills a new bench of this kind starts with. It turns amber when this bench's bills aren't the same, and its tooltip lists each default with what differs. It shows on a bench without bills too.
+
+- Clicking it opens a window that stays open while bills are changed in the tab. Each default is beside this bench's bill for it: **Update** takes the bill's settings, **Add bill here** adds the bill, **Edit...** opens Defaults' own editor, the tick is Defaults' "use", and the bin removes it. Bills that aren't defaults are listed below, with **Make default**.
+- **Update from this bench** updates and adds all of them, and leaves defaults without a bill here. **Match this bench** makes the list exactly this bench's bills, in their order, and asks before removing any. **Reorder...** opens Defaults' own list.
+- A bill's right-click menu has *Update its default bill* or *Make it a default bill*, for all the selected bills at once.
+- Benches with the same recipes share a list, as in Defaults.
+
 ## Crafting policies
 
 A policy is a named set of bill settings, like an apparel or drug policy. Every bill under it shares those settings, except the ones the policy keeps per bill. The target count is per bill by default.
@@ -67,6 +77,14 @@ A policy is a named set of bill settings, like an apparel or drug policy. Every 
 - `QueueGroups` draws the headers as part of a section's first card, which gets taller, and makes a collapsed group's cards 0 high. Nice Bill Tab does the dragging; `HandleBillDrop` is replaced, and `FindDrop` decides where a drop goes.
 - `RecipeTypes` gives each recipe its path of categories. Kinds the game has no category for are `ThingCategoryDef`s kept out of the `DefDatabase`. `RecipeGroups` builds Nice Bill Tab's tree from them.
 - Settings load in the `TabPatches` static constructor, not the `Mod` constructor: the library names repeat and store modes by def, and lost them when it was read before the defs. The first load brings the library over from `Mod_BillPolicies_BillPoliciesMod.xml`, which stays as it is.
+
+## How the default bills work (`src/Defaults`)
+
+- `DefaultBills` is the adapter for Defaults: it reads and changes its `WorkbenchBillStore` lists, and only copies bills with its own `BillTemplate.FromBill` and `ToBill`. Changes from the window are written to Defaults' settings when the window closes, those from the menu at once.
+- Defaults and bills aren't linked in any way, so `Compare` pairs them by recipe: identical ones first, then those of the same name, then in order.
+- Differences are found by making a template of the bill and comparing. Settings the bill's repeat mode doesn't use, and ingredients the recipe can't use, don't count. A repeat count lower than the default's doesn't either, since it goes down with work; an update keeps the default's.
+- What a default can't hold: a named colonist, a stockpile ("Specific stockpile" becomes "Best stockpile"), Everybody Gets One's counter, a crafting policy. That's Defaults' format.
+- Defaults' own save button in the bill window always adds another default. It does nothing for a bench whose list was never opened, though it says it saved.
 
 ## How the policies work (`src/Policies`)
 
@@ -107,10 +125,15 @@ Those bills keep their own value, and `Mismatches` reports them for the "(!)" ma
 
 `pwsh -NoProfile -File tools/test_matrix.ps1 -Mod BillThings` runs all but the `needsWindow` scenarios.
 
-- Profiles, each windowed and headless: `billthings` (Nice Bill Tab alone), `billthings-nojobauthors` (No Job Authors too) and `billthings-billmods` (BWM, the Expansion, TD Find Lib and Everybody Gets One too).
+- Profiles, each windowed and headless: `billthings` (Nice Bill Tab alone), `billthings-nojobauthors` (No Job Authors too) and `billthings-billmods` (BWM, the Expansion, TD Find Lib and Everybody Gets One, and Defaults too).
 - `save_old_library` needs a `Mod_BillPolicies_BillPoliciesMod.xml` in the profile's `Config`. Delete `Mod_BillThings_BillThingsMod.xml` there to test the import again.
-- Suites: `setup`, `state`, `recipes`, `groups`, `sync`, `bills`, `save`, `ego`, `ui`.
-- `ordo/stage_billtab` opens the tab on a bench with a bill in each state (`view` for the recipe list, `grouping` for the queue). `ordo/stage_billpolicies` opens the policy windows.
+- Suites: `setup`, `state`, `recipes`, `groups`, `sync`, `bills`, `save`, `ego`, `defaults`, `ui`.
+- `ordo/stage_billtab` opens the tab on a bench with a bill in each state (`view` for the recipe list, `grouping` for the queue, `defaults` for the default bills window). `ordo/stage_billpolicies` opens the policy windows.
+
+Results, 2026-12-31, game 1.7.5041, with default bills:
+
+- All 51 pass: 38 in `billthings-headless` (without Defaults), 10 in `billthings-billmods-headless`, 3 windowed in `billthings-billmods`.
+- Looked at: the default bills window and the button in the side-by-side layout. Not looked at: the button on a bench without bills in Nice Bill Tab's own layout, the button's tooltip, the right-click options in the real menu.
 
 Results, 2026-12-29, game 1.7.5041, with No Job Authors support:
 
@@ -138,6 +161,7 @@ Results, 2026-12-28, game 1.7.5041:
 - 2026-12-28: became part of Bill Things, with the clearer bills tab, bill groups and recipe groups. Fixed library entries losing their repeat and store modes when the game restarted.
 - 2026-12-28: progress and starter of unfinished items on the cards.
 - 2026-12-29: with No Job Authors, bills with an unfinished item no longer say "Only Everyone can finish it".
+- 2026-12-31: default bills of 1trickPwnyta's Defaults on the bench: compared, updated and added from its bills.
 
 ## Open questions
 

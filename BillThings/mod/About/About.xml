@@ -31,6 +31,7 @@
     <li>Memegoddess.EverybodyGetsOne</li>
     <li>telardo.MultiFloors</li>
     <li>doug.nojobauthors</li>
+    <li>defaults.1trickPwnyta</li>
   </loadAfter>
   <packageId>Ordo.BillThings</packageId>
   <description>Everything about bills: a clearer bills tab, bill groups, and crafting policies. Made for Nice Bill Tab, and works with Nice Bill Tab - Expansion's side-by-side layout.
@@ -56,6 +57,8 @@ Crafting policies: set up "Do until X, normal to legendary, count equipped, best
 - Save policies to a library shared by every save, and have chosen ones added to every new game.
 
 With Better Workbench Management, "Count when away" is a policy setting too. With Everybody Gets One, so is the person counter behind its "X per person" modes.
+
+With 1trickPwnyta's Defaults, a button above the queue shows the bench's default bills and how its own bills differ from them. Update one default or all of them from the bench's bills, or from a bill's right-click menu.
 
 Each part of the bills tab can be switched off in the mod settings. Replaces Crafting Policies (Ordo.BillPolicies): its policies, in saves and in the library, carry over. Safe to add to a save. Safe to remove: each bill keeps the settings it has.</description>
 </ModMetaData>

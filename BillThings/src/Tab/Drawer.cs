@@ -91,11 +91,14 @@ public static class Drawer
     // The category view keeps its tree until told otherwise. RefreshTree would also make the Expansion forget its order.
     public static void ForgetTree() => treeRoot?.SetValue(null, null);
 
+    // The Expansion draws the queue in a column of its own
+    public static bool SideBySideOn => sideBySideOn?.Invoke(null, null) is true;
+
     public static void ScrollQueueTo(
         float y
     )
     {
-        var field = sideBySideOn?.Invoke(null, null) is true ? expansionScroll : ownScroll;
+        var field = SideBySideOn ? expansionScroll : ownScroll;
         field?.SetValue(null, new Vector2(0f, Mathf.Max(0f, y - 6f)));
     }
 }

@@ -324,9 +324,9 @@
     "saveFrom": "sillyanimalthings"
   },
   "billthings-billmods": {
-    "description": "As billthings, plus Better Workbench Management, Nice Bill Tab - Expansion, TD Find Lib and Everybody Gets One: the player's bill mods together, with the side-by-side layout, the person counter and per-person modes. Also No Job Authors.",
+    "description": "As billthings, plus Better Workbench Management, Nice Bill Tab - Expansion, TD Find Lib and Everybody Gets One: the player's bill mods together, with the side-by-side layout, the person counter and per-person modes. Also No Job Authors, and 1trickPwnyta's Defaults for the default bills.",
     "variants": ["windowed", "headless"],
-    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.odyssey", "falconne.bwm", "doug.nojobauthors", "brrainz.rimbridgeserver", "memegoddess.tdfindlib", "memegoddess.everybodygetsone", "andromeda.nicebilltab", "hicon.nicebilltabexpansion", "ordo.billthings"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.odyssey", "falconne.bwm", "doug.nojobauthors", "brrainz.rimbridgeserver", "memegoddess.tdfindlib", "memegoddess.everybodygetsone", "andromeda.nicebilltab", "hicon.nicebilltabexpansion", "defaults.1trickpwnyta", "ordo.billthings"],
     "saveFrom": "sillyanimalthings"
   },
   "billthings-nojobauthors": {

@@ -202,6 +202,46 @@
   <Ordo_BillThings_GroupTip>{0}\n\nClick to collapse or expand, drag to move the whole group, right-click for more. Drop a bill on it to add it.</Ordo_BillThings_GroupTip>
   <Ordo_BillThings_GroupTipAuto>{0}\n\nClick to collapse or expand, drag to move these bills, right-click for more.</Ordo_BillThings_GroupTipAuto>
 
+  <!-- Default bills, from 1trickPwnyta's Defaults -->
+  <Ordo_BillThings_defaultBills>Default bills button above the queue</Ordo_BillThings_defaultBills>
+  <Ordo_BillThings_DefaultsButton>Default bills: {0}</Ordo_BillThings_DefaultsButton>
+  <Ordo_BillThings_DefaultsTip>Bills a new {0} starts with, compared with this one's. Click to change them.</Ordo_BillThings_DefaultsTip>
+  <Ordo_BillThings_DefaultsTitle>Default bills: {0}</Ordo_BillThings_DefaultsTitle>
+  <Ordo_BillThings_DefaultsIntro>Every new workbench of these kinds starts with these bills, in every game: {0}. Changing them doesn't change benches already built.</Ordo_BillThings_DefaultsIntro>
+  <Ordo_BillThings_DefaultsHeader>Defaults</Ordo_BillThings_DefaultsHeader>
+  <Ordo_BillThings_OthersHeader>Bills here that aren't defaults</Ordo_BillThings_OthersHeader>
+  <Ordo_BillThings_Default_None>No default bills for this workbench yet.</Ordo_BillThings_Default_None>
+  <Ordo_BillThings_Default_Others>Bills here that aren't defaults: {0}</Ordo_BillThings_Default_Others>
+  <Ordo_BillThings_Default_More>and {0} more</Ordo_BillThings_Default_More>
+  <Ordo_BillThings_Default_Same>Same as the bill here</Ordo_BillThings_Default_Same>
+  <Ordo_BillThings_Default_Differs>{0} settings differ from the bill here</Ordo_BillThings_Default_Differs>
+  <Ordo_BillThings_Default_NoBill>No bill for it here</Ordo_BillThings_Default_NoBill>
+  <Ordo_BillThings_Default_Difference>{0}: {1}, here {2}</Ordo_BillThings_Default_Difference>
+  <Ordo_BillThings_Default_Name>Name</Ordo_BillThings_Default_Name>
+  <Ordo_BillThings_Default_Ingredients>Ingredients here</Ordo_BillThings_Default_Ingredients>
+  <Ordo_BillThings_Default_CountItems>Also counted here</Ordo_BillThings_Default_CountItems>
+  <Ordo_BillThings_Default_IngredientHitPoints>Ingredient hit points</Ordo_BillThings_Default_IngredientHitPoints>
+  <Ordo_BillThings_Default_IngredientQuality>Ingredient quality</Ordo_BillThings_Default_IngredientQuality>
+  <Ordo_BillThings_DifferencesTip>The default's value, then the bill's:</Ordo_BillThings_DifferencesTip>
+  <Ordo_BillThings_UpdateAll>Update from this bench ({0})</Ordo_BillThings_UpdateAll>
+  <Ordo_BillThings_UpdateAllTip>Give every default the settings of its bill here, and make the other bills here defaults too. Defaults without a bill here stay as they are.</Ordo_BillThings_UpdateAllTip>
+  <Ordo_BillThings_ReplaceDefaults>Match this bench</Ordo_BillThings_ReplaceDefaults>
+  <Ordo_BillThings_ReplaceDefaultsTip>Make the defaults exactly the bills here, in the same order. Defaults without a bill here are removed.</Ordo_BillThings_ReplaceDefaultsTip>
+  <Ordo_BillThings_ReplaceDefaultsConfirm>These defaults have no bill here and will be removed:\n\n{0}</Ordo_BillThings_ReplaceDefaultsConfirm>
+  <Ordo_BillThings_OwnList>Reorder...</Ordo_BillThings_OwnList>
+  <Ordo_BillThings_OwnListTip>Open the Defaults mod's own list of these bills, where you can drag them into another order.</Ordo_BillThings_OwnListTip>
+  <Ordo_BillThings_RemoveDefaultTip>Remove from the defaults. The bill here stays.</Ordo_BillThings_RemoveDefaultTip>
+  <Ordo_BillThings_UsedTip>Give this bill to new workbenches. Off keeps the default without using it.</Ordo_BillThings_UsedTip>
+  <Ordo_BillThings_EditDefault>Edit...</Ordo_BillThings_EditDefault>
+  <Ordo_BillThings_UpdateFromBill>Update</Ordo_BillThings_UpdateFromBill>
+  <Ordo_BillThings_MakeDefault>Make default</Ordo_BillThings_MakeDefault>
+  <Ordo_BillThings_AddToBench>Add bill here</Ordo_BillThings_AddToBench>
+  <Ordo_BillThings_UpdateDefault>Update its default bill</Ordo_BillThings_UpdateDefault>
+  <Ordo_BillThings_UpdateDefaults>Update the default bills of {0} bills</Ordo_BillThings_UpdateDefaults>
+  <Ordo_BillThings_AddDefault>Make it a default bill</Ordo_BillThings_AddDefault>
+  <Ordo_BillThings_AddDefaults>Make {0} bills default bills</Ordo_BillThings_AddDefaults>
+  <Ordo_BillThings_DefaultsSaved>Default bills updated: {0}</Ordo_BillThings_DefaultsSaved>
+
   <!-- Recipe groups -->
   <Ordo_BillThings_recipeTypes>Group recipes by apparel layer, weapon type and body part</Ordo_BillThings_recipeTypes>
   <Ordo_BillThings_RecipeGroups>Groups</Ordo_BillThings_RecipeGroups>

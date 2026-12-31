@@ -12,7 +12,7 @@ namespace Ordo.BridgeTools.Scenarios;
 
 public sealed class BillThingsTabTools
 {
-    [Tool("ordo/stage_billtab", Description = "Clear a site and open the Bills tab on a bench whose bills are in each state: ready, missing ingredients, satisfied, over target, suspended and left unfinished. bench: FabricationBench (default, prosthetics that share an icon), ElectricStove (batch sizes) or another work table's defName. select: index of a bill to select, -1 for none. makeable: list only makeable recipes. view: 0 large, 1 compact, 2 categories. grouping: 0 none, 1 my groups (makes two), 2 by product, 3 by policy. Don't save afterwards.")]
+    [Tool("ordo/stage_billtab", Description = "Clear a site and open the Bills tab on a bench whose bills are in each state: ready, missing ingredients, satisfied, over target, suspended and left unfinished. bench: FabricationBench (default, prosthetics that share an icon), ElectricStove (batch sizes) or another work table's defName. select: index of a bill to select, -1 for none. makeable: list only makeable recipes. view: 0 large, 1 compact, 2 categories. grouping: 0 none, 1 my groups (makes two), 2 by product, 3 by policy. defaults: with 1trickPwnyta's Defaults, make most of the bills default bills, change some, and open the default bills window. Don't save afterwards.")]
     public static object StageBillTab(
         IRimBridgeContext bridge,
         CancellationToken cancellationToken,
@@ -20,7 +20,8 @@ public sealed class BillThingsTabTools
         int select = -1,
         bool makeable = false,
         int view = 1,
-        int grouping = 1
+        int grouping = 1,
+        bool defaults = false
     )
     {
         var stage = ScenarioContext.OnClearedMap(bridge, cancellationToken, out var problem);
@@ -69,6 +70,18 @@ public sealed class BillThingsTabTools
         {
             BillGroups.Instance.Make("Everyday", table.BillStack.Bills.Take(3).ToList());
             BillGroups.Instance.Make("Raid prep", table.BillStack.Bills.Skip(4).Take(2).ToList()).collapsed = true;
+        }
+
+        if (defaults && DefaultBills.Active)
+        {
+            foreach (var row in DefaultBills.Compare(table).Where(row => row.Bill != null).Skip(1).ToList())
+                DefaultBills.Update(row, table);
+            var changed = (Bill_Production)table.BillStack[1];
+            changed.targetCount += 7;
+            changed.qualityRange = new QualityRange(QualityCategory.Good, QualityCategory.Legendary);
+            ((Bill_Production)table.BillStack[4]).repeatCount = 6;
+            table.BillStack.Delete(table.BillStack.Bills.Last());
+            Find.WindowStack.Add(new Dialog_DefaultBills(table));
         }
 
         NiceBillTab.Settings.RecipeListMode = view;

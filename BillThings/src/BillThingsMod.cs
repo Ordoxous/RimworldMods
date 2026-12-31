@@ -20,6 +20,7 @@ public class BillThingsSettings : ModSettings
     public bool iconBadges = true;
     public bool queueGroups = true;
     public bool recipeTypes = true;
+    public bool defaultBills = true;
 
     // Chosen above the queue, not in the settings window
     public QueueGrouping grouping = QueueGrouping.Mine;
@@ -44,6 +45,7 @@ public class BillThingsSettings : ModSettings
         Scribe_Values.Look(ref iconBadges, "iconBadges", true);
         Scribe_Values.Look(ref queueGroups, "queueGroups", true);
         Scribe_Values.Look(ref recipeTypes, "recipeTypes", true);
+        Scribe_Values.Look(ref defaultBills, "defaultBills", true);
         Scribe_Values.Look(ref grouping, "grouping", QueueGrouping.Mine);
         Library.Look(ref library);
     }
@@ -97,6 +99,8 @@ public class BillThingsMod : Mod
         Checkbox(nameof(Settings.workProgress), ref Settings.workProgress);
         Checkbox(nameof(Settings.hoverControls), ref Settings.hoverControls);
         Checkbox(nameof(Settings.queueGroups), ref Settings.queueGroups);
+        if (DefaultBills.Active)
+            Checkbox(nameof(Settings.defaultBills), ref Settings.defaultBills);
         listing.Gap();
         listing.Label("Ordo_BillThings_RecipesHeader".Translate().Colorize(ColoredText.TipSectionTitleColor));
         Checkbox(nameof(Settings.queuedMarks), ref Settings.queuedMarks);
