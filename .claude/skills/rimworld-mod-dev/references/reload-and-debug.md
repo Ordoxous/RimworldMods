@@ -39,6 +39,20 @@ It asks the running game which build it loaded (`moduleVersionId` in `ordo/runti
 - **`dotnet` on PATH:** a runtime-only install can come before `~/.dotnet`, and building with it fails with "SDK not found". Since 2026-12-16 the script, like `.run/Deploy.ps1`, uses the first `dotnet` that has an SDK.
 - `ordo/apply_update` with no delta paths fails for every assembly ("The assembly update failed."): the runtime rejects an empty delta. It says nothing about whether real deltas will apply; try a real one.
 
+### Writing a fix that hot reloads
+
+Aim for this in the first version of a fix, where possible. Applying it to the player's game still waits until they ask.
+
+1. **Look for a hook that already runs** at the broken spot: a patch method of ours, a method it calls, or a shared hook such as the MultiFloors fork's `NeedsAcrossLevels` (every job giver's `TryIssueJobPackage`). `ordo/patches` shows what's patched in the running game.
+2. **Change only bodies without lambdas, local functions or queries**, and put new logic in new methods or types. Startup tables aren't rebuilt and lookups may have cached the old answer, so handle both in the method that reads them.
+3. **Dry-run it on the player's game**: `hot_reload.ps1 -Project <Mod> -Game Live -DryRun -Files <path>`. It lists the methods it would update.
+4. **Test it the way it will be applied**: start a test game on the build without the fix, see the new scenario fail, hot reload the fix, see it pass.
+5. **Then make the lasting version**, if the clean code isn't the reloadable one, and deploy, test and promote it for the next start.
+
+Example (2026-12-31, the fork's Fix 92): the clean fix was one row in a static table, which is built at startup and whose initializer has lambdas. A few lines in `IndexOf`, which reads the table, added the row in the running game; the row itself replaced them afterwards.
+
+When it can't be done (a new Harmony patch, a changed signature, a new def class), write the clean fix and say it needs a restart.
+
 ### The bridge tools
 
 The bridge tools hot reload the same way: `hot_reload.ps1 -Project BridgeTools`. Checked on 2026-11-13, by editing a tool's method and an async scenario, then reverting both as a chained second delta. RimBridgeServer loads them with `Assembly.LoadFile` into their own non-collectible load context, which the runtime accepts.
