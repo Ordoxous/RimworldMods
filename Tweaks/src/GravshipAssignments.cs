@@ -1,6 +1,5 @@
 using HarmonyLib;
 using RimWorld;
-using RimWorld.Planet;
 using Verse;
 
 namespace Ordo.Tweaks;
@@ -40,29 +39,9 @@ public static class GravshipAssignments
         for (var i = owners.Count - 1; i >= 0; i--)
         {
             var owner = owners[i];
-            if (owner.DestroyedOrNull() || (!owner.SpawnedOrAnyParentSpawned && !IsAway(owner)))
+            if (owner.DestroyedOrNull() || (!owner.SpawnedOrAnyParentSpawned && !AwayPawns.IsAway(owner)))
                 __instance.TryUnassignPawn(owner);
         }
         return false;
-    }
-
-    // Off every map, but coming back
-    private static bool IsAway(Pawn pawn)
-    {
-        if (pawn.Dead || (pawn.Faction != Faction.OfPlayer && pawn.HostFaction != Faction.OfPlayer))
-            return false;
-
-        return Find.WorldPawns.GetSituation(pawn) switch
-        {
-            // Not a world pawn: on a deck still to land, or in an outpost
-            WorldPawnSituation.None => true,
-            WorldPawnSituation.CaravanMember => true,
-            WorldPawnSituation.InTravelingTransportPod => true,
-            WorldPawnSituation.Borrowed => true,
-            WorldPawnSituation.ReservedByQuest => true,
-            WorldPawnSituation.Teleporting => true,
-            // Left behind with the old map (Free), kidnapped or for sale
-            _ => false
-        };
     }
 }

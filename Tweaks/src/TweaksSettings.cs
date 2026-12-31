@@ -64,6 +64,8 @@ internal static class TweaksSettings
         Tweaks.CombatOnlyAutocast.Active && ModCompatibility && GetBool("CombatOnlyAutocast", true);
     public static bool ImmersiveFilterGravship =>
         Tweaks.ImmersiveFilterGravship.Active && ModCompatibility && GetBool("ImmersiveFilterGravship", true);
+    public static bool KeepConvertingAway =>
+        Tweaks.KeepConvertingAway.Active && ModCompatibility && GetBool("KeepConvertingAway", true);
     public static bool DiagonalLampsGravship =>
         Tweaks.DiagonalLampsGravship.Active && ModCompatibility && GetBool("DiagonalLampsGravship", true);
     public static bool VacBarrierRoofs =>

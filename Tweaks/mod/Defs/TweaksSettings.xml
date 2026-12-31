@@ -761,6 +761,18 @@
             </settings>
           </li>
           <li Class="Ordo.Tweaks.RequiresMods">
+            <label>Keep Converting</label>
+            <mods><li>Linnun.KeepConverting</li></mods>
+            <settings>
+              <li Class="XmlExtensions.Setting.Checkbox">
+                <key>KeepConvertingAway</key>
+                <defaultValue>true</defaultValue>
+                <label>Keep Converting: guides who are away keep their target</label>
+                <tooltip>A guide set to keep converting someone remembers the target while off the map, such as in a shuttle, transport pod, caravan or biosculpter, and goes on when they are back. Without it, the target is cleared as soon as Keep Converting checks on them.</tooltip>
+              </li>
+            </settings>
+          </li>
+          <li Class="Ordo.Tweaks.RequiresMods">
             <label>Directional Lights</label>
             <mods><li>Sugarcube.DirectionalLights.Framework</li></mods>
             <settings>
