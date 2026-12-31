@@ -6,7 +6,7 @@ Everything about bills: a clearer bills tab, bill groups and crafting policies. 
 - Namespace `Ordo.BillThings` for the tab. The policies stay in `Ordo.BillPolicies`: saves name `Ordo.BillPolicies.CraftingPolicies`, so renaming it would lose every save's policies.
 - Needs Harmony and Nice Bill Tab (`Andromeda.NiceBillTab`). Optional:
   - Nice Bill Tab - Expansion (`HICON.NiceBillTabExpansion`): its side-by-side layout.
-  - Better Workbench Management (`falconne.BWM`): its "Count when away" becomes a policy setting.
+  - Better Workbench Management (`falconne.BWM`): its "Count when away" becomes a policy setting, and linked bills share a policy.
   - Everybody Gets One (`Memegoddess.EverybodyGetsOne`, with TD Find Lib): its person counter becomes a policy setting, and its per-person repeat modes are shared like any other.
   - 1trickPwnyta's Defaults (`defaults.1trickPwnyta`): each bench's default bills, shown and updated from its Bills tab.
   - MultiFloors: workers and stockpiles on a base's other levels count, and so do items in a recipe's stock count. Ingredients must be on the bench's own level; a card says how many are on the others.
@@ -61,7 +61,8 @@ A policy is a named set of bill settings, like an apparel or drug policy. Every 
   - **Settings:** every setting with an editor for the policy's value (the bill window's own widgets) and a **Shared** checkbox. An edit goes to every bill under the policy at once. *Save to library* and *Add from library...* are at the top.
   - **Bills:** the bills under the policy. A bill that can't take a setting is flagged "(!)" with the reasons. *Re-apply* (per bill, or *Re-apply to all*) gives a bill the policy's shared settings again; it's shown per bill only when it would change something. *Add bills...* opens a picker of every production bill on every map, by workbench: tick bills, or a whole bench, to put them under the policy or take them off. It has a search box and can hide bills under other policies.
   - **New bills:** which new bills start under this policy: any bill, by what the bill makes (apparel, weapons, meals, drugs, medicine, furniture and buildings, everything else), or by workbench. A workbench scope beats a product kind, which beats "Any new bill". Each scope belongs to one policy; ticking one takes it from another, which the page names. Vanilla's "make default" icon opens this page.
-- **Copy and paste:** a pasted bill keeps the policy of the bill it was copied from, or none. It never gets a new-bill scope's policy.
+- **Copy and paste:** a pasted bill keeps the policy of the bill it was copied from, or none. It never gets a new-bill scope's policy. Better Workbench Management's paste does the same; its "paste settings" into a bill already there leaves that bill's policy alone.
+- **Linked bills** (Better Workbench Management's "paste and link"): a linked bill takes the policy of the bill it was copied from, or none if that has none. Changing the policy of one changes it for all of them, until the link is broken. Bills linked before 2026-12-31 take the first policy any of their set has.
 - **Library:** *Save to library* keeps the policy in the mod's settings, shared by every save, without stockpiles or named colonists. *Add from library...* makes a new policy from an entry; it takes the entry's new-bill scopes only where no policy here has them. In the mod's settings, each entry can be deleted or marked *Add to new games*.
 - **Everybody Gets One:** "Who counts as a person" is a setting, shared by default. Editing a bill's counter in EGO's editor changes it for every bill under the policy. Each bill gets its own copy, counting people on its own map. The manage window's button opens EGO's editor on the policy's counter.
 
@@ -91,10 +92,11 @@ A policy is a named set of bill settings, like an apparel or drug policy. Every 
 | File | What it does |
 |---|---|
 | `BillSettings.cs` | `PolicyField` (the shareable settings, saved by name) and `BillSettings`. `BillSettings` reads the fields from a bill, compares and copies them, checks whether each can apply to a bill (`CanApply`, with a reason), applies them, describes them, strips game-only references for the library, and saves. `SlotGroups` lists, labels and saves stockpile/shelf references the way `Bill_Production` does. `Bwm` is the NoInlining adapter for BWM's `ExtendedBillDataStorage.CountAway`. |
+| `BwmLinks.cs` | NoInlining adapter for BWM's sets of linked bills. `CraftingPolicies.Assign` gives a policy to the whole set. `SyncLinks`, before each sync, handles a bill just linked: BWM adds it as a new bill, copies the settings onto it and only then links it, so until then it can be under a new-bill policy, which mustn't take those settings. |
 | `Ego.cs` | NoInlining adapter for Everybody Gets One. It exports a bill's counter as TD Find Lib XML of a map-less copy, applies XML to a bill (`CloneForUseSingle` on the bill's map, as EGO's own paste does), describes counters, and opens EGO's editor. |
 | `CraftingPolicy.cs` | A `Policy` subclass: `settings`, `perBill` (fields not shared; default repeat count, target count, unpause at), `newBills` (scopes) and `bills` (saved by reference). `NewBillScope` holds the scopes: `any`, `kind:<ProductKind>`, `bench:<defName>`. |
 | `CraftingPolicies.cs` | The `GameComponent`: every policy and the bill → policy lookup. Assign, delete, share switching, `SetValue` (manage-window edits), `Reapply`, `Mismatches`, new-bill scopes, the sync, EGO counter watching, and adding library policies to new games. |
-| `PolicyPatches.cs` | Postfixes. `Dialog_BillConfig.DoWindowContents` draws the button. `Bill_Production.Clone` + `BillStack.AddBill` carry policies across copy/paste and give new bills their scope's policy. `Bill_Production.Notify_IterationCompleted` marks a finished iteration's count drop as the game's, not the player's. |
+| `PolicyPatches.cs` | Postfixes. `Dialog_BillConfig.DoWindowContents` draws the button. `Bill_Production.Clone` + `BillStack.AddBill` carry policies across copy/paste and give new bills their scope's policy. `Bill_Production.Notify_IterationCompleted` marks a finished iteration's count drop as the game's, not the player's. BWM's `ExtendedBillDataStorage.MirrorBills` gives a bill it pasted the copied bill's policy: BWM makes a new bill instead of cloning. |
 | `PolicyTag.cs` | The policy name on bill rows. It postfixes `Bill.DoInterface` for vanilla rows and `TabBillsDrawer.DrawBillPreview`. `BillCards` gives it the space through `NiceBillTabTag.tagArea`. Positions come from those methods' layouts. Nice Bill Tab's postfix gets `recipePreviewRect` after its body has shrunk it, which the screenshot confirmed. |
 | `Dialog_ManageCraftingPolicies.cs`, `PolicyEditors.cs`, `Dialog_AddBills.cs` | The manage window and its pages, the per-field value editors, and the bulk bill picker. |
 | `Library.cs` | The library: `LibraryEntry`, its list in the settings window, and `BillPoliciesSettings`, which reads the old mod's settings file. |
@@ -129,6 +131,10 @@ Those bills keep their own value, and `Mismatches` reports them for the "(!)" ma
 - `save_old_library` needs a `Mod_BillPolicies_BillPoliciesMod.xml` in the profile's `Config`. Delete `Mod_BillThings_BillThingsMod.xml` there to test the import again.
 - Suites: `setup`, `state`, `recipes`, `groups`, `sync`, `bills`, `save`, `ego`, `defaults`, `ui`.
 - `ordo/stage_billtab` opens the tab on a bench with a bill in each state (`view` for the recipe list, `grouping` for the queue, `defaults` for the default bills window). `ordo/stage_billpolicies` opens the policy windows.
+
+Results, 2026-12-31, game 1.7.5041, with linked and pasted bills keeping their policy:
+
+- All 54 pass: 50 in `billthings-billmods-headless`, 3 windowed in `billthings-billmods`, 1 in `billthings-multifloors-headless`.
 
 Results, 2026-12-31, game 1.7.5041, with ingredients on the bench's own level only:
 
@@ -166,6 +172,7 @@ Results, 2026-12-28, game 1.7.5041:
 - 2026-12-28: progress and starter of unfinished items on the cards.
 - 2026-12-29: with No Job Authors, bills with an unfinished item no longer say "Only Everyone can finish it".
 - 2026-12-31: default bills of 1trickPwnyta's Defaults on the bench: compared, updated and added from its bills.
+- 2026-12-31: bills linked with Better Workbench Management share their crafting policy, and bills pasted with it keep theirs.
 
 ## Open questions
 

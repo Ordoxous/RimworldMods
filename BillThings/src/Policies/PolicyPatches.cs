@@ -27,6 +27,10 @@ public static class PolicyPatches
             "Bill_Production.Notify_IterationCompleted",
             "finishing a bill with a shared repeat count lowers the count on every bill of its policy",
             postfix: new HarmonyMethod(typeof(PolicyPatches), nameof(IterationCompleted_Postfix)));
+        if (BillSettings.BwmActive)
+            harmony.TryPatch(BwmLinks.MirrorBills(), "ExtendedBillDataStorage.MirrorBills",
+                "bills pasted with Better Workbench Management don't keep their crafting policy",
+                postfix: new HarmonyMethod(typeof(PolicyPatches), nameof(MirrorBills_Postfix)));
         PolicyTag.Patch(harmony);
     }
 
@@ -50,6 +54,20 @@ public static class PolicyPatches
     {
         if (bill is Bill_Production production)
             CraftingPolicies.Instance?.Notify_Added(production);
+    }
+
+    // Better Workbench Management pastes a new bill and copies the settings onto it, rather than cloning the copied one.
+    // Not when it pastes settings into a bill already there (preserveTargetProduct), or keeps linked bills the same.
+    public static void MirrorBills_Postfix(
+        Bill_Production sourceBill,
+        Bill_Production destinationBill,
+        bool preserveTargetProduct,
+        bool initialCopy
+    )
+    {
+        var policies = CraftingPolicies.Instance;
+        if (initialCopy && !preserveTargetProduct)
+            policies?.Assign(destinationBill, policies.PolicyOf(sourceBill));
     }
 
     public static void IterationCompleted_Postfix(

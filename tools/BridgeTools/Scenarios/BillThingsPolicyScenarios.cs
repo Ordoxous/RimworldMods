@@ -25,6 +25,8 @@ public static partial class BillThingsPolicyScenarios
         new("sync_not_applicable", "sync", NotApplicable),
         new("sync_finished_iteration", "sync", FinishedIteration),
         new("bills_copied_and_new", "bills", CopiedAndNew),
+        new("bills_pasted_bwm", "bills", PastedWithBwm, requiresMod: "falconne.BWM"),
+        new("bills_linked", "bills", LinkedBills, requiresMod: "falconne.BWM"),
         new("bills_deleted", "bills", Deleted),
         new("bills_new_bill_scopes", "bills", NewBillScopes),
         new("bills_add_bills_list", "bills", AddBillsList),
@@ -257,6 +259,97 @@ public static partial class BillThingsPolicyScenarios
         bench.BillStack.AddBill(looseCopy);
         context.Check("a copy of a bill with no policy doesn't get the policy for new bills", Policies.PolicyOf(looseCopy) == null);
         return Task.CompletedTask;
+    }
+
+    // Better Workbench Management's "paste and link": the linked bill takes the copied bill's policy, or none, over the
+    // one for new bills, and a policy given to one linked bill later goes to all of them until the link is broken
+    private static Task LinkedBills(
+        ScenarioContext context
+    )
+    {
+        using var temp = new TempPolicies();
+        var a = Stage.AddBill(Tailor(context, -6), "Make_Apparel_Parka");
+        Policies.Assign(a, null);
+        a.ingredientSearchRadius = 25f;
+        var forNew = Policies.MakeNew();
+        forNew.settings.ingredientSearchRadius = 70f;
+        Policies.SetScope(forNew, NewBillScope.Any, true);
+
+        var b = PasteWithBwm(a, Tailor(context, 0), true);
+        Policies.Sync();
+        context.Check($"linked to a bill with no policy, the new one has none: {Policies.PolicyOf(b)?.label}", Policies.PolicyOf(a) == null && Policies.PolicyOf(b) == null);
+        context.Check($"and the policy for new bills keeps its own settings: radius {forNew.settings.ingredientSearchRadius}", forNew.settings.ingredientSearchRadius == 70f);
+
+        var policy = Policies.MakeFromBill(a);
+        context.Check("a policy given to one goes to the linked bill", Policies.PolicyOf(b) == policy);
+        var c = PasteWithBwm(b, Tailor(context, 6), true);
+        Policies.Sync();
+        context.Check("a bill linked to one with a policy joins it", Policies.PolicyOf(c) == policy && policy.bills.Count == 3);
+        context.Check($"with its settings: radius {c.ingredientSearchRadius}", c.ingredientSearchRadius == 25f);
+
+        Policies.Assign(c, forNew);
+        context.Check($"changing the policy of the last one changes it for all: radius {a.ingredientSearchRadius}, {b.ingredientSearchRadius}",
+            Policies.PolicyOf(a) == forNew && Policies.PolicyOf(b) == forNew && a.ingredientSearchRadius == 70f && b.ingredientSearchRadius == 70f);
+
+        var storage = Find.World.components.First(component => component.GetType().FullName == "ImprovedWorkbenches.ExtendedBillDataStorage");
+        AccessTools.Method(storage.GetType(), "RemoveBillFromLinkSets").Invoke(storage, new object[] { c });
+        Policies.Assign(c, null);
+        Policies.Sync();
+        context.Check("with its link broken, one can leave the policy alone",
+            Policies.PolicyOf(c) == null && Policies.PolicyOf(a) == forNew && Policies.PolicyOf(b) == forNew);
+
+        // As in a save from before linked bills shared a policy: linked, with a policy only on the second
+        var d = Stage.AddBill(Tailor(context, 12), "Make_Apparel_Parka");
+        Policies.Assign(d, null);
+        Policies.Assign(c, policy);
+        AccessTools.Method(storage.GetType(), "LinkBills").Invoke(storage, new object[] { d, c });
+        AccessTools.Field(typeof(CraftingPolicies), "linksChecked").SetValue(Policies, false);
+        Policies.Sync();
+        context.Check("bills linked before take the policy one of them has", Policies.PolicyOf(c) == policy && Policies.PolicyOf(d) == policy);
+        return Task.CompletedTask;
+    }
+
+    // Better Workbench Management's plain paste: the new bill keeps the copied bill's policy, or none, over the one for new
+    // bills, which keeps its own settings
+    private static Task PastedWithBwm(
+        ScenarioContext context
+    )
+    {
+        using var temp = new TempPolicies();
+        var bench = Tailor(context, -6);
+        var a = Stage.AddBill(bench, "Make_Apparel_Parka");
+        Policies.Assign(a, null);
+        a.ingredientSearchRadius = 25f;
+        var forNew = Policies.MakeNew();
+        forNew.settings.ingredientSearchRadius = 70f;
+        Policies.SetScope(forNew, NewBillScope.Any, true);
+
+        var loose = PasteWithBwm(a, bench, false);
+        Policies.Sync();
+        context.Check($"pasted from a bill with no policy, it has none: {Policies.PolicyOf(loose)?.label}", Policies.PolicyOf(loose) == null);
+        context.Check($"and keeps the copied settings: radius {loose.ingredientSearchRadius}", loose.ingredientSearchRadius == 25f);
+        context.Check($"while the policy for new bills keeps its own: radius {forNew.settings.ingredientSearchRadius}", forNew.settings.ingredientSearchRadius == 70f);
+
+        var policy = Policies.MakeFromBill(a);
+        var pasted = PasteWithBwm(a, bench, false);
+        Policies.Sync();
+        context.Check("pasted from a bill with a policy, it's under that policy", Policies.PolicyOf(pasted) == policy);
+        Policies.Assign(pasted, null);
+        context.Check("they aren't linked: one can leave the policy alone", Policies.PolicyOf(a) == policy && Policies.PolicyOf(pasted) == null);
+        return Task.CompletedTask;
+    }
+
+    private static Bill_Production PasteWithBwm(
+        Bill_Production bill,
+        Building_WorkTable bench,
+        bool link
+    )
+    {
+        var type = AccessTools.TypeByName("ImprovedWorkbenches.BillCopyPaste");
+        var clipboard = System.Activator.CreateInstance(type);
+        AccessTools.Method(type, "DoCopy", new[] { typeof(Bill_Production) }).Invoke(clipboard, new object[] { bill });
+        AccessTools.Method(type, "DoPasteInto", new[] { typeof(Building_WorkTable), typeof(bool) }).Invoke(clipboard, new object[] { bench, link });
+        return (Bill_Production)bench.BillStack.Bills.Last();
     }
 
     // A deleted bill leaves its policy; a deleted policy leaves its bills as they are

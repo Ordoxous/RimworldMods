@@ -26,6 +26,9 @@ public class CraftingPolicies : GameComponent
     private readonly Dictionary<Bill_Production, string> lastCounter = new();
     private bool counterEditorWasOpen;
 
+    // Whether the bills linked before this game was loaded have been given one policy yet
+    private bool linksChecked;
+
     // A policy's own counter open in EGO's editor from the manage window: written back when the editor closes
     private CraftingPolicy counterPolicy;
     private object counterSearch;
@@ -85,8 +88,8 @@ public class CraftingPolicies : GameComponent
         return policy;
     }
 
-    // Puts bill under policy, or under none for null. Joining a policy gives the bill its shared settings; leaving
-    // one leaves the bill as it is.
+    // Puts bill, and those linked to it, under policy, or under none for null. Joining a policy gives a bill its shared
+    // settings; leaving one leaves it as it is.
     public void Assign(
         Bill_Production bill,
         CraftingPolicy policy
@@ -103,11 +106,55 @@ public class CraftingPolicies : GameComponent
             lastCounter.Remove(bill);
         }
 
-        if (policy == null)
+        if (policy != null)
+        {
+            policy.bills.Add(bill);
+            policyOf[bill] = policy;
+            Reapply(bill);
+        }
+
+        var linked = BillSettings.BwmActive ? BwmLinks.With(bill) : null;
+        if (linked == null)
             return;
-        policy.bills.Add(bill);
-        policyOf[bill] = policy;
-        Reapply(bill);
+        foreach (var other in linked)
+        {
+            if (IsLive(other))
+                Assign(other, policy);
+        }
+    }
+
+    // Assign keeps linked bills under one policy, so a set that differs has a bill just linked: it takes the policy of the
+    // set's first, the bill it was copied from. Sets linked before this did so take the first policy any of them has.
+    private void SyncLinks()
+    {
+        var sets = BwmLinks.All();
+        if (sets == null)
+            return;
+        foreach (var set in sets)
+        {
+            var linked = BwmLinks.BillsOf(set);
+            Bill_Production first = null;
+            CraftingPolicy policy = null;
+            foreach (var bill in linked)
+            {
+                if (!IsLive(bill))
+                    continue;
+                first ??= bill;
+                policy = PolicyOf(bill);
+                if (linksChecked || policy != null)
+                    break;
+            }
+
+            if (first == null)
+                continue;
+            foreach (var bill in linked)
+            {
+                if (IsLive(bill))
+                    Assign(bill, policy);
+            }
+        }
+
+        linksChecked = true;
     }
 
     public void Delete(
@@ -311,6 +358,9 @@ public class CraftingPolicies : GameComponent
     {
         if (Ego.Active)
             WatchCounterEditors();
+        // Before comparing: a bill just linked has the copied bill's settings, which mustn't go into the policy for new bills
+        if (BillSettings.BwmActive)
+            SyncLinks();
         foreach (var policy in policies)
         {
             policy.bills.RemoveAll(Dropped);
