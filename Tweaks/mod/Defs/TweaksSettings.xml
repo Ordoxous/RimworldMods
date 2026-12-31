@@ -776,6 +776,12 @@
                 <label>Complementary Odyssey: ships pass through Gravship Expanded's vac barrier roofs</label>
                 <tooltip>Both mods add a roof that ships and light pass through, but Complementary Odyssey's roof checks only know its own. With both active, a Vanilla Gravship Expanded vac barrier roof blocked shuttle launches and landing areas, and counted as a solid roof for light, turrets, solar panels and the like. With this on, it lets them through again, as it does without Complementary Odyssey.</tooltip>
               </li>
+              <li Class="XmlExtensions.Setting.Checkbox">
+                <key>VacBarrierRoofsNeedProjector</key>
+                <defaultValue>true</defaultValue>
+                <label>Complementary Odyssey: Gravship Expanded's vac barrier roofs need a powered projector *</label>
+                <tooltip>Combines the two mods' vac roofs. Vanilla Gravship Expanded's vac barrier roof, painted as an area, keeps air in only where a powered vac barrier projector from Complementary Odyssey covers it, and each covered tile adds to the projector's power use. Without power it counts as no roof, so the room loses its air. Complementary Odyssey's own vac roof, constructed tile by tile, can no longer be built; those already there keep working. Ships pass through both. Before turning this on for an existing ship, cover its vac barrier roofs with projectors.</tooltip>
+              </li>
             </settings>
           </li>
           <li Class="Ordo.Tweaks.RequiresMods">

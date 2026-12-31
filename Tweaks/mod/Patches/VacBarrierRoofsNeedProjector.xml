@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<Patch>
+
+  <!-- Off with the "Mod compatibility" category toggle -->
+  <Operation Class="XmlExtensions.OptionalPatch">
+    <modId>Ordo.Tweaks</modId>
+    <key>ModCompatibility</key>
+    <defaultValue>true</defaultValue>
+    <caseTrue>
+
+      <Operation Class="XmlExtensions.FindMod">
+        <mods>
+          <li>MrHydralisk.ComplementaryOdyssey</li>
+          <li>vanillaexpanded.gravship</li>
+        </mods>
+        <packageId>true</packageId>
+        <logic>and</logic>
+        <caseTrue>
+          <Operation Class="XmlExtensions.OptionalPatch">
+            <modId>Ordo.Tweaks</modId>
+            <key>VacBarrierRoofsNeedProjector</key>
+            <defaultValue>true</defaultValue>
+            <caseTrue>
+
+              <!-- Complementary Odyssey treats any roof with this extension as its own vac roof: it keeps air in only
+                   under a powered projector, which counts it in its power use. The color is the roof's own. -->
+              <Operation Class="PatchOperationAddModExtension">
+                <xpath>Defs/RoofDef[defName="VGE_VacBarrierRoof"]</xpath>
+                <value>
+                  <li Class="ComplementaryOdyssey.ComplementaryOdysseyDefModExtension">
+                    <color>(146,76,237)</color>
+                  </li>
+                </value>
+              </Operation>
+
+              <!-- The constructed vac roof leaves the build menu, where it has two designators: its own and the default
+                   one. The def keeps its designationCategory, which its blueprints and frames in saves need. -->
+              <Operation Class="XmlExtensions.PatchOperationSafeRemove">
+                <xpath>Defs/DesignationCategoryDef/specialDesignatorClasses/li[text()="ComplementaryOdyssey.Designator_BuildVacRoof"]</xpath>
+              </Operation>
+              <Operation Class="XmlExtensions.PatchOperationSafeAddOrReplace">
+                <xpath>Defs/ThingDef[defName="CO_VacRoofFraming"]</xpath>
+                <compare>Name</compare>
+                <value>
+                  <canGenerateDefaultDesignator>false</canGenerateDefaultDesignator>
+                </value>
+              </Operation>
+
+            </caseTrue>
+          </Operation>
+        </caseTrue>
+      </Operation>
+
+    </caseTrue>
+  </Operation>
+
+</Patch>

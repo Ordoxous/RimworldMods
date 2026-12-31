@@ -123,6 +123,8 @@ public static partial class TweaksScenarios
         new("gravship_diagonal_lamps_off", "gravship settings", context => DiagonalLampsGravshipScenario(context, on: false), requiresMod: DiagonalLampsMods),
         new("vac_barrier_roofs_let_ships_through", "vacroofs", context => VacBarrierRoofsScenario(context, on: true), requiresMod: VacBarrierRoofsMods),
         new("vac_barrier_roofs_off", "vacroofs settings", context => VacBarrierRoofsScenario(context, on: false), requiresMod: VacBarrierRoofsMods),
+        new("vac_barrier_roofs_need_projector", "vacroofs", VacBarrierRoofsNeedProjector, requiresMod: VacBarrierRoofsMods),
+        new("vac_barrier_roofs_build_menu", "vacroofs player", VacBarrierRoofsBuildMenu, requiresMod: VacBarrierRoofsMods),
         new("gravship_attachment_blueprints_fly", "gravship", context => AttachmentBlueprintsGravshipScenario(context, on: true), requiresMod: "Ludeon.RimWorld.Odyssey"),
         new("gravship_attachment_blueprints_off", "gravship settings", context => AttachmentBlueprintsGravshipScenario(context, on: false), requiresMod: "Ludeon.RimWorld.Odyssey"),
         new("gravship_spark_on_marker", "gravship worldmap", context => WorldMapInMotionGravshipScenario(context, on: true), requiresMod: "choco.worldmapinmotion", needsWindow: true),
