@@ -44,6 +44,9 @@ public static partial class TweaksScenarios
         new("setup_minifiable_after_missing_def", "setup", MinifiableAfterMissingDef, requiresMod: "sarg.alphamemes"),
         new("setup_settings_need_mods", "setup settings", SettingsNeedMods),
 
+        new("claimed_storage_takes_nothing", "hauling settings", ClaimedStorage),
+        new("generated_storage_takes_nothing", "hauling settings", GeneratedStorage),
+
         new("patch_light_mechs_standard_charger", "patches", LightMechsStandardCharger),
         new("patch_mech_items_at_machining_table", "patches", MechItemsAtMachiningTable),
         new("patch_small_mechs_in_large_gestator", "patches", SmallMechsInLargeGestator),

@@ -281,6 +281,12 @@
         <font>Medium</font>
       </li>
       <li Class="XmlExtensions.Setting.Checkbox">
+        <key>ClaimedStorageEmpty</key>
+        <defaultValue>true</defaultValue>
+        <label>Found shelves start out taking nothing</label>
+        <tooltip>Shelves, bookcases and other storage found in ruins and other structures allow no items when you claim them, or when they are yours from the start (as in some structures where a gravship lands), so haulers don't carry your things out to them. Choose what they take in their storage tab.</tooltip>
+      </li>
+      <li Class="XmlExtensions.Setting.Checkbox">
         <key>MergeReachableTargets</key>
         <defaultValue>true</defaultValue>
         <label>Merge stacks only into ones a hauler can reach</label>
