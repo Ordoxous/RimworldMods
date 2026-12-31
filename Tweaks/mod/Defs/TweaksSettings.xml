@@ -767,6 +767,18 @@
             </settings>
           </li>
           <li Class="Ordo.Tweaks.RequiresMods">
+            <label>Complementary Odyssey and Vanilla Gravship Expanded</label>
+            <mods><li>MrHydralisk.ComplementaryOdyssey</li><li>vanillaexpanded.gravship</li></mods>
+            <settings>
+              <li Class="XmlExtensions.Setting.Checkbox">
+                <key>VacBarrierRoofs</key>
+                <defaultValue>true</defaultValue>
+                <label>Complementary Odyssey: ships pass through Gravship Expanded's vac barrier roofs</label>
+                <tooltip>Both mods add a roof that ships and light pass through, but Complementary Odyssey's roof checks only know its own. With both active, a Vanilla Gravship Expanded vac barrier roof blocked shuttle launches and landing areas, and counted as a solid roof for light, turrets, solar panels and the like. With this on, it lets them through again, as it does without Complementary Odyssey.</tooltip>
+              </li>
+            </settings>
+          </li>
+          <li Class="Ordo.Tweaks.RequiresMods">
             <label>Biotech for Gravship</label>
             <mods><li>als.biotechgravship</li></mods>
             <settings>

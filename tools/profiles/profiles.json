@@ -260,6 +260,11 @@
     "variants": ["windowed", "headless"],
     "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "brrainz.rimbridgeserver", "nozome.mapmodeframework", "jaeger972.factionterritories", "ordo.tweaks"]
   },
+  "tweaks-vacroofs": {
+    "description": "As tweaks, plus Odyssey, Vanilla Expanded Framework, Complementary Odyssey and Vanilla Gravship Expanded (Workshop), for the vacroofs suite.",
+    "variants": ["headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "ludeon.rimworld.odyssey", "mrhydralisk.complementaryodyssey", "oskarpotocki.vanillafactionsexpanded.core", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "brrainz.rimbridgeserver", "vanillaexpanded.gravship", "ordo.tweaks"]
+  },
   "tweaks-giddyup": {
     "description": "As tweaks, plus Giddy-Up 2 - Continued (Workshop), on a 160x160 map, for the giddyup suite (riders taking their mounts back, which needs room for 50+ cell trips).",
     "variants": ["windowed", "headless"],

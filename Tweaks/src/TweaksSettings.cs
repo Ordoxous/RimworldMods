@@ -65,6 +65,8 @@ internal static class TweaksSettings
         Tweaks.ImmersiveFilterGravship.Active && ModCompatibility && GetBool("ImmersiveFilterGravship", true);
     public static bool DiagonalLampsGravship =>
         Tweaks.DiagonalLampsGravship.Active && ModCompatibility && GetBool("DiagonalLampsGravship", true);
+    public static bool VacBarrierRoofs =>
+        Tweaks.VacBarrierRoofs.Active && ModCompatibility && GetBool("VacBarrierRoofs", true);
     public static bool BandNodeWallMount =>
         Tweaks.BandNodeWallMount.Active && ModCompatibility && GetBool("BandNodeWallMount", true);
     public static bool WorldMapInMotionGravship =>

@@ -74,6 +74,8 @@
     <li>MemeGoddess.PickUpAndHaul</li>
     <li>dev.tobot.vpe.betterautocast</li>
     <li>defaults.1trickPwnyta</li>
+    <li>MrHydralisk.ComplementaryOdyssey</li>
+    <li>vanillaexpanded.gravship</li>
   </loadAfter>
   <packageId>Ordo.Tweaks</packageId>
   <description>Various configurable tweaks</description>
