@@ -63,6 +63,7 @@ public static class ToolsForWork
         );
         ToolLimits.Patch(harmony);
         ToolsPanel.Patch(harmony);
+        AutoArmToolHolders.Patch(harmony);
     }
 
     // Simple Sidearms' preference, for a pawn with no preferred melee weapon, takes the carried melee weapon with the best
