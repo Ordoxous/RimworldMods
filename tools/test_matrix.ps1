@@ -300,8 +300,9 @@ function Start-Game($best) {
     # Counted and started in one go, so sessions together stay within the limit
     $process = Invoke-Exclusive {
         $script:why = Get-GameProblem $best.Profile.Data
-        # Watching before the window appears; it ends by itself
-        if (-not $why -and $best.Profile.Windowed) { [void](Start-Process pwsh -ArgumentList '-NoProfile', '-File', "`"$(Join-Path $PSScriptRoot 'return_focus.ps1')`"" -WindowStyle Hidden -PassThru) }
+        # Watching before the window appears; it ends by itself, up to 4 minutes later. Not in this folder, which a process working
+        # in it keeps from being deleted: removing a worktree soon after a windowed run failed
+        if (-not $why -and $best.Profile.Windowed) { [void](Start-Process pwsh -ArgumentList '-NoProfile', '-File', "`"$(Join-Path $PSScriptRoot 'return_focus.ps1')`"" -WorkingDirectory $StateDir -WindowStyle Hidden -PassThru) }
         if ($why) { return }
         [GameJob]::ShareOutput($false)
         try { Start-Process (Join-Path $TestGameDir 'RimWorld.exe') -ArgumentList ($best.Profile.Args | ForEach-Object { "`"$_`"" }) -WorkingDirectory $TestGameDir -PassThru -WindowStyle ($best.Profile.Windowed ? 'Normal' : 'Hidden') `
