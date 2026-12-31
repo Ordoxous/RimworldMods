@@ -51,6 +51,7 @@ The table is generated from `tools/profiles/profiles.json`. To add or change a p
 | `tweaks-disallowedzone` | both | 8 | As tweaks, plus DisallowedZone, for mechs and mech hauling against the zone. |
 | `tweaks-tools` | both | 11 | As tweaks, plus Simple Sidearms, Auto Arm, Setosa's Power Tools and Dark Ages: Medieval Tools (Workshop), for the tools-for-work tweaks. |
 | `tweaks-autosurgery` | both | 8 | As tweaks, plus Auto Surgery Policy (Workshop), for the autosurgery suite. |
+| `tweaks-xenogerms` | both | 10 | As tweaks-autosurgery, plus Vanilla Expanded Framework and ReSplice: Core (Workshop), for the xenogerms suite. |
 | `tweaks-numbers` | both | 8 | As tweaks, plus Numbers (Workshop), for the Numbers injuries column. |
 | `tweaks-spoiltime` | both | 8 | As tweaks, plus Perishable Spoil Time Filter (Workshop), for the spoiltime suite. |
 | `tweaks-dragselect` | both | 8 | As tweaks, plus Drag Select (Workshop), for the trade suite with the player's drag mod. |

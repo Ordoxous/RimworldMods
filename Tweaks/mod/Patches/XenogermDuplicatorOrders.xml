@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<Patch>
+
+  <!-- The order of a ReSplice xenogerm duplicator. Added whatever the settings say: XenogermDuplicatorOrders is read while
+       playing, and the comp does nothing without an order -->
+  <Operation Class="XmlExtensions.FindMod">
+    <mods>
+      <li>ReSplice.XOTR.Core</li>
+    </mods>
+    <packageId>true</packageId>
+    <caseTrue>
+      <Operation Class="PatchOperationAdd">
+        <xpath>Defs/ThingDef[defName="RS_XenoGermDuplicator"]/comps</xpath>
+        <value>
+          <li>
+            <compClass>Ordo.Tweaks.CompXenogermDuplicatorOrder</compClass>
+          </li>
+        </value>
+      </Operation>
+    </caseTrue>
+  </Operation>
+
+</Patch>

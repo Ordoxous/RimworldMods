@@ -57,6 +57,12 @@
         <tooltip>Clicking a workstation with something mounted on the wall over it, such as a lamp or a heater, selects the workstation first. Click again for the wall-mounted thing. Without this, the wall-mounted thing comes first.</tooltip>
       </li>
       <li Class="XmlExtensions.Setting.Checkbox">
+        <key>XenogermSelectionGrouped</key>
+        <defaultValue>true</defaultValue>
+        <label>Group xenogerms when choosing one to implant</label>
+        <tooltip>The "select xenogerm" window has one row for each kind of xenogerm, with how many there are, instead of a row for every one. Those with the same name but different genes stay apart, with the genes they lack. A row uses the nearest one that isn't forbidden or already meant for somebody, and says who the others are for.</tooltip>
+      </li>
+      <li Class="XmlExtensions.Setting.Checkbox">
         <key>SharedInteractionSpots</key>
         <defaultValue>true</defaultValue>
         <label>Buildings can share an interaction spot</label>
@@ -870,6 +876,24 @@
                 <key>MinifiableResplice</key>
                 <defaultValue>true</defaultValue>
                 <label>ReSplice: minifiable gene buildings *</label>
+              </li>
+              <li Class="XmlExtensions.Setting.Checkbox">
+                <key>XenogermDuplicatorOrders</key>
+                <defaultValue>true</defaultValue>
+                <label>ReSplice: xenogerm duplicator orders</label>
+                <tooltip>The xenogerm duplicator takes orders like a bill's: make a number of copies, keep a number in stock, or go on forever. The original stays in the machine until the order is done. Its window has one row for each kind of xenogerm. The archite capsules a copy needs are brought by themselves, whatever the target level is set to, and the work waits for them; without this, a copy made with too few of them lacks archite genes. You can still leave those genes out on purpose.</tooltip>
+              </li>
+            </settings>
+          </li>
+          <li Class="Ordo.Tweaks.RequiresMods">
+            <label>Auto Surgery Policy and ReSplice: Core</label>
+            <mods><li>tlupatac.AutoSurgeryPolicy</li><li>ReSplice.XOTR.Core</li></mods>
+            <settings>
+              <li Class="XmlExtensions.Setting.Checkbox">
+                <key>AutoSurgeryKeepLastXenogerm</key>
+                <defaultValue>true</defaultValue>
+                <label>Auto Surgery Policy: keep the last xenogerm to duplicate</label>
+                <tooltip>If you have a xenogerm duplicator, surgery rules don't implant the last xenogerm of a kind, so there's always one left to copy. One inside a duplicator counts, so all its copies can be used. Among xenogerms with the same name, rules take the ones with the most genes, not copies that lack some. You can still order the last one yourself.</tooltip>
               </li>
             </settings>
           </li>

@@ -50,6 +50,11 @@
         <WorkshopReference Include="AutoSurgeryPolicy" WorkshopId="3729953863" />
     </ItemGroup>
 
+    <!-- Tweaks' xenogerm scenarios drive ReSplice's duplicator -->
+    <ItemGroup>
+        <WorkshopReference Include="ReSpliceCore" WorkshopId="3236303965" />
+    </ItemGroup>
+
     <!-- Tweaks' settings scenarios walk its XML Extensions settings menu -->
     <ItemGroup>
         <WorkshopReference Include="XmlExtensions" WorkshopId="2574315206" />

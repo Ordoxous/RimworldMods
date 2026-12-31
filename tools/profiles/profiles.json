@@ -225,6 +225,11 @@
     "variants": ["windowed", "headless"],
     "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "brrainz.rimbridgeserver", "tlupatac.autosurgerypolicy", "ordo.tweaks"]
   },
+  "tweaks-xenogerms": {
+    "description": "As tweaks-autosurgery, plus Vanilla Expanded Framework and ReSplice: Core (Workshop), for the xenogerms suite.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "oskarpotocki.vanillafactionsexpanded.core", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "resplice.xotr.core", "brrainz.rimbridgeserver", "tlupatac.autosurgerypolicy", "ordo.tweaks"]
+  },
   "tweaks-numbers": {
     "description": "As tweaks, plus Numbers (Workshop), for the Numbers injuries column.",
     "variants": ["windowed", "headless"],

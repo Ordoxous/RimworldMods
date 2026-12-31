@@ -2,6 +2,37 @@
 <LanguageData>
   <Ordo_Tweaks_NeedsMods>Needs {0}, which isn't active.</Ordo_Tweaks_NeedsMods>
 
+  <Ordo_Tweaks_XenogermForbidden>{0} forbidden</Ordo_Tweaks_XenogermForbidden>
+  <Ordo_Tweaks_XenogermFor>one for {0}</Ordo_Tweaks_XenogermFor>
+  <Ordo_Tweaks_XenogermForDuplicator>{0} to be duplicated</Ordo_Tweaks_XenogermForDuplicator>
+  <Ordo_Tweaks_XenogermMissing>lacks {0}</Ordo_Tweaks_XenogermMissing>
+  <Ordo_Tweaks_DuplicateXenogermDesc>Choose a xenogerm to copy and how many to make. The archite capsules it needs are brought to the machine.</Ordo_Tweaks_DuplicateXenogermDesc>
+  <Ordo_Tweaks_XenogermWithoutArchites>{0} (no archites)</Ordo_Tweaks_XenogermWithoutArchites>
+  <Ordo_Tweaks_XenogermOrder>Duplicating {0}: {1}</Ordo_Tweaks_XenogermOrder>
+  <Ordo_Tweaks_XenogermCopied>{0} duplicated ({1}).</Ordo_Tweaks_XenogermCopied>
+  <Ordo_Tweaks_XenogermProgressCount>{0} of {1} made</Ordo_Tweaks_XenogermProgressCount>
+  <Ordo_Tweaks_XenogermProgressStock>{0} of {1} in stock</Ordo_Tweaks_XenogermProgressStock>
+  <Ordo_Tweaks_XenogermProgressForever>{0} made</Ordo_Tweaks_XenogermProgressForever>
+  <Ordo_Tweaks_XenogermNoOriginal>No {0} to copy (forbidden, meant for someone, or gone)</Ordo_Tweaks_XenogermNoOriginal>
+  <Ordo_Tweaks_XenogermAwaited>Waiting for {0} to be brought</Ordo_Tweaks_XenogermAwaited>
+  <Ordo_Tweaks_XenogermStocked>Paused: enough in stock</Ordo_Tweaks_XenogermStocked>
+  <Ordo_Tweaks_XenogermCapsules>Waiting for archite capsules: {0}</Ordo_Tweaks_XenogermCapsules>
+  <Ordo_Tweaks_XenogermCapsulesOff>(automatic refueling is off)</Ordo_Tweaks_XenogermCapsulesOff>
+  <Ordo_Tweaks_XenogermChoose>Choose a xenogerm to copy.</Ordo_Tweaks_XenogermChoose>
+  <Ordo_Tweaks_XenogermNone>There are no xenogerms to copy.</Ordo_Tweaks_XenogermNone>
+  <Ordo_Tweaks_XenogermCurrent>current order</Ordo_Tweaks_XenogermCurrent>
+  <Ordo_Tweaks_XenogermHours>{0} hours</Ordo_Tweaks_XenogermHours>
+  <Ordo_Tweaks_XenogermCosts>{0}
+{1} archites</Ordo_Tweaks_XenogermCosts>
+  <Ordo_Tweaks_XenogermTooManyCapsules>A copy takes {0} archite capsules, and the machine holds {1}. Leave the archite genes out to copy the rest.</Ordo_Tweaks_XenogermTooManyCapsules>
+  <Ordo_Tweaks_XenogermCapsulesEach>Archite capsules for each copy: {0} ({1} loaded, {2} in storage)</Ordo_Tweaks_XenogermCapsulesEach>
+  <Ordo_Tweaks_XenogermLeaveOut>Leave out the archite genes</Ordo_Tweaks_XenogermLeaveOut>
+  <Ordo_Tweaks_XenogermLeaveOutTip>The copies have no archite genes and take no archite capsules. "(no archites)" is added to their name.</Ordo_Tweaks_XenogermLeaveOutTip>
+  <Ordo_Tweaks_XenogermRepeatCount>Make a number</Ordo_Tweaks_XenogermRepeatCount>
+  <Ordo_Tweaks_XenogermRepeatStock>Keep in stock</Ordo_Tweaks_XenogermRepeatStock>
+  <Ordo_Tweaks_XenogermRepeatForever>Go on forever</Ordo_Tweaks_XenogermRepeatForever>
+  <Ordo_Tweaks_XenogermRepeatTip>The original stays in the machine until the order is done or canceled. The number to keep in stock is counted without it, and without xenogerms that are going to be implanted.</Ordo_Tweaks_XenogermRepeatTip>
+
   <Ordo_Tweaks_ToolsPanel>Tools</Ordo_Tweaks_ToolsPanel>
   <Ordo_Tweaks_ToolTooHeavy>tool heavier than {0}</Ordo_Tweaks_ToolTooHeavy>
   <Ordo_Tweaks_ToolSlotsFull>already carries {0} tools</Ordo_Tweaks_ToolSlotsFull>

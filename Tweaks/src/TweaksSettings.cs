@@ -15,6 +15,7 @@ internal static class TweaksSettings
     public static bool TatteredApparelAlertItems => GetBool("TatteredApparelAlertItems", true);
     public static bool KeepInspectTabAcrossMaps => GetBool("KeepInspectTabAcrossMaps", true);
     public static bool WorkstationsBeforeWallMounted => GetBool("WorkstationsBeforeWallMounted", true);
+    public static bool XenogermSelectionGrouped => GetBool("XenogermSelectionGrouped", true);
     public static bool SharedInteractionSpots => GetBool("SharedInteractionSpots", true);
     public static bool UnskilledWorkBoxes => GetBool("UnskilledWorkBoxes", true);
     public static bool LinkedWorkTypes => GetBool("LinkedWorkTypes", true);
@@ -50,6 +51,10 @@ internal static class TweaksSettings
         AutoSurgeryImmunity.Active && ModCompatibility && GetBool("AutoSurgeryImmuneHediffs", true);
     public static bool AutoSurgeryPainRange =>
         AutoSurgeryImmunity.Active && ModCompatibility && GetBool("AutoSurgeryPainRange", true);
+    public static bool AutoSurgeryKeepLastXenogerm =>
+        AutoSurgeryXenogerms.Active && ModCompatibility && GetBool("AutoSurgeryKeepLastXenogerm", true);
+    public static bool XenogermDuplicatorOrders =>
+        XenogermDuplicators.Active && ModCompatibility && GetBool("XenogermDuplicatorOrders", true);
     public static bool GiddyUpRidersFetchMounts =>
         GiddyUpMounts.Active && ModCompatibility && GetBool("GiddyUpRidersFetchMounts", true);
     public static bool EsmolasTickingContainers =>
