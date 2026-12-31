@@ -11,6 +11,7 @@ public class Window_Roles : Window
 {
     private const float RolesWidth = 270f;
     private const float RoleHeight = 46f;
+    private const float HeadingHeight = 28f;
     private const float RowHeight = 62f;
     private const float PortraitSize = 50f;
     private const float ButtonWidth = 110f;
@@ -20,6 +21,9 @@ public class Window_Roles : Window
 
     // The colonist whose Social tab opened the window
     private readonly Pawn openedFor;
+
+    // The role change ritual's window the choice goes back to, or null when opened from the Social tab
+    private readonly Dialog_BeginRitual dialog;
     private readonly List<Precept_Role> roles;
     private Vector2 rolesScroll;
     private Vector2 rowsScroll;
@@ -27,12 +31,15 @@ public class Window_Roles : Window
     public Precept_Role Selected { get; private set; }
 
     public Window_Roles(
-        Pawn openedFor
+        Pawn openedFor,
+        Dialog_BeginRitual dialog = null
     )
     {
         this.openedFor = openedFor;
+        this.dialog = dialog;
         roles = Roles(openedFor);
-        Selected = openedFor?.Ideo?.GetRole(openedFor) is { } held && roles.Contains(held) ? held : BestRoleFor(openedFor) ?? roles.FirstOrDefault();
+        Selected = dialog?.assignments.RoleChangeSelection is { } chosen && roles.Contains(chosen) ? chosen
+            : openedFor?.Ideo?.GetRole(openedFor) is { } held && roles.Contains(held) ? held : BestRoleFor(openedFor) ?? roles.FirstOrDefault();
         doCloseX = true;
         closeOnClickedOutside = true;
         absorbInputAroundWindow = true;
@@ -64,6 +71,18 @@ public class Window_Roles : Window
         .Where(pair => pair.rating is { CanAssign: true })
         .OrderByDescending(pair => pair.rating.Score)
         .Select(pair => pair.role).FirstOrDefault();
+
+    // What Assign and "Remove current role" do
+    public void Choose(
+        Pawn pawn,
+        Precept_Role role
+    )
+    {
+        if (dialog == null)
+            RoleChange.Begin(pawn, role, this);
+        else if (RoleChange.Set(dialog, openedFor, pawn, role))
+            Close(false);
+    }
 
     public void Select(
         Precept_Role role
@@ -101,16 +120,43 @@ public class Window_Roles : Window
         {
             var button = new Rect(rect.x + 6f, rect.yMax - 36f, rect.width - 12f, 30f);
             if (Widgets.ButtonText(button, $"{"RemoveCurrentRole".Translate()} ({openedFor.LabelShortCap})"))
-                RoleChange.Begin(openedFor, null, this);
+                Choose(openedFor, null);
             rect.yMax -= 42f;
         }
 
         var outRect = rect.ContractedBy(4f);
-        var view = new Rect(0f, 0f, outRect.width - 16f, roles.Count * RoleHeight);
+        // Ideoligions have roles of the same kinds, so with more than one each gets a heading
+        var ideos = roles.Select(role => role.ideo).Distinct().Count();
+        var view = new Rect(0f, 0f, outRect.width - 16f, roles.Count * RoleHeight + (ideos > 1 ? ideos * HeadingHeight : 0f));
         Widgets.BeginScrollView(outRect, ref rolesScroll, view);
-        for (var i = 0; i < roles.Count; i++)
-            DrawRole(new Rect(0f, i * RoleHeight, view.width, RoleHeight), roles[i]);
+        var y = 0f;
+        Ideo last = null;
+        foreach (var role in roles)
+        {
+            if (ideos > 1 && role.ideo != last)
+            {
+                DrawIdeo(new Rect(0f, y, view.width, HeadingHeight), role.ideo);
+                y += HeadingHeight;
+                last = role.ideo;
+            }
+            DrawRole(new Rect(0f, y, view.width, RoleHeight), role);
+            y += RoleHeight;
+        }
         Widgets.EndScrollView();
+    }
+
+    private static void DrawIdeo(
+        Rect row,
+        Ideo ideo
+    )
+    {
+        ideo.DrawIcon(new Rect(row.x + 4f, row.y + 4f, 20f, 20f));
+        var label = new Rect(row.x + 30f, row.y, row.width - 30f, row.height);
+        using (new TextBlock(GameFont.Small, TextAnchor.MiddleLeft, Faint))
+            Widgets.Label(label, ideo.name.Truncate(label.width));
+        GUI.color = new Color(1f, 1f, 1f, 0.25f);
+        Widgets.DrawLineHorizontal(row.x, row.yMax - 1f, row.width);
+        GUI.color = Color.white;
     }
 
     private void DrawRole(
@@ -129,12 +175,14 @@ public class Window_Roles : Window
 
         var labelRect = new Rect(row.x + 42f, row.y + 3f, row.width - 42f - 34f, 22f);
         using (new TextBlock(GameFont.Small, TextAnchor.MiddleLeft, role.Active ? Color.white : Color.gray))
-            Widgets.Label(labelRect, role.def.LabelCap.ToString().Truncate(labelRect.width));
+            Widgets.Label(labelRect, Name(role).Truncate(labelRect.width));
 
         var holders = role.ChosenPawns().Where(pawn => pawn != null).ToList();
         using (new TextBlock(GameFont.Tiny, TextAnchor.MiddleLeft, holders.Count > 0 ? Color.white : Faint))
         {
             var text = holders.Count > 0 ? holders.Select(pawn => pawn.LabelShortCap).ToCommaList() : "Ordo_RoleThings_NobodyHolds".Translate().ToString();
+            if (HasOwnName(role))
+                text = $"{role.def.LabelCap}: {text}";
             Widgets.Label(new Rect(labelRect.x, row.y + 23f, labelRect.width, 20f), text.Truncate(labelRect.width));
         }
 
@@ -152,16 +200,19 @@ public class Window_Roles : Window
             Select(role);
     }
 
-    // The role's own name, and what kind it is: names are made up per ideoligion. The list has room for the kind only, which
-    // is what tells roles apart
-    private static string Label(
+    // Ideoligions make up their own names for the kinds of role, and the game shows either: always the name first here, with
+    // the kind beside it, so a role reads the same everywhere
+    public static string Label(
         Precept_Role role
-    )
-    {
-        var kind = role.def.LabelCap.ToString();
-        var name = role.LabelCap.ToString();
-        return role.ideo.classicMode || name.Equals(kind, System.StringComparison.OrdinalIgnoreCase) ? kind : $"{name} ({role.def.label})";
-    }
+    ) => HasOwnName(role) ? $"{Name(role)} ({role.def.label})" : Name(role);
+
+    private static string Name(
+        Precept_Role role
+    ) => HasOwnName(role) ? role.LabelCap.ToString() : role.def.LabelCap.ToString();
+
+    private static bool HasOwnName(
+        Precept_Role role
+    ) => !role.ideo.classicMode && !role.LabelCap.ToString().Equals(role.def.label, System.StringComparison.OrdinalIgnoreCase);
 
     private void DrawCandidates(
         Rect rect
@@ -257,7 +308,7 @@ public class Window_Roles : Window
         if (rating.Incapable != null)
             lines.Add("Ordo_RoleThings_Incapable".Translate(rating.Incapable).ToString().Colorize(ColorLibrary.RedReadable));
         if (rating.CurrentRole != null && !rating.Holds)
-            lines.Add("Ordo_RoleThings_Now".Translate(rating.CurrentRole.LabelForPawn(rating.Pawn)).ToString().Colorize(ColorLibrary.Yellow));
+            lines.Add("Ordo_RoleThings_Now".Translate(Label(rating.CurrentRole)).ToString().Colorize(ColorLibrary.Yellow));
         if (rating.CanAssign && rating.Stops.Count > 0)
             lines.Add("Ordo_RoleThings_Stops".Translate(rating.Stops.Select(work => work.labelShort.ToString()).ToCommaList()).ToString().Colorize(Faint));
         else if (rating.CanAssign)
@@ -306,7 +357,7 @@ public class Window_Roles : Window
         }
         else if (rating.CanAssign && Selected.Active && Widgets.ButtonText(button, "Ordo_RoleThings_Assign".Translate()))
         {
-            RoleChange.Begin(rating.Pawn, Selected, this);
+            Choose(rating.Pawn, Selected);
         }
     }
 }

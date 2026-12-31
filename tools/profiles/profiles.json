@@ -162,6 +162,12 @@
     "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.ideology", "brrainz.rimbridgeserver", "ordo.rolethings"],
     "saveFrom": "saddlebound"
   },
+  "rolethings-multifloors": {
+    "description": "As rolethings, plus Prepatcher and MultiFloors (Workshop), for portraits of colonists on other levels.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "zetrith.prepatcher", "ludeon.rimworld", "ludeon.rimworld.ideology", "telardo.multifloors", "brrainz.rimbridgeserver", "ordo.rolethings"],
+    "saveFrom": "rolethings"
+  },
   "rolethings-vse": {
     "description": "As rolethings, plus Vanilla Skills Expanded and Vanilla Expanded Framework (Workshop), for its passions.",
     "variants": ["windowed", "headless"],

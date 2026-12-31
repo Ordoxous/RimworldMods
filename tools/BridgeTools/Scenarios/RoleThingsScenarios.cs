@@ -25,7 +25,10 @@ public static class RoleThingsScenarios
         new("rank_vse_passions", "rank", VsePassions, requiresMod: "vanillaexpanded.skills"),
         new("window_opens_on_best_role", "window", OpensOnBestRole),
         new("window_assign_opens_ritual", "window", AssignOpensRitual),
-        new("window_draws", "window", Draws, needsWindow: true)
+        new("window_role_names", "window", RoleNames),
+        new("ritual_choice_goes_back", "window", ChoiceGoesBack),
+        new("window_draws", "window", Draws, needsWindow: true),
+        new("ritual_draws_other_level", "window", DrawsOtherLevel, requiresMod: "telardo.MultiFloors", needsWindow: true)
     };
 
     private sealed class Roles : IDisposable
@@ -111,6 +114,7 @@ public static class RoleThingsScenarios
         foreach (var method in new[]
         {
             AccessTools.Method(typeof(SocialCardUtility), nameof(SocialCardUtility.DrawPawnRoleSelection)),
+            AccessTools.Method(typeof(Dialog_BeginRitual), "DrawRoleSelection"),
             AccessTools.Method(typeof(PawnRoleSelectionWidgetBase<RitualRole>), "DrawPawnPortraitInternal"),
             AccessTools.Method(typeof(PawnRitualRoleSelectionWidget), "ExtraTipContents")
         })
@@ -267,6 +271,81 @@ public static class RoleThingsScenarios
         return Task.CompletedTask;
     }
 
+    private static Task RoleNames(
+        ScenarioContext context
+    )
+    {
+        using var roles = new Roles(Moralist);
+        roles[Moralist].SetName("Fixer");
+        context.Check($"the ideoligion's name, then the kind: {Window_Roles.Label(roles[Moralist])}", Window_Roles.Label(roles[Moralist]) == "Fixer (moral guide)");
+        roles[Moralist].SetName("Moral guide");
+        context.Check($"once when they're the same: {Window_Roles.Label(roles[Moralist])}", Window_Roles.Label(roles[Moralist]) == "Moral guide");
+        return Task.CompletedTask;
+    }
+
+    private static Task ChoiceGoesBack(
+        ScenarioContext context
+    )
+    {
+        using var roles = new Roles(Production, Moralist);
+        var first = context.Worker(0, 0);
+        var second = context.Worker(2, 0);
+        context.Build(ThingDef.Named("RitualSpot"), 3, 3);
+        try
+        {
+            RoleChange.Begin(first, roles[Production]);
+            var dialog = Find.WindowStack.WindowOfType<Dialog_BeginRitual>();
+            var target = dialog.target;
+
+            var window = new Window_Roles(first, dialog);
+            Find.WindowStack.Add(window);
+            context.Check("opens on the role the ritual has", window.Selected == roles[Production]);
+            window.Choose(first, roles[Moralist]);
+            context.Check("another role for the same colonist goes into the open window, with a confirmation",
+                Find.WindowStack.IsOpen(dialog) && !Find.WindowStack.IsOpen(window)
+                && dialog.assignments.RoleChangeSelection == roles[Moralist] && dialog.confirmText.Contains(first.LabelShort));
+
+            window = new Window_Roles(first, dialog);
+            Find.WindowStack.Add(window);
+            window.Choose(second, roles[Production]);
+            var next = Find.WindowStack.WindowOfType<Dialog_BeginRitual>();
+            context.Check("another colonist replaces the first, in one ritual window at the same place",
+                !Find.WindowStack.IsOpen(dialog) && !Find.WindowStack.IsOpen(window) && next != null
+                && next.assignments.FirstAssignedPawn("role_changer") == second && next.assignments.RoleChangeSelection == roles[Production]
+                && next.target == target);
+        }
+        finally
+        {
+            Close();
+        }
+        return Task.CompletedTask;
+    }
+
+    // MultiFloors marks a colonist on another level in the portrait's top left corner, where the level for the role goes too
+    private static async Task DrawsOtherLevel(
+        ScenarioContext context
+    )
+    {
+        using var roles = new Roles(Production);
+        using var level = new UpperLevel(context);
+        var below = context.Worker(0, 0);
+        var above = WithSkill(context.Worker(2, 0), SkillDefOf.Crafting, 14);
+        level.MoveHere(above, context.Cell(9, 9));
+        context.Build(ThingDef.Named("RitualSpot"), 3, 3);
+        try
+        {
+            RoleChange.Begin(below, roles[Production]);
+            var dialog = Find.WindowStack.WindowOfType<Dialog_BeginRitual>();
+            context.Check("the colonist upstairs is in the ritual's window", dialog?.assignments.AllCandidatePawns.Contains(above) == true);
+            await context.Frames(5);
+            await context.Screenshot("rolethings_ritual_level");
+        }
+        finally
+        {
+            Close();
+        }
+    }
+
     private static void Close()
     {
         foreach (var window in Find.WindowStack.Windows.Where(window => window is Window_Roles or Dialog_BeginRitual).ToList())
@@ -295,6 +374,10 @@ public static class RoleThingsScenarios
             RoleChange.Begin(smith, roles[Production], window);
             await context.Frames(5);
             await context.Screenshot("rolethings_ritual");
+
+            Find.WindowStack.Add(new Window_Roles(smith, Find.WindowStack.WindowOfType<Dialog_BeginRitual>()));
+            await context.Frames(5);
+            await context.Screenshot("rolethings_ritual_window");
             Close();
 
             Stage.Select(smith);

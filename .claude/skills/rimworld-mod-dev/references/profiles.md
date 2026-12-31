@@ -39,6 +39,7 @@ The table is generated from `tools/profiles/profiles.json`. To add or change a p
 | `colonistbarjobs-biotech` | both | 5 | As colonistbarjobs, plus Biotech, for job icons on mechs in the mechanitor's control groups. |
 | `colonistbarjobs-moodbar` | both | 5 | As colonistbarjobs, plus CM Color Coded Mood Bar (Workshop), for the icon's compatibility with it. |
 | `rolethings` | both | 5 | Harmony, Core, Ideology, RimBridgeServer and RoleThings (Role Things). |
+| `rolethings-multifloors` | both | 7 | As rolethings, plus Prepatcher and MultiFloors (Workshop), for portraits of colonists on other levels. |
 | `rolethings-vse` | both | 7 | As rolethings, plus Vanilla Skills Expanded and Vanilla Expanded Framework (Workshop), for its passions. |
 | `saddlebound` | both | 6 | Harmony, Core, Ideology, RimBridgeServer, Giddy-Up 2 - Continued (Workshop) and Saddlebound. |
 | `blueprintmaterials` | both | 4 | Harmony, Core, RimBridgeServer and BlueprintMaterials. |
