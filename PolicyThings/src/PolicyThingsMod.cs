@@ -1,5 +1,6 @@
 using System.IO;
 using System.Linq;
+using HarmonyLib;
 using Ordo.DrugPolicyUi;
 using RimWorld;
 using UnityEngine;
@@ -11,7 +12,7 @@ public class PolicyThingsMod : Mod
 {
     public const string HarmonyId = "Ordo.PolicyThings";
 
-    // Only the drug groups are kept outside saves. Loading policies are part of a save, as apparel policies are.
+    // Outside saves are only the drug groups, and whether defaults show. Loading policies are part of a save, as apparel policies are.
     public static DrugGroupsSettings Settings;
 
     public PolicyThingsMod(
@@ -22,6 +23,7 @@ public class PolicyThingsMod : Mod
         Settings = GetSettings<DrugGroupsSettings>();
         if (first)
             ImportDrugGroups(Settings);
+        SavePatches.Apply(new Harmony(HarmonyId));
     }
 
     // Grouped Drug Policies (Ordo.DrugPolicyUi) became part of this mod: its groups come along at the first start, and its
@@ -48,6 +50,12 @@ public class PolicyThingsMod : Mod
     {
         var listing = new Listing_Standard();
         listing.Begin(inRect);
+        if (ModDefaults.Active)
+        {
+            listing.CheckboxLabeled("Ordo_PolicyThings_SettingDefaults".Translate(), ref Settings.defaultPolicies, "Ordo_PolicyThings_SettingDefaultsTip".Translate());
+            listing.Gap();
+        }
+
         listing.Label("Ordo_PolicyThings_LoadingHeader".Translate().Colorize(ColoredText.TipSectionTitleColor));
         listing.Label("Ordo_PolicyThings_LoadingIntro".Translate());
         listing.Gap();

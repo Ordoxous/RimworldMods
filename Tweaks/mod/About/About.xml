@@ -73,6 +73,7 @@
     <li>als.biotechgravship</li>
     <li>MemeGoddess.PickUpAndHaul</li>
     <li>dev.tobot.vpe.betterautocast</li>
+    <li>defaults.1trickPwnyta</li>
   </loadAfter>
   <packageId>Ordo.Tweaks</packageId>
   <description>Various configurable tweaks</description>

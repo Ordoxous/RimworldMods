@@ -129,20 +129,7 @@ public sealed class FilterSnapshot : IExposable
         FilterModel model
     )
     {
-        var change = Compare(model);
-        var filter = model.Filter;
-        FilterEditor.Batch(filter, () =>
-        {
-            foreach (var def in change.Allow)
-                filter.SetAllow(def, true);
-            foreach (var def in change.Forbid)
-                filter.SetAllow(def, false);
-            foreach (var def in change.Toggles)
-                filter.SetAllow(def, !filter.Allows(def));
-            foreach (var set in change.Sliders)
-                set();
-            return !change.None;
-        });
+        Compare(model).ApplyTo(model.Filter);
         model.MarkDirty();
     }
 
@@ -240,13 +227,58 @@ public sealed class FilterSnapshot : IExposable
     }
 }
 
-/// <summary>The difference between a snapshot and a filter.</summary>
+/// <summary>What would change in a filter to make it as a snapshot, or as another filter.</summary>
 public sealed class FilterChange
 {
     public readonly List<ThingDef> Allow = new();
     public readonly List<ThingDef> Forbid = new();
     public readonly List<SpecialThingFilterDef> Toggles = new();
     public readonly List<Action> Sliders = new();
+
+    private Func<FilterChange> reversed;
+
+    /// <summary>What makes one filter as the other, in what the screen lists. How long items may still last isn't compared.</summary>
+    public static FilterChange Between(
+        ThingFilter filter,
+        ThingFilter wanted,
+        FilterModel model
+    )
+    {
+        var change = new FilterChange { reversed = () => Between(wanted, filter, model) };
+        foreach (var def in model.Root.All)
+        {
+            if (wanted.Allows(def) != filter.Allows(def))
+                (wanted.Allows(def) ? change.Allow : change.Forbid).Add(def);
+        }
+
+        change.Toggles.AddRange(model.Conditions.Where(def => wanted.Allows(def) != filter.Allows(def)));
+        if (model.HitPoints && filter.AllowedHitPointsPercents != wanted.AllowedHitPointsPercents)
+            change.Sliders.Add(() => filter.AllowedHitPointsPercents = wanted.AllowedHitPointsPercents);
+        if (model.Quality && filter.AllowedQualityLevels != wanted.AllowedQualityLevels)
+            change.Sliders.Add(() => filter.AllowedQualityLevels = wanted.AllowedQualityLevels);
+        if (model.MentalBreak && filter.AllowedMentalBreakChance != wanted.AllowedMentalBreakChance)
+            change.Sliders.Add(() => filter.AllowedMentalBreakChance = wanted.AllowedMentalBreakChance);
+        return change;
+    }
+
+    // Of the other filter, to be as this one. Only for a change between two filters.
+    public FilterChange Reversed() => reversed();
+
+    // The owner is told once
+    public void ApplyTo(
+        ThingFilter filter
+    ) => FilterEditor.Batch(filter, () =>
+    {
+        foreach (var def in Allow)
+            filter.SetAllow(def, true);
+        foreach (var def in Forbid)
+            filter.SetAllow(def, false);
+        foreach (var def in Toggles)
+            filter.SetAllow(def, !filter.Allows(def));
+        foreach (var set in Sliders)
+            set();
+        return !None;
+    });
 
     public bool None => Allow.Count == 0 && Forbid.Count == 0 && Toggles.Count == 0 && Sliders.Count == 0;
 

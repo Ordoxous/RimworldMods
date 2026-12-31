@@ -90,6 +90,12 @@ public static class BillThingsTabScenarios
         context.Place(ThingDefOf.Steel, 5, 0, stackCount: 75);
         context.Place(ThingDefOf.WoodLog, 4, 0, stackCount: 75);
         var sword = Stage.AddBill(bench, "Make_MeleeWeapon_LongSword");
+        // Not researched in the test save, and 1trickPwnyta's Defaults holds such bills back
+        var recipe = sword.recipe;
+        context.Keep(() => recipe.researchPrerequisite);
+        context.Keep(() => recipe.researchPrerequisites);
+        recipe.researchPrerequisite = null;
+        recipe.researchPrerequisites = null;
         CheckState(context, "no colonists", sword, BillStateKind.Blocked, "No one is assigned to");
 
         var smith = context.Worker(-3, 0, WorkTypeDefOf.Smithing);

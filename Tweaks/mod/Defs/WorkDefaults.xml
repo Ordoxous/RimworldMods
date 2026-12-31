@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!-- Makes a colonist's work priorities the default for new colonists; the worker is in src/Defaults/WorkDefaults.cs. Patches/WorkDefaults.xml
+       puts it in the work tab. -->
+  <PawnColumnDef MayRequire="defaults.1trickPwnyta">
+    <defName>Ordo_Tweaks_WorkDefaults</defName>
+    <workerClass>Ordo.Tweaks.PawnColumnWorker_WorkDefaults</workerClass>
+  </PawnColumnDef>
+
+</Defs>

@@ -15,8 +15,6 @@ public static class ApparelPatches
     static ApparelPatches()
     {
         var harmony = new Harmony(PolicyThingsMod.HarmonyId);
-        harmony.TryPatch(AccessTools.Method(typeof(ApparelPolicy), nameof(ApparelPolicy.ExposeData)), "ApparelPolicy.ExposeData",
-            "apparel policy exceptions aren't saved", postfix: new HarmonyMethod(typeof(ApparelPatches), nameof(ExposeData_Postfix)));
         harmony.TryPatch(AccessTools.Method(typeof(ApparelPolicy), nameof(ApparelPolicy.CopyFrom)), "ApparelPolicy.CopyFrom",
             "a copied apparel policy has no exceptions", postfix: new HarmonyMethod(typeof(ApparelPatches), nameof(CopyFrom_Postfix)));
 
@@ -31,10 +29,6 @@ public static class ApparelPatches
                 transpiler: new HarmonyMethod(typeof(ApparelPatches), nameof(DoContentsRect_Transpiler)));
         }
     }
-
-    public static void ExposeData_Postfix(
-        ApparelPolicy __instance
-    ) => ApparelExceptions.Expose(__instance);
 
     public static void CopyFrom_Postfix(
         ApparelPolicy __instance,

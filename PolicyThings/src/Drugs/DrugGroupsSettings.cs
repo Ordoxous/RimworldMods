@@ -43,8 +43,12 @@ public class DrugGroupsSettings : ModSettings
     // The next number for a group the player makes
     public int nextCustomId = 1;
 
+    // The line in the policy windows about new games, with 1trickPwnyta's Defaults
+    public bool defaultPolicies = true;
+
     public override void ExposeData()
     {
+        Scribe_Values.Look(ref defaultPolicies, "defaultPolicies", true);
         Scribe_Collections.Look(ref groups, "groups", LookMode.Deep);
         Scribe_Values.Look(ref nextCustomId, "nextCustomId", 1);
         groups ??= new List<SavedGroup>();

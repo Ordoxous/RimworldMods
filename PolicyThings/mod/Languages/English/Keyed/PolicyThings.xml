@@ -49,4 +49,35 @@
   <Ordo_PolicyThings_ExceptionQuality>Quality: {0} to {1}</Ordo_PolicyThings_ExceptionQuality>
   <Ordo_PolicyThings_ExceptionHitPoints>Hit points: {0} to {1}</Ordo_PolicyThings_ExceptionHitPoints>
 
+
+  <!-- With 1trickPwnyta's Defaults: the policies of new games -->
+  <Ordo_PolicyThings_SettingDefaults>Default policies in the policy windows</Ordo_PolicyThings_SettingDefaults>
+  <Ordo_PolicyThings_SettingDefaultsTip>With 1trickPwnyta's Defaults: a line at the bottom of the apparel, food, drug and reading policy windows says whether the policy is as in new games, with buttons to change the default and to pick who starts with it.</Ordo_PolicyThings_SettingDefaultsTip>
+  <Ordo_PolicyThings_NoDefault>Not in new games</Ordo_PolicyThings_NoDefault>
+  <Ordo_PolicyThings_SameAsDefault>Same as in new games</Ordo_PolicyThings_SameAsDefault>
+  <Ordo_PolicyThings_DiffersFromDefault>Differs from new games</Ordo_PolicyThings_DiffersFromDefault>
+  <Ordo_PolicyThings_DefaultTip>1trickPwnyta's Defaults starts new games with its default policies. This one goes with the default of the same name.</Ordo_PolicyThings_DefaultTip>
+  <Ordo_PolicyThings_AddDefault>Add to defaults</Ordo_PolicyThings_AddDefault>
+  <Ordo_PolicyThings_AddDefaultTip>New games will have this policy too. Saves that exist don't change.</Ordo_PolicyThings_AddDefaultTip>
+  <Ordo_PolicyThings_SetDefault>Set default</Ordo_PolicyThings_SetDefault>
+  <Ordo_PolicyThings_SetDefaultTip>New games will have this policy as it is here. Saves that exist don't change. In the default, this changes:</Ordo_PolicyThings_SetDefaultTip>
+  <Ordo_PolicyThings_ResetToDefault>Reset</Ordo_PolicyThings_ResetToDefault>
+  <Ordo_PolicyThings_ResetToDefaultTip>Puts this policy back to how new games have it, for everyone who has it.</Ordo_PolicyThings_ResetToDefaultTip>
+  <Ordo_PolicyThings_UseFor>Use for...</Ordo_PolicyThings_UseFor>
+  <Ordo_PolicyThings_UseForTip>Pick who starts with this policy: new colonists, children, slaves or guests, in this and every other game. Those already here keep theirs.</Ordo_PolicyThings_UseForTip>
+  <Ordo_PolicyThings_DefaultSet>New games will have "{0}" as it is here.</Ordo_PolicyThings_DefaultSet>
+  <Ordo_PolicyThings_Allows>Allows {0}</Ordo_PolicyThings_Allows>
+  <Ordo_PolicyThings_Forbids>Forbids {0}</Ordo_PolicyThings_Forbids>
+  <Ordo_PolicyThings_Difference>{0}: {1} to {2}</Ordo_PolicyThings_Difference>
+  <Ordo_PolicyThings_HitPoints>Hit points</Ordo_PolicyThings_HitPoints>
+  <Ordo_PolicyThings_MentalBreak>Mental break chance</Ordo_PolicyThings_MentalBreak>
+  <Ordo_PolicyThings_Exceptions>Exceptions</Ordo_PolicyThings_Exceptions>
+  <Ordo_PolicyThings_InException>Exception {0}: {1}</Ordo_PolicyThings_InException>
+  <Ordo_PolicyThings_Drug_Addiction>for addiction</Ordo_PolicyThings_Drug_Addiction>
+  <Ordo_PolicyThings_Drug_Joy>for recreation</Ordo_PolicyThings_Drug_Joy>
+  <Ordo_PolicyThings_Drug_Scheduled>scheduled</Ordo_PolicyThings_Drug_Scheduled>
+  <Ordo_PolicyThings_Drug_Days>every (days)</Ordo_PolicyThings_Drug_Days>
+  <Ordo_PolicyThings_Drug_Mood>only if mood below</Ordo_PolicyThings_Drug_Mood>
+  <Ordo_PolicyThings_Drug_Recreation>only if recreation below</Ordo_PolicyThings_Drug_Recreation>
+  <Ordo_PolicyThings_Drug_Carry>carried</Ordo_PolicyThings_Drug_Carry>
 </LanguageData>

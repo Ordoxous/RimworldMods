@@ -43,11 +43,10 @@ public static class DefaultBills
 {
     private const float MaxAge = 1f;
 
-    private static bool? active;
     private static readonly Dictionary<ThingDef, HashSet<ThingDef>> benchGroups = new();
     private static (Building_WorkTable bench, int bills, float time, List<DefaultRow> rows) last;
 
-    public static bool Active => active ??= ModsConfig.IsActive("defaults.1trickPwnyta");
+    public static bool Active => ModDefaults.Active;
 
     public static bool Shown => Active && BillThingsMod.Settings.defaultBills;
 
@@ -327,8 +326,7 @@ public static class DefaultBills
         Building_WorkTable bench
     ) => Find.WindowStack.Add(new Dialog_BillMaker(GroupOf(bench.def)));
 
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    public static void Save() => DefaultsMod.SaveSettings();
+    public static void Save() => ModDefaults.Save();
 
     // ---- For drawing a row, without naming the types in the window ----
 

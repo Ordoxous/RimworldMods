@@ -106,4 +106,24 @@
   <Ordo_AllowedThings_NoStorageTip>These can be hauled, but nothing accepts them, so colonists leave them where they are. Storage that accepts them but is full doesn't count here.</Ordo_AllowedThings_NoStorageTip>
   <Ordo_AllowedThings_ShowNext>Show next</Ordo_AllowedThings_ShowNext>
   <Ordo_AllowedThings_NoStorages>No stockpiles or shelves here.</Ordo_AllowedThings_NoStorages>
+
+  <!-- With 1trickPwnyta's Defaults: the default for new storage. {0} is a building ("shelf") or a kind of stockpile. -->
+  <Ordo_AllowedThings_SettingDefaults>Defaults for new storage in the storage tab</Ordo_AllowedThings_SettingDefaults>
+  <Ordo_AllowedThings_SettingDefaultsTip>With 1trickPwnyta's Defaults: a line in the storage tab says whether the storage is as a new one would be, with buttons to change the default to it, or it to the default.</Ordo_AllowedThings_SettingDefaultsTip>
+  <Ordo_AllowedThings_SameAsDefault>Same as a new {0}</Ordo_AllowedThings_SameAsDefault>
+  <Ordo_AllowedThings_DiffersFromDefault>Differs from a new {0}</Ordo_AllowedThings_DiffersFromDefault>
+  <Ordo_AllowedThings_DefaultTip>What new ones start with is kept by 1trickPwnyta's Defaults, for every save.</Ordo_AllowedThings_DefaultTip>
+  <Ordo_AllowedThings_SetWould>Set default would change it:</Ordo_AllowedThings_SetWould>
+  <Ordo_AllowedThings_SetDefault>Set default</Ordo_AllowedThings_SetDefault>
+  <Ordo_AllowedThings_SetDefaultTip>A new {0} will start with the items, conditions and priority of this one. Those already built stay as they are.</Ordo_AllowedThings_SetDefaultTip>
+  <Ordo_AllowedThings_SetKindTip>Change what a kind of stockpile in the Zone menu starts with to this one's items, conditions and priority, or save this one as a new kind.</Ordo_AllowedThings_SetKindTip>
+  <Ordo_AllowedThings_ResetToDefaultTip>Sets this storage as a new {0} would be.</Ordo_AllowedThings_ResetToDefaultTip>
+  <Ordo_AllowedThings_ChangePriority>Priority: {0} to {1}</Ordo_AllowedThings_ChangePriority>
+  <Ordo_AllowedThings_DefaultSet>A new {0} now starts like this one.</Ordo_AllowedThings_DefaultSet>
+  <Ordo_AllowedThings_UpdateKind>Update "{0}"</Ordo_AllowedThings_UpdateKind>
+  <Ordo_AllowedThings_KindSame>"{0}" is already the same</Ordo_AllowedThings_KindSame>
+  <Ordo_AllowedThings_NewKind>Save as a new kind of stockpile...</Ordo_AllowedThings_NewKind>
+  <Ordo_AllowedThings_NewKindTip>Adds an entry to the Zone menu that makes stockpiles like this one.</Ordo_AllowedThings_NewKindTip>
+  <Ordo_AllowedThings_NewKindTitle>New kind of stockpile</Ordo_AllowedThings_NewKindTitle>
+  <Ordo_AllowedThings_KindSaved>The Zone menu now has "{0}".</Ordo_AllowedThings_KindSaved>
 </LanguageData>

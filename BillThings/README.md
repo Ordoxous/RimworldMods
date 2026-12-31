@@ -132,7 +132,7 @@ Those bills keep their own value, and `Mismatches` reports them for the "(!)" ma
 
 Results, 2026-12-31, game 1.7.5041, with default bills:
 
-- All 51 pass: 38 in `billthings-headless` (without Defaults), 10 in `billthings-billmods-headless`, 3 windowed in `billthings-billmods`.
+- All 51 pass (2026-12-31): 48 in `billthings-billmods-headless`, 2 windowed in `billthings`, 1 windowed in `billthings-billmods`. Defaults holds back bills whose recipe is not researched, so a scenario that needs a bill ready uses a researched one.
 - Looked at: the default bills window and the button in the side-by-side layout. Not looked at: the button on a bench without bills in Nice Bill Tab's own layout, the button's tooltip, the right-click options in the real menu.
 
 Results, 2026-12-29, game 1.7.5041, with No Job Authors support:

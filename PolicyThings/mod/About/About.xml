@@ -20,6 +20,7 @@
   <loadAfter>
     <li>brrainz.harmony</li>
     <li>telardo.MultiFloors</li>
+    <li>defaults.1trickPwnyta</li>
   </loadAfter>
   <packageId>Ordo.PolicyThings</packageId>
   <description>More things run by policies: what a shuttle is kept loaded with, exceptions in apparel policies, and drugs taken by group.
@@ -44,6 +45,8 @@ Drug groups, in the drug policy window, so a schedule like "one confection every
 - Hover a pawn's drug policy on the Assign tab to see when each group is next due.
 
 Ready-made groups (each appears only when its drugs are loaded): Alcohol, Cocktails, Coffee, Tea, Soft drinks, Tobacco, Light drugs, Desserts, Confections. Add, remove and reorder members, rename, create and delete groups right in the drug policy window. Group changes are kept in the mod's settings and shared by every save.
+
+Default policies, with 1trickPwnyta's Defaults: each policy window says whether the policy is as in new games, with buttons to change the default and to pick who starts with it.
 
 Replaces Grouped Drug Policies (Ordo.DrugPolicyUi): its groups and each policy's settings carry over. Safe to add to a save. Safe to remove: each drug keeps the settings its group last gave it, apparel policies apply to every item again, and shuttles keep their cargo.</description>
 </ModMetaData>

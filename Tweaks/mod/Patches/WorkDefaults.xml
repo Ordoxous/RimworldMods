@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<Patch>
+
+  <!-- After Defaults' own column. No setting is checked here: with SetDefaults off, the column has no width -->
+  <Operation Class="XmlExtensions.FindMod">
+    <mods>
+      <li>defaults.1trickPwnyta</li>
+    </mods>
+    <packageId>true</packageId>
+    <caseTrue>
+      <Operation Class="PatchOperationInsert">
+        <xpath>Defs/PawnTableDef[defName="Work"]/columns/li[text()="RecalculateWorkPriorities"]</xpath>
+        <order>Append</order>
+        <value>
+          <li>Ordo_Tweaks_WorkDefaults</li>
+        </value>
+      </Operation>
+    </caseTrue>
+  </Operation>
+
+</Patch>

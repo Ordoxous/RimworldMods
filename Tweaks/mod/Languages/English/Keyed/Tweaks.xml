@@ -63,4 +63,32 @@
   <Ordo_Tweaks_LinkWorkTip>Alt-click to link this work type: changing it for one colonist then changes it for everyone.</Ordo_Tweaks_LinkWorkTip>
   <Ordo_Tweaks_LinkedWorkTip>Linked: changing this work type for one colonist changes it for everyone who can do it, and new colonists take the same level.\n\nAlt-click to unlink.</Ordo_Tweaks_LinkedWorkTip>
   <Ordo_Tweaks_LinkedWorkMixedTip>Linked, but colonists still have different levels. The next change to any colonist sets everyone to that colonist's level, off included.\n\nAlt-click to unlink.</Ordo_Tweaks_LinkedWorkMixedTip>
+
+  <!-- With 1trickPwnyta's Defaults: what new things and games start with -->
+  <Ordo_Tweaks_Defaults_Already>Already the default.</Ordo_Tweaks_Defaults_Already>
+  <Ordo_Tweaks_Defaults_Change>{0}: {1} to {2}</Ordo_Tweaks_Defaults_Change>
+  <Ordo_Tweaks_Defaults_Set>Set as default ({0})</Ordo_Tweaks_Defaults_Set>
+  <Ordo_Tweaks_Defaults_SetDesc>New {0} will start with {1}, in this and every other game. Now they start with {2}.</Ordo_Tweaks_Defaults_SetDesc>
+  <Ordo_Tweaks_Defaults_Heaters>heaters</Ordo_Tweaks_Defaults_Heaters>
+  <Ordo_Tweaks_Defaults_Coolers>coolers</Ordo_Tweaks_Defaults_Coolers>
+  <Ordo_Tweaks_Defaults_GrowingZones>growing zones</Ordo_Tweaks_Defaults_GrowingZones>
+  <Ordo_Tweaks_Defaults_PlantNotFromStart>Not every new growing zone can grow this from the start of a game.</Ordo_Tweaks_Defaults_PlantNotFromStart>
+  <Ordo_Tweaks_Defaults_MechGroup>Make "{0}" the default for group {1}</Ordo_Tweaks_Defaults_MechGroup>
+  <Ordo_Tweaks_Defaults_MechOtherGroups>Make "{0}" the default for groups after the second</Ordo_Tweaks_Defaults_MechOtherGroups>
+  <Ordo_Tweaks_Defaults_MechTip>The work mode this group of a new mechanitor starts with. Now it's "{0}".</Ordo_Tweaks_Defaults_MechTip>
+  <Ordo_Tweaks_Defaults_MedicineSet>Start new games with these medicine settings.</Ordo_Tweaks_Defaults_MedicineSet>
+  <Ordo_Tweaks_Defaults_MedicineReset>Use the settings new games start with here.</Ordo_Tweaks_Defaults_MedicineReset>
+  <Ordo_Tweaks_Defaults_MedicineSaved>New games will start with these medicine settings.</Ordo_Tweaks_Defaults_MedicineSaved>
+  <Ordo_Tweaks_Defaults_WorkUnset>the game's choice</Ordo_Tweaks_Defaults_WorkUnset>
+  <Ordo_Tweaks_Defaults_WorkTip>Make {0}'s work priorities the default for new colonists. Work they can't do keeps its default.</Ordo_Tweaks_Defaults_WorkTip>
+  <Ordo_Tweaks_Defaults_WorkByRules>Defaults is set to work out priorities by rules (advanced mode), so there are none to set from a colonist.</Ordo_Tweaks_Defaults_WorkByRules>
+  <Ordo_Tweaks_Defaults_WorkConfirm>Make {0}'s work priorities the default for new colonists? This changes:</Ordo_Tweaks_Defaults_WorkConfirm>
+  <Ordo_Tweaks_Defaults_WorkSaved>New colonists will start with {0}'s work priorities.</Ordo_Tweaks_Defaults_WorkSaved>
+  <Ordo_Tweaks_Defaults_ScheduleTip>Save this schedule as a default for new colonists: a new one, or in place of one there is.</Ordo_Tweaks_Defaults_ScheduleTip>
+  <Ordo_Tweaks_Defaults_ScheduleIs>The same as: {0}</Ordo_Tweaks_Defaults_ScheduleIs>
+  <Ordo_Tweaks_Defaults_ScheduleSame>"{0}" is already the same</Ordo_Tweaks_Defaults_ScheduleSame>
+  <Ordo_Tweaks_Defaults_ScheduleUpdate>Update "{0}"</Ordo_Tweaks_Defaults_ScheduleUpdate>
+  <Ordo_Tweaks_Defaults_ScheduleNew>Save as a new schedule</Ordo_Tweaks_Defaults_ScheduleNew>
+  <Ordo_Tweaks_Defaults_ScheduleHours>{0} to {1} h: {2} to {3}</Ordo_Tweaks_Defaults_ScheduleHours>
+  <Ordo_Tweaks_Defaults_ScheduleSaved>Saved as "{0}", for new colonists.</Ordo_Tweaks_Defaults_ScheduleSaved>
 </LanguageData>

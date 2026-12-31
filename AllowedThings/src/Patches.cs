@@ -23,7 +23,6 @@ public static class Patches
         );
         TabResizer.Patch(harmony);
         Following.Patch(harmony);
-        OwnToggles.Patch(harmony);
     }
 
     public static bool UsesOriginal(

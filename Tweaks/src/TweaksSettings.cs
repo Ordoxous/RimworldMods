@@ -74,6 +74,8 @@ internal static class TweaksSettings
         Tweaks.SpoilTimeFilterReload.Active && ModCompatibility && GetBool("SpoilTimeFilterReload", true);
     public static bool BwmCountUniqueAndUnfinished =>
         Tweaks.BwmCountUniqueAndUnfinished.Active && ModCompatibility && GetBool("BwmCountUniqueAndUnfinished", true);
+    public static bool SetDefaults =>
+        ModDefaults.Active && ModCompatibility && GetBool("SetDefaults", true);
     public static bool NoStorageAlertLevels =>
         Tweaks.NoStorageAlertLevels.Active && ModCompatibility && GetBool("NoStorageAlertLevels", true);
 

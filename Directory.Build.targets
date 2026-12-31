@@ -16,6 +16,8 @@
         <ModUsesMultiFloors Condition="'$(IsRimWorldMod)' == 'true' AND '$(MSBuildProjectName)' != 'MultiFloors' AND Exists('$(ModAboutFile)') AND $([System.IO.File]::ReadAllText('$(ModAboutFile)').Contains('telardo.MultiFloors'))">true</ModUsesMultiFloors>
         <!-- And whether it works with No Job Authors (doug.nojobauthors in its load order) -->
         <ModUsesNoJobAuthors Condition="'$(IsRimWorldMod)' == 'true' AND Exists('$(ModAboutFile)') AND $([System.IO.File]::ReadAllText('$(ModAboutFile)').Contains('doug.nojobauthors'))">true</ModUsesNoJobAuthors>
+        <!-- And whether it works with 1trickPwnyta's Defaults (defaults.1trickPwnyta in its load order) -->
+        <ModUsesDefaults Condition="'$(IsRimWorldMod)' == 'true' AND Exists('$(ModAboutFile)') AND $([System.IO.File]::ReadAllText('$(ModAboutFile)').Contains('defaults.1trickPwnyta'))">true</ModUsesDefaults>
     </PropertyGroup>
 
     <!-- Source files shared by the mods, compiled into each as internal types; see shared/ -->
@@ -24,6 +26,11 @@
     </ItemGroup>
     <ItemGroup Condition="'$(ModUsesNoJobAuthors)' == 'true'">
         <Compile Include="$(SharedSourceDirectory)NoJobAuthors\*.cs" Link="shared\%(Filename)%(Extension)" Shared="true" />
+    </ItemGroup>
+    <!-- With the reference to Defaults it needs -->
+    <ItemGroup Condition="'$(ModUsesDefaults)' == 'true'">
+        <Compile Include="$(SharedSourceDirectory)Defaults\*.cs" Link="shared\%(Filename)%(Extension)" Shared="true" />
+        <WorkshopReference Include="Defaults" WorkshopId="3285178686" Condition="'@(WorkshopReference->WithMetadataValue('WorkshopId', '3285178686'))' == ''" />
     </ItemGroup>
     <!-- The level stack helpers (shared/MultiFloors), with the reference to MultiFloors they need: the Workshop copy, or the
          local fork, which the ItemGroup below swaps in -->

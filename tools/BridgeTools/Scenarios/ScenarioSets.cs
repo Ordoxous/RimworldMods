@@ -13,7 +13,7 @@ public static class ScenarioSets
     public static readonly (string PackageId, Func<List<Scenario>> Scenarios)[] All =
     {
         ("Ordo.SillyAnimalThings", () => SillyAnimalThingsScenarios.All),
-        ("Ordo.AllowedThings", () => AllowedThingsScenarios.All),
+        ("Ordo.AllowedThings", () => AllowedThingsScenarios.All.Concat(AllowedThingsDefaultsScenarios.All).ToList()),
         ("Ordo.MechUpgradesUi", () => MechUpgradesUiScenarios.All),
         ("Ordo.BlueprintMaterials", () => BlueprintMaterialsScenarios.All),
         ("Ordo.LegendaryIsUnique", () => LegendaryIsUniqueScenarios.All),
@@ -24,7 +24,7 @@ public static class ScenarioSets
         ("Ordo.ImproveTab", () => ImproveTabScenarios.All),
         ("Ordo.OutfitPlanner", () => OutfitPlannerScenarios.All),
         ("Ordo.DisallowedZone", () => DisallowedZoneScenarios.All),
-        ("Ordo.PolicyThings", () => PolicyThingsDrugScenarios.All.Concat(PolicyThingsLoadingScenarios.All).Concat(PolicyThingsApparelScenarios.All).ToList()),
+        ("Ordo.PolicyThings", () => PolicyThingsDrugScenarios.All.Concat(PolicyThingsLoadingScenarios.All).Concat(PolicyThingsApparelScenarios.All).Concat(PolicyThingsDefaultsScenarios.All).ToList()),
         ("Ordo.TabGroups", () => TabGroupsScenarios.All),
         ("Ordo.BioFuelFertilizer", () => BioFuelFertilizerScenarios.All),
         ("Ordo.AnimalGrazing", () => AnimalGrazingScenarios.All),

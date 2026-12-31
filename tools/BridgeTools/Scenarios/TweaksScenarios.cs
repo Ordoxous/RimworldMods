@@ -177,6 +177,12 @@ public static partial class TweaksScenarios
         new("linked_work_saved", "linkedwork", LinkedWorkSaved, requiresMod: WorkTabId),
         new("linked_work_off", "linkedwork settings", LinkedWorkOff, requiresMod: WorkTabId),
         new("linked_work_tab_clicks", "linkedwork visuals", LinkedWorkTabClicks, requiresMod: WorkTabId, needsWindow: true),
+        new("defaults_work", "defaults", DefaultsWork, requiresMod: DefaultsId),
+        new("defaults_schedules", "defaults", DefaultsSchedules, requiresMod: DefaultsId),
+        new("defaults_buttons", "defaults settings", DefaultsButtons, requiresMod: DefaultsId),
+        new("defaults_mech_groups", "defaults", DefaultsMechGroups, requiresMod: DefaultsId),
+        new("defaults_medicine", "defaults", DefaultsMedicine, requiresMod: DefaultsId),
+        new("defaults_draw", "defaults visuals", DefaultsDraw, requiresMod: DefaultsId, needsWindow: true),
         new("wall_mounted_click_after_workstation", "click", context => WallMountedClickScenario(context, on: true)),
         new("wall_mounted_click_off_vanilla_order", "click settings", context => WallMountedClickScenario(context, on: false)),
         new("unreachable_construction_alert", "unreachable", context => UnreachableConstructionScenario(context, on: true)),
@@ -340,6 +346,7 @@ public static partial class TweaksScenarios
         var expected = new Dictionary<string, string>
         {
             ["ArmorIndicators"] = "true",
+            ["SetDefaults"] = "true",
             ["DeteriorationAlertSkipTainted"] = "true",
             ["TatteredApparelAlertItems"] = "true",
             ["KeepInspectTabAcrossMaps"] = "true",

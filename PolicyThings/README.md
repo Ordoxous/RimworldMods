@@ -1,10 +1,11 @@
 # PolicyThings
 
-Shows "Policy Things" in game, package ID `Ordo.PolicyThings`. Three parts:
+Shows "Policy Things" in game, package ID `Ordo.PolicyThings`. Four parts:
 
 - **Loading policies** (`src/Loading`, namespace `Ordo.PolicyThings`): what haulers keep a shuttle loaded with.
 - **Apparel policy exceptions** (`src/Apparel`, namespace `Ordo.PolicyThings`): items in an apparel policy with their own quality, hit points and toggles.
 - **Drug groups** (`src/Drugs`, namespace `Ordo.DrugPolicyUi`): the drug policy window by group. This was a mod of its own, Grouped Drug Policies (`Ordo.DrugPolicyUi`), until 2026-12-28.
+- **Default policies** (`src/Defaults`, namespace `Ordo.PolicyThings`): with 1trickPwnyta's Defaults, the policies new games start with, set from the four policy windows.
 
 **The drug part keeps its old namespace and translation keys.** Saves name `Ordo.DrugPolicyUi.GameComponent_DrugGroups`, `DrugGroups.xml` and the settings file name classes in it, and renaming them would lose groups. At the first start `PolicyThingsMod.ImportDrugGroups` reads the old mod's `Mod_DrugPolicyUi_DrugPolicyUiMod.xml`, which stays as it is. The two mods are marked incompatible.
 
@@ -91,6 +92,25 @@ Added 2026-12-29, so a policy that is otherwise excellent only can still allow g
 Suite `apparel` in `tools/BridgeTools/Scenarios/PolicyThingsApparelScenarios.cs`. Profiles `policythings-mods` and its `-headless` twin add the mods that change the window: Allowed Things, Auto Arm, Better Policies and Defaults. `ordo/stage_apparelexceptions` opens the window (`pick` for the exception, `exceptions` for how many).
 
 **Results, 2026-12-29:** all 32 of the mod's scenarios pass (31 on `policythings-mods-headless`, `loading_other_levels` on `policythings-multifloors-headless`). In the windowed profile, the window was checked by screenshot with Allowed Things' panel: an exception picked, the row wrapping with five, and + Exception and delete clicked. Not yet checked: the original filter panel, and the player's whole mod list.
+
+## Default policies
+
+Added 2026-12-31. Needs 1trickPwnyta's Defaults (`defaults.1trickPwnyta`), and has a setting (on).
+
+A line at the bottom of the apparel, food, drug and reading policy windows says whether the policy is as in new games:
+
+- **Add to defaults** or **Set default** (its tooltip lists what changes), and **Reset** to go back to the default.
+- **Use for...** ticks who starts with it: new colonists, children, slaves, guests. Picking someone for a policy that isn't a default adds it.
+
+How it works:
+
+- A policy goes with the default of the same name, as in Defaults. A renamed policy is a new one.
+- `DefaultPolicyRow` is a first-priority prefix on each window's `DoContentsRect` that takes the bottom 30 px, before the exceptions' and drug groups' prefixes. Not in Defaults' own windows, which derive from the game's.
+- `PolicyDifferences` compares filters, exceptions and drug entries. Drugs in a group are compared by the group's settings.
+- Defaults are updated in place with `CopyFrom`, as Defaults' assignments point at the policy objects.
+- **`SavePatches` is applied from the mod's constructor.** Defaults reads its policies in a startup class that runs before ours, then writes them back at once, so exceptions and group settings in a default were lost at every start.
+
+Suite `defaults` in `PolicyThingsDefaultsScenarios.cs`, on `policythings-mods`. All 40 of the mod's scenarios passed on 2026-12-31, and the four windows were seen on screen. An exception put in a default policy in Defaults' settings file was still there after two starts of the game; the same for drug groups wasn't tried.
 
 ## Drug groups
 

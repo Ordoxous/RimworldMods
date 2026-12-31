@@ -227,6 +227,11 @@
     "variants": ["windowed", "headless"],
     "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "fluffy.worktab", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "brrainz.rimbridgeserver", "ordo.tweaks"]
   },
+  "tweaks-defaults": {
+    "description": "As tweaks, plus Ideology (slaves in the medicine defaults), Work Tab and 1trickPwnyta's Defaults (Workshop), for the defaults suite.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.ideology", "ludeon.rimworld.biotech", "fluffy.worktab", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "defaults.1trickpwnyta", "brrainz.rimbridgeserver", "ordo.tweaks"]
+  },
   "tweaks-esmolas": {
     "description": "As tweaks, plus Performance Esmolas (Workshop), for the esmolas suite.",
     "variants": ["windowed", "headless"],

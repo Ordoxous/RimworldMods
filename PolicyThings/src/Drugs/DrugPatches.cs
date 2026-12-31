@@ -27,8 +27,6 @@ public static class Patches
     {
         var harmony = new Harmony(PolicyThingsMod.HarmonyId);
 
-        Patch(harmony, AccessTools.Method(typeof(DrugPolicy), nameof(DrugPolicy.ExposeData)), "DrugPolicy.ExposeData",
-            "group settings aren't saved", postfix: nameof(ExposeData_Postfix));
         Patch(harmony, AccessTools.Method(typeof(DrugPolicy), nameof(DrugPolicy.CopyFrom)), "DrugPolicy.CopyFrom",
             "a copied policy starts its groups from the members' settings", postfix: nameof(CopyFrom_Postfix));
         Patch(harmony, AccessTools.Method(typeof(DrugPolicyDatabase), nameof(DrugPolicyDatabase.MakeNewDrugPolicy)),
@@ -89,10 +87,6 @@ public static class Patches
         string lost,
         string postfix
     ) => Patch(harmony, original, target, lost, typeof(Patches), postfix);
-
-    public static void ExposeData_Postfix(
-        DrugPolicy __instance
-    ) => PolicyGroups.Expose(__instance);
 
     public static void CopyFrom_Postfix(
         DrugPolicy __instance,

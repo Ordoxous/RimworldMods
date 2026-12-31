@@ -46,6 +46,10 @@ public sealed class FilterPanel
     private bool differs;
     private int comparedAt = -1;
 
+    // The default for new storage like the one shown, and what would change it to that
+    private Compat.DefaultedStorage defaulted;
+    private Compat.StorageChange fromDefault;
+
     // While the line above the conditions is dragged
     private bool dragging;
     private float dragStart;
@@ -135,6 +139,12 @@ public sealed class FilterPanel
             rect.yMax -= RowHeight + Gap;
         }
 
+        if (defaulted != null)
+        {
+            DrawDefault(rect.BottomPartPixels(RowHeight));
+            rect.yMax -= RowHeight + Gap;
+        }
+
         if (stored.NotAllowed.Count > 0 || only != null)
         {
             DrawStored(rect.BottomPartPixels(RowHeight), context);
@@ -217,6 +227,55 @@ public sealed class FilterPanel
         comparedAt = model.Counted;
         followed = Following.PresetOf(stored.Settings);
         differs = followed != null && !followed.Snapshot.Compare(model).None;
+        defaulted = Compat.StorageDefaults.SelectedWith(model.Filter);
+        fromDefault = defaulted == null ? null : Compat.StorageDefaults.Compare(defaulted, defaulted.Own, model);
+    }
+
+    private void DrawDefault(
+        Rect rect
+    )
+    {
+        var same = fromDefault.None;
+        if (!same && Compat.StorageDefaults.CanLoad)
+        {
+            string reset = "Ordo_AllowedThings_ResetToPreset".Translate();
+            var button = rect.RightPartPixels(ButtonWidth(reset));
+            rect.xMax = button.xMin - Gap;
+            if (Mouse.IsOver(button))
+                TooltipHandler.TipRegion(button, "Ordo_AllowedThings_ResetToDefaultTip".Translate(defaulted.Own.Label) + "\n\n" + fromDefault.Describe(true));
+            if (Widgets.ButtonText(button, reset))
+            {
+                Compat.StorageDefaults.Reset(defaulted, defaulted.Own, model);
+                comparedAt = -1;
+            }
+        }
+
+        // A stockpile can also change another kind, or be saved as a new one
+        if ((!same || defaulted.Zone != null) && Compat.StorageDefaults.CanSet)
+        {
+            string set = "Ordo_AllowedThings_SetDefault".Translate();
+            var button = rect.RightPartPixels(ButtonWidth(set));
+            rect.xMax = button.xMin - Gap;
+            if (Mouse.IsOver(button))
+                TooltipHandler.TipRegion(button, defaulted.Zone != null
+                    ? "Ordo_AllowedThings_SetKindTip".Translate().ToString()
+                    : $"{"Ordo_AllowedThings_SetDefaultTip".Translate(defaulted.Own.Label)}\n\n{fromDefault.Describe(false)}");
+            if (Widgets.ButtonText(button, set))
+            {
+                if (defaulted.Zone != null)
+                    FilterMenu.OpenKinds(defaulted, model);
+                else
+                    FilterMenu.UpdateDefault(defaulted, defaulted.Own, model);
+                comparedAt = -1;
+            }
+        }
+
+        string line = (same ? "Ordo_AllowedThings_SameAsDefault" : "Ordo_AllowedThings_DiffersFromDefault").Translate(defaulted.Own.Label);
+        using (new TextBlock(TextAnchor.MiddleLeft, same ? Color.gray : ItemList.NotAllowedColor))
+            Widgets.Label(rect, line.Truncate(rect.width));
+        if (Mouse.IsOver(rect))
+            TooltipHandler.TipRegion(rect, $"{line}\n{"Ordo_AllowedThings_DefaultTip".Translate()}" +
+                                           (same ? "" : $"\n\n{"Ordo_AllowedThings_SetWould".Translate()}\n{fromDefault.Describe(false)}"));
     }
 
     private void DrawDiffers(

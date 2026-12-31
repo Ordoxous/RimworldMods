@@ -66,6 +66,37 @@ public static class FilterMenu
         Find.WindowStack.Add(new FloatMenu(options));
     }
 
+    // Which kind of stockpile to change, its own first
+    public static void OpenKinds(
+        Compat.DefaultedStorage storage,
+        FilterModel model
+    )
+    {
+        var options = new List<FloatMenuOption>();
+        foreach (var kind in storage.Defaults)
+        {
+            var change = Compat.StorageDefaults.Compare(storage, kind, model);
+            options.Add(change.None
+                ? new FloatMenuOption("Ordo_AllowedThings_KindSame".Translate(kind.Label), null)
+                : Tip(new FloatMenuOption("Ordo_AllowedThings_UpdateKind".Translate(kind.Label), () => UpdateDefault(storage, kind, model)),
+                    () => change.Describe(false)));
+        }
+
+        options.Add(Tip(new FloatMenuOption("Ordo_AllowedThings_NewKind".Translate(),
+            () => Find.WindowStack.Add(new Compat.Dialog_NameStockpileKind(storage))), "Ordo_AllowedThings_NewKindTip".Translate()));
+        Find.WindowStack.Add(new FloatMenu(options));
+    }
+
+    public static void UpdateDefault(
+        Compat.DefaultedStorage storage,
+        Compat.StorageDefault updated,
+        FilterModel model
+    )
+    {
+        Compat.StorageDefaults.Update(storage, updated, model);
+        Messages.Message("Ordo_AllowedThings_DefaultSet".Translate(updated.Label), MessageTypeDefOf.PositiveEvent, false);
+    }
+
     // What a right-click on an item opens
     public static void OpenFor(
         FilterModel model,

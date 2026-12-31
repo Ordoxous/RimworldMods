@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using HarmonyLib;
 using UnityEngine;
 using Verse;
 
@@ -18,8 +19,12 @@ public class AllowedThingsSettings : ModSettings
     // How much of the panel the conditions can take
     public Dictionary<string, float> conditionShares = new();
 
+    // With 1trickPwnyta's Defaults
+    public bool storageDefaults = true;
+
     public override void ExposeData()
     {
+        Scribe_Values.Look(ref storageDefaults, "storageDefaults", true);
         Scribe_Collections.Look(ref classicScreens, "classicScreens", LookMode.Value);
         Scribe_Collections.Look(ref allConditionsScreens, "allConditionsScreens", LookMode.Value);
         Scribe_Collections.Look(ref iconScreens, "iconScreens", LookMode.Value);
@@ -46,6 +51,8 @@ public class AllowedThingsMod : Mod
     ) : base(content)
     {
         Settings = GetSettings<AllowedThingsSettings>();
+        // Not with the others in Patches: Defaults loads its filters in a class like that one, which runs before it
+        OwnToggles.Patch(new Harmony(typeof(AllowedThingsMod).Namespace));
     }
 
     public override string SettingsCategory() => "Allowed Things";
@@ -67,6 +74,12 @@ public class AllowedThingsMod : Mod
     {
         var listing = new Listing_Standard();
         listing.Begin(inRect);
+        if (ModDefaults.Active)
+        {
+            listing.CheckboxLabeled("Ordo_AllowedThings_SettingDefaults".Translate(), ref Settings.storageDefaults, "Ordo_AllowedThings_SettingDefaultsTip".Translate());
+            listing.Gap();
+        }
+
         listing.Label("Ordo_AllowedThings_ClassicHeader".Translate());
         if (Settings.classicScreens.Count == 0)
             listing.Label("Ordo_AllowedThings_ClassicEmpty".Translate());

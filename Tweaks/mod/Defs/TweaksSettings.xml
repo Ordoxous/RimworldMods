@@ -596,6 +596,18 @@
             </settings>
           </li>
           <li Class="Ordo.Tweaks.RequiresMods">
+            <label>1trickPwnyta's Defaults</label>
+            <mods><li>defaults.1trickPwnyta</li></mods>
+            <settings>
+              <li Class="XmlExtensions.Setting.Checkbox">
+                <key>SetDefaults</key>
+                <defaultValue>true</defaultValue>
+                <label>Defaults: set defaults from the game</label>
+                <tooltip>What new colonists, buildings and games start with can be set where you use it. In the work tab, a button makes a colonist's work priorities the default, after listing what changes. In the schedule tab, the save button can update a default schedule instead of always adding one. Heaters, coolers and growing zones have a button that makes their temperature or plant the default. A mech group's right-click menu can make its work mode the default. The game's default medicine window can save its choices for new games, or go back to them.</tooltip>
+              </li>
+            </settings>
+          </li>
+          <li Class="Ordo.Tweaks.RequiresMods">
             <label>Better Workbench Management</label>
             <mods><li>falconne.BWM</li></mods>
             <settings>
