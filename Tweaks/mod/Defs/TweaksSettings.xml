@@ -271,6 +271,12 @@
             <label>Wall attachment blueprints fly with the gravship</label>
             <tooltip>Blueprints and unfinished frames of things mounted on a wall, such as wall lamps or roll-out solar arrays, come along on a gravship flight when their wall does, like the built ones. Without it, those on the outside of the hull are left behind and lost.</tooltip>
           </li>
+          <li Class="XmlExtensions.Setting.Checkbox">
+            <key>GravshipKeepsAssignments</key>
+            <defaultValue>true</defaultValue>
+            <label>Colonists who are away keep their buildings on the gravship</label>
+            <tooltip>Beds, thrones, meditation spots, neural superchargers and other assigned buildings on a gravship keep their owner when it lands while they are away: in a shuttle, transport pod or caravan, or lent to a quest. Without it, landing unassigns everyone who isn't on a map. Colonists left behind for good still lose theirs.</tooltip>
+          </li>
         </settings>
       </li>
       <li Class="XmlExtensions.Setting.GapLine"><spacing>12</spacing></li>

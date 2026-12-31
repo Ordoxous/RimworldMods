@@ -21,6 +21,7 @@ public static partial class TweaksScenarios
     private const string HarmonyId = "Ordo.BridgeTools.TweaksScenarios";
 
     private const string MultiFloorsId = "telardo.MultiFloors";
+    private const string FloorSuperchargerMods = "Ludeon.RimWorld.Ideology,Ludeon.RimWorld.Odyssey,als.biotechgravship,ilyvion.neuralsuperchargerownership";
 
     // Every def a tweak adds or patches, and the mod's own names, for finding the load errors a tweak caused
     private static readonly string[] Touched =
@@ -127,6 +128,11 @@ public static partial class TweaksScenarios
         new("vac_barrier_roofs_build_menu", "vacroofs player", VacBarrierRoofsBuildMenu, requiresMod: VacBarrierRoofsMods),
         new("gravship_attachment_blueprints_fly", "gravship", context => AttachmentBlueprintsGravshipScenario(context, on: true), requiresMod: "Ludeon.RimWorld.Odyssey"),
         new("gravship_attachment_blueprints_off", "gravship settings", context => AttachmentBlueprintsGravshipScenario(context, on: false), requiresMod: "Ludeon.RimWorld.Odyssey"),
+        new("gravship_away_owners_kept", "gravship", context => GravshipAssignmentsScenario(context, "Bed", on: true), requiresMod: "Ludeon.RimWorld.Odyssey"),
+        new("gravship_away_owners_off", "gravship settings", context => GravshipAssignmentsScenario(context, "Bed", on: false), requiresMod: "Ludeon.RimWorld.Odyssey"),
+        new("gravship_away_supercharger_owners_kept", "gravship", context => GravshipAssignmentsScenario(context, "BfG_NeuralSupercharger", on: true), requiresMod: FloorSuperchargerMods),
+        new("levels_gravship_upstairs_owner_kept", "gravship levels", context => LevelsGravshipAssignments(context, on: true), requiresMod: "Ludeon.RimWorld.Odyssey," + MultiFloorsId),
+        new("levels_gravship_upstairs_owner_off", "gravship levels settings", context => LevelsGravshipAssignments(context, on: false), requiresMod: "Ludeon.RimWorld.Odyssey," + MultiFloorsId),
         new("gravship_spark_on_marker", "gravship worldmap", context => WorldMapInMotionGravshipScenario(context, on: true), requiresMod: "choco.worldmapinmotion", needsWindow: true),
         new("gravship_spark_off", "gravship worldmap settings", context => WorldMapInMotionGravshipScenario(context, on: false), requiresMod: "choco.worldmapinmotion", needsWindow: true),
         new("tools_category", "tools", context => ToolsCategory(context, requireTools: false)),
@@ -378,6 +384,7 @@ public static partial class TweaksScenarios
             ["ToolsPerPawn"] = "2",
             ["ToolsMainWorkPriority"] = "2",
             ["SkilledConstruction"] = "true",
+            ["GravshipKeepsAssignments"] = "true",
             ["EsmolasTickingContainers"] = "true",
             ["MechsRegainWeapons"] = "true",
             ["MechsUnloadLeftovers"] = "true",

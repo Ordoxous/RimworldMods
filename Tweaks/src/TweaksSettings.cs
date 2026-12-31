@@ -29,6 +29,7 @@ internal static class TweaksSettings
     public static bool ReplaceSubstructure => GetBool("ReplaceSubstructure", true);
     public static bool SubstructureUnderLowWalls => GetBool("SubstructureUnderLowWalls", true);
     public static bool AttachmentBlueprintsGravship => GetBool("AttachmentBlueprintsGravship", true);
+    public static bool GravshipKeepsAssignments => GetBool("GravshipKeepsAssignments", true);
     public static bool UnreachableConstructionAlert => GetBool("UnreachableConstructionAlert", true);
     public static bool NoStorageAlert => GetBool("NoStorageAlert", true);
     public static bool ClaimedStorageEmpty => GetBool("ClaimedStorageEmpty", true);
