@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- After Assign -->
+  <MainButtonDef>
+    <defName>Ordo_Roles</defName>
+    <label>roles</label>
+    <description>See who would be good at each of your ideoligions' roles, and give or take roles.</description>
+    <workerClass>Ordo.RoleThings.MainButtonWorker_Roles</workerClass>
+    <tabWindowClass>Ordo.RoleThings.MainTabWindow_Roles</tabWindowClass>
+    <order>35</order>
+  </MainButtonDef>
+</Defs>

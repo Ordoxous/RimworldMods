@@ -26,7 +26,7 @@
   <packageId>Ordo.RoleThings</packageId>
   <description>Shows who would be good at an ideoligion role before you give it to them.
 
-- "Assign role" on the Social tab opens a window with every role on the left and your colonists on the right, best first: their level and passion in the skills the role uses, the work they do now that the role forbids, the role they already hold, and why someone can't take it. Click Assign to start the role change ritual.
+- The Roles tab on the bottom bar has every role on the left and your colonists on the right, best first: their level and passion in the skills the role uses, the work they do now that the role forbids, the role they already hold, and why someone can't take it. Click Assign to start the role change ritual. "Assign role" on the Social tab and "Choose new role" in the ritual open the same list.
 - In the role change ritual's window, each portrait shows that colonist's level for the chosen role, with a gold frame on the best one.
 
 Works out what each role needs from the role itself, so roles from other mods are covered too.</description>

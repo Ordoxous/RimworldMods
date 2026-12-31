@@ -6,8 +6,9 @@ using Verse;
 
 namespace Ordo.RoleThings;
 
-// Every role on the left, and the colonists for the chosen one on the right, best first
-public class Window_Roles : Window
+// Every role on the left, and the colonists for the chosen one on the right, best first. Drawn by the Roles tab and by the
+// window that opens from the Social tab and the role change ritual
+public class RolesPanel
 {
     private const float RolesWidth = 270f;
     private const float RoleHeight = 46f;
@@ -19,10 +20,13 @@ public class Window_Roles : Window
     private static readonly Color Gold = new(1f, 0.82f, 0.3f);
     private static readonly Color Faint = new(0.65f, 0.65f, 0.65f);
 
-    // The colonist whose Social tab opened the window
+    // The window it's drawn in, which closes once a choice is made
+    private readonly Window host;
+
+    // The colonist it was opened for, or null: the tab opens with nobody selected too
     private readonly Pawn openedFor;
 
-    // The role change ritual's window the choice goes back to, or null when opened from the Social tab
+    // The role change ritual's window the choice goes back to, or null when not opened from one
     private readonly Dialog_BeginRitual dialog;
     private readonly List<Precept_Role> roles;
     private Vector2 rolesScroll;
@@ -30,24 +34,19 @@ public class Window_Roles : Window
 
     public Precept_Role Selected { get; private set; }
 
-    public Window_Roles(
+    public RolesPanel(
+        Window host,
         Pawn openedFor,
         Dialog_BeginRitual dialog = null
     )
     {
+        this.host = host;
         this.openedFor = openedFor;
         this.dialog = dialog;
         roles = Roles(openedFor);
         Selected = dialog?.assignments.RoleChangeSelection is { } chosen && roles.Contains(chosen) ? chosen
             : openedFor?.Ideo?.GetRole(openedFor) is { } held && roles.Contains(held) ? held : BestRoleFor(openedFor) ?? roles.FirstOrDefault();
-        doCloseX = true;
-        closeOnClickedOutside = true;
-        absorbInputAroundWindow = true;
-        forcePause = true;
-        draggable = true;
     }
-
-    public override Vector2 InitialSize => new(Mathf.Min(960f, UI.screenWidth), Mathf.Min(680f, UI.screenHeight));
 
     // The roles of every ideoligion the colonists follow, the opener's first. Only the primary one's leader leads
     public static List<Precept_Role> Roles(
@@ -79,9 +78,18 @@ public class Window_Roles : Window
     )
     {
         if (dialog == null)
-            RoleChange.Begin(pawn, role, this);
+            RoleChange.Begin(pawn, role, host);
         else if (RoleChange.Set(dialog, openedFor, pawn, role))
-            Close(false);
+            host.Close(false);
+    }
+
+    // The role shown last time, if there still is one
+    public void SelectAgain(
+        Precept_Role role
+    )
+    {
+        if (role != null && roles.Contains(role))
+            Selected = role;
     }
 
     public void Select(
@@ -92,7 +100,7 @@ public class Window_Roles : Window
         rowsScroll = Vector2.zero;
     }
 
-    public override void DoWindowContents(
+    public void Draw(
         Rect inRect
     )
     {
@@ -284,10 +292,11 @@ public class Window_Roles : Window
             var name = rating.Pawn.LabelShortCap;
             var width = Mathf.Min(Text.CalcSize(name).x, text.width - 40f);
             Widgets.Label(new Rect(text.x, text.y, width, 24f), name.Truncate(width));
-            if (rating.Best)
+            var mark = rating.Holds ? "Ordo_RoleThings_Holds" : rating.Best ? "Ordo_RoleThings_Best" : null;
+            if (mark != null)
             {
                 GUI.color = Gold;
-                Widgets.Label(new Rect(text.x + width + 8f, text.y, text.width - width - 8f, 24f), "Ordo_RoleThings_Best".Translate());
+                Widgets.Label(new Rect(text.x + width + 8f, text.y, text.width - width - 8f, 24f), mark.Translate());
             }
         }
 
@@ -352,8 +361,8 @@ public class Window_Roles : Window
     {
         if (rating.Holds)
         {
-            using (new TextBlock(GameFont.Small, TextAnchor.MiddleCenter, Gold))
-                Widgets.Label(button, "Ordo_RoleThings_Holds".Translate());
+            if (Widgets.ButtonText(button, "Ordo_RoleThings_Remove".Translate()))
+                Choose(rating.Pawn, null);
         }
         else if (rating.CanAssign && Selected.Active && Widgets.ButtonText(button, "Ordo_RoleThings_Assign".Translate()))
         {

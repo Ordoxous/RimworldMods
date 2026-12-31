@@ -13,7 +13,8 @@ namespace Ordo.BridgeTools.Scenarios;
 // Each scenario gives the player's ideoligion the roles it needs, active and open to any gender, and takes them away again
 public static class RoleThingsScenarios
 {
-    // Suites: "setup", "needs" for the skills a role uses, "rank" for the order, "window" for the role window and the ritual
+    // Suites: "setup", "needs" for the skills a role uses, "rank" for the order, "window" for the role window and the ritual, "tab" for the
+    // Roles tab
     public static readonly List<Scenario> All = new()
     {
         new("setup_no_load_errors", "setup", context => LoadErrors.Check(context, "Ordo.RoleThings")),
@@ -27,6 +28,7 @@ public static class RoleThingsScenarios
         new("window_assign_opens_ritual", "window", AssignOpensRitual),
         new("window_role_names", "window", RoleNames),
         new("ritual_choice_goes_back", "window", ChoiceGoesBack),
+        new("tab_on_its_own", "tab", TabOnItsOwn),
         new("window_draws", "window", Draws, needsWindow: true),
         new("ritual_draws_other_level", "window", DrawsOtherLevel, requiresMod: "telardo.MultiFloors", needsWindow: true)
     };
@@ -232,11 +234,11 @@ public static class RoleThingsScenarios
         using var roles = new Roles(Production, Medical, Leader);
         var doctor = WithSkill(context.Worker(0, 0), SkillDefOf.Medicine, 16);
         var window = new Window_Roles(doctor);
-        context.Check($"a doctor's window opens on the medical specialist: {window.Selected?.def.defName}", window.Selected == roles[Medical]);
-        context.Check("every role is listed once", Window_Roles.Roles(doctor).Count(role => role.ideo == doctor.Ideo) == 3);
+        context.Check($"a doctor's window opens on the medical specialist: {window.Panel.Selected?.def.defName}", window.Panel.Selected == roles[Medical]);
+        context.Check("every role is listed once", RolesPanel.Roles(doctor).Count(role => role.ideo == doctor.Ideo) == 3);
         roles[Production].Assign(doctor, false);
         RoleRanking.ClearCache();
-        context.Check("a holder's window opens on their role", new Window_Roles(doctor).Selected == roles[Production]);
+        context.Check("a holder's window opens on their role", new Window_Roles(doctor).Panel.Selected == roles[Production]);
         return Task.CompletedTask;
     }
 
@@ -271,15 +273,68 @@ public static class RoleThingsScenarios
         return Task.CompletedTask;
     }
 
+    private static Task TabOnItsOwn(
+        ScenarioContext context
+    )
+    {
+        var button = DefDatabase<MainButtonDef>.GetNamed("Ordo_Roles");
+        using (new Roles())
+            context.Check("without roles there's no tab", !button.Worker.Visible);
+
+        using var roles = new Roles(Production, Medical);
+        context.Check("with some there is", button.Worker.Visible);
+        context.Keep(() => RoleThingsMod.Settings.rolesTab);
+        RoleThingsMod.Settings.rolesTab = false;
+        context.Check("unless it's switched off", !button.Worker.Visible);
+        RoleThingsMod.Settings.rolesTab = true;
+
+        var doctor = WithSkill(context.Worker(0, 0), SkillDefOf.Medicine, 16);
+        context.Build(ThingDef.Named("RitualSpot"), 3, 3);
+        try
+        {
+            Find.Selector.ClearSelection();
+            button.Worker.Activate();
+            var tab = Find.WindowStack.WindowOfType<MainTabWindow_Roles>();
+            context.Check("the button opens the tab with nobody selected, on a role", Find.MainTabsRoot.OpenTab == button && tab?.Panel.Selected != null);
+            tab.Panel.Select(roles[Production]);
+            Find.MainTabsRoot.EscapeCurrentTab(false);
+            button.Worker.Activate();
+            context.Check("opened again it's on the same role", tab.Panel.Selected == roles[Production]);
+            Find.MainTabsRoot.EscapeCurrentTab(false);
+
+            Stage.Select(doctor);
+            button.Worker.Activate();
+            context.Check("with a doctor selected it's on the medical specialist", tab.Panel.Selected == roles[Medical]);
+            tab.Panel.Choose(doctor, roles[Medical]);
+            var dialog = Find.WindowStack.WindowOfType<Dialog_BeginRitual>();
+            context.Check("Assign closes the tab and opens the ritual for the role", !Find.WindowStack.IsOpen(tab)
+                && dialog?.assignments.RoleChangeSelection == roles[Medical] && dialog.assignments.FirstAssignedPawn("role_changer") == doctor);
+            Close();
+
+            roles[Medical].Assign(doctor, false);
+            RoleRanking.ClearCache();
+            button.Worker.Activate();
+            tab.Panel.Choose(doctor, null);
+            dialog = Find.WindowStack.WindowOfType<Dialog_BeginRitual>();
+            context.Check("Remove opens it to take the role away", dialog != null && dialog.assignments.RoleChangeSelection == null
+                && dialog.assignments.FirstAssignedPawn("role_changer") == doctor);
+        }
+        finally
+        {
+            Close();
+        }
+        return Task.CompletedTask;
+    }
+
     private static Task RoleNames(
         ScenarioContext context
     )
     {
         using var roles = new Roles(Moralist);
         roles[Moralist].SetName("Fixer");
-        context.Check($"the ideoligion's name, then the kind: {Window_Roles.Label(roles[Moralist])}", Window_Roles.Label(roles[Moralist]) == "Fixer (moral guide)");
+        context.Check($"the ideoligion's name, then the kind: {RolesPanel.Label(roles[Moralist])}", RolesPanel.Label(roles[Moralist]) == "Fixer (moral guide)");
         roles[Moralist].SetName("Moral guide");
-        context.Check($"once when they're the same: {Window_Roles.Label(roles[Moralist])}", Window_Roles.Label(roles[Moralist]) == "Moral guide");
+        context.Check($"once when they're the same: {RolesPanel.Label(roles[Moralist])}", RolesPanel.Label(roles[Moralist]) == "Moral guide");
         return Task.CompletedTask;
     }
 
@@ -299,15 +354,15 @@ public static class RoleThingsScenarios
 
             var window = new Window_Roles(first, dialog);
             Find.WindowStack.Add(window);
-            context.Check("opens on the role the ritual has", window.Selected == roles[Production]);
-            window.Choose(first, roles[Moralist]);
+            context.Check("opens on the role the ritual has", window.Panel.Selected == roles[Production]);
+            window.Panel.Choose(first, roles[Moralist]);
             context.Check("another role for the same colonist goes into the open window, with a confirmation",
                 Find.WindowStack.IsOpen(dialog) && !Find.WindowStack.IsOpen(window)
                 && dialog.assignments.RoleChangeSelection == roles[Moralist] && dialog.confirmText.Contains(first.LabelShort));
 
             window = new Window_Roles(first, dialog);
             Find.WindowStack.Add(window);
-            window.Choose(second, roles[Production]);
+            window.Panel.Choose(second, roles[Production]);
             var next = Find.WindowStack.WindowOfType<Dialog_BeginRitual>();
             context.Check("another colonist replaces the first, in one ritual window at the same place",
                 !Find.WindowStack.IsOpen(dialog) && !Find.WindowStack.IsOpen(window) && next != null
@@ -348,7 +403,7 @@ public static class RoleThingsScenarios
 
     private static void Close()
     {
-        foreach (var window in Find.WindowStack.Windows.Where(window => window is Window_Roles or Dialog_BeginRitual).ToList())
+        foreach (var window in Find.WindowStack.Windows.Where(window => window is Window_Roles or MainTabWindow_Roles or Dialog_BeginRitual).ToList())
             Find.WindowStack.TryRemove(window, false);
     }
 
@@ -366,7 +421,7 @@ public static class RoleThingsScenarios
         try
         {
             var window = new Window_Roles(smith);
-            window.Select(roles[Production]);
+            window.Panel.Select(roles[Production]);
             Find.WindowStack.Add(window);
             await context.Frames(5);
             await context.Screenshot("rolethings_window");
@@ -378,6 +433,13 @@ public static class RoleThingsScenarios
             Find.WindowStack.Add(new Window_Roles(smith, Find.WindowStack.WindowOfType<Dialog_BeginRitual>()));
             await context.Frames(5);
             await context.Screenshot("rolethings_ritual_window");
+            Close();
+
+            Find.Selector.ClearSelection();
+            Find.MainTabsRoot.SetCurrentTab(DefDatabase<MainButtonDef>.GetNamed("Ordo_Roles"));
+            Find.WindowStack.WindowOfType<MainTabWindow_Roles>().Panel.Select(roles[Moralist]);
+            await context.Frames(5);
+            await context.Screenshot("rolethings_tab");
             Close();
 
             Stage.Select(smith);
