@@ -30,6 +30,7 @@ public static class ScenarioSets
         ("Ordo.AnimalGrazing", () => AnimalGrazingScenarios.All),
         ("Ordo.BillThings", () => BillThingsPolicyScenarios.All.Concat(BillThingsTabScenarios.All).Concat(BillThingsGroupScenarios.All).Concat(BillThingsDefaultsScenarios.All).ToList()),
         ("Ordo.WallCabinets", () => WallCabinetsScenarios.All),
+        ("Ordo.RoleThings", () => RoleThingsScenarios.All),
 #if MULTIFLOORS_FORK
         // The MultiFloors fork keeps MultiFloors' packageId; its scenarios are in the fork's own repo
         ("telardo.MultiFloors", () => MultiFloorsScenarios.All),

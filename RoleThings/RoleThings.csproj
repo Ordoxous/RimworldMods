@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <ItemGroup>
+        <!-- Optional: Vanilla Skills Expanded. Its types are only touched from src/Passions.cs, when it's active -->
+        <WorkshopReference Include="VSE" WorkshopId="3400246558" />
+    </ItemGroup>
+
+</Project>

@@ -156,6 +156,18 @@
     "variants": ["windowed", "headless"],
     "mods": ["brrainz.harmony", "ludeon.rimworld", "brrainz.rimbridgeserver", "crashm.colorcodedmoodbar.11", "ordo.colonistbarjobs"]
   },
+  "rolethings": {
+    "description": "Harmony, Core, Ideology, RimBridgeServer and RoleThings (Role Things).",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.ideology", "brrainz.rimbridgeserver", "ordo.rolethings"],
+    "saveFrom": "saddlebound"
+  },
+  "rolethings-vse": {
+    "description": "As rolethings, plus Vanilla Skills Expanded and Vanilla Expanded Framework (Workshop), for its passions.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.ideology", "brrainz.rimbridgeserver", "oskarpotocki.vanillafactionsexpanded.core", "vanillaexpanded.skills", "ordo.rolethings"],
+    "saveFrom": "rolethings"
+  },
   "saddlebound": {
     "description": "Harmony, Core, Ideology, RimBridgeServer, Giddy-Up 2 - Continued (Workshop) and Saddlebound.",
     "variants": ["windowed", "headless"],

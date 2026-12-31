@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Role Things</name>
+  <author>Ordoxous</author>
+  <url>https://github.com/Ordoxous/RimworldMods/tree/master/RoleThings</url>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <modDependencies>
+    <li>
+      <packageId>brrainz.harmony</packageId>
+      <displayName>Harmony</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+      <downloadUrl>https://github.com/pardeike/HarmonyRimWorld/releases/latest</downloadUrl>
+    </li>
+    <li>
+      <packageId>Ludeon.RimWorld.Ideology</packageId>
+      <displayName>Ideology</displayName>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>brrainz.harmony</li>
+    <li>Ludeon.RimWorld.Ideology</li>
+    <li>vanillaexpanded.skills</li>
+  </loadAfter>
+  <packageId>Ordo.RoleThings</packageId>
+  <description>Shows who would be good at an ideoligion role before you give it to them.
+
+- "Assign role" on the Social tab opens a window with every role on the left and your colonists on the right, best first: their level and passion in the skills the role uses, the work they do now that the role forbids, the role they already hold, and why someone can't take it. Click Assign to start the role change ritual.
+- In the role change ritual's window, each portrait shows that colonist's level for the chosen role, with a gold frame on the best one.
+
+Works out what each role needs from the role itself, so roles from other mods are covered too.</description>
+</ModMetaData>

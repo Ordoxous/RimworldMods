@@ -1,0 +1,39 @@
+# RoleThings
+
+Shows "Role Things" in game, package ID `Ordo.RoleThings`. It shows who would be good at an ideoligion role before they're given it.
+
+- **The role window** opens from "Assign role..." on the Social tab, in place of the game's menu. Every role is on the left, with who holds it and how the colonist it was opened for would do. The colonists for the chosen role are on the right, best first: level and passion in the skills it uses, the work they do now that it would stop, the role they hold already, and why someone can't take it. Assign opens the role change ritual's window, as the game's menu does.
+- **Levels on portraits** in the role change ritual's window: each colonist's level for the chosen role, framed in gold on the best one, and explained in the tooltip.
+
+Each can be switched off in the settings.
+
+## Dependencies
+
+- **Hard:** Harmony, Ideology.
+- **Optional:** Vanilla Skills Expanded, for what its passions are worth and their icons. Its types are touched only in `src/Passions.cs`.
+
+## How it works
+
+| Part | Where |
+|---|---|
+| Which skills a role uses | `src/RoleNeeds.cs` |
+| Rating and ordering colonists, kept for half a second | `src/RoleRanking.cs` |
+| The role window | `src/Window_Roles.cs` |
+| Opening the role change ritual | `src/RoleChange.cs` |
+| The coloured level | `src/LevelBadge.cs` |
+| The Social tab's button, the portraits and their tooltips | `src/Patches.cs` |
+
+- **Skills come from the role's def**, so other mods' roles need nothing. The first of these that names a skill is used: `RoleRequirement_MinSkillAny`, the required work tags, the stats its effects change, the stats its rituals' quality counts, and Social for a leader. A role with none is ranked only by the work it stops.
+- **The score** is in skill levels: the best relevant skill, +1 for a minor passion or +2 for a major one, less the work the role would stop (a tenth of their level in each type they have switched on, half a level for a type without a skill, 6 at most). Someone incapable of the role's work gets -20, since the game allows it with a warning. Colonists who can't take the role are listed last. The number shown is the plain skill level, not the score.
+- **The button's prefix runs last and respects `__runOriginal`**, because VFE Tribals hides the button before its culture research.
+- **`DrawPawnPortraitInternal` is patched on `PawnRoleSelectionWidgetBase<RitualRole>`**, whose code is shared with the psychic rituals' widget, so the postfix checks the widget's type.
+
+## Testing
+
+**Profiles:** `rolethings` and `rolethings-vse` (Vanilla Skills Expanded), each also `-headless`. Their save was made with Saddlebound's mods. In the existing profiles its Giddy-Up and Saddlebound entries were removed by hand, because the missing tutorial concepts make the game's learning helper throw every frame when drawn. A newly created `rolethings` folder needs the same.
+
+**Suites** (`tools/BridgeTools/Scenarios/RoleThingsScenarios.cs`): `setup`, `needs`, `rank` and `window`. `window_draws` needs a window and saves pictures of both windows and the Social tab.
+
+**Results, 2026-12-31:** 10 of 10 pass.
+
+Not tested: roles from other mods in play (every role def loaded in the test profile is read without errors, but those profiles only have Ideology's), VFE Tribals, and MultiFloors, whose own patch is on the same portrait method.

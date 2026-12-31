@@ -65,6 +65,11 @@
         <WorkshopReference Include="Defaults" WorkshopId="3285178686" />
     </ItemGroup>
 
+    <!-- RoleThings' passion scenario reads Vanilla Skills Expanded's passions -->
+    <ItemGroup>
+        <WorkshopReference Include="VSE" WorkshopId="3400246558" />
+    </ItemGroup>
+
     <!-- OutfitPlanner's export scenario reads Dubs Mint Menus' bench templates -->
     <ItemGroup>
         <WorkshopReference Include="DubsMintMenus" WorkshopId="1446523594" />

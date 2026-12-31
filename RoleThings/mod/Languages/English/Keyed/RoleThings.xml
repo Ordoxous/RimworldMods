@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <Ordo_RoleThings_Title>Roles</Ordo_RoleThings_Title>
+  <Ordo_RoleThings_NobodyHolds>Nobody</Ordo_RoleThings_NobodyHolds>
+  <Ordo_RoleThings_NoRoles>Your ideoligions have no roles.</Ordo_RoleThings_NoRoles>
+  <Ordo_RoleThings_RankedBySkill>Ranked by {0}, passion, and work the role would stop them doing</Ordo_RoleThings_RankedBySkill>
+  <Ordo_RoleThings_RankedByWork>This role uses no skill. Ranked by work it would stop them doing</Ordo_RoleThings_RankedByWork>
+  <Ordo_RoleThings_SkillOr> or </Ordo_RoleThings_SkillOr>
+  <Ordo_RoleThings_Best>Best</Ordo_RoleThings_Best>
+  <Ordo_RoleThings_Assign>Assign</Ordo_RoleThings_Assign>
+  <Ordo_RoleThings_Holds>Holds it</Ordo_RoleThings_Holds>
+  <Ordo_RoleThings_Now>Now: {0}</Ordo_RoleThings_Now>
+  <Ordo_RoleThings_Stops>Stops: {0}</Ordo_RoleThings_Stops>
+  <Ordo_RoleThings_StopsNothing>Stops no work they do</Ordo_RoleThings_StopsNothing>
+  <Ordo_RoleThings_Incapable>Incapable of {0}, which the role needs</Ordo_RoleThings_Incapable>
+  <Ordo_RoleThings_NoIdeo>No ideoligion</Ordo_RoleThings_NoIdeo>
+  <Ordo_RoleThings_For>For {0}</Ordo_RoleThings_For>
+  <Ordo_RoleThings_LevelTip>{0}'s level for this role</Ordo_RoleThings_LevelTip>
+  <Ordo_RoleThings_Setting_Window>Role window</Ordo_RoleThings_Setting_Window>
+  <Ordo_RoleThings_Setting_WindowDesc>"Assign role" on the Social tab opens the window that ranks colonists for each role, instead of the game's menu.</Ordo_RoleThings_Setting_WindowDesc>
+  <Ordo_RoleThings_Setting_Portraits>Levels on portraits</Ordo_RoleThings_Setting_Portraits>
+  <Ordo_RoleThings_Setting_PortraitsDesc>In the role change ritual's window, show each colonist's level for the chosen role on their portrait.</Ordo_RoleThings_Setting_PortraitsDesc>
+</LanguageData>
