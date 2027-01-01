@@ -296,9 +296,9 @@
     "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.ideology", "ludeon.rimworld.biotech", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "sbz.miniwastepackatomizer", "cyber.miniaturization", "sbz.minimechrecharger", "rim.job.world", "dord.nuditymattersmore", "brrainz.rimbridgeserver", "ordo.tweaks"]
   },
   "tweaks-multifloors": {
-    "description": "As tweaks, plus Prepatcher and MultiFloors (Workshop), for the shutdown-zone tweaks across levels.",
+    "description": "As tweaks, plus Prepatcher and MultiFloors (Workshop), for the shutdown-zone tweaks across levels, and Ctrl F, for its search across levels.",
     "variants": ["windowed", "headless"],
-    "mods": ["brrainz.harmony", "zetrith.prepatcher", "ludeon.rimworld", "ludeon.rimworld.biotech", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "telardo.multifloors", "falconne.bwm", "memegoddess.tdsbugfixes", "memegoddess.tdfindlib", "memegoddess.everybodygetsone", "kathanon.floatsubmenu", "wsp.groupedbuildings", "cedaro.material.submenu", "brrainz.rimbridgeserver", "ordo.tweaks"]
+    "mods": ["brrainz.harmony", "zetrith.prepatcher", "ludeon.rimworld", "ludeon.rimworld.biotech", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "telardo.multifloors", "falconne.bwm", "memegoddess.tdsbugfixes", "memegoddess.tdfindlib", "memegoddess.ctrlf", "memegoddess.everybodygetsone", "kathanon.floatsubmenu", "wsp.groupedbuildings", "cedaro.material.submenu", "brrainz.rimbridgeserver", "ordo.tweaks"]
   },
   "tweaks-multifloors-tools": {
     "description": "As tweaks-tools, plus MultiFloors, Work Tab and I Clearly Have Enough (Workshop), for fetching tools, work priorities and build costs across levels.",
