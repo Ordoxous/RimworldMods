@@ -28,9 +28,9 @@ build and deploy both from this checkout; it says which builds in the slot aren'
 Exit codes: 0 nothing failed, 1 a scenario failed or a run broke, 3 no slot was free.
 
 .EXAMPLE
-pwsh -NoProfile -File tools/test_matrix.ps1 -Mod NatureTab
-pwsh -NoProfile -File tools/test_matrix.ps1 -Mod NatureTab -Only new_scenario -Repeat 10
-pwsh -NoProfile -File tools/test_matrix.ps1 -Mod NatureTab -Only new_scenario -Seed 7
+pwsh -NoProfile -File tools/test_matrix.ps1 -Mod TabThings
+pwsh -NoProfile -File tools/test_matrix.ps1 -Mod TabThings -Only new_scenario -Repeat 10
+pwsh -NoProfile -File tools/test_matrix.ps1 -Mod TabThings -Only new_scenario -Seed 7
 pwsh -NoProfile -File tools/test_matrix.ps1 -Mod All -Stale          # whatever hasn't passed on the current builds
 pwsh -NoProfile -File tools/test_matrix.ps1 -Mod All -Stale -Windowed   # the same, with the scenarios that need a window
 pwsh -NoProfile -File tools/test_matrix.ps1 -Changed -Deploy   # what the work since master affects

@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <ItemGroup>
+        <!-- Optional: the Improve page marks with it, and is there only when it is -->
+        <WorkshopReference Include="SimpleImprove" WorkshopId="3538863870" Subfolder="net472" />
+    </ItemGroup>
+
+</Project>

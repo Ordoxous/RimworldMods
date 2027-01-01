@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- Keeps the name it had in Nature Tab: Tab Groups' settings and the hotkey settings know it by that -->
+  <MainButtonDef>
+    <defName>Ordo_Nature</defName>
+    <label>survey</label>
+    <description>Your animals, the wildlife, and the wild plants you can harvest and the ore you can mine on the map, with harvesting and mining designated in one click. With Simple Improve, also your colony's furniture, buildings and art by quality.</description>
+    <tabWindowClass>Ordo.NatureTab.MainTabWindow_Nature</tabWindowClass>
+    <order>40</order>
+    <closesWorldView>true</closesWorldView>
+  </MainButtonDef>
+
+</Defs>

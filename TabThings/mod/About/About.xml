@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Tab Things</name>
+  <author>Ordoxous</author>
+  <url>https://github.com/Ordoxous/RimworldMods/tree/master/TabThings</url>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <packageId>Ordo.TabThings</packageId>
+  <!-- The mods this one is made of -->
+  <incompatibleWith>
+    <li>Ordo.NatureTab</li>
+    <li>Ordo.ImproveTab</li>
+  </incompatibleWith>
+  <description>One Survey tab for what's on the map, in place of the Animals and Wildlife tabs. Mark a whole kind in one click, or jump to the next one on the map.
+
+- Plants: the wild plants you can harvest, such as berries, healroot and trees. How many there are and how many are ready, the yield you would get now, which are at risk, and how many are marked.
+- Minerals: the ore you can see, such as steel, gold, plasteel and compacted machinery. How many cells and veins, the yield and its value, and how much sits under overhead mountain.
+- Animals and Wildlife: the game's own tables, moved in, with a search box. Their hotkeys (F4 and F5) still open them, and a mod's replacement such as Animal Tab is shown instead.
+- Improve, with Simple Improve: your colony's furniture, buildings and art by kind and material, with their qualities, beauty and value. Open a kind to see each piece, and mark a piece, a kind or everything listed to be improved to a target quality. Art can't be improved by Simple Improve, so it's listed to look at only.
+
+Replaces Nature Tab and Improve Tab: what you chose in them is kept in your saves. Safe to add to a save, and safe to remove.</description>
+  <loadAfter>
+    <li>OskarPotocki.VanillaFactionsExpanded.Core</li>
+    <li>Zei33.SimpleImprove</li>
+    <li>telardo.MultiFloors</li>
+  </loadAfter>
+</ModMetaData>

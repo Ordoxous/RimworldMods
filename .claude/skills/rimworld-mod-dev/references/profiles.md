@@ -17,11 +17,11 @@ The table is generated from `tools/profiles/profiles.json`. To add or change a p
 | `policythings` | both | 6 | Harmony, Core, Biotech, Odyssey, RimBridgeServer and ColonyRules (Colony Rules), for its policies. Odyssey for the passenger shuttle. Core has few drugs, so the drug scenarios make their own groups; Biotech only because the copied save has it. |
 | `policythings-mods` | both | 9 | As policythings, plus the mods that change the apparel policy window: Auto Arm, Better Policies and Defaults. |
 | `policythings-multifloors` | headless | 8 | As policythings-headless, plus Prepatcher and MultiFloors (Workshop), for loading a shuttle from other levels. |
-| `improvetab` | both | 5 | Harmony, Core, RimBridgeServer, Simple Improve and ImproveTab (Improve Tab). |
+| `improvetab` | both | 5 | Harmony, Core, RimBridgeServer, Simple Improve and TabThings (Tab Things), for its Improve page. |
 | `outfitplanner` | both | 8 | Harmony, Core, Biotech, RimBridgeServer, Dubs Mint Menus, TD Find Lib, Everybody Gets One and ColonyRules (Colony Rules), for its outfits. |
 | `outfitplanner-dlc` | both | 10 | As outfitplanner, plus Royalty and Ideology, for the requirement and ideoligion checks. |
 | `outfitplanner-billmods` | both | 11 | As outfitplanner, plus Better Workbench Management, Nice Bill Tab and Nice Bill Tab - Expansion. |
-| `naturetab` | both | 4 | Harmony, Core, RimBridgeServer and NatureTab (Nature Tab). |
+| `naturetab` | both | 4 | Harmony, Core, RimBridgeServer and TabThings (Tab Things), without its Improve page. |
 | `naturetab-royalty` | headless | 5 | As naturetab, plus Royalty, for the anima tree. |
 | `naturetab-profiling` | windowed | 5 | As naturetab, plus Dubs Performance Analyzer, for timing the Nature tab. Windowed, because DPA logs an error when nothing is drawn. |
 | `naturetab-animaltab` | both | 6 | As naturetab, plus Ideology and Animal Tab (Fluffy.AnimalTab), whose window the Animals page hosts. Animal Tab logs an error without Ideology. |

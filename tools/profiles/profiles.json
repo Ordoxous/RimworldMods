@@ -52,9 +52,9 @@
     "mods": ["brrainz.harmony", "zetrith.prepatcher", "ludeon.rimworld", "ludeon.rimworld.biotech", "ludeon.rimworld.odyssey", "telardo.multifloors", "brrainz.rimbridgeserver", "ordo.colonyrules"]
   },
   "improvetab": {
-    "description": "Harmony, Core, RimBridgeServer, Simple Improve and ImproveTab (Improve Tab).",
+    "description": "Harmony, Core, RimBridgeServer, Simple Improve and TabThings (Tab Things), for its Improve page.",
     "variants": ["windowed", "headless"],
-    "mods": ["brrainz.harmony", "ludeon.rimworld", "brrainz.rimbridgeserver", "zei33.simpleimprove", "ordo.improvetab"]
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "brrainz.rimbridgeserver", "zei33.simpleimprove", "ordo.tabthings"]
   },
   "outfitplanner": {
     "description": "Harmony, Core, Biotech, RimBridgeServer, Dubs Mint Menus, TD Find Lib, Everybody Gets One and ColonyRules (Colony Rules), for its outfits.",
@@ -72,29 +72,29 @@
     "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "brrainz.rimbridgeserver", "dubwise.dubsmintmenus", "memegoddess.tdfindlib", "memegoddess.everybodygetsone", "falconne.bwm", "andromeda.nicebilltab", "hicon.nicebilltabexpansion", "ordo.colonyrules"]
   },
   "naturetab": {
-    "description": "Harmony, Core, RimBridgeServer and NatureTab (Nature Tab).",
+    "description": "Harmony, Core, RimBridgeServer and TabThings (Tab Things), without its Improve page.",
     "variants": ["windowed", "headless"],
-    "mods": ["brrainz.harmony", "ludeon.rimworld", "brrainz.rimbridgeserver", "ordo.naturetab"]
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "brrainz.rimbridgeserver", "ordo.tabthings"]
   },
   "naturetab-royalty": {
     "description": "As naturetab, plus Royalty, for the anima tree.",
     "variants": ["headless"],
-    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.royalty", "brrainz.rimbridgeserver", "ordo.naturetab"]
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.royalty", "brrainz.rimbridgeserver", "ordo.tabthings"]
   },
   "naturetab-profiling": {
     "description": "As naturetab, plus Dubs Performance Analyzer, for timing the Nature tab. Windowed, because DPA logs an error when nothing is drawn.",
     "variants": ["windowed"],
-    "mods": ["brrainz.harmony", "ludeon.rimworld", "brrainz.rimbridgeserver", "ordo.naturetab", "dubwise.dubsperformanceanalyzer.steam"]
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "brrainz.rimbridgeserver", "ordo.tabthings", "dubwise.dubsperformanceanalyzer.steam"]
   },
   "naturetab-animaltab": {
     "description": "As naturetab, plus Ideology and Animal Tab (Fluffy.AnimalTab), whose window the Animals page hosts. Animal Tab logs an error without Ideology.",
     "variants": ["windowed", "headless"],
-    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.ideology", "brrainz.rimbridgeserver", "fluffy.animaltab", "ordo.naturetab"]
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.ideology", "brrainz.rimbridgeserver", "fluffy.animaltab", "ordo.tabthings"]
   },
   "naturetab-numbers": {
     "description": "As naturetab-animaltab, plus Numbers (Mehni.Numbers), whose Wildlife (and optionally Animals) window the pages host. Royalty for the anima tree.",
     "variants": ["windowed", "headless"],
-    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.royalty", "ludeon.rimworld.ideology", "fluffy.animaltab", "ordo.naturetab", "mehni.numbers", "brrainz.rimbridgeserver"]
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.royalty", "ludeon.rimworld.ideology", "fluffy.animaltab", "ordo.tabthings", "mehni.numbers", "brrainz.rimbridgeserver"]
   },
   "player-modlist": {
     "description": "The user's active mod list as it was at the last sync, with a copy of their settings and a test Prefs.xml, for loading copies of their saves. Takes minutes to start; never run it windowed.",
