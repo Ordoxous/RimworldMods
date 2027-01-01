@@ -68,15 +68,22 @@ public static class ToolsForWork
 
     // Simple Sidearms' preference, for a pawn with no preferred melee weapon, takes the carried melee weapon with the best
     // damage, which can be the jackhammer: the pawn then idles and walks with it, and the think tree runs this mid-job too. Out
-    // of a fight, a tool that slows walking is passed over for the next best. Drafted, attacked or in a mental state, it isn't.
+    // of a fight, a tool that slows walking is passed over for the next best. Attacked or in a mental state, it isn't. Drafted,
+    // every tool is passed over for a weapon.
     public static void Postfix_findBestMeleeWeapon(Pawn pawn, ref ThingWithComps result, ref bool __result)
     {
-        if (!__result || result == null || !ToolsCategory.IsTool(result.def) || !ToolStats.SlowsWalking(result.def) || !TweaksSettings.ToolsSwitchForWork)
+        if (!__result || result == null || !ToolsCategory.IsTool(result.def) || !TweaksSettings.ToolsSwitchForWork || (!pawn.Drafted && !ToolStats.SlowsWalking(result.def)))
         {
             return;
         }
 
-        if (pawn.Drafted || pawn.InMentalState || pawn.mindState?.meleeThreat != null || pawn.mindState?.enemyTarget != null)
+        if (pawn.Drafted)
+        {
+            Switching.PassOverToolDrafted(pawn, ref result, ref __result);
+            return;
+        }
+
+        if (pawn.InMentalState || pawn.mindState?.meleeThreat != null || pawn.mindState?.enemyTarget != null)
         {
             return;
         }
@@ -127,8 +134,14 @@ public static class ToolsForWork
         private static void PreInit(Toil toil)
         {
             var pawn = toil.GetActor();
-            if (pawn == null || !pawn.IsValidSidearmsCarrierRightNow() || pawn.Drafted)
+            if (pawn == null || !pawn.IsValidSidearmsCarrierRightNow())
             {
+                return;
+            }
+
+            if (pawn.Drafted)
+            {
+                SwapToolForWeapon(pawn);
                 return;
             }
 
@@ -177,6 +190,141 @@ public static class ToolsForWork
                 memory.autotoolToil = toil;
                 memory.autotoolJob = pawn.CurJobDef;
             }
+        }
+
+        // Drafting starts a job at once, even while paused, so this is where a drafted pawn's tool goes back for a weapon. Simple
+        // Sidearms does nothing at the draft itself. It only looks on game ticks divisible by 100, for a pawn standing with no
+        // target, and pawns aren't ticked every tick, so a pawn can go without for long.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void SwapToolForWeapon(Pawn pawn)
+        {
+            var held = pawn.equipment.Primary;
+            if (held == null || !ToolsCategory.IsTool(held.def) || InMelee(pawn))
+            {
+                return;
+            }
+
+            var memory = CompSidearmMemory.GetMemoryCompForPawn(pawn);
+            if (memory == null || memory.IsCurrentWeaponForced(alsoCountPreferredOrDefault: false))
+            {
+                return;
+            }
+
+            WeaponAssingment.equipBestWeaponFromInventoryByPreference(pawn, Enums.DroppingModeEnum.Calm);
+            held = pawn.equipment.Primary;
+            if (held == null || !ToolLimits.IsWorkTool(pawn, held))
+            {
+                return;
+            }
+
+            // The preference looks only at melee weapons for a pawn it counts as melee, so one with a gun keeps the tool
+            var weapon = BestMeleeNotTool(pawn) ?? BestRangedNotTool(pawn);
+            if (weapon != null)
+            {
+                WeaponAssingment.equipSpecificWeaponFromInventory(pawn, weapon, dropCurrent: false, intentionalDrop: false);
+            }
+        }
+
+        // Simple Sidearms' melee choice for a drafted pawn: a real weapon rather than a tool that hits harder. With only a gun
+        // besides the tool there is no melee choice, which leaves the gun in hand, unless the pawn is in melee.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public static void PassOverToolDrafted(Pawn pawn, ref ThingWithComps result, ref bool found)
+        {
+            if (pawn.InMentalState || !ToolLimits.IsWorkTool(pawn, result) || InMelee(pawn))
+            {
+                return;
+            }
+
+            var weapon = BestMeleeNotTool(pawn);
+            if (weapon != null)
+            {
+                result = weapon;
+            }
+            else if (BestRangedNotTool(pawn) != null)
+            {
+                result = null;
+                found = false;
+            }
+        }
+
+        // Up close, whatever hits hardest is right, tool or not
+        private static bool InMelee(Pawn pawn)
+        {
+            if (pawn.CurJobDef == JobDefOf.AttackMelee || pawn.mindState?.meleeThreat != null)
+            {
+                return true;
+            }
+
+            if (!pawn.Spawned)
+            {
+                return false;
+            }
+
+            for (var i = 0; i < 8; i++)
+            {
+                var cell = pawn.Position + GenAdj.AdjacentCells[i];
+                if (!cell.InBounds(pawn.Map))
+                {
+                    continue;
+                }
+
+                var things = cell.GetThingList(pawn.Map);
+                for (var j = 0; j < things.Count; j++)
+                {
+                    if (things[j] is Pawn other && other.HostileTo(pawn) && !other.ThreatDisabled(pawn))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        // By Simple Sidearms' own damage rating. Wood and beer count as weapons to the game, and a tool beats them. Plain loops,
+        // so that it can be hot reloaded.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static ThingWithComps BestMeleeNotTool(Pawn pawn)
+        {
+            var candidates = new List<Thing>();
+            foreach (var weapon in pawn.GetCarriedWeapons(includeEquipped: true))
+            {
+                if (weapon.def.IsMeleeWeapon
+                    && !weapon.def.IsStuff
+                    && !weapon.def.IsIngestible
+                    && !ToolLimits.IsWorkTool(pawn, weapon)
+                    && (PeteTimesSix.SimpleSidearms.SimpleSidearms.Settings.AllowBlockedWeaponUse || StatCalculator.canUseSidearmInstance(weapon, pawn, out _))
+                    && UsableBeside(pawn, weapon))
+                {
+                    candidates.Add(weapon);
+                }
+            }
+
+            var bias = PeteTimesSix.SimpleSidearms.SimpleSidearms.Settings.SpeedSelectionBiasMelee;
+            var averageSpeed = GettersFilters.AverageSpeedMelee(candidates, pawn);
+            ThingWithComps best = null;
+            var bestDamage = 0f;
+            foreach (var candidate in candidates)
+            {
+                var weapon = (ThingWithComps)candidate;
+                var damage = StatCalculator.getMeleeDPSBiased(weapon, pawn, bias, averageSpeed);
+                if (best == null || damage > bestDamage)
+                {
+                    best = weapon;
+                    bestDamage = damage;
+                }
+            }
+
+            return best;
+        }
+
+        // Simple Sidearms' own ranged choice, unless that is a tool
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static ThingWithComps BestRangedNotTool(Pawn pawn)
+        {
+            var skipDangerous = pawn.IsColonistPlayerControlled && PeteTimesSix.SimpleSidearms.SimpleSidearms.Settings.SkipDangerousWeapons;
+            var best = GettersFilters.findBestRangedWeapon(pawn, null, skipManualUse: true, skipDangerous: skipDangerous, skipEMP: true).weapon;
+            return best == null || ToolLimits.IsWorkTool(pawn, best) ? null : best;
         }
 
         // As Simple Sidearms' own: a tool toil that ends starts the idle delay, which keeps the tool between back-to-back jobs

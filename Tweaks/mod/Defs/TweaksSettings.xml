@@ -368,7 +368,7 @@
             <key>ToolsSwitchForWork</key>
             <defaultValue>true</defaultValue>
             <label>Better tool switching for work</label>
-            <tooltip>Takes over Simple Sidearms' "tool use autoswitch" (which must be on). The tool is chosen by the stats each kind of work uses, adding up its bonuses, and a tool with a penalty for the work (such as the bonesaw's surgery success) is never used for it. Cleaning, research and other work without a skill switch too. A tool that slows walking, such as the jackhammer, is put away for the walk to the next job and taken out again when the work starts.</tooltip>
+            <tooltip>Takes over Simple Sidearms' "tool use autoswitch" (which must be on). The tool is chosen by the stats each kind of work uses, adding up its bonuses, and a tool with a penalty for the work (such as the bonesaw's surgery success) is never used for it. Cleaning, research and other work without a skill switch too. A tool that slows walking, such as the jackhammer, is put away for the walk to the next job and taken out again when the work starts. A drafted colonist swaps their tool for a weapon at once.</tooltip>
           </li>
         </settings>
       </li>
