@@ -265,6 +265,11 @@
     "variants": ["windowed", "headless"],
     "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "brrainz.rimbridgeserver", "nozome.mapmodeframework", "jaeger972.factionterritories", "ordo.tweaks"]
   },
+  "tweaks-preparelanding": {
+    "description": "As tweaks, plus Odyssey and Prepare Landing (Workshop), for its highlighted tiles while choosing a gravship's destination.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "ludeon.rimworld.odyssey", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "brrainz.rimbridgeserver", "m00nl1ght.unofficialupdates.preparelanding", "ordo.tweaks"]
+  },
   "tweaks-vacroofs": {
     "description": "As tweaks, plus Odyssey, Vanilla Expanded Framework, Complementary Odyssey and Vanilla Gravship Expanded (Workshop), for the vacroofs suite.",
     "variants": ["headless"],

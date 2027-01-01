@@ -833,6 +833,18 @@
             </settings>
           </li>
           <li Class="Ordo.Tweaks.RequiresMods">
+            <label>Prepare Landing</label>
+            <mods><li>m00nl1ght.unofficialupdates.preparelanding</li></mods>
+            <settings>
+              <li Class="XmlExtensions.Setting.Checkbox">
+                <key>PrepareLandingKeepHighlights</key>
+                <defaultValue>true</defaultValue>
+                <label>Prepare Landing: filtered tiles stay highlighted when its window closes</label>
+                <tooltip>Prepare Landing clears its highlighted tiles when its window closes, which also happens when you leave the world map. With this on, they stay highlighted during play, so you can see them while choosing where to fly a gravship. To remove them, use its Clear Filtered Tiles button. Loading a save also clears them.</tooltip>
+              </li>
+            </settings>
+          </li>
+          <li Class="Ordo.Tweaks.RequiresMods">
             <label>Performance Esmolas</label>
             <mods><li>Arkymn.PerformanceEsmolas</li></mods>
             <settings>

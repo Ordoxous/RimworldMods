@@ -59,6 +59,7 @@ The table is generated from `tools/profiles/profiles.json`. To add or change a p
 | `tweaks-defaults` | both | 10 | As tweaks, plus Ideology (slaves in the medicine defaults), Work Tab and 1trickPwnyta's Defaults (Workshop), for the defaults suite. |
 | `tweaks-esmolas` | both | 8 | As tweaks, plus Performance Esmolas (Workshop), for the esmolas suite. |
 | `tweaks-territories` | both | 9 | As tweaks, plus Map Mode Framework and Faction Territories and Vassalage (Workshop), for the territories suite. |
+| `tweaks-preparelanding` | both | 9 | As tweaks, plus Odyssey and Prepare Landing (Workshop), for its highlighted tiles while choosing a gravship's destination. |
 | `tweaks-vacroofs` | headless | 11 | As tweaks, plus Odyssey, Vanilla Expanded Framework, Complementary Odyssey and Vanilla Gravship Expanded (Workshop), for the vacroofs suite. |
 | `tweaks-giddyup` | both | 8 | As tweaks, plus Giddy-Up 2 - Continued (Workshop), on a 160x160 map, for the giddyup suite (riders taking their mounts back, which needs room for 50+ cell trips). |
 | `tweaks-mods` | both | 34 | As tweaks, plus Odyssey and every mod a tweak targets (Workshop): Mechanoid Upgrades, Complex Jobs, Simple Improve, BiotechPatch, VSE, Medieval Tailor, VFE Power and Production, Vanilla Temperature, Mecha Weapon Changer, ReSplice, Dubs Bad Hygiene, Fantasy Biotech, World Map in Motion and their dependencies. Also the mods of tweaks-mechgear, tweaks-tools and tweaks-worktab, so one windowed game draws all of Tweaks' UI. |
