@@ -67,6 +67,8 @@ internal static class TweaksSettings
         MechLeftovers.Active && ModCompatibility && GetBool("MechsUnloadLeftovers", true);
     public static bool CombatOnlyAutocast =>
         Tweaks.CombatOnlyAutocast.Active && ModCompatibility && GetBool("CombatOnlyAutocast", true);
+    public static bool AutocastInTransporters =>
+        Tweaks.AutocastInTransporters.Active && ModCompatibility && GetBool("AutocastInTransporters", true);
     public static bool ImmersiveFilterGravship =>
         Tweaks.ImmersiveFilterGravship.Active && ModCompatibility && GetBool("ImmersiveFilterGravship", true);
     public static bool KeepConvertingAway =>

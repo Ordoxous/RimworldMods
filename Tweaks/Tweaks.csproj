@@ -17,6 +17,9 @@
         <WorkshopReference Include="WorkTab" WorkshopId="3453549086" />
         <!-- Optional, as above: Pick Up And Haul - Continued, for mechs putting away what is stuck in their inventory -->
         <WorkshopReference Include="PickUpAndHaul" WorkshopId="3526273433" />
+        <!-- Optional, as above: Vanilla Expanded Framework and Better Autocast, for psycasts on items in shuttles -->
+        <WorkshopReference Include="VEF" WorkshopId="2023507013" />
+        <WorkshopReference Include="BetterAutocastVPE" WorkshopId="3199585285" />
     </ItemGroup>
 
     <!-- tools/ holds scripts run on their own (dotnet run tools/X.cs), not the mod's code -->

@@ -10,6 +10,7 @@ namespace Ordo.BridgeTools.Scenarios;
 
 // Better Autocast's drafted buffs wait for a fight (CombatOnlyAutocast, setting CombatOnlyAutocast). The psycaster has the
 // real psycast with its autocast toggle on, and Better Autocast's own tick casts it. VEF's and VPE's types by reflection.
+// Then Mend and Enchant quality on items in transporters (AutocastInTransporters, setting AutocastInTransporters).
 public static partial class TweaksScenarios
 {
     private const string BetterAutocastId = "dev.tobot.vpe.betterautocast";
@@ -116,6 +117,115 @@ public static partial class TweaksScenarios
         var other = context.Colonist(3, 0);
         var pawn = Autocaster(context, "VPE_Deathshield", 0, 0);
         await context.Until("Deathshield is cast with no enemy", () => HasBuff(other, "VPE_DeathShield") || HasBuff(pawn, "VPE_DeathShield"), AutocastWait * 2);
+    }
+
+    // Better Autocast looks every 600 ticks while undrafted; then the walk, and up to 720 ticks of casting
+    private const int UndraftedAutocastWait = 3000;
+
+    // An undrafted psycaster, sensitive enough to mend 80 hit points and enchant up to excellent, and a steel knife in a
+    // transporter at the other end of the map
+    private static (Pawn Pawn, Thing Knife, CompTransporter Transporter) TransporterAutocaster(
+        ScenarioContext context,
+        string transporterDef,
+        string psycast
+    )
+    {
+        var transporter = context.Build(DefDatabase<ThingDef>.GetNamed(transporterDef), 8, 0).TryGetComp<CompTransporter>();
+        var knife = ThingMaker.MakeThing(DefDatabase<ThingDef>.GetNamed("MeleeWeapon_Knife"), ThingDefOf.Steel);
+        knife.TryGetComp<CompQuality>().SetQuality(QualityCategory.Poor, ArtGenerationContext.Colony);
+        knife.HitPoints = knife.MaxHitPoints / 5;
+        context.Check("the knife is loaded", transporter.innerContainer.TryAdd(knife));
+
+        var pawn = Autocaster(context, psycast, -10, 0);
+        var sensitivity = DefDatabase<TraitDef>.GetNamed("PsychicSensitivity");
+        pawn.story.traits.allTraits.RemoveAll(trait => trait.def == sensitivity);
+        pawn.story.traits.GainTrait(new Trait(sensitivity, 2));
+        var value = pawn.GetStatValue(StatDefOf.PsychicSensitivity, cacheStaleAfterTicks: 0);
+        context.Check($"psychic sensitivity is over 120%: {value:P0}", value > 1.2f);
+        pawn.drafter.Drafted = false;
+        return (pawn, knife, transporter);
+    }
+
+    private static string KnifeState(Thing knife) =>
+        $"{(knife.TryGetQuality(out var quality) ? quality : null)}, {knife.HitPoints}/{knife.MaxHitPoints}";
+
+    // Cast on the item where it is, by a pawn who walked up to the hull: a shuttle's centre is too far inside to reach
+    private static async Task AutocastInTransporter(
+        ScenarioContext context,
+        string transporterDef,
+        string psycast
+    )
+    {
+        var (pawn, knife, transporter) = TransporterAutocaster(context, transporterDef, psycast);
+        var hitPoints = knife.HitPoints;
+        var mend = psycast == "VPE_Mend";
+        var focus = pawn.psychicEntropy.CurrentPsyfocus;
+        bool Done() => mend ? knife.HitPoints > hitPoints : knife.TryGetQuality(out var quality) && quality == QualityCategory.Normal;
+        if (!await context.Until($"{psycast} is cast on the knife in the {transporterDef}", Done, UndraftedAutocastWait, 5))
+            return;
+
+        var hull = transporter.parent.OccupiedRect();
+        var distance = hull.ClosestCellTo(pawn.Position).DistanceTo(pawn.Position);
+        context.Check($"the pawn stood by the hull: {distance:0.#} cells off", distance < 3f);
+        context.Check($"only what {psycast} does changed: {KnifeState(knife)}",
+            mend ? knife.TryGetQuality(out var kept) && kept == QualityCategory.Poor : knife.HitPoints == hitPoints);
+        context.Check("the knife is still loaded", transporter.innerContainer.Contains(knife));
+        context.Check($"it cost psyfocus: {focus:P0} to {pawn.psychicEntropy.CurrentPsyfocus:P0}", pawn.psychicEntropy.CurrentPsyfocus < focus - 0.1f);
+    }
+
+    private static async Task LeavesKnifeAlone(
+        ScenarioContext context,
+        Thing knife,
+        string why
+    )
+    {
+        var before = KnifeState(knife);
+        await context.Step(UndraftedAutocastWait);
+        context.Check($"{why}: {before}, now {KnifeState(knife)}", KnifeState(knife) == before);
+    }
+
+    private static Task AutocastInTransporterOff(
+        ScenarioContext context
+    ) => WithSetting("AutocastInTransporters", "false", async () =>
+    {
+        var (_, knife, _) = TransporterAutocaster(context, "TransportPod", "VPE_Mend");
+        await LeavesKnifeAlone(context, knife, "off, nothing is cast");
+    });
+
+    // Over the health threshold, and at the best quality this pawn can reach
+    private static async Task AutocastInTransporterNothingToDo(
+        ScenarioContext context
+    )
+    {
+        var (pawn, knife, _) = TransporterAutocaster(context, "TransportPod", "VPE_Mend");
+        var enchanter = Autocaster(context, "VPE_EnchantQuality", -10, 4);
+        enchanter.drafter.Drafted = false;
+        knife.HitPoints = knife.MaxHitPoints * 9 / 10;
+        knife.TryGetComp<CompQuality>().SetQuality(QualityCategory.Masterwork, ArtGenerationContext.Colony);
+        var focus = pawn.psychicEntropy.CurrentPsyfocus + enchanter.psychicEntropy.CurrentPsyfocus;
+        await LeavesKnifeAlone(context, knife, "a good knife is left alone");
+        var now = pawn.psychicEntropy.CurrentPsyfocus + enchanter.psychicEntropy.CurrentPsyfocus;
+        context.Check($"no cast was paid for: {focus:0.00} to {now:0.00}", now > focus - 0.1f);
+    }
+
+    // Taken out once the pawn is on the way: the cast stops, unpaid
+    private static async Task AutocastInTransporterItemTakenOut(
+        ScenarioContext context
+    )
+    {
+        var (pawn, knife, transporter) = TransporterAutocaster(context, "TransportPod", "VPE_Mend");
+        bool Casting() => pawn.CurJobDef?.defName == "VFEA_GotoTargetAndUseAbility";
+        if (!await context.Until("the pawn sets off to mend", Casting, UndraftedAutocastWait, 5))
+            return;
+
+        context.Check("the knife is reserved", context.Map.reservationManager.IsReservedByAnyoneOf(knife, Faction.OfPlayer));
+        var hitPoints = knife.HitPoints;
+        transporter.innerContainer.Remove(knife);
+        await context.Step(5);
+        context.Check("the cast stopped", !Casting());
+        context.Check("the knife isn't reserved any more", !context.Map.reservationManager.IsReservedByAnyoneOf(knife, Faction.OfPlayer));
+        context.Check($"nothing was mended or paid for: {pawn.psychicEntropy.CurrentPsyfocus:P0}",
+            knife.HitPoints == hitPoints && pawn.psychicEntropy.CurrentPsyfocus > 0.9f);
     }
 
     private static async Task LevelsAutocast(

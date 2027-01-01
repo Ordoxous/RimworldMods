@@ -611,6 +611,12 @@
                 <label>Better Autocast: combat buffs wait for a fight</label>
                 <tooltip>Better Autocast casts a drafted psycaster's buffs whenever they're missing, even if you only drafted them to move them. With this on, they wait until an active enemy is within 40 cells, on any MultiFloors level, or the psycaster is attacking someone. Covers Adrenaline rush, Blade focus, Controlled frenzy, Fire shield, Firing focus, Ghostwalk, Guided shot, Ice shield, Invisibility, Overshield, Speedboost and Static aura. Deathshield, undrafted autocasts and casting by hand are unchanged.</tooltip>
               </li>
+              <li Class="XmlExtensions.Setting.Checkbox">
+                <key>AutocastInTransporters</key>
+                <defaultValue>true</defaultValue>
+                <label>Better Autocast: mend and enchant items in shuttles</label>
+                <tooltip>Better Autocast casts Mend and Enchant quality only on items in stockpiles and storage buildings. With this on, psycasters who autocast them also walk up to your shuttles and transport pods and cast on the items loaded inside, when there's nothing else to cast on. Mend uses Better Autocast's own health threshold. Its options for stockpiles and storage don't apply here.</tooltip>
+              </li>
             </settings>
           </li>
           <li Class="Ordo.Tweaks.RequiresMods">
