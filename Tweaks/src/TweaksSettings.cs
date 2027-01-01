@@ -81,6 +81,8 @@ internal static class TweaksSettings
         Tweaks.WorldMapInMotionGravship.Active && ModCompatibility && GetBool("WorldMapInMotionGravship", true);
     public static bool PrepareLandingKeepHighlights =>
         PrepareLandingHighlights.Active && ModCompatibility && GetBool("PrepareLandingKeepHighlights", true);
+    public static bool SpeakUpOffMap =>
+        Tweaks.SpeakUpOffMap.Active && ModCompatibility && GetBool("SpeakUpOffMap", true);
     public static bool NumbersInjuriesColumn =>
         Tweaks.NumbersInjuriesColumn.Active && ModCompatibility && GetBool("NumbersInjuriesColumn", true);
     public static bool SpoilTimeFilterReload =>

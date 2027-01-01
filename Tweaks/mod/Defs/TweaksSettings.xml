@@ -845,6 +845,18 @@
             </settings>
           </li>
           <li Class="Ordo.Tweaks.RequiresMods">
+            <label>SpeakUp</label>
+            <mods><li>JPT.speakup</li></mods>
+            <settings>
+              <li Class="XmlExtensions.Setting.Checkbox">
+                <key>SpeakUpOffMap</key>
+                <defaultValue>true</defaultValue>
+                <label>SpeakUp: fix errors in a caravan's Social tab</label>
+                <tooltip>With SpeakUp's Same Region Restriction on, showing what was said by someone in a caravan could throw an error every frame and cut off the tab's log. With this on, nobody replies unless both are on a map.</tooltip>
+              </li>
+            </settings>
+          </li>
+          <li Class="Ordo.Tweaks.RequiresMods">
             <label>Performance Esmolas</label>
             <mods><li>Arkymn.PerformanceEsmolas</li></mods>
             <settings>
