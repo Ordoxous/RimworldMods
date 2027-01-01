@@ -643,6 +643,8 @@ Every scenario was seen to fail (bar the `levels` ones noted above):
 
 ## History
 
+- **2027-01-01, the Battleroid xenotype is called battleroid.** `Patches/BattleroidLabel.xml`, without a setting. Faction - Orbiters (`icc.fov.orbiter`, 3698816189) labels it "baseliner", so a rescued colonist with its 11 xenogenes read as an ordinary human. Checked by applying the patch's xpath to the mod's def; no test profile loads the mod.
+
 - **2027-01-01, grouping the same items in one container.** `GroupStorage` (above), asked for as an extension of the merge work type, with the `tweaks-storage` profile.
 
 - **2027-01-01, minifiable buildings do nothing in their boxes.** `src/IdleWhileBoxed.cs`, without a setting, replaces the ReSplice fix below. All 135 buildings the patches make minifiable are marked. On `tweaks-mods-headless`, which loads 40 of them, boxing each one for 600 ticks without the fix gave 16 problems in 13 buildings, and none with it. Errors on every tick: the geothermal heater, the nuclear generator, ReSplice's centrifuge and duplicator, and Vanilla Temperature's AC unit, industrial cooler and heater, and wall heater, cooler and vent. Fuel burned in the box: VFE's industrial generators and the hearth. The other 95 weren't ticked in their boxes: `player-modlist-headless`, which loads them, had no test map after 300 s and a second run was stopped. To do so: `test_matrix.ps1 -Mod Tweaks -Only boxed_buildings_idle -FirstProfile player-modlist-headless -MaxMods 2000 -StartTimeoutSeconds 1200`. All 263 scenarios passed.

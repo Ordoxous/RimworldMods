@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<Patch>
+
+  <!-- The mod labels its Battleroid xenotype "baseliner", so a pawn full of archite genes reads as an ordinary human -->
+  <Operation Class="XmlExtensions.FindMod">
+    <mods>
+      <li>icc.fov.orbiter</li>
+    </mods>
+    <packageId>true</packageId>
+    <caseTrue>
+      <Operation Class="PatchOperationReplace">
+        <xpath>Defs/XenotypeDef[defName="Battleroid"]/label</xpath>
+        <value>
+          <label>battleroid</label>
+        </value>
+      </Operation>
+    </caseTrue>
+  </Operation>
+
+</Patch>
