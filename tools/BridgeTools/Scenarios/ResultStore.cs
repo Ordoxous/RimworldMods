@@ -98,7 +98,12 @@ public static class ResultStore
     // Names of the assemblies changed by hot reload in this game
     private static readonly HashSet<string> HotReloaded = new(StringComparer.OrdinalIgnoreCase);
 
+#if MULTIFLOORS_PATCH_MOD
+    // Apart from the fork's: both are telardo.multifloors
+    public static string Directory => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".gabs", "rimworld", "results-patch-mod");
+#else
     public static string Directory => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".gabs", "rimworld", "results");
+#endif
 
     // Taken as the bridge starts, because a deploy during the session replaces the files the game loaded
     public static void Start()

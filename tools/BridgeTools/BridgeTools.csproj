@@ -20,6 +20,19 @@
         <ProjectReference Include="..\..\*\*.csproj" Private="false" />
     </ItemGroup>
 
+    <!-- -p:MultiFloorsPatchMod=true: the fork's scenarios against the Workshop MultiFloors with our patches, in place of the fork -->
+    <PropertyGroup Condition="'$(MultiFloorsPatchMod)' == 'true'">
+        <DefineConstants>$(DefineConstants);MULTIFLOORS_PATCH_MOD</DefineConstants>
+    </PropertyGroup>
+    <ItemGroup Condition="'$(MultiFloorsPatchMod)' == 'true'">
+        <Using Include="MultiFloors.Ordo" />
+        <ProjectReference Remove="..\..\MultiFloors\MultiFloors.csproj" />
+        <ProjectReference Include="..\..\MultiFloors\patch-mod\MultiFloorsOrdo.csproj" Private="false" />
+        <ProjectReference Include="..\..\MultiFloors\patch-mod\unity-forwards\UnityEngine.CoreModule.csproj" Private="false" />
+        <WorkshopReference Include="MultiFloors" WorkshopId="3384660931" />
+        <Publicize Include="MultiFloors" IncludeVirtualMembers="false" />
+    </ItemGroup>
+
     <!-- Shows the scenarios as unit tests in Rider; builds into a folder beside this project's DLL and isn't deployed -->
     <ItemGroup>
         <ProjectReference Include="..\ScenarioTests\ScenarioTests.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" />

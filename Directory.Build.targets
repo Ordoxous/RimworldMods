@@ -13,7 +13,7 @@
         <ModUsesHarmony Condition="'$(IsRimWorldMod)' == 'true' AND Exists('$(ModAboutFile)') AND $([System.IO.File]::ReadAllText('$(ModAboutFile)').Contains('brrainz.harmony'))">true</ModUsesHarmony>
         <!-- And whether it works with MultiFloors (telardo.MultiFloors in its load order), for the level stack helpers; not the
              MultiFloors fork itself -->
-        <ModUsesMultiFloors Condition="'$(IsRimWorldMod)' == 'true' AND '$(MSBuildProjectName)' != 'MultiFloors' AND Exists('$(ModAboutFile)') AND $([System.IO.File]::ReadAllText('$(ModAboutFile)').Contains('telardo.MultiFloors'))">true</ModUsesMultiFloors>
+        <ModUsesMultiFloors Condition="'$(IsRimWorldMod)' == 'true' AND '$(MSBuildProjectName)' != 'MultiFloors' AND '$(IsMultiFloorsPatchMod)' != 'true' AND Exists('$(ModAboutFile)') AND $([System.IO.File]::ReadAllText('$(ModAboutFile)').Contains('telardo.MultiFloors'))">true</ModUsesMultiFloors>
         <!-- And whether it replaces other mods (incompatibleWith), such as the ones it was made of -->
         <ModReplacesOthers Condition="'$(IsRimWorldMod)' == 'true' AND Exists('$(ModAboutFile)') AND $([System.IO.File]::ReadAllText('$(ModAboutFile)').Contains('incompatibleWith'))">true</ModReplacesOthers>
         <!-- And whether it works with No Job Authors (doug.nojobauthors in its load order) -->
@@ -58,7 +58,7 @@
     -->
     <PropertyGroup>
         <MultiFloorsForkProject>$(MSBuildThisFileDirectory)MultiFloors\MultiFloors.csproj</MultiFloorsForkProject>
-        <UseMultiFloorsFork Condition="Exists('$(MultiFloorsForkProject)') AND '$(MSBuildProjectFullPath)' != '$(MultiFloorsForkProject)'">true</UseMultiFloorsFork>
+        <UseMultiFloorsFork Condition="Exists('$(MultiFloorsForkProject)') AND '$(MSBuildProjectFullPath)' != '$(MultiFloorsForkProject)' AND '$(MultiFloorsPatchMod)' != 'true'">true</UseMultiFloorsFork>
     </PropertyGroup>
 
     <ItemGroup Condition="'$(UseMultiFloorsFork)' == 'true' AND '@(WorkshopReference->WithMetadataValue('WorkshopId', '3384660931'))' != ''">

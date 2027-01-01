@@ -98,7 +98,8 @@ public static class BillCountCache
     // Whether the fork counts bills across levels, read from its settings; always false without the fork
     private static Func<bool> LevelsBillsSetting()
     {
-        var settings = AccessTools.Field(GenTypes.GetTypeInAnyAssembly("MultiFloors.MultiFloorsModHandler"), "Settings");
+        // The patch mod over the Workshop MultiFloors has the same switches in a class of its own
+        var settings = AccessTools.Field(GenTypes.GetTypeInAnyAssembly("MultiFloors.Ordo.OrdoMod") ?? GenTypes.GetTypeInAnyAssembly("MultiFloors.MultiFloorsModHandler"), "Settings");
         // A property since the fork grouped its settings (its group and its own switch); a field before
         var getter = settings == null ? null : AccessTools.PropertyGetter(settings.FieldType, "BillsAcrossLevels");
         var field = settings == null || getter != null ? null : AccessTools.Field(settings.FieldType, "BillsAcrossLevels");
