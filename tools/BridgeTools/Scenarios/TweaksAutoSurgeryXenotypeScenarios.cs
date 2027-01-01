@@ -60,6 +60,22 @@ public static partial class TweaksScenarios
         context.Check("not by another xenotype", !Met(condition));
         condition.hediffPartLabel = AutoSurgeryXenotype.KeyOf(XenotypeDefOf.Sanguophage);
         context.Check("which has its own", Met(condition));
+
+        // No mod in the profile has a xenotype with a label that's taken
+        var twin = new XenotypeDef { defName = "OrdoTestTwin", label = XenotypeDefOf.Baseliner.label, modContentPack = LoadedModManager.RunningMods.First(mod => !mod.IsOfficialMod) };
+        DefDatabase<XenotypeDef>.Add(twin);
+        try
+        {
+            pawn.genes.SetXenotypeDirect(twin);
+            var labels = AutoSurgeryXenotype.Options(condition).Select(entry => entry.Label).ToList();
+            context.Check($"a namesake has its mod's name: {string.Join(", ", labels)}", labels.Contains($"Baseliner ({twin.modContentPack.Name})") && labels.Count(entry => entry == "Baseliner") == 1);
+        }
+        finally
+        {
+            pawn.genes.SetXenotypeDirect(XenotypeDefOf.Baseliner);
+            DefDatabase<XenotypeDef>.Remove(twin);
+        }
+
         condition.hediffPartLabel = null;
         context.Check("with none chosen it's never met", !Met(condition));
         pawn.BillStack.Clear();

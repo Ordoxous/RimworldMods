@@ -54,7 +54,22 @@ public static class AutoSurgeryXenotype
             return key.Substring(NamePrefix.Length);
         var defName = key.Substring(DefPrefix.Length);
         var def = DefDatabase<XenotypeDef>.GetNamedSilentFail(defName);
-        return def == null ? defName : def.LabelCap.ToString();
+        return def == null ? defName : LabelOf(def);
+    }
+
+    // With its mod's name when another has the same label: Faction - Orbiters has a "baseliner" of its own
+    public static string LabelOf(XenotypeDef def)
+    {
+        string label = def.LabelCap;
+        if (def.modContentPack is not { IsOfficialMod: false } mod)
+            return label;
+        foreach (var other in DefDatabase<XenotypeDef>.AllDefsListForReading)
+        {
+            if (other != def && other.label == def.label)
+                return label + " (" + mod.Name + ")";
+        }
+
+        return label;
     }
 
     public static string Describe(SurgeryCondition cond) => "Xenotype".Translate() + ": " + Label(cond);
@@ -65,7 +80,8 @@ public static class AutoSurgeryXenotype
         if (pawn.genes == null)
             return "ASP_None".Translate();
         var xenogenes = pawn.genes.Xenogenes.Count;
-        return xenogenes == 0 ? pawn.genes.XenotypeLabelCap : pawn.genes.XenotypeLabelCap + " +" + xenogenes;
+        var label = pawn.genes.UniqueXenotype ? pawn.genes.XenotypeLabelCap : LabelOf(pawn.genes.Xenotype);
+        return xenogenes == 0 ? label : label + " +" + xenogenes;
     }
 
     public static void DrawRow(Rect rect, SurgeryCondition cond)
@@ -90,7 +106,8 @@ public static class AutoSurgeryXenotype
         foreach (var pawn in AutoSurgeryManager.GetTargetPawns(animals: false))
         {
             if (pawn.genes is { } genes)
-                AddOption(options, keys, cond, genes.UniqueXenotype ? KeyOf(genes.xenotypeName) : KeyOf(genes.Xenotype), genes.XenotypeLabelCap);
+                AddOption(options, keys, cond, genes.UniqueXenotype ? KeyOf(genes.xenotypeName) : KeyOf(genes.Xenotype),
+                    genes.UniqueXenotype ? genes.XenotypeLabelCap : LabelOf(genes.Xenotype));
         }
 
         options.Add(new FloatMenuOption("ShowAll".Translate() + "...", new Choice(cond, null).Search));
