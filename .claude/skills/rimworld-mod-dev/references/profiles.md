@@ -29,6 +29,7 @@ The table is generated from `tools/profiles/profiles.json`. To add or change a p
 | `player-modlist` | headless | the player's | The user's active mod list as it was at the last sync, with a copy of their settings and a test Prefs.xml, for loading copies of their saves. Takes minutes to start; never run it windowed. Needs the Steam client. |
 | `animalgrazing` | both | 4 | Harmony, Core, RimBridgeServer and AnimalGrazing. |
 | `animalgrazing-odyssey` | both | 5 | As animalgrazing, plus Odyssey, for the off-gravship alert. |
+| `animalgrazing-mounts` | both | 8 | As animalgrazing, plus Ideology, Giddy-Up 2 - Continued, Mount Ownership (Workshop) and Saddlebound, for posts and ridden animals. |
 | `allowedthings` | both | 4 | Harmony, Core, RimBridgeServer and AllowedThings. |
 | `allowedthings-autoarm` | both | 5 | As allowedthings, plus Auto Arm (Workshop), for the autoarm suite. |
 | `allowedthings-tweaks` | both | 12 | As tweaks-tools (with Auto Arm), plus AllowedThings, for weapon policies split by Tweaks. |

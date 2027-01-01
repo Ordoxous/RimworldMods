@@ -28,7 +28,7 @@ public class WorkGiver_TakeToGrazingPost : WorkGiver_InteractAnimal
     {
         if (t is not Pawn animal || animal == pawn || animal.Faction != pawn.Faction || !GrazingUtility.IsGrazer(animal))
             return null;
-        if (GrazingUtility.IsGrazing(animal) || GrazingUtility.BusyElsewhere(animal))
+        if (GrazingUtility.IsGrazing(animal) || GrazingUtility.BusyElsewhere(animal) || MountCompat.LeftForRider(pawn, animal))
             return null;
         if (animal.InMentalState && animal.MentalStateDef != MentalStateDefOf.Roaming)
             return null;

@@ -111,6 +111,11 @@
     "variants": ["windowed", "headless"],
     "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.odyssey", "brrainz.rimbridgeserver", "ordo.animalgrazing"]
   },
+  "animalgrazing-mounts": {
+    "description": "As animalgrazing, plus Ideology, Giddy-Up 2 - Continued, Mount Ownership (Workshop) and Saddlebound, for posts and ridden animals.",
+    "variants": ["windowed", "headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.ideology", "brrainz.rimbridgeserver", "memegoddess.giddyup", "font.mountownership.core", "ordo.saddlebound", "ordo.animalgrazing"]
+  },
   "allowedthings": {
     "description": "Harmony, Core, RimBridgeServer and AllowedThings.",
     "variants": ["windowed", "headless"],

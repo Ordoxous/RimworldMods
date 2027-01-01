@@ -11,7 +11,7 @@ namespace Ordo.BridgeTools.Scenarios;
 
 // Each scenario builds a fenced pen with a gate on the left of the site, grazing posts on the right, and a handler in the
 // middle who does nothing but Handling.
-public static class AnimalGrazingScenarios
+public static partial class AnimalGrazingScenarios
 {
     // Suites: "setup" for defs and patches, "ai" for handlers leading animals out and back
     public static readonly List<Scenario> All = new()
@@ -46,7 +46,13 @@ public static class AnimalGrazingScenarios
         new("reach_limits_food", "reach food", ReachLimitsFood),
         new("reach_limits_wander_and_flee", "reach", ReachLimitsWanderAndFlee),
         new("state_settings_survive_save", "state", SettingsSurviveSave),
-        new("alert_off_gravship", "alert", AlertOffGravship, requiresMod: Odyssey)
+        new("alert_off_gravship", "alert", AlertOffGravship, requiresMod: Odyssey),
+        new("mounts_riding_unties", "mounts", RidingUnties, requiresMod: GiddyUpId),
+        new("mounts_ridden_left_alone", "mounts ai", RiddenLeftAlone, requiresMod: GiddyUpId),
+        new("mounts_rider_leads_to_post", "mounts ai", RiderLeadsMountToPost, requiresMod: GiddyUpId),
+        new("mounts_waiting_left_alone", "mounts ai", WaitingMountLeftAlone, requiresMod: GiddyUpId),
+        new("mounts_parked_stays_in_reach", "mounts reach", ParkedMountStaysInReach, requiresMod: GiddyUpAndOwnership),
+        new("mounts_parked_left_alone", "mounts ai", ParkedMountLeftAlone, requiresMod: GiddyUpAndOwnership)
     };
 
     private const string Odyssey = "ludeon.rimworld.odyssey";

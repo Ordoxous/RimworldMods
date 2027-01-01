@@ -34,7 +34,13 @@ public static class RopeReach
     private static readonly MethodInfo InHorDistOf = AccessTools.Method(typeof(IntVec3), nameof(IntVec3.InHorDistOf), new[] { typeof(IntVec3), typeof(float) });
 
     /// <summary>The reach of the grazing post <paramref name="pawn" /> is tied to, or the game's 8 otherwise.</summary>
-    public static float For(Pawn pawn) => GrazingUtility.PostTiedTo(pawn)?.Reach ?? Vanilla;
+    public static float For(Pawn pawn) => PostRopedTo(pawn)?.Reach ?? Vanilla;
+
+    // By the rope, not the post's list: tying ends the animal's job, and the game picks its next one before the post has it listed
+    private static CompGrazingPost PostRopedTo(Pawn pawn) =>
+        GrazingUtility.PostTiedTo(pawn) ?? (pawn.roping is { IsRopedToSpot: true } roping && pawn.Spawned
+            ? roping.RopedToSpot.GetEdifice(pawn.Map)?.GetComp<CompGrazingPost>()
+            : null);
 
     public static float ForFoodGetter() => foodGetter == null ? Vanilla : For(foodGetter);
 
@@ -164,10 +170,34 @@ public static class RopeReach
 
     private static Exception WanderRoped_Finalizer(
         Exception __exception,
-        JobGiver_WanderRoped __instance
+        JobGiver_WanderRoped __instance,
+        Pawn pawn,
+        ref Job __result
     )
     {
         __instance.wanderRadius = VanillaWanderRadius;
+        if (__exception == null)
+            KeepInReach(pawn, ref __result);
         return __exception;
+    }
+
+    // Other mods redirect wandering without a look at the rope: Mount Ownership sends a mount back to where its rider parked
+    // it, which walked tied animals across the map on a stretched rope
+    private static void KeepInReach(
+        Pawn pawn,
+        ref Job job
+    )
+    {
+        if (job == null || job.def != JobDefOf.GotoWander || PostRopedTo(pawn) is not { } post || !pawn.roping.IsRopedToSpot
+            || job.targetA.Cell.InHorDistOf(post.parent.Position, post.Reach))
+            return;
+        var cell = RCellFinder.RandomWanderDestFor(pawn, post.parent.Position, Math.Max(1f, post.Reach - WanderInset), (_, _, _) => true, Danger.None);
+        if (cell.IsValid)
+        {
+            job.targetA = cell;
+            return;
+        }
+        job = JobMaker.MakeJob(JobDefOf.Wait_Wander);
+        job.expiryInterval = 150;
     }
 }

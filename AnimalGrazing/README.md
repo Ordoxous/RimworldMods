@@ -93,6 +93,10 @@ A post recalled for a danger records the reason and the last tick it was there (
 
 **Dropped ropes.** When a tied animal can't reach its post, `Pawn_RopeTracker.RopingTick` drops the rope but leaves the animal on the post's list, where it counted as grazing and no handler fetched it. `CompGrazingPost.ForgetUntied`, in the 250-tick check, takes it off.
 
+**Mounts** (`MountCompat`; Giddy-Up and Mount Ownership, both optional, no build references). Both keep handlers off mounts by patching the pen work giver and the game's own rope jobs, which `WorkGiver_TakeToGrazingPost` and `Ordo_RopeToGrazingPost` don't go through. Until 2027-01-01 our handlers pulled riders off mid-ride and took mounts waiting for their rider.
+- `MountCompat.LeftForRider(handler, animal)` is true for an animal whose job, or a queued one, is Giddy-Up's `Mounted` or `WaitForRider`, and for one Mount Ownership counts as parked where its rider works while that rider is awake (`MountUsageGameComponent.TryGetParkedWorkAnchor`, by reflection). The rider themselves may lead it to a post. The work giver, the pick-up of extra animals and the running job (`FailOn`, for someone mounting while the handler walks over) all ask it.
+- **Stretched ropes.** Mount Ownership's postfix on `JobGiver_Wander.TryGiveJob` sends a parked mount that is, or would wander, over 18 cells from its parking cell back there, without looking at the rope. A rider leading their own mount to a post is enough: roping ends the ride, which parks the mount on the spot, and once tied it walked back there still tied. The finalizer on `JobGiver_WanderRoped.TryGiveJob` (`RopeReach.KeepInReach`) replaces any wander beyond the post's reach with one inside it, whichever mod asked. It finds the post by the rope's cell: tying ends the animal's job, and the game picks the next one inside `CreateRope`, before the `RopeToSpot` postfix has registered the animal with the post.
+
 **Sick and wounded animals** (setting "Recall sick and wounded animals", on by default). Only the sick animal is recalled, not the post: `CompGrazingPost.Takes` turns it down (`GrazingHazards.RecalledSick`), so vanilla leads it back to a pen, its place is free for another, and no handler leads it out until it has recovered. Sick is the game's own `HediffSet.AnyHediffMakesSickThought`: visible diseases, infections, parasites and toxic buildup. Tending alone doesn't end it, so the animal doesn't go back and forth between tends. Old-age conditions don't count. Wounded is an injury or freshly lost part that needs tending (`Hediff.TendableNow`), so a tended wound, a healed one and a scar don't count. The inspect pane says how many tied animals are sick or wounded and waiting for a handler. With no usable pen they stay tied, as after any recall.
 
 **Alert** (`Alert_AnimalsGrazingOffGravship`, Odyssey only). On a map with a `Building_GravEngine`, it lists animals tied to posts whose cell has no substructure foundation (`GrazingUtility.IsOnGravship`: `TerrainGrid.FoundationAt(...).IsSubstructure`, the test `GravshipUtility` uses). Vanilla's own left-behind warning only shows once launch is pressed.
@@ -139,6 +143,8 @@ A post recalled for a danger records the reason and the last tick it was there (
 | `state` | `state_dropped_rope_forgotten` | A cow whose rope the game dropped is still on the post's list until the next check, which takes it off; a tied cow stays |
 | `alert` | `alert_off_gravship` (Odyssey) | No alert without a grav engine. With one, the cow tied off the substructure is named and the cow tied on it isn't |
 
+**Mount scenarios** (`mounts` suite, `animalgrazing-mounts` profile: Giddy-Up, Mount Ownership and Saddlebound): a tied horse is untied when mounted; a ridden, a waiting and a parked horse are left alone by handlers; a rider leads their own mount to the post; and a parked horse tied 21 cells from its parking cell stays in reach. Without the fixes, the ridden and waiting ones fail, and the parked one walks 21 cells off on its rope.
+
 **Results**, 2026-12-28: `animalgrazing-odyssey-headless`, 30 of 30 pass, `ai_launch_boards_then_cancel` and `state_dropped_rope_forgotten` included.
 
 **Earlier results**, 2026-12-21:
@@ -148,7 +154,7 @@ A post recalled for a danger records the reason and the last tick it was there (
 
 **Not tested yet:**
 - saving and reloading with animals tied to a post (the save scenario covers the post's own state only)
-- the user's gravship and whole mod list (Giddy-up, Companion Mounts and MultiFloors patch the same roping methods)
+- the user's gravship and whole mod list (MultiFloors among them; Giddy-Up and Mount Ownership have scenarios of their own)
 - a landed gravship map
 - how the food readout's numbers look on a real biome
 - how the post looks: the texture is checked, but headless runs can't take a screenshot
@@ -164,6 +170,7 @@ A post recalled for a danger records the reason and the last tick it was there (
 - 2026-12-28: a sick animal is led back to its pen by itself and stays there until it has recovered, and so is a wounded one until its wounds are tended or healed, with a setting. Two more scenarios.
 - 2026-12-28: animals boarding a gravship are untied from their posts and left alone by handlers; the launch dialog follows "Board colony animals"; an animal whose rope the game dropped no longer stays on its post's list. Two more scenarios.
 - 2026-12-29: `ai_launch_boards_then_cancel` crashed whenever its random handler could pilot (Intellectual), as the launch then went on without role assignments. The handler now can't, on purpose. No change to the mod.
+- 2027-01-01: animals tied to a post no longer walk off on a stretched rope when Mount Ownership sends them back to where they were parked, and handlers leave mounts that are ridden, waiting or parked to their riders. Six more scenarios, with their own profile.
 
 ## Plan
 
