@@ -11,7 +11,7 @@
   <Ordo_Tweaks_XenogermOrder>Duplicating {0}: {1}</Ordo_Tweaks_XenogermOrder>
   <Ordo_Tweaks_XenogermCopied>{0} duplicated ({1}).</Ordo_Tweaks_XenogermCopied>
   <Ordo_Tweaks_XenogermProgressCount>{0} of {1} made</Ordo_Tweaks_XenogermProgressCount>
-  <Ordo_Tweaks_XenogermProgressStock>{0} of {1} in stock</Ordo_Tweaks_XenogermProgressStock>
+  <Ordo_Tweaks_XenogermProgressStock>{0} in stock, keeping {1}</Ordo_Tweaks_XenogermProgressStock>
   <Ordo_Tweaks_XenogermProgressForever>{0} made</Ordo_Tweaks_XenogermProgressForever>
   <Ordo_Tweaks_XenogermNoOriginal>No {0} to copy (forbidden, meant for someone, or gone)</Ordo_Tweaks_XenogermNoOriginal>
   <Ordo_Tweaks_XenogermAwaited>Waiting for {0} to be brought</Ordo_Tweaks_XenogermAwaited>
@@ -79,6 +79,7 @@
   <Ordo_Tweaks_NumbersInjuries_ClickTip>Click for surgeries on this part.</Ordo_Tweaks_NumbersInjuries_ClickTip>
   <Ordo_Tweaks_NumbersInjuries_OpenHealthTab>Open health tab</Ordo_Tweaks_NumbersInjuries_OpenHealthTab>
   <Ordo_Tweaks_NumbersInjuries_NoSurgery>No surgery for this part</Ordo_Tweaks_NumbersInjuries_NoSurgery>
+  <Ordo_Tweaks_AutoSurgeryXenotype_Tip>Met by pawns of this xenotype.\n\nBaseliner leaves out custom xenotypes, hybrids and anyone with xenogenes, which implanting a xenogerm would replace.\n\nAdded by Tweaks.</Ordo_Tweaks_AutoSurgeryXenotype_Tip>
   <Ordo_Tweaks_AutoSurgeryPain_Range>Pain Range</Ordo_Tweaks_AutoSurgeryPain_Range>
   <Ordo_Tweaks_AutoSurgeryPain_Prefix>Pain %:</Ordo_Tweaks_AutoSurgeryPain_Prefix>
   <Ordo_Tweaks_AutoSurgeryPain_Tip>Met while the pawn's pain, as shown on the health tab, is in this range. Painkillers lower it.\n\nFor reference: the health tab reads medium pain from 15%, severe from 40% and extreme from 80%, where most pawns go into pain shock and collapse.\n\nAdded by Tweaks.</Ordo_Tweaks_AutoSurgeryPain_Tip>

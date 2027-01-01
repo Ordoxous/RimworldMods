@@ -236,6 +236,13 @@ public static partial class TweaksScenarios
         context.Check($"once it's meant for somebody, it makes another ({machine.ticksDone})", machine.ticksDone > 0);
         copy.targetPawn = null;
         comp.Cancel();
+
+        // The original and the copy are both out, so with one on its way in, the other is the stock
+        comp.Place(new XenogermOrder(XenogermKind.Of(original), false, XenogermRepeat.Stock, 1));
+        await context.Step(60);
+        context.Check($"enough in stock before the original is in: {comp.Waiting()}",
+            machine.StoredXenogerm == null && comp.Waiting() == "Ordo_Tweaks_XenogermStocked".Translate());
+        comp.Cancel();
     }
 
     // Three of a kind, one meant for somebody, and one that lacks genes

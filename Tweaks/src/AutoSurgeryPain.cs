@@ -18,6 +18,8 @@ namespace Ordo.Tweaks;
 /// its range in the blood loss fields, which the mod already saves and clones. The setting only adds it to the two "add
 /// condition" menus: conditions already made keep working with it off, since the mod alone treats an unknown type as
 /// always met. That's also what happens if Tweaks is removed.
+///
+/// The patches serve <see cref="AutoSurgeryXenotype"/>'s condition too, which is in the menus with the same setting.
 /// </summary>
 [StaticConstructorOnStartup]
 public static class AutoSurgeryPain
@@ -82,12 +84,22 @@ public static class AutoSurgeryPain
             __result.minBloodLoss = DefaultMin;
             __result.maxBloodLoss = 1f;
         }
+        else if (AutoSurgeryXenotype.IsXenotype(__result))
+        {
+            __result.hediffPartLabel = AutoSurgeryXenotype.KeyOf(RimWorld.XenotypeDefOf.Baseliner);
+        }
     }
 
     public static float Pain(Pawn pawn) => pawn.health?.hediffSet?.PainTotal ?? 0f;
 
     public static bool Prefix_CheckSingleConditionMet(Pawn pawn, SurgeryCondition cond, ref bool __result)
     {
+        if (AutoSurgeryXenotype.IsXenotype(cond))
+        {
+            __result = AutoSurgeryXenotype.Met(pawn, cond);
+            return false;
+        }
+
         if (!IsPainRange(cond))
             return true;
 
@@ -100,6 +112,12 @@ public static class AutoSurgeryPain
 
     public static bool Prefix_Describe(SurgeryCondition cond, ref string __result)
     {
+        if (AutoSurgeryXenotype.IsXenotype(cond))
+        {
+            __result = AutoSurgeryXenotype.Describe(cond);
+            return false;
+        }
+
         if (!IsPainRange(cond))
             return true;
 
@@ -111,11 +129,19 @@ public static class AutoSurgeryPain
     {
         if (IsPainRange(cond))
             __result += "  " + "ASP_CurrentValue".Translate((Pain(pawn) * 100f).ToString("F0") + "%");
+        else if (AutoSurgeryXenotype.IsXenotype(cond))
+            __result += "  " + "ASP_CurrentValue".Translate(AutoSurgeryXenotype.Current(pawn));
     }
 
     // Laid out like the mod's own mood and blood loss rows
     public static bool Prefix_DrawConditionRow(Rect rect, SurgeryCondition cond)
     {
+        if (AutoSurgeryXenotype.IsXenotype(cond))
+        {
+            AutoSurgeryXenotype.DrawRow(rect, cond);
+            return false;
+        }
+
         if (!IsPainRange(cond))
             return true;
 
@@ -155,16 +181,24 @@ public static class AutoSurgeryPain
             Log.Warning("[Tweaks] Auto Surgery Policy's condition menu has no new FloatMenu(options), so the pain range condition can't be added from it.");
     }
 
-    // Adds "Pain Range" after "Blood Loss Range"
+    // Adds "Pain Range" after "Blood Loss Range", and "Xenotype" after that. No lambdas, so it can be hot reloaded
     public static List<FloatMenuOption> WithPainOption(List<FloatMenuOption> options, Action<ConditionType> onPick)
     {
         if (!TweaksSettings.AutoSurgeryPainRange)
             return options;
 
         var bloodLossLabel = "ASP_BloodLossRange".Translate().ToString();
-        var index = options.FindIndex(option => option.Label == bloodLossLabel);
-        if (index >= 0)
-            options.Insert(index + 1, new FloatMenuOption("Ordo_Tweaks_AutoSurgeryPain_Range".Translate(), () => onPick((ConditionType)PainRangeValue)));
+        for (var i = 0; i < options.Count; i++)
+        {
+            if (options[i].Label != bloodLossLabel)
+                continue;
+
+            options.Insert(i + 1, new FloatMenuOption("Ordo_Tweaks_AutoSurgeryPain_Range".Translate(), new AutoSurgeryConditionPick(onPick, PainRangeValue).Pick));
+            if (ModsConfig.BiotechActive)
+                options.Insert(i + 2, new FloatMenuOption("Xenotype".Translate(), new AutoSurgeryConditionPick(onPick, AutoSurgeryXenotype.XenotypeValue).Pick));
+            break;
+        }
+
         return options;
     }
 }

@@ -226,6 +226,8 @@ public static partial class TweaksScenarios
         new("autosurgery_compatibility_off", "autosurgery settings", context => AutoSurgeryImmunityScenario(context, on: false, key: "ModCompatibility"), requiresMod: AutoSurgeryId),
         new("autosurgery_pain_range", "autosurgery", context => AutoSurgeryPainScenario(context, on: true), requiresMod: AutoSurgeryId),
         new("autosurgery_pain_range_off", "autosurgery settings", context => AutoSurgeryPainScenario(context, on: false), requiresMod: AutoSurgeryId),
+        new("autosurgery_xenotype", "autosurgery", AutoSurgeryXenotypeScenario, requiresMod: AutoSurgeryId),
+        new("autosurgery_xenotype_draws", "autosurgery visuals", AutoSurgeryXenotypeDraws, requiresMod: AutoSurgeryId, needsWindow: true),
         new("autosurgery_hemogen_marker", "autosurgery hemogen", AutoSurgeryHemogenMarker, requiresMod: AutoSurgeryId),
         new("xenogerm_duplicator_order", "xenogerms", XenogermDuplicatorOrder, requiresMod: ReSpliceId),
         new("xenogerm_capsules", "xenogerms", context => XenogermCapsules(context, on: true), requiresMod: ReSpliceId),

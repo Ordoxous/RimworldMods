@@ -214,16 +214,17 @@ public class CompXenogermDuplicatorOrder : ThingComp
     // What it's waiting for, or null
     public string Waiting()
     {
+        // Also while the original is still on its way
+        if (Machine.ticksDone == 0 && Stocked)
+        {
+            return "Ordo_Tweaks_XenogermStocked".Translate();
+        }
+
         if (Machine.StoredXenogerm == null)
         {
             return Machine.xenogermToDuplicate == null
                 ? "Ordo_Tweaks_XenogermNoOriginal".Translate(order.original.LabelCap)
                 : "Ordo_Tweaks_XenogermAwaited".Translate(order.original.LabelCap);
-        }
-
-        if (Machine.ticksDone == 0 && Stocked)
-        {
-            return "Ordo_Tweaks_XenogermStocked".Translate();
         }
 
         var refuelable = Machine.compRefuelable;
