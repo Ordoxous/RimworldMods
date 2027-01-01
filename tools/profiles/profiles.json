@@ -32,9 +32,9 @@
     "prefs": "showcase"
   },
   "tabgroups": {
-    "description": "Harmony, Core, Biotech, RimBridgeServer and TabGroups (Tab Groups). Biotech for the Mechs button, whose worker overrides Visible.",
+    "description": "Harmony, Core, Biotech, RimBridgeServer and TabThings (Tab Things), for its tab groups. Biotech for the Mechs button, whose worker overrides Visible.",
     "variants": ["windowed", "headless"],
-    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "brrainz.rimbridgeserver", "ordo.tabgroups"]
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "brrainz.rimbridgeserver", "ordo.tabthings"]
   },
   "policythings": {
     "description": "Harmony, Core, Biotech, Odyssey, RimBridgeServer and ColonyRules (Colony Rules), for its policies. Odyssey for the passenger shuttle. Core has few drugs, so the drug scenarios make their own groups; Biotech only because the copied save has it.",

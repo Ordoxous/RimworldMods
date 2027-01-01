@@ -12,7 +12,6 @@
   <Project Path="MultiFloors/MultiFloors.csproj" />
   <Project Path="RoleThings/RoleThings.csproj" />
   <Project Path="Saddlebound/Saddlebound.csproj" />
-  <Project Path="TabGroups/TabGroups.csproj" />
   <Project Path="SillyAnimalThings/SillyAnimalThings.csproj" />
   <Project Path="tools/BridgeTools/BridgeTools.csproj" />
   <Project Path="tools/ScenarioTests/ScenarioTests.csproj" />

@@ -22,7 +22,7 @@ The pages were the four mods' READMEs. Test results and history in them from bef
 
 - **One settings entry** with tabs: Parts, Filters, Policies and Bills. The other three `Mod` classes stay, as each loads its own settings file, but have no `SettingsCategory`, so the game lists one entry. The game saves only the mod whose window was open, so `ColonyRulesMod.WriteSettings` writes the parts' files too.
 - **A switch for each part,** read once at startup (`Parts`), so a change needs a restart. A part that is off adds no patches and hides its main button. **It keeps saving its data,** so switching a part off and on loses nothing. The patches that save data (`SavePatches`, `OwnToggles`, `Following`) or carry it to a copy (of a policy, a bill or a storage's settings) therefore always apply.
-- **The old settings** are copied at the first start (`BringSettings`): each part's `Mod_<OldFolder>_<Class>.xml` becomes `Mod_ColonyRules_<Class>.xml`. The old files stay as they are.
+- **The old settings** are copied at the first start (`shared/Settings`): each part's `Mod_<OldFolder>_<Class>.xml` becomes `Mod_ColonyRules_<Class>.xml`. The old files stay as they are.
 - **One Harmony ID,** `Ordo.ColonyRules`.
 
 **The old namespaces and defNames are kept** (`Ordo.AllowedThings`, `Ordo.PolicyThings`, `Ordo.DrugPolicyUi`, `Ordo.BillThings`, `Ordo.BillPolicies`, `Ordo.OutfitPlanner`), and so are the translation keys. Saves and settings files name classes by them, so renaming one loses what players saved. New code shared by the parts goes in `Ordo.ColonyRules`.

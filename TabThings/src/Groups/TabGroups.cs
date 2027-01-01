@@ -112,6 +112,10 @@ public static class TabGroups
         foreach (var group in groups)
             MembersOf[group] = new List<MainButtonDef>();
 
+        // With no members every button is on the bar, and the groups hide themselves
+        if (!settings.groups)
+            return;
+
         foreach (var button in Candidates)
         {
             var group = DefaultGroupOf(button);

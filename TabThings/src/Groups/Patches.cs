@@ -18,7 +18,7 @@ public static class Patches
 
         // Workers may override Visible without calling base (KeyzReferenceTools, mech tabs), so every getter declared on
         // a worker class gets the postfix, not only MainButtonWorker's
-        var harmony = new Harmony(typeof(Patches).Namespace);
+        var harmony = new Harmony(TabGroupsMod.HarmonyId);
         var postfix = new HarmonyMethod(typeof(Patches), nameof(Visible_Postfix));
         var workers = new[] { typeof(MainButtonWorker) }
             .Concat(typeof(MainButtonWorker).AllSubclasses())

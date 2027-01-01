@@ -6,20 +6,28 @@ using Verse;
 
 namespace Ordo.TabGroups;
 
+// Keeps the namespace and class name it had in Tab Groups, which its settings file has
 public class TabGroupsSettings : ModSettings
 {
+    // Off, every button is on the bar. What the player moved is kept.
+    public bool groups = true;
+
     // Buttons the player moved, by defName: the group's defName, or "" for on the bar. Buttons not here use the defaults.
     public Dictionary<string, string> assignments = new();
 
     public override void ExposeData()
     {
+        Scribe_Values.Look(ref groups, "groups", true);
         Scribe_Collections.Look(ref assignments, "assignments", LookMode.Value, LookMode.Value);
         assignments ??= new Dictionary<string, string>();
     }
 }
 
+// The mod's one settings entry: only the groups have settings. The Survey tab's choices are saved with the game.
 public class TabGroupsMod : Mod
 {
+    public const string HarmonyId = "Ordo.TabThings";
+
     public static TabGroupsSettings Settings;
     private Vector2 scroll;
 
@@ -27,10 +35,20 @@ public class TabGroupsMod : Mod
         ModContentPack content
     ) : base(content)
     {
+        OldSettings.Bring(content, "TabGroups", nameof(TabGroupsMod));
         Settings = GetSettings<TabGroupsSettings>();
     }
 
-    public override string SettingsCategory() => "Tab Groups";
+    public override string SettingsCategory() => "Tab Things";
+
+    public static void SetGroups(
+        bool on
+    )
+    {
+        Settings.groups = on;
+        Settings.Write();
+        TabGroups.Rebuild();
+    }
 
     // Moves a button into a group, or onto the bar with null. Choosing its default forgets the choice. Saved at once,
     // rather than only when the settings window closes, so a crash or a quit with it open doesn't lose it.
@@ -99,6 +117,17 @@ public class TabGroupsMod : Mod
     {
         var top = new Listing_Standard();
         top.Begin(inRect);
+        var on = Settings.groups;
+        top.CheckboxLabeled("Ordo_TabGroups_Groups".Translate(), ref on, "Ordo_TabGroups_GroupsTip".Translate());
+        if (on != Settings.groups)
+            SetGroups(on);
+        if (!on)
+        {
+            top.End();
+            return;
+        }
+
+        top.Gap();
         top.Label("Ordo_TabGroups_Assignments".Translate());
         var buttonRow = top.GetRect(30f);
         var buttonWidth = (buttonRow.width - 20f) / 3f;

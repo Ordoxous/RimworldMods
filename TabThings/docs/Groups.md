@@ -1,6 +1,6 @@
-# TabGroups
+# Groups
 
-Shows "Tab Groups" in game, package ID `Ordo.TabGroups`. It folds the bottom bar's main buttons into a few **group buttons**, so a long modded bar fits again. A group button always shows the group's name. It never changes to show one of its tabs.
+A part of [Tab Things](../README.md), and the mod Tab Groups (`Ordo.TabGroups`) until 2027-01-01. It folds the bottom bar's main buttons into a few **group buttons**, so a long modded bar fits again. A group button always shows the group's name. It never changes to show one of its tabs.
 
 - **Click** (left or right) lists every member, with its hotkey. The open member is in yellow. A click never opens a tab by itself.
 - **Search:** a group with more than 10 members shown gets a search box on top of its list. It has focus as the menu opens, typing filters the list, and Enter opens the first match. While it has focus, hotkeys don't fire.
@@ -11,7 +11,7 @@ Shows "Tab Groups" in game, package ID `Ordo.TabGroups`. It folds the bottom bar
 
 ## Groups
 
-The defaults are in `mod/Defs/MainButtons.xml`, chosen for the author's mod list (2026-11-21, 640 mods). Names that aren't loaded are skipped, so the mod depends on none of them.
+The defaults are in `mod/Defs/TabGroups.xml`, chosen for the author's mod list (2026-11-21, 640 mods). Names that aren't loaded are skipped, so the mod depends on none of them.
 
 | Group | Order | Default members |
 |---|---|---|
@@ -21,24 +21,21 @@ The defaults are in `mod/Defs/MainButtons.xml`, chosen for the author's mod list
 | Other | 475 | Mod-specific extras: RJW, RimWorld Animations offsets, NL Facial Animation, Missile Girl, SQUISHY Ranged recoil |
 | Tools | 480 | History, Mint bills, Ctrl-F, Visible Wealth, Mint minimap, Paint Shop, AAAA, Dubs Performance Analyzer, XML Extensions mod settings |
 
-Architect, Survey (TabThings) and Menu stay on the bar. In the settings, any button with `buttonVisible` can be moved into any group, or back onto the bar. **Copy layout** and **Paste layout** move the layout between profiles or players as text: `TabGroups1:` and then the moved buttons as `defName=group`, `;`-separated, with an empty group for the bar. Pasting replaces the layout. Buttons and groups that aren't loaded are kept, as saved settings keep them. A move is saved at once. Groups are built from every button, visible or not, because some mods turn `buttonVisible` on after startup (Animation Manager does once a game loads), and they are rebuilt when a mod adds a button def from code later (Character Editor). Only the changes from the defaults are saved (`assignments`, defName to group defName, or `""` for on the bar), so new defaults still apply to buttons the player never touched.
+Architect, Survey and Menu stay on the bar. In the settings, any button with `buttonVisible` can be moved into any group, or back onto the bar. **Copy layout** and **Paste layout** move the layout between profiles or players as text: `TabGroups1:` and then the moved buttons as `defName=group`, `;`-separated, with an empty group for the bar. Pasting replaces the layout. Buttons and groups that aren't loaded are kept, as saved settings keep them. A move is saved at once. Groups are built from every button, visible or not, because some mods turn `buttonVisible` on after startup (Animation Manager does once a game loads), and they are rebuilt when a mod adds a button def from code later (Character Editor). Only the changes from the defaults are saved (`assignments`, defName to group defName, or `""` for on the bar), so new defaults still apply to buttons the player never touched.
 
-## Dependencies
-
-- **Hard:** Harmony.
-- **DLCs:** none.
+**The switch** in the settings (`TabGroupsSettings.groups`) applies at once: off, `Rebuild` gives the groups no members, so every button is back on the bar and the groups hide themselves.
 
 ## How it works
 
 | Part | Where |
 |---|---|
-| Group defs: `MainButtonDef`s with `MainButtonWorker_TabGroup` and a `TabGroupExtension` listing default members | `mod/Defs/MainButtons.xml`, `src/TabGroups.cs` |
-| Membership, the current member and the last one used, rebuilt from the defs and settings at startup and on every settings change | `src/TabGroups.cs` |
-| The button: drawing, click and right-click, the menu, the tooltip and the dots | `src/MainButtonWorker_TabGroup.cs` |
-| Hiding members: a postfix on the `Visible` getter of `MainButtonWorker` **and of every subclass that declares one**, since workers like Biotech's `MainButtonWorker_ToggleMechTab` override it without calling base | `src/Patches.cs` |
-| Settings | `src/TabGroupsMod.cs` |
-| The search menu: a `FloatMenu` whose `CommonSearchWidget` is a `QuickSearchWidget`. Window draws that widget before the contents (at the rect `QuickSearchWidgetRect` gives, where its backing is drawn too), and `KeyBindingDef.KeyDownEvent` returns false while any window's search widget is focused, which is what keeps typed letters from opening tabs: main button hotkeys are checked before any window sees the key. The list is drawn below it in a group, the window is 28 px taller, and `Notify_CommonSearchChanged` filters the options by their tag-stripped labels | `src/SearchableFloatMenu.cs` |
-| Shift-click: the member's option reads `Event.current.shift` when chosen, and opens `OpenMoveMenu` instead of the tab | `src/MainButtonWorker_TabGroup.cs` |
+| Group defs: `MainButtonDef`s with `MainButtonWorker_TabGroup` and a `TabGroupExtension` listing default members | `mod/Defs/TabGroups.xml`, `src/Groups/TabGroups.cs` |
+| Membership, the current member and the last one used, rebuilt from the defs and settings at startup and on every settings change | `src/Groups/TabGroups.cs` |
+| The button: drawing, click and right-click, the menu, the tooltip and the dots | `src/Groups/MainButtonWorker_TabGroup.cs` |
+| Hiding members: a postfix on the `Visible` getter of `MainButtonWorker` **and of every subclass that declares one**, since workers like Biotech's `MainButtonWorker_ToggleMechTab` override it without calling base | `src/Groups/Patches.cs` |
+| Settings | `src/Groups/TabGroupsMod.cs` |
+| The search menu: a `FloatMenu` whose `CommonSearchWidget` is a `QuickSearchWidget`. Window draws that widget before the contents (at the rect `QuickSearchWidgetRect` gives, where its backing is drawn too), and `KeyBindingDef.KeyDownEvent` returns false while any window's search widget is focused, which is what keeps typed letters from opening tabs: main button hotkeys are checked before any window sees the key. The list is drawn below it in a group, the window is 28 px taller, and `Notify_CommonSearchChanged` filters the options by their tag-stripped labels | `src/Groups/SearchableFloatMenu.cs` |
+| Shift-click: the member's option reads `Event.current.shift` when chosen, and opens `OpenMoveMenu` instead of the tab | `src/Groups/MainButtonWorker_TabGroup.cs` |
 
 - **Hotkeys need nothing:** `MainButtonsRoot.MainButtonsOnGUI` checks the hotkey of every def in `allButtonsInOrder`, visible or not, so a hidden member's hotkey still opens it.
 - **Whether a member would show:** `TabGroups.WouldShow` reads the member's `Visible` with the postfix switched off. That's how a group leaves out members their own worker hides, such as Mechs with no mechs, and how it hides itself when none would show.
@@ -51,10 +48,10 @@ Architect, Survey (TabThings) and Menu stay on the bar. In the settings, any but
 ## Testing
 
 **Profiles:**
-- `tabgroups`: Harmony, Core, Biotech, RimBridgeServer and the mod. Biotech brings the Mechs button, whose worker overrides `Visible`.
+- `tabgroups`: Harmony, Core, Biotech, RimBridgeServer and Tab Things. Biotech brings the Mechs button, whose worker overrides `Visible`.
 - `tabgroups-headless`: the same with no window.
 
-**Suites** (`tools/BridgeTools/Scenarios/TabGroupsScenarios.cs`): `setup`, `bar`, `open` and `settings`. Drawing is checked by eye in the windowed profile.
+**Suites** (`tools/BridgeTools/Scenarios/TabThingsGroupsScenarios.cs`), names starting with `groups_`: `groups` for all, or `setup`, `bar`, `open` and `settings`. Drawing is checked by eye in the windowed profile.
 
 **Results, 2026-12-13:** 12 of 12 pass on `tabgroups-headless`, with no errors logged, after adding `open_shift_click_moves` (the move menu's choices and title, and choosing one moves and saves), `open_search_long_groups` (with every button but Menu moved into Tools, 11 shown: the searchable menu, "sched" leaves Schedule, Enter's pick opens it, no match leaves the list empty; World keeps the plain menu) and `settings_layout_copy_paste` (the text, pasting it back, refusing text that isn't a layout, and keeping a button that isn't loaded). Windowed, with the profile's settings filling Tools, the search box was seen focused on top of the list with its backing, after a first try whose translucent backing let the group's tooltip show through. Not checked by hand: typing into the box, shift-clicking with the real mouse, and the settings' copy and paste buttons.
 

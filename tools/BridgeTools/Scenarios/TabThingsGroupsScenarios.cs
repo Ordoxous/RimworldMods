@@ -12,25 +12,25 @@ namespace Ordo.BridgeTools.Scenarios;
 
 // Drawing the group buttons is checked by eye in a windowed profile; these check membership, hiding, what a click opens and
 // the settings. Each scenario that changes the settings puts them back in a finally.
-public static class TabGroupsScenarios
+public static class TabThingsGroupsScenarios
 {
-    // Suites: "setup" for the defs and patches, "bar" for what's shown, "open" for what a group opens, "settings" for moving
+    // Suites: "groups" for all of them, "setup" for the defs and patches, "bar" for what's shown, "open" for what a group opens, "settings" for moving
     // buttons between groups
     public static readonly List<Scenario> All = new()
     {
-        new("setup_no_load_errors", "setup", context => LoadErrors.Check(context, "Ordo.TabGroups")),
-        new("setup_groups_and_patches", "setup", GroupsAndPatches),
-        new("bar_members_hidden_hotkeys_kept", "bar", MembersHiddenHotkeysKept),
-        new("bar_group_hidden_when_no_member_shows", "bar", GroupHiddenWhenNoMemberShows),
-        new("bar_mechs_override_respected", "bar", MechsOverrideRespected, requiresMod: "ludeon.rimworld.biotech"),
-        new("open_click_always_lists", "open", ClickAlwaysOpensList),
-        new("open_menu_lists_members", "open", MenuListsMembers),
-        new("open_research_bar_shown", "open", ResearchBarShown),
-        new("open_shift_click_moves", "open settings", ShiftClickMoves),
-        new("open_search_long_groups", "open", SearchLongGroups),
-        new("settings_layout_copy_paste", "settings", LayoutCopyPaste),
-        new("settings_move_and_reset", "settings", MoveAndReset),
-        new("settings_hidden_and_late_buttons", "settings", HiddenAndLateButtons)
+        new("groups_setup_groups_and_patches", "groups setup", GroupsAndPatches),
+        new("groups_bar_members_hidden_hotkeys_kept", "groups bar", MembersHiddenHotkeysKept),
+        new("groups_bar_group_hidden_when_no_member_shows", "groups bar", GroupHiddenWhenNoMemberShows),
+        new("groups_bar_mechs_override_respected", "groups bar", MechsOverrideRespected, requiresMod: "ludeon.rimworld.biotech"),
+        new("groups_open_click_always_lists", "groups open", ClickAlwaysOpensList),
+        new("groups_open_menu_lists_members", "groups open", MenuListsMembers),
+        new("groups_open_research_bar_shown", "groups open", ResearchBarShown),
+        new("groups_open_shift_click_moves", "groups open settings", ShiftClickMoves),
+        new("groups_open_search_long_groups", "groups open", SearchLongGroups),
+        new("groups_settings_layout_copy_paste", "groups settings", LayoutCopyPaste),
+        new("groups_settings_move_and_reset", "groups settings", MoveAndReset),
+        new("groups_settings_hidden_and_late_buttons", "groups settings", HiddenAndLateButtons),
+        new("groups_switched_off", "groups settings", SwitchedOff)
     };
 
     private static MainButtonDef Button(
@@ -74,9 +74,35 @@ public static class TabGroupsScenarios
 
         var getter = AccessTools.PropertyGetter(typeof(MainButtonWorker), nameof(MainButtonWorker.Visible));
         context.Check("MainButtonWorker.Visible has the mod's postfix",
-            Harmony.GetPatchInfo(getter)?.Postfixes.Any(patch => patch.owner == "Ordo.TabGroups") == true);
+            Harmony.GetPatchInfo(getter)?.Postfixes.Any(patch => patch.owner == TabGroupsMod.HarmonyId) == true);
         context.Check($"every worker override of Visible is patched: {string.Join(", ", Patches.Patched.Select(t => t.Name))}",
             Patches.Patched.Contains(typeof(MainButtonWorker)) && !Patches.Patched.Contains(typeof(MainButtonWorker_TabGroup)));
+        return Task.CompletedTask;
+    }
+
+    // Off at once, with the moved buttons kept
+    private static Task SwitchedOff(
+        ScenarioContext context
+    )
+    {
+        var saved = new Dictionary<string, string>(TabGroupsMod.Settings.assignments);
+        var was = TabGroupsMod.Settings.groups;
+        var work = Button("Work");
+        try
+        {
+            TabGroupsMod.SetGroups(true);
+            TabGroupsMod.Assign(work, Tools);
+            TabGroupsMod.SetGroups(false);
+            context.Check("off, Work is on the bar", work.Worker.Visible && Groups.GroupFor(work) == null);
+            context.Check("and no group is", Groups.Groups.All(group => !group.Worker.Visible));
+            TabGroupsMod.SetGroups(true);
+            context.Check("on again, Work is in the group it was moved to", Groups.GroupFor(work) == Tools && !work.Worker.Visible);
+        }
+        finally
+        {
+            TabGroupsMod.SetGroups(was);
+            RestoreSettings(saved);
+        }
         return Task.CompletedTask;
     }
 
@@ -259,6 +285,16 @@ public static class TabGroupsScenarios
         var tabs = Find.MainTabsRoot;
         tabs.EscapeCurrentTab(false);
         CloseMenus();
+        // Core's buttons alone are too few for a search box
+        var extra = new MainButtonDef
+        {
+            defName = "Ordo_TabGroupsTest_ExtraButton",
+            label = "extra button",
+            buttonVisible = true,
+            order = 998,
+            workerClass = typeof(MainButtonWorker_ToggleTab)
+        };
+        var remove = AccessTools.Method(typeof(DefDatabase<MainButtonDef>), "Remove");
         try
         {
             ((MainButtonWorker_TabGroup)World.Worker).OpenMenu();
@@ -266,7 +302,8 @@ public static class TabGroupsScenarios
             context.Check($"World, with {Groups.ShownMembers(World).Count} members, has the plain menu: {plain?.GetType().Name}", plain != null && plain is not SearchableFloatMenu);
             CloseMenus();
 
-            // Every button but Menu into Tools, so it's long enough: on this profile that's 11
+            // Every button but Menu into Tools, so it's long enough
+            DefDatabase<MainButtonDef>.Add(extra);
             foreach (var button in Groups.Groupable.Where(button => button.defName != "Menu").ToList())
                 TabGroupsMod.Assign(button, Tools);
             var shown = Groups.ShownMembers(Tools).Count;
@@ -299,6 +336,8 @@ public static class TabGroupsScenarios
         {
             CloseMenus();
             tabs.EscapeCurrentTab(false);
+            if (DefDatabase<MainButtonDef>.GetNamedSilentFail(extra.defName) != null)
+                remove.Invoke(null, new object[] { extra });
             RestoreSettings(saved);
         }
         return Task.CompletedTask;

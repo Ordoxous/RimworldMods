@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
 
-  <!-- Keeps the name it had in Nature Tab: Tab Groups' settings and the hotkey settings know it by that -->
+  <!-- Keeps the name it had in Nature Tab: the groups' settings and the hotkey settings know it by that -->
   <MainButtonDef>
     <defName>Ordo_Nature</defName>
     <label>survey</label>

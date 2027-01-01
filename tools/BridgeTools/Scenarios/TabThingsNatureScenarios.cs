@@ -21,7 +21,7 @@ public static class TabThingsNatureScenarios
     // for the Harvest and Cancel buttons
     public static readonly List<Scenario> All = new()
     {
-        new("setup_no_load_errors", "setup", context => LoadErrors.Check(context, "Ordo.TabThings", "NatureTab", "ImproveTab", "SimpleImprove")),
+        new("setup_no_load_errors", "setup", context => LoadErrors.Check(context, "Ordo.TabThings", "NatureTab", "ImproveTab", "TabGroups", "SimpleImprove")),
         new("setup_main_button", "setup", MainButton),
         new("survey_counts_ready_soon_and_yield", "survey", CountsReadySoonAndYield),
         new("survey_skips_unharvestable_and_fogged", "survey", SkipsUnharvestableAndFogged),

@@ -13,7 +13,7 @@ The table is generated from `tools/profiles/profiles.json`. To add or change a p
 | `sillyanimalthings-profiling` | windowed | 7 | As sillyanimalthings-biotech, plus Dubs Performance Analyzer, for timing the mod during a scenario run. Windowed, because DPA logs an error when nothing is drawn. |
 | `mechupgradesui` | both | 6 | Harmony, Core, Biotech, RimBridgeServer, Mechanoid Upgrades (Workshop) and MechUpgradesUi. |
 | `mechupgradesui-showcase` | windowed | 6 | As mechupgradesui, set up for ordo/record_showcase: a 1080p window, no music, and it keeps running and playing sound without focus. |
-| `tabgroups` | both | 5 | Harmony, Core, Biotech, RimBridgeServer and TabGroups (Tab Groups). Biotech for the Mechs button, whose worker overrides Visible. |
+| `tabgroups` | both | 5 | Harmony, Core, Biotech, RimBridgeServer and TabThings (Tab Things), for its tab groups. Biotech for the Mechs button, whose worker overrides Visible. |
 | `policythings` | both | 6 | Harmony, Core, Biotech, Odyssey, RimBridgeServer and ColonyRules (Colony Rules), for its policies. Odyssey for the passenger shuttle. Core has few drugs, so the drug scenarios make their own groups; Biotech only because the copied save has it. |
 | `policythings-mods` | both | 9 | As policythings, plus the mods that change the apparel policy window: Auto Arm, Better Policies and Defaults. |
 | `policythings-multifloors` | headless | 8 | As policythings-headless, plus Prepatcher and MultiFloors (Workshop), for loading a shuttle from other levels. |

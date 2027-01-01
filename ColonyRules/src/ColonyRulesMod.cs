@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using Ordo.AllowedThings;
 using Ordo.BillThings;
 using Ordo.PolicyThings;
@@ -117,27 +116,12 @@ public class ColonyRulesMod : Mod
         LoadedModManager.GetMod<BillThingsMod>().WriteSettings();
     }
 
-    // A part's settings from when it was a mod of its own, copied at the first start. The old file stays as it is.
+    // Public for the scenarios, which can't see shared code
     public static void BringSettings(
         ModContentPack content,
         string oldMod,
         string modClass
-    )
-    {
-        var file = LoadedModManager.GetSettingsFilename(content.FolderName, modClass);
-        var old = LoadedModManager.GetSettingsFilename(oldMod, modClass);
-        if (File.Exists(file) || !File.Exists(old))
-            return;
-        try
-        {
-            File.Copy(old, file);
-            Log.Message($"[ColonyRules] Brought the settings of {oldMod} over.");
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            Log.Warning($"[ColonyRules] Couldn't bring the settings of {oldMod} over: {e.Message}");
-        }
-    }
+    ) => OldSettings.Bring(content, oldMod, modClass);
 }
 
 // The parts as they were when the game started, since their patches go in then. A part that's off still reads and writes what it

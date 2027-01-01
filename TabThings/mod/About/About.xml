@@ -6,21 +6,37 @@
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
+  <modDependencies>
+    <li>
+      <packageId>brrainz.harmony</packageId>
+      <displayName>Harmony</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+      <downloadUrl>https://github.com/pardeike/HarmonyRimWorld/releases/latest</downloadUrl>
+    </li>
+  </modDependencies>
   <packageId>Ordo.TabThings</packageId>
   <!-- The mods this one is made of -->
   <incompatibleWith>
     <li>Ordo.NatureTab</li>
     <li>Ordo.ImproveTab</li>
+    <li>Ordo.TabGroups</li>
   </incompatibleWith>
-  <description>One Survey tab for what's on the map, in place of the Animals and Wildlife tabs. Mark a whole kind in one click, or jump to the next one on the map.
+  <description>Tidies the bottom bar: tabs folded into a few group buttons, and one Survey tab for what's on the map.
+
+GROUPS
+A long modded bar fits again. Click a group (Colonists, Knowledge, World, Other or Tools) for a list of its tabs; long lists have a search box. Hotkeys still work, and Research's progress shows on Knowledge. Shift-click a tab in a list to move it, or choose each tab's group in the mod's settings, where grouping can also be switched off.
+
+SURVEY
+In place of the Animals and Wildlife tabs. Mark a whole kind in one click, or jump to the next one on the map.
 
 - Plants: the wild plants you can harvest, such as berries, healroot and trees. How many there are and how many are ready, the yield you would get now, which are at risk, and how many are marked.
 - Minerals: the ore you can see, such as steel, gold, plasteel and compacted machinery. How many cells and veins, the yield and its value, and how much sits under overhead mountain.
 - Animals and Wildlife: the game's own tables, moved in, with a search box. Their hotkeys (F4 and F5) still open them, and a mod's replacement such as Animal Tab is shown instead.
 - Improve, with Simple Improve: your colony's furniture, buildings and art by kind and material, with their qualities, beauty and value. Open a kind to see each piece, and mark a piece, a kind or everything listed to be improved to a target quality. Art can't be improved by Simple Improve, so it's listed to look at only.
 
-Replaces Nature Tab and Improve Tab: what you chose in them is kept in your saves. Safe to add to a save, and safe to remove.</description>
+Replaces Nature Tab, Improve Tab and Tab Groups. What you chose in the first two is kept in your saves, and your tab layout is copied over. Safe to add to a save, and safe to remove.</description>
   <loadAfter>
+    <li>brrainz.harmony</li>
     <li>OskarPotocki.VanillaFactionsExpanded.Core</li>
     <li>Zei33.SimpleImprove</li>
     <li>telardo.MultiFloors</li>
