@@ -36,6 +36,7 @@ internal static class TweaksSettings
     public static bool ClaimedStorageEmpty => GetBool("ClaimedStorageEmpty", true);
     public static bool MergeReachableTargets => GetBool("MergeReachableTargets", true);
     public static bool GroupStorage => GetBool("GroupStorage", true);
+    public static bool GroupGear => GetBool("GroupGear", true);
     public static bool BiosculpterStripApparel => GetBool("BiosculpterStripApparel", true);
     public static bool SplitSurgeryWork => GetBool("SplitSurgeryWork", true);
     public static bool GearForPsycastersAndMechanitors => GetBool("GearForPsycastersAndMechanitors", true);

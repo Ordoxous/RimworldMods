@@ -206,11 +206,11 @@ public static partial class TweaksScenarios
             group.GetStoreSettings().filter.SetAllow(steel, true);
             context.Check("linked shelves count as two", await Found());
         });
-        await WithSetting("GroupStorage", "false", () =>
+        await WithSetting("GroupStorage", "false", () => WithSetting("GroupGear", "false", () =>
         {
-            context.Check("no job with the setting off", GroupGiver.ShouldSkip(hauler) && GroupGiver.JobOnThing(hauler, part) == null);
+            context.Check("no job with both settings off", GroupGiver.ShouldSkip(hauler) && GroupGiver.JobOnThing(hauler, part) == null);
             return Task.CompletedTask;
-        });
+        }));
     }
 
     // Rice in a freezer isn't taken to a warm shelf with more, but warm rice goes into a freezer with more

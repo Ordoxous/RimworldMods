@@ -310,6 +310,12 @@
         <label>Group the same items in one container</label>
         <tooltip>When merging, haulers also carry whole stacks to the shelf or crate that already holds the most of that item, between any two of the same priority, linked or not. If that one is full, they swap the stack for something else in it. Stockpile zones and hoppers are left alone, and food isn't moved somewhere it would spoil sooner.</tooltip>
       </li>
+      <li Class="XmlExtensions.Setting.Checkbox">
+        <key>GroupGear</key>
+        <defaultValue>true</defaultValue>
+        <label>Group apparel and weapons by category</label>
+        <tooltip>When merging, haulers also carry apparel and weapons to the shelf or crate that already holds the most of the same category: headgear, armor, other clothing, melee weapons or ranged weapons. It works between any two of the same priority, linked or not. If that one is full, they swap the piece for something else in it. Each shelf's storage settings still decide what may go there.</tooltip>
+      </li>
       <li Class="XmlExtensions.Setting.GapLine"><spacing>12</spacing></li>
 
       <!-- Colonists -->

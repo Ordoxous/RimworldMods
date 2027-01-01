@@ -11,6 +11,9 @@ namespace Ordo.Tweaks;
 public static class GroupStorageDefOf
 {
     public static JobDef Ordo_SwapStoredStacks;
+    public static ThingCategoryDef Headgear;
+    public static ThingCategoryDef WeaponsMelee;
+    public static ThingCategoryDef WeaponsRanged;
 
     static GroupStorageDefOf() => DefOfHelper.EnsureInitializedInCtor(typeof(GroupStorageDefOf));
 }
@@ -20,7 +23,10 @@ public static class GroupStorageDefOf
 /// one linked group; this carries whole stacks between any two storage buildings of equal priority. When the one with more is
 /// full, the stack is swapped for one of something else there.
 /// <para>
-/// It can't go round in circles. Call the sum, over every building and item, of the stacks held squared the grouping score.
+/// Apparel and weapons don't stack, and are gathered by category instead (<see cref="KeyOf"/>), each piece counting as a stack.
+/// </para>
+/// <para>
+/// It can't go round in circles. Call the sum, over every building and kind of item, of the stacks held squared the grouping score.
 /// Every move and swap raises it (<see cref="Gain"/>), so a move is never undone by another.
 /// </para>
 /// </summary>
@@ -34,9 +40,10 @@ public static class GroupStorage
         public SlotGroup Group;
         public int Id;
         public bool FreeSlot;
-        public readonly Dictionary<ThingDef, Held> Contents = new();
+        // By KeyOf
+        public readonly Dictionary<Def, Held> Contents = new();
 
-        public int Count(ThingDef def) => Contents.TryGetValue(def, out var held) ? held.Count : 0;
+        public int Count(Def key) => Contents.TryGetValue(key, out var held) ? held.Count : 0;
     }
 
     private sealed class Held
@@ -52,10 +59,11 @@ public static class GroupStorage
         public readonly List<Thing> Things = new();
         public readonly Dictionary<SlotGroup, Container> Containers = new();
 
-        // The buildings with each item, the one that holds the most first
-        public readonly Dictionary<ThingDef, List<Container>> Holders = new();
+        // The buildings with each kind of item, by KeyOf, the one that holds the most first
+        public readonly Dictionary<Def, List<Container>> Holders = new();
 
-        // What a pawn has found it can't move: a pawn looking for work asks about every candidate until one will do
+        // What a pawn has found it can't move: a pawn looking for work asks about every candidate until one will do.
+        // Stacks by item and size; gear by piece, as storage may be set to take only some qualities or hit points.
         public readonly HashSet<(Pawn, SlotGroup, ThingDef, int)> Refused = new();
     }
 
@@ -70,6 +78,7 @@ public static class GroupStorage
 
     private static readonly ConditionalWeakTable<Map, Plan> Plans = new();
     private static readonly Dictionary<System.Type, bool> ContainerTypes = new();
+    private static readonly Dictionary<ThingDef, Def> Keys = new();
 
     // The stacks worth a look, worked out for the whole map at most every PlanInterval ticks and only when a hauler asks.
     // What a hauler is given is checked again against what the buildings hold by then.
@@ -111,8 +120,9 @@ public static class GroupStorage
                         continue;
 
                     items++;
-                    if (!container.Contents.TryGetValue(thing.def, out var held))
-                        container.Contents[thing.def] = held = new Held();
+                    var key = KeyOf(thing.def);
+                    if (!container.Contents.TryGetValue(key, out var held))
+                        container.Contents[key] = held = new Held();
                     held.Count += thing.stackCount;
                     held.PartStack |= thing.stackCount < thing.def.stackLimit;
                     held.Stacks.Add(thing);
@@ -122,31 +132,32 @@ public static class GroupStorage
             }
 
             plan.Containers[group] = container;
-            foreach (var def in container.Contents.Keys)
+            foreach (var key in container.Contents.Keys)
             {
-                if (!CanGroup(def))
+                if (!CanGroup(key))
                     continue;
 
-                if (!plan.Holders.TryGetValue(def, out var holders))
-                    plan.Holders[def] = holders = new List<Container>();
+                if (!plan.Holders.TryGetValue(key, out var holders))
+                    plan.Holders[key] = holders = new List<Container>();
                 holders.Add(container);
             }
         }
 
-        foreach (var (def, holders) in plan.Holders)
+        foreach (var (key, holders) in plan.Holders)
         {
             if (holders.Count < 2)
                 continue;
 
             // Buildings that hold as much as each other are ordered by ID, so that two haulers never set off in opposite directions
-            holders.Sort((a, b) => (b.Count(def), b.Id).CompareTo((a.Count(def), a.Id)));
+            holders.Sort((a, b) => (b.Count(key), b.Id).CompareTo((a.Count(key), a.Id)));
             foreach (var container in holders)
             {
-                // Once one stack can go, its like in the same building most likely can, and is checked when a hauler asks
+                // Once one stack can go, its like in the same building most likely can, and is checked when a hauler asks. Pieces
+                // of gear differ, so each is checked.
                 var any = false;
-                foreach (var thing in container.Contents[def].Stacks)
+                foreach (var thing in container.Contents[key].Stacks)
                 {
-                    any = any || TryFindMove(plan, null, thing, container, false, out _);
+                    any = (any && key is ThingDef) || TryFindMove(plan, null, thing, container, false, out _);
                     if (any)
                         plan.Things.Add(thing);
                 }
@@ -177,19 +188,58 @@ public static class GroupStorage
         return known;
     }
 
-    private static bool CanGroup(ThingDef def) => def.category == ThingCategory.Item && def.stackLimit > 1 && def.EverHaulable;
+    private static bool CanGroup(Def key) =>
+        key is ThingDef def ? TweaksSettings.GroupStorage && def.stackLimit > 1 && def.EverHaulable : TweaksSettings.GroupGear;
+
+    // What an item is gathered with: its like, or for apparel and weapons everything in the same of five categories
+    public static Def KeyOf(ThingDef def)
+    {
+        if (!Keys.TryGetValue(def, out var key))
+            Keys[def] = key = (Def)GearCategory(def) ?? def;
+        return key;
+    }
+
+    private static ThingCategoryDef GearCategory(ThingDef def)
+    {
+        // Wood and beer are weapons too, but stack
+        if (def.category != ThingCategory.Item || def.stackLimit > 1 || !def.EverHaulable)
+            return null;
+
+        if (def.IsApparel)
+        {
+            return IsHeadgear(def) ? GroupStorageDefOf.Headgear
+                : def.IsWithinCategory(ThingCategoryDefOf.ApparelArmor) ? ThingCategoryDefOf.ApparelArmor
+                : ThingCategoryDefOf.Apparel;
+        }
+
+        if (!def.IsWeapon || !def.IsWithinCategory(ThingCategoryDefOf.Weapons))
+            return null;
+
+        return def.IsRangedWeapon ? GroupStorageDefOf.WeaponsRanged : GroupStorageDefOf.WeaponsMelee;
+    }
+
+    // By what it covers too: the category for armored helmets is under armor, and mods don't always use either. A suit with a hood
+    // isn't headgear.
+    private static bool IsHeadgear(ThingDef def)
+    {
+        if (def.IsWithinCategory(GroupStorageDefOf.Headgear) || def.IsWithinCategory(ThingCategoryDefOf.ArmorHeadgear))
+            return true;
+
+        return def.apparel.bodyPartGroups is { } parts && !parts.Contains(BodyPartGroupDefOf.Torso)
+               && (parts.Contains(BodyPartGroupDefOf.UpperHead) || parts.Contains(BodyPartGroupDefOf.FullHead));
+    }
 
     public static bool TryFindMove(Pawn pawn, Thing thing, bool forced, out Move move)
     {
         move = default;
-        if (!thing.Spawned || !CanGroup(thing.def) || thing.GetSlotGroup() is not { } group)
+        if (!thing.Spawned || !CanGroup(KeyOf(thing.def)) || thing.GetSlotGroup() is not { } group)
             return false;
 
         var plan = PlanFor(thing.Map);
         if (!plan.Containers.TryGetValue(group, out var from))
             return false;
 
-        var key = (pawn, group, thing.def, thing.stackCount);
+        var key = (pawn, group, thing.def, KeyOf(thing.def) == thing.def ? thing.stackCount : thing.thingIDNumber);
         if (!forced && plan.Refused.Contains(key))
             return false;
         if (TryFindMove(plan, pawn, thing, from, forced, out move))
@@ -203,7 +253,8 @@ public static class GroupStorage
     private static bool TryFindMove(Plan plan, Pawn pawn, Thing thing, Container from, bool forced, out Move move)
     {
         move = default;
-        if (!plan.Holders.TryGetValue(thing.def, out var holders) || !Allows(from.Group, thing) || thing.IsForbidden(Faction.OfPlayer))
+        var kind = KeyOf(thing.def);
+        if (!plan.Holders.TryGetValue(kind, out var holders) || !Allows(from.Group, thing) || thing.IsForbidden(Faction.OfPlayer))
             return false;
 
         var capacity = pawn?.GetStatValue(StatDefOf.CarryingCapacity) ?? float.MaxValue;
@@ -215,7 +266,7 @@ public static class GroupStorage
             if (!IsContainer(to.Group) || to.Group.Settings.Priority != from.Group.Settings.Priority || !Allows(to.Group, thing))
                 continue;
 
-            var held = to.Contents[thing.def];
+            var held = to.Contents[kind];
             if (held.Stacks.Find(stack => IsIn(stack, to)) is not { } beside || !KeepsAsWell(thing, beside))
                 continue;
 
@@ -237,15 +288,16 @@ public static class GroupStorage
     // The plan's counts may be a few seconds old. By what the two buildings hold now, the move must still raise the score.
     private static bool StillGroups(Thing thing, Container from, Container to, Move move)
     {
-        var (here, there) = (CountNow(from, thing.def), CountNow(to, thing.def));
+        var key = KeyOf(thing.def);
+        var (here, there) = (CountNow(from, key), CountNow(to, key));
         if ((there, to.Id).CompareTo((here, from.Id)) <= 0)
             return false;
 
         return move.SwapFor is not { } other
-               || Gain(thing, here, there) + Gain(other, CountNow(to, other.def), CountNow(from, other.def)) > 0.0001f;
+               || Gain(thing, here, there) + Gain(other, CountNow(to, KeyOf(other.def)), CountNow(from, KeyOf(other.def))) > 0.0001f;
     }
 
-    private static int CountNow(Container container, ThingDef def)
+    private static int CountNow(Container container, Def key)
     {
         var count = 0;
         var map = container.Group.parent.Map;
@@ -254,7 +306,7 @@ public static class GroupStorage
             var things = map.thingGrid.ThingsListAt(cell);
             for (var i = 0; i < things.Count; i++)
             {
-                if (things[i].def == def)
+                if (things[i].def.category == ThingCategory.Item && KeyOf(things[i].def) == key)
                     count += things[i].stackCount;
             }
         }
@@ -316,14 +368,17 @@ public static class GroupStorage
         if (CanCarry(thing.def, capacity) < thing.stackCount || (pawn != null && !pawn.CanReserve(thing.Position, 1, -1, null, forced)))
             return false;
 
-        var ownGain = Gain(thing, from.Count(thing.def), to.Count(thing.def));
+        var kind = KeyOf(thing.def);
+        var ownGain = Gain(thing, from.Count(kind), to.Count(kind));
         var bestGain = 0.0001f;
-        foreach (var (def, held) in to.Contents)
+        foreach (var (key, held) in to.Contents)
         {
-            if (def == thing.def || !def.EverHaulable)
+            // Everything under one key is alike in these
+            var def = held.Stacks[0].def;
+            if (key == kind || !def.EverHaulable)
                 continue;
 
-            var fromCount = from.Count(def);
+            var fromCount = from.Count(key);
             var carried = CanCarry(def, capacity);
             foreach (var other in held.Stacks)
             {
@@ -374,11 +429,11 @@ public class WorkGiver_GroupStorage : WorkGiver_Scanner
     public override IEnumerable<Thing> PotentialWorkThingsGlobal(Pawn pawn) => GroupStorage.Candidates(pawn.Map);
 
     public override bool ShouldSkip(Pawn pawn, bool forced = false) =>
-        !TweaksSettings.GroupStorage || GroupStorage.Candidates(pawn.Map).Count == 0;
+        !(TweaksSettings.GroupStorage || TweaksSettings.GroupGear) || GroupStorage.Candidates(pawn.Map).Count == 0;
 
     public override Job JobOnThing(Pawn pawn, Thing t, bool forced = false)
     {
-        if (!TweaksSettings.GroupStorage || !t.Spawned || !HaulAIUtility.PawnCanAutomaticallyHaul(pawn, t, forced)
+        if (!t.Spawned || !HaulAIUtility.PawnCanAutomaticallyHaul(pawn, t, forced)
             || !GroupStorage.TryFindMove(pawn, t, forced, out var move))
             return null;
 
