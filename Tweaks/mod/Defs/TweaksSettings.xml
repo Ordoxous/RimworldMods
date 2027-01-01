@@ -304,6 +304,12 @@
         <label>Merge stacks only into ones a hauler can reach</label>
         <tooltip>When topping up a part stack from another in the same linked storage, haulers pick the nearest stack they can walk to. Without this, they pick the first in the group, which may be across the base or somewhere they can't get to at all, such as storage linked across a MultiFloors level, and they then pick the stack up, give up and do it again.</tooltip>
       </li>
+      <li Class="XmlExtensions.Setting.Checkbox">
+        <key>GroupStorage</key>
+        <defaultValue>true</defaultValue>
+        <label>Group the same items in one container</label>
+        <tooltip>When merging, haulers also carry whole stacks to the shelf or crate that already holds the most of that item, between any two of the same priority, linked or not. If that one is full, they swap the stack for something else in it. Stockpile zones and hoppers are left alone, and food isn't moved somewhere it would spoil sooner.</tooltip>
+      </li>
       <li Class="XmlExtensions.Setting.GapLine"><spacing>12</spacing></li>
 
       <!-- Colonists -->

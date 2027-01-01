@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Patch>
+
+  <!-- Grouping goes where merging is. Complex Jobs moves merging to its own hauling work type (vanilla's becomes
+       "Maintenance"), or to a merge work type when that option is on. Its patches run first, through loadAfter in About.xml -->
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/WorkTypeDef[defName="FSFMerge"]</xpath>
+    <match Class="PatchOperationReplace">
+      <xpath>Defs/WorkGiverDef[defName="Ordo_GroupStorage"]/workType</xpath>
+      <value>
+        <workType>FSFMerge</workType>
+      </value>
+    </match>
+    <nomatch Class="PatchOperationConditional">
+      <xpath>Defs/WorkGiverDef[defName="HaulMerge"][workType="FSFHauling"]</xpath>
+      <match Class="PatchOperationReplace">
+        <xpath>Defs/WorkGiverDef[defName="Ordo_GroupStorage"]/workType</xpath>
+        <value>
+          <workType>FSFHauling</workType>
+        </value>
+      </match>
+      <!-- Without Complex Jobs it stays in Hauling -->
+      <nomatch Class="PatchOperationTest">
+        <xpath>Defs/WorkGiverDef[defName="Ordo_GroupStorage"]</xpath>
+      </nomatch>
+    </nomatch>
+  </Operation>
+
+</Patch>

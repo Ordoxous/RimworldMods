@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!-- Just after vanilla's HaulMerge (5). Patches/GroupStorage.xml keeps it in merging's work type with Complex Jobs -->
+  <WorkGiverDef>
+    <defName>Ordo_GroupStorage</defName>
+    <label>group stored items</label>
+    <giverClass>Ordo.Tweaks.WorkGiver_GroupStorage</giverClass>
+    <workType>Hauling</workType>
+    <verb>group</verb>
+    <gerund>grouping</gerund>
+    <priorityInType>4</priorityInType>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+  </WorkGiverDef>
+
+  <JobDef>
+    <defName>Ordo_SwapStoredStacks</defName>
+    <driverClass>Ordo.Tweaks.JobDriver_SwapStoredStacks</driverClass>
+    <reportString>swapping TargetA with TargetB.</reportString>
+  </JobDef>
+
+</Defs>

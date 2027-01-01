@@ -404,6 +404,11 @@
     "variants": ["headless"],
     "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "imranfish.xmlextensions", "oskarpotocki.vanillafactionsexpanded.core", "wvc.sergkart.biotech.moremechanoidsworkmodes", "memegoddess.pickupandhaul", "mortis.apexmechanoids", "brrainz.rimbridgeserver", "ordo.tweaks"]
   },
+  "tweaks-storage": {
+    "description": "As tweaks, plus Adaptive Storage and [sbz] Neat Storage, Pick Up And Haul and Complex Jobs (Workshop), for the merge suite with crates, another mod's hauling and the merge work type.",
+    "variants": ["headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "adaptive.storage.framework", "imranfish.xmlextensions", "sbz.neatstorage", "wvc.sergkart.biotech.moremechanoidsworkmodes", "memegoddess.pickupandhaul", "brrainz.rimbridgeserver", "frozensnowfox.complexjobs", "ordo.tweaks"]
+  },
   "tweaks-multifloors-puah": {
     "description": "As tweaks, plus Prepatcher, MultiFloors and Pick Up And Haul (Workshop), for the mech_leftovers suite on a level.",
     "variants": ["headless"],

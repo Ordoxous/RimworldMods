@@ -86,6 +86,7 @@ The table is generated from `tools/profiles/profiles.json`. To add or change a p
 | `tweaks-multifloors-compat` | headless | 30 | As tweaks-multifloors-odyssey-headless, plus Royalty, VEF, VFE Empire, Alpha Memes, Vanilla Traits Expanded, Sensible Bed Ownership, Use Bedrolls, Biotech for Gravship and Neural Supercharger Ownership (Workshop), for the forks compat with them. |
 | `tweaks-mechgear` | headless | 12 | As tweaks, plus the mods that decide what happens to a mech's weapon on death and resurrection (Workshop): Mecha Weapon Changer, Non Uno Pinata, Mechanoid Upgrades, BiotechPatch and Forgetful Mech Resurrection. |
 | `tweaks-puah` | headless | 10 | As tweaks, plus Pick Up And Haul and Apex Mechanoids with Vanilla Expanded Framework (Workshop), for the mech_leftovers suite. |
+| `tweaks-storage` | headless | 11 | As tweaks, plus Adaptive Storage and [sbz] Neat Storage, Pick Up And Haul and Complex Jobs (Workshop), for the merge suite with crates, another mod's hauling and the merge work type. |
 | `tweaks-multifloors-puah` | headless | 10 | As tweaks, plus Prepatcher, MultiFloors and Pick Up And Haul (Workshop), for the mech_leftovers suite on a level. |
 | `tweaks-autocast` | headless | 11 | As tweaks, plus Royalty, Vanilla Expanded Framework, Vanilla Psycasts Expanded and Better Autocast (Workshop), for the autocast suite. |
 | `tweaks-multifloors-autocast` | headless | 13 | As tweaks-autocast, plus Prepatcher and MultiFloors (Workshop), for the autocast suite with an enemy on another level. |
