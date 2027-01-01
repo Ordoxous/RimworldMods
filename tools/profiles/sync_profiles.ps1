@@ -7,8 +7,9 @@ mod list. Also rewrites the profile table in the rimworld-mod-dev skill (profile
 profiles.json holds, per data folder: a description, the mods in load order, and the variants to make ("windowed" is <name>,
 "headless" is <name>-headless). "@player" in the mods stands for the player's own active mods as they are at the sync; it keeps
 their list out of the repo. "sharedFor" names a mod whose scenarios
-our mods in that profile share it for (see Find-Hosts in test_matrix.ps1). "prefs" (test or showcase) and "saveFrom" are only used to create a folder: existing Prefs.xml,
-mod settings, saves and caches are never touched.
+our mods in that profile share it for (see Find-Hosts in test_matrix.ps1). "prefs" (test or showcase) and "saveFrom" are only used to create a folder: existing
+mod settings, saves and caches are never touched, and of an existing Prefs.xml only the master volume is, so that test games stay
+silent and showcases have sound.
 
 Profiles in GABS that the manifest doesn't have are listed, and removed from config.json with -Prune <names> (or All). Their data folders are
 always left for you to delete. The config is backed up to config.json.bak before a change. GABS reads its config at startup, so
@@ -76,6 +77,20 @@ foreach ($entry in $manifest.PSObject.Properties) {
             Copy-Item -LiteralPath $save (Join-Path $folder 'Saves\autostart.rws')
         }
     }
+}
+
+# --- Sound: a test game is silent, a showcase isn't ---
+
+foreach ($entry in $manifest.PSObject.Properties) {
+    $file = Join-Path $StateDir "$($entry.Name)\Config\Prefs.xml"
+    if (-not (Test-Path -LiteralPath $file)) { continue }
+    $pattern = '(?<=<volumeMaster>)[^<]*'
+    $template = [IO.File]::ReadAllText((Join-Path $PSScriptRoot "Prefs.$($entry.Value.prefs ?? 'test').xml"))
+    $volume = [regex]::Match($template, $pattern).Value
+    $text = [IO.File]::ReadAllText($file)
+    if ([regex]::Match($text, $pattern).Value -eq $volume) { continue }
+    $changes.Add("volume of $($entry.Name)")
+    if (-not $Check) { [IO.File]::WriteAllText($file, [regex]::Replace($text, $pattern, $volume), [Text.UTF8Encoding]::new($true)) }
 }
 
 # --- GABS's config ---

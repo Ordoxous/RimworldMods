@@ -13,17 +13,17 @@ folder from the exe's own folder and has no argument to move it, so this builds 
   hardlinks behind, so each run relinks any file whose size or timestamp no longer matches.
 - its own Mods folder holds the builds tools/deploy.ps1 put there, as real folders, which this never touches. Any other folder in
   the game's Mods is a junction, so a mod of this repo that was never deployed is the player's build. Then there's a junction
-  `ws_<workshopId>` to each Workshop mod that some test profile's mod list needs. Profiles with more than -MaxMods mods
-  (the user's whole mod list) are left out, so those still need Steam.
+  `ws_<workshopId>` to each Workshop mod that some test profile's mod list needs, the player's whole mod list included.
 - BridgeTools works the same way: a real Ordo folder once BridgeTools is deployed, junctions for other companions.
+- steam_appid.txt is left out. With it, a test game connects to the Steam client as RimWorld, and Steam then refuses to start
+  the player's own game ("Game already running"). Without it SteamAPI.Init() fails, and the game runs as if Steam weren't there.
 
-The packageIds stay the same, so the profiles' mod lists need no change. With Steam running, the Workshop copy of a
-linked mod gets a `_steam` postfix and the linked copy (the same files) is the one that loads.
+The packageIds stay the same, so the profiles' mod lists need no change.
 
 Run it with no arguments to sync. -Hook is the Claude Code PreToolUse hook for gabs games_start: it reads the tool call
 from stdin and gives the session the slot of that game id (rimworld, rimworld-2, ...; see Slots in common.ps1), or blocks the launch
-when it's another session's, the session has another slot, the profile is in use, or enough games run already. It syncs, and when Steam
-isn't running, blocks a launch whose profile needs a mod the test install lacks. It tells Claude which of the profile's mods were last
+when it's another session's, the session has another slot, the profile is in use, or enough games run already. It syncs, and
+blocks a launch whose profile needs a mod the test install lacks. It tells Claude which of the profile's mods were last
 deployed by another session or checkout.
 #>
 param(
@@ -33,14 +33,11 @@ param(
     [string]$TestDir,
     [string]$GabsConfig = (Join-Path $HOME '.gabs\config.json'),
     [string]$ProfilesDir = (Join-Path $HOME '.gabs\rimworld'),
-    [int]$MaxMods = 100,
     # Check this profile's mod list against the test install after syncing; exits 2 when a mod is missing.
     [string]$Profile,
     [switch]$Hook,
     # Syncs, then lists those of these profiles (separated by commas) that can't run now, as "BLOCKED <profile>: <why>"
-    [string]$Check,
-    # Checks -Profile as if the Steam client weren't running.
-    [switch]$AssumeNoSteam
+    [string]$Check
 )
 
 $ErrorActionPreference = 'Stop'
@@ -78,7 +75,7 @@ function Sync-GameFiles {
     $changed = 0
     $failed = @()
     New-Item -ItemType Directory -Force -Path $TestDir | Out-Null
-    $sources = Get-ChildItem -LiteralPath $GameDir -Force | Where-Object Name -notin 'Mods', 'BridgeTools'
+    $sources = Get-ChildItem -LiteralPath $GameDir -Force | Where-Object Name -notin 'Mods', 'BridgeTools', 'steam_appid.txt'
     foreach ($source in $sources) {
         $dest = Join-Path $TestDir $source.Name
         try {
@@ -159,7 +156,7 @@ function Sync-Mods {
         if ($id) { $localIds[$id] = $true }
     }
 
-    $needed = Get-ProfileModLists | Where-Object { $_.Ids.Count -le $MaxMods } | ForEach-Object Ids | Sort-Object -Unique
+    $needed = Get-ProfileModLists | ForEach-Object Ids | Sort-Object -Unique
     $workshop = Get-WorkshopIndex
     $notInstalled = @()
     foreach ($id in $needed) {
@@ -199,12 +196,10 @@ function Get-MissingMods([string]$modsConfig, $workshop) {
         if ($id) { $present[$id] = $true }
     }
     foreach ($id in Read-ModList $modsConfig) {
-        # Ids that aren't installed anywhere wouldn't load with Steam either, so they don't block.
+        # Ids that aren't installed anywhere wouldn't load in the player's game either, so they don't block.
         if ($id -notlike 'ludeon.*' -and -not $present[$id] -and $workshop.ContainsKey($id)) { $id }
     }
 }
-
-function Test-SteamRunning { -not $AssumeNoSteam -and [bool](Get-Process -Name steam -ErrorAction SilentlyContinue) }
 
 if ($Hook) {
     $call = [Console]::In.ReadToEnd() | ConvertFrom-Json
@@ -252,19 +247,13 @@ if (-not $Hook -and -not $Profile -and -not $Check) { exit 0 }
 
 # Why a profile's Workshop mods wouldn't load now, or nothing
 function Get-Blocker($target) {
-    if (Test-SteamRunning) { return }
-    if (-not $target.Path) { return "Steam isn't running, and profile '$($target.Profile)' has no data folder of its own, so it uses the player's mod list, which needs Steam for its Workshop mods. Ask the user to start Steam, then retry." }
+    if (-not $target.Path) { return "Profile '$($target.Profile)' has no data folder of its own, so it would use the player's saves and settings. Use one with a -savedatafolder." }
     if (-not (Test-Path -LiteralPath $target.Path)) { return }
     $missing = @(Get-MissingMods $target.Path $mods.Workshop)
     if (-not $missing) { return }
-    $why = if (@(Read-ModList $target.Path).Count -gt $MaxMods) {
-        "its mod list has more than $MaxMods mods, so tools/test_install.ps1 doesn't link its Workshop mods"
-    } else {
-        "the test install's Mods folder lacks them"
-    }
     $list = ($missing | Select-Object -First 8) -join ', '
     if ($missing.Count -gt 8) { $list += " and $($missing.Count - 8) more" }
-    "Steam isn't running, and profile '$($target.Profile)' needs $($missing.Count) Workshop mod(s) that wouldn't load ($why): $list. Ask the user to start Steam, then retry."
+    "Profile '$($target.Profile)' needs $($missing.Count) Workshop mod(s) that the test install's Mods folder lacks: $list. Run tools/test_install.ps1 to see why."
 }
 
 if ($Check) {

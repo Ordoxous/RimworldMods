@@ -26,7 +26,7 @@ The table is generated from `tools/profiles/profiles.json`. To add or change a p
 | `naturetab-profiling` | windowed | 5 | As naturetab, plus Dubs Performance Analyzer, for timing the Nature tab. Windowed, because DPA logs an error when nothing is drawn. |
 | `naturetab-animaltab` | both | 6 | As naturetab, plus Ideology and Animal Tab (Fluffy.AnimalTab), whose window the Animals page hosts. Animal Tab logs an error without Ideology. |
 | `naturetab-numbers` | both | 8 | As naturetab-animaltab, plus Numbers (Mehni.Numbers), whose Wildlife (and optionally Animals) window the pages host. Royalty for the anima tree. |
-| `player-modlist` | headless | the player's | The user's active mod list as it was at the last sync, with a copy of their settings and a test Prefs.xml, for loading copies of their saves. Takes minutes to start; never run it windowed. Needs the Steam client. |
+| `player-modlist` | headless | the player's | The user's active mod list as it was at the last sync, with a copy of their settings and a test Prefs.xml, for loading copies of their saves. Takes minutes to start; never run it windowed. |
 | `animalgrazing` | both | 4 | Harmony, Core, RimBridgeServer and AnimalGrazing. |
 | `animalgrazing-odyssey` | both | 5 | As animalgrazing, plus Odyssey, for the off-gravship alert. |
 | `animalgrazing-mounts` | both | 8 | As animalgrazing, plus Ideology, Giddy-Up 2 - Continued, Mount Ownership (Workshop) and Saddlebound, for posts and ridden animals. |
@@ -107,7 +107,7 @@ Worth knowing:
 
 ## The user's whole mod list
 
-`player-modlist-headless` loads the user's own active mods, taken from their game each time the profiles are synced, with a copy of their mod settings. It has no autostart save: put a copy of one of theirs in its `Saves` and use `rimworld/load_game_ready` with `ignoreModCompatibility`. A loaded save raises a blocking attention for its load errors: acknowledge it and carry on. It needs the Steam client.
+`player-modlist-headless` loads the user's own active mods, taken from their game each time the profiles are synced, with a copy of their mod settings. It has no autostart save: put a copy of one of theirs in its `Saves` and use `rimworld/load_game_ready` with `ignoreModCompatibility`. A loaded save raises a blocking attention for its load errors: acknowledge it and carry on.
 
 - With the caches there it starts in about five minutes. A fresh data folder builds its own texture cache (about 4 GB): the first start took 21 minutes, with no log output for long stretches but one core busy and memory climbing, and `games_connect` gave up after its 10 minutes twice.
 - **Don't start it windowed:** on 2026-11-30 a windowed start was still loading after 13 minutes, and its window took focus three times from the game the user was playing. `tools/return_focus.ps1` only watches for 240 s, so a slow start outlives it. For a UI check against one mod, make a small profile with just that mod, which starts in about a minute.

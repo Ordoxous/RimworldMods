@@ -97,7 +97,7 @@
     "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.royalty", "ludeon.rimworld.ideology", "fluffy.animaltab", "ordo.naturetab", "mehni.numbers", "brrainz.rimbridgeserver"]
   },
   "player-modlist": {
-    "description": "The user's active mod list as it was at the last sync, with a copy of their settings and a test Prefs.xml, for loading copies of their saves. Takes minutes to start; never run it windowed. Needs the Steam client.",
+    "description": "The user's active mod list as it was at the last sync, with a copy of their settings and a test Prefs.xml, for loading copies of their saves. Takes minutes to start; never run it windowed.",
     "variants": ["headless"],
     "mods": ["@player"]
   },
