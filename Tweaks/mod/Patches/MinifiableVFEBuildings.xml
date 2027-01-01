@@ -30,6 +30,12 @@
                   </thingCategories>
                 </value>
               </Operation>
+              <Operation Class="PatchOperationAddModExtension">
+                <xpath>Defs/ThingDef[defName="VFE_ComponentFabricationBench"]</xpath>
+                <value>
+                  <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
+                </value>
+              </Operation>
             </caseTrue>
           </Operation>
         </caseTrue>

@@ -6,7 +6,7 @@ using Verse;
 
 namespace Ordo.BridgeTools.Scenarios;
 
-// ReSpliceBoxed: ReSplice's machines tick while minified, which only Tweaks lets them be. One made in its box stands for one
+// BoxedBuildings: ReSplice's machines tick while minified, which only Tweaks lets them be. One made in its box stands for one
 // loaded in it: neither has been spawned, which is when ReSplice finds its power comp.
 public static partial class TweaksScenarios
 {

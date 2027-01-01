@@ -175,6 +175,16 @@ function Ops($defs) {
                     </thingCategories>
                   </value>
                 </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    $names
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
+                  </value>
+                </Operation>
 
 "@)
   }

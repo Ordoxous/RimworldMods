@@ -36,6 +36,18 @@
                   </thingCategories>
                 </value>
               </Operation>
+              <Operation Class="PatchOperationAddModExtension">
+                <xpath>
+                  Defs/ThingDef[
+                    defName="VTE_WallMountedHeater" or
+                    defName="VTE_WallMountedCooler" or
+                    defName="VTE_WallMountedVent"
+                  ]
+                </xpath>
+                <value>
+                  <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
+                </value>
+              </Operation>
               <!-- 1.7 errors on anything haulable without a mass. The heater has its own (6); compared by name, so it's kept -->
               <Operation Class="XmlExtensions.PatchOperationSafeAdd">
                 <xpath>Defs/ThingDef[defName="VTE_WallMountedCooler"]</xpath>

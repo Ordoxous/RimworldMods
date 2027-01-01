@@ -62,6 +62,24 @@
                     </thingCategories>
                   </value>
                 </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    defName="WaterTankSmall" or
+                    defName="WaterTowerS" or
+                    defName="WaterTowerL" or
+                    defName="SewageSepticTank" or
+                    defName="WaterTreatment" or
+                    defName="SewageTreatment" or
+                    defName="SolarHeater" or
+                    defName="GeothermHeater" or
+                    defName="PumpingStation"
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
+                  </value>
+                </Operation>
                 <Operation Class="XmlExtensions.PatchOperationSafeAdd">
                   <xpath>Defs/ThingDef[defName="SewageTreatment"]</xpath>
                   <compare>Name</compare>
@@ -177,6 +195,18 @@
               </thingCategories>
             </value>
           </Operation>
+          <Operation Class="PatchOperationAddModExtension">
+            <xpath>
+              Defs/ThingDef[
+              defName="Turret_Autocannon" or
+              defName="Turret_Sniper" or
+              defName="Turret_RocketswarmLauncher"
+              ]
+            </xpath>
+            <value>
+              <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
+            </value>
+          </Operation>
           <Operation Class="XmlExtensions.PatchOperationSafeAdd">
             <xpath>
               Defs/ThingDef[
@@ -226,6 +256,18 @@
                     <thingCategories>
                       <li>BuildingsSecurity</li>
                     </thingCategories>
+                  </value>
+                </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    defName="VFED_Turret_Kontarion" or
+                    defName="VFED_Turret_Onager" or
+                    defName="VFED_Turret_Palintone"
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
                   </value>
                 </Operation>
                 <Operation Class="XmlExtensions.PatchOperationSafeAdd">
@@ -280,6 +322,19 @@
                     <thingCategories>
                       <li>BuildingsSecurity</li>
                     </thingCategories>
+                  </value>
+                </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    defName="VGE_PointDefenseTurret" or
+                    defName="VGE_GaussGun" or
+                    defName="VGE_AnticraftCaster" or
+                    defName="VGE_JavelinPod"
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
                   </value>
                 </Operation>
                 <Operation Class="XmlExtensions.PatchOperationSafeAdd">
@@ -357,6 +412,21 @@
                     </thingCategories>
                   </value>
                 </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    defName="VGE_GravshipAutocannonTurret" or
+                    defName="VGE_GravshipMinigunTurret" or
+                    defName="VGE_GravshipUraniumSlugTurret" or
+                    defName="VGE_GaussHowitzer" or
+                    defName="VGE_JavelinLauncher" or
+                    defName="VGE_AnticraftEmitter"
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
+                  </value>
+                </Operation>
                 <Operation Class="XmlExtensions.PatchOperationSafeAdd">
                   <xpath>Defs/ThingDef[defName="VGE_GaussHowitzer" or defName="VGE_JavelinLauncher" or defName="VGE_AnticraftEmitter"]</xpath>
                   <compare>Name</compare>
@@ -432,6 +502,19 @@
                     </thingCategories>
                   </value>
                 </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    defName="VFES_Turret_AntiAir" or
+                    defName="VFES_Turret_Ballista" or
+                    defName="VFES_Turret_Catapult" or
+                    defName="VFES_Turret_TeslaBlaster"
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
+                  </value>
+                </Operation>
                 <Operation Class="XmlExtensions.PatchOperationSafeAdd">
                   <xpath>
                     Defs/ThingDef[
@@ -485,6 +568,17 @@
               <thingCategories>
                 <li>BuildingsMisc</li>
               </thingCategories>
+            </value>
+          </Operation>
+          <Operation Class="PatchOperationAddModExtension">
+            <xpath>
+              Defs/ThingDef[
+              defName="SteleLarge" or
+              defName="SteleGrand"
+              ]
+            </xpath>
+            <value>
+              <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
             </value>
           </Operation>
           <Operation Class="XmlExtensions.PatchOperationSafeAdd">
@@ -546,6 +640,16 @@
                         <thingCategories>
                           <li>BuildingsFurniture</li>
                         </thingCategories>
+                      </value>
+                    </Operation>
+                    <Operation Class="PatchOperationAddModExtension">
+                      <xpath>
+                        Defs/ThingDef[
+                        defName="DevDesigner_RusticBloodTorchLamp"
+                        ]
+                      </xpath>
+                      <value>
+                        <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
                       </value>
                     </Operation>
                   </caseTrue>
@@ -611,6 +715,17 @@
                         </thingCategories>
                       </value>
                     </Operation>
+                    <Operation Class="PatchOperationAddModExtension">
+                      <xpath>
+                        Defs/ThingDef[
+                        defName="GM_LanternJapanese" or
+                        defName="GM_PoolLounger"
+                        ]
+                      </xpath>
+                      <value>
+                        <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
+                      </value>
+                    </Operation>
                   </caseTrue>
                 </Operation>
                 <Operation Class="XmlExtensions.Conditional">
@@ -632,6 +747,16 @@
                         <thingCategories>
                           <li>BuildingsJoy</li>
                         </thingCategories>
+                      </value>
+                    </Operation>
+                    <Operation Class="PatchOperationAddModExtension">
+                      <xpath>
+                        Defs/ThingDef[
+                        defName="GM_PoolPropBench"
+                        ]
+                      </xpath>
+                      <value>
+                        <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
                       </value>
                     </Operation>
                   </caseTrue>
@@ -689,6 +814,17 @@
                     </thingCategories>
                   </value>
                 </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    defName="Autobong" or
+                    defName="Reliquary"
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
+                  </value>
+                </Operation>
                 <Operation Class="XmlExtensions.PatchOperationSafeAdd">
                   <xpath>Defs/ThingDef[defName="Autobong"]</xpath>
                   <compare>Name</compare>
@@ -734,6 +870,16 @@
                     <thingCategories>
                       <li>BuildingsMisc</li>
                     </thingCategories>
+                  </value>
+                </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    defName="VFEE_SteleSmall"
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
                   </value>
                 </Operation>
                 <Operation Class="XmlExtensions.PatchOperationSafeAdd">
@@ -784,6 +930,17 @@
                     </thingCategories>
                   </value>
                 </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    defName="VFEM2_Hearth" or
+                    defName="VFEM2_HearthDarklight"
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
+                  </value>
+                </Operation>
             </caseTrue>
           </Operation>
 
@@ -829,6 +986,16 @@
                         </thingCategories>
                       </value>
                     </Operation>
+                    <Operation Class="PatchOperationAddModExtension">
+                      <xpath>
+                        Defs/ThingDef[
+                        defName="AM_TeaCeremonyTable"
+                        ]
+                      </xpath>
+                      <value>
+                        <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
+                      </value>
+                    </Operation>
                   </caseTrue>
                 </Operation>
                 <Operation Class="XmlExtensions.PatchOperationSafeAdd">
@@ -845,6 +1012,16 @@
                     </thingCategories>
                   </value>
                 </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    defName="AM_BaptismalFont"
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
+                  </value>
+                </Operation>
                 <Operation Class="XmlExtensions.PatchOperationSafeAdd">
                   <xpath>
                     Defs/ThingDef[
@@ -857,6 +1034,16 @@
                     <thingCategories>
                       <li>BuildingsProduction</li>
                     </thingCategories>
+                  </value>
+                </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    defName="AM_GrogDispenser"
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
                   </value>
                 </Operation>
                 <Operation Class="XmlExtensions.PatchOperationSafeAdd">
@@ -908,6 +1095,18 @@
                     </thingCategories>
                   </value>
                 </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    defName="VFEPD_AP_ParkBench_Functional" or
+                    defName="VFEPD_AP_SimpleParkBench_Functional" or
+                    defName="VFEPD_AP_StoneBench_Functional"
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
+                  </value>
+                </Operation>
             </caseTrue>
           </Operation>
 
@@ -944,6 +1143,16 @@
                     <thingCategories>
                       <li>BuildingsProduction</li>
                     </thingCategories>
+                  </value>
+                </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    defName="VCE_StewPot"
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
                   </value>
                 </Operation>
                 <Operation Class="XmlExtensions.PatchOperationSafeAdd">
@@ -993,6 +1202,16 @@
                     </thingCategories>
                   </value>
                 </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    defName="Joy_PunchingBag"
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
+                  </value>
+                </Operation>
             </caseTrue>
           </Operation>
 
@@ -1029,6 +1248,16 @@
                     <thingCategories>
                       <li>BuildingsMisc</li>
                     </thingCategories>
+                  </value>
+                </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    defName="VRE_BurnBarrel"
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
                   </value>
                 </Operation>
                 <Operation Class="XmlExtensions.PatchOperationSafeAdd">
@@ -1086,6 +1315,16 @@
                     </thingCategories>
                   </value>
                 </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    defName="BfG_ToxifierGenerator"
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
+                  </value>
+                </Operation>
                 <Operation Class="XmlExtensions.PatchOperationSafeAdd">
                   <xpath>
                     Defs/ThingDef[
@@ -1098,6 +1337,16 @@
                     <thingCategories>
                       <li>BuildingsProduction</li>
                     </thingCategories>
+                  </value>
+                </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    defName="BfG_SubcoreEncoder"
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
                   </value>
                 </Operation>
                 <Operation Class="XmlExtensions.PatchOperationSafeAdd">
@@ -1149,6 +1398,17 @@
                     <thingCategories>
                       <li>BuildingsPower</li>
                     </thingCategories>
+                  </value>
+                </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    defName="TrashBurningGenerator" or
+                    defName="IndustrialTrashBurningGenerator"
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
                   </value>
                 </Operation>
                 <Operation Class="XmlExtensions.PatchOperationSafeAdd">
@@ -1220,6 +1480,17 @@
                     </thingCategories>
                   </value>
                 </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    defName="APM_RepairStation_Small" or
+                    defName="APM_RepairStation_Advanced"
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
+                  </value>
+                </Operation>
                 <Operation Class="XmlExtensions.PatchOperationSafeAdd">
                   <xpath>
                     Defs/ThingDef[
@@ -1268,6 +1539,16 @@
                     <thingCategories>
                       <li>BuildingsPower</li>
                     </thingCategories>
+                  </value>
+                </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    defName="Windmill"
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
                   </value>
                 </Operation>
                 <Operation Class="XmlExtensions.PatchOperationSafeAdd">
@@ -1330,6 +1611,18 @@
                     </thingCategories>
                   </value>
                 </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    defName="VFED_AmmoBox_Autocannon" or
+                    defName="VFED_AmmoBox_Missile" or
+                    defName="VFED_AmmoBox_UraniumSlug"
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
+                  </value>
+                </Operation>
                 <Operation Class="XmlExtensions.PatchOperationSafeAdd">
                   <xpath>
                     Defs/ThingDef[
@@ -1379,6 +1672,16 @@
                     <thingCategories>
                       <li>BuildingsProduction</li>
                     </thingCategories>
+                  </value>
+                </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    defName="VFEP_WarcasketFoundry"
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
                   </value>
                 </Operation>
                 <Operation Class="XmlExtensions.PatchOperationSafeAdd">
@@ -1439,6 +1742,16 @@
                     </thingCategories>
                   </value>
                 </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    defName="REEL_AmmoTank"
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
+                  </value>
+                </Operation>
                 <Operation Class="XmlExtensions.PatchOperationSafeAdd">
                   <xpath>
                     Defs/ThingDef[
@@ -1489,6 +1802,17 @@
                     </thingCategories>
                   </value>
                 </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    defName="AB_MechanoidReceiver" or
+                    defName="AB_PropaneStorage"
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
+                  </value>
+                </Operation>
                 <Operation Class="XmlExtensions.PatchOperationSafeAdd">
                   <xpath>
                     Defs/ThingDef[
@@ -1502,6 +1826,17 @@
                     <thingCategories>
                       <li>BuildingsPower</li>
                     </thingCategories>
+                  </value>
+                </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    defName="AB_AlcyoniteSolar" or
+                    defName="AB_AlcyoniteSolar_Advanced"
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
                   </value>
                 </Operation>
                 <Operation Class="XmlExtensions.PatchOperationSafeAdd">
@@ -1518,6 +1853,18 @@
                     <thingCategories>
                       <li>BuildingsProduction</li>
                     </thingCategories>
+                  </value>
+                </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    defName="AB_MycoticCollector" or
+                    defName="AB_NeutroamineSynthetizer" or
+                    defName="AB_BoneDistillery"
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
                   </value>
                 </Operation>
                 <Operation Class="XmlExtensions.Conditional">
@@ -1625,6 +1972,17 @@
                         </thingCategories>
                       </value>
                     </Operation>
+                    <Operation Class="PatchOperationAddModExtension">
+                      <xpath>
+                        Defs/ThingDef[
+                        defName="AM_BeamcasterBandNode" or
+                        defName="AM_GreaterBandNode"
+                        ]
+                      </xpath>
+                      <value>
+                        <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
+                      </value>
+                    </Operation>
                   </caseTrue>
                 </Operation>
                 <Operation Class="XmlExtensions.Conditional">
@@ -1685,6 +2043,16 @@
                     <thingCategories>
                       <li>BuildingsProduction</li>
                     </thingCategories>
+                  </value>
+                </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    defName="sbz_MechanoidBench"
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
                   </value>
                 </Operation>
                 <Operation Class="XmlExtensions.PatchOperationSafeAdd">
@@ -1749,6 +2117,29 @@
                     </thingCategories>
                   </value>
                 </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    defName="VGE_AstrofuelTap" or
+                    defName="VGE_AstrofuelDrain" or
+                    defName="VGE_SmallOxygenTank" or
+                    defName="VGE_LargeOxygenTank" or
+                    defName="VGE_OxygenHarvester" or
+                    defName="VGE_LifeSupportSystem" or
+                    defName="VGE_IndustrialOxygenPump" or
+                    defName="VGE_OxygenCanisterFiller" or
+                    defName="VGE_OxygenCanisterEmptier" or
+                    defName="VGE_EngineeringConsole" or
+                    defName="VGE_CommsTerminal" or
+                    defName="VGE_GravshipScannerCluster" or
+                    defName="VGE_TargetingTerminal" or
+                    defName="VGE_AmmoBox_GaussShell"
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
+                  </value>
+                </Operation>
                 <Operation Class="XmlExtensions.PatchOperationSafeAdd">
                   <xpath>
                     Defs/ThingDef[
@@ -1762,6 +2153,17 @@
                     <thingCategories>
                       <li>BuildingsPower</li>
                     </thingCategories>
+                  </value>
+                </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    defName="VGE_AstrofuelGenerator" or
+                    defName="VGE_IndustrialAstrofuelGenerator"
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
                   </value>
                 </Operation>
                 <Operation Class="XmlExtensions.PatchOperationSafeAdd">
@@ -1779,6 +2181,17 @@
                     </thingCategories>
                   </value>
                 </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    defName="VGE_AstrofuelSynthesizer" or
+                    defName="VGE_Agrocell"
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
+                  </value>
+                </Operation>
                 <Operation Class="XmlExtensions.PatchOperationSafeAdd">
                   <xpath>
                     Defs/ThingDef[
@@ -1793,6 +2206,18 @@
                     <thingCategories>
                       <li>BuildingsTemperature</li>
                     </thingCategories>
+                  </value>
+                </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    defName="VGE_SmallHeatsink" or
+                    defName="VGE_LargeHeatsink" or
+                    defName="VGE_GravheatAbsorber"
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
                   </value>
                 </Operation>
                 <Operation Class="XmlExtensions.PatchOperationSafeAdd">
@@ -1938,6 +2363,18 @@
                     </thingCategories>
                   </value>
                 </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    defName="VGE_AuxiliaryOxygenTank" or
+                    defName="VGE_TargetingConsole" or
+                    defName="VGE_AstrofuelPodLauncher"
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
+                  </value>
+                </Operation>
                 <Operation Class="XmlExtensions.PatchOperationSafeAdd">
                   <xpath>Defs/ThingDef[defName="VGE_AstrofuelPodLauncher"]</xpath>
                   <compare>Name</compare>
@@ -2008,6 +2445,17 @@
                     </thingCategories>
                   </value>
                 </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    defName="VRecyclingE_AlloypackSplitter" or
+                    defName="VRecyclingE_GarbageCompactor"
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
+                  </value>
+                </Operation>
                 <Operation Class="XmlExtensions.PatchOperationSafeAdd">
                   <xpath>Defs/ThingDef[defName="VRecyclingE_AlloypackSplitter" or defName="VRecyclingE_GarbageCompactor"]</xpath>
                   <compare>Name</compare>
@@ -2070,6 +2518,21 @@
                     <thingCategories>
                       <li>BuildingsTemperature</li>
                     </thingCategories>
+                  </value>
+                </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    defName="VTE_ACCompressor" or
+                    defName="VTE_ACUnit" or
+                    defName="VTE_LargeACCompressor" or
+                    defName="VTE_IndustrialCooler" or
+                    defName="VTE_IndustrialHeater" or
+                    defName="VTE_WallHeater"
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
                   </value>
                 </Operation>
                 <Operation Class="XmlExtensions.PatchOperationSafeAdd">
@@ -2172,6 +2635,17 @@
                     </thingCategories>
                   </value>
                 </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    defName="PS_ChemfuelTank" or
+                    defName="PS_DeepchemTank"
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
+                  </value>
+                </Operation>
                 <Operation Class="XmlExtensions.PatchOperationSafeAdd">
                   <xpath>
                     Defs/ThingDef[
@@ -2184,6 +2658,16 @@
                     <thingCategories>
                       <li>BuildingsProduction</li>
                     </thingCategories>
+                  </value>
+                </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    defName="PS_DeepchemRefinery"
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
                   </value>
                 </Operation>
                 <Operation Class="XmlExtensions.PatchOperationSafeAdd">
@@ -2246,6 +2730,18 @@
                     <thingCategories>
                       <li>BuildingsPower</li>
                     </thingCategories>
+                  </value>
+                </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    defName="VFE_AdvancedSolarGenerator" or
+                    defName="VFE_AdvancedWindTurbine" or
+                    defName="VPE_NuclearGenerator"
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
                   </value>
                 </Operation>
                 <Operation Class="XmlExtensions.PatchOperationSafeAdd">
@@ -2329,6 +2825,19 @@
                     </thingCategories>
                   </value>
                 </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    defName="VFE_TableStoveLarge" or
+                    defName="VFE_TableMachiningLarge" or
+                    defName="VFE_TableSmithyLarge" or
+                    defName="VFE_TableTailorLarge"
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
+                  </value>
+                </Operation>
                 <Operation Class="XmlExtensions.PatchOperationSafeAdd">
                   <xpath>
                     Defs/ThingDef[
@@ -2381,6 +2890,16 @@
                     </thingCategories>
                   </value>
                 </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    defName="VQE_DroneTinkeringBench"
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
+                  </value>
+                </Operation>
                 <Operation Class="XmlExtensions.PatchOperationSafeAdd">
                   <xpath>
                     Defs/ThingDef[
@@ -2431,6 +2950,17 @@
                     </thingCategories>
                   </value>
                 </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    defName="VREA_NeutroTank" or
+                    defName="VREA_AndroidStand"
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
+                  </value>
+                </Operation>
                 <Operation Class="XmlExtensions.PatchOperationSafeAdd">
                   <xpath>
                     Defs/ThingDef[
@@ -2443,6 +2973,16 @@
                     <thingCategories>
                       <li>BuildingsProduction</li>
                     </thingCategories>
+                  </value>
+                </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    defName="VREA_SubcorePolyanalyzer"
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
                   </value>
                 </Operation>
                 <Operation Class="XmlExtensions.PatchOperationSafeAdd">
@@ -2506,6 +3046,17 @@
                     </thingCategories>
                   </value>
                 </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    defName="VRE_HemogenVat" or
+                    defName="VRE_Draincasket"
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
+                  </value>
+                </Operation>
                 <Operation Class="XmlExtensions.PatchOperationSafeAdd">
                   <xpath>
                     Defs/ThingDef[
@@ -2557,6 +3108,17 @@
                     </thingCategories>
                   </value>
                 </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    defName="AV_BandNode_Chemfuel" or
+                    defName="AV_BandNode_Neutroamine"
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
+                  </value>
+                </Operation>
                 <Operation Class="XmlExtensions.PatchOperationSafeAdd">
                   <xpath>
                     Defs/ThingDef[
@@ -2606,6 +3168,17 @@
                     <thingCategories>
                       <li>BuildingsPower</li>
                     </thingCategories>
+                  </value>
+                </Operation>
+                <Operation Class="PatchOperationAddModExtension">
+                  <xpath>
+                    Defs/ThingDef[
+                    defName="AV_SolarPanel_small" or
+                    defName="AV_SolarPanel_wide"
+                    ]
+                  </xpath>
+                  <value>
+                    <li Class="Ordo.Tweaks.IdleWhileBoxed"/>
                   </value>
                 </Operation>
                 <Operation Class="XmlExtensions.PatchOperationSafeAdd">
