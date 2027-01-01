@@ -1,15 +1,12 @@
 ﻿<Solution>
-  <Project Path="AllowedThings/AllowedThings.csproj" />
+  <Project Path="ColonyRules/ColonyRules.csproj" />
   <Project Path="AnimalGrazing/AnimalGrazing.csproj" />
   <Project Path="BioFuelFertilizer/BioFuelFertilizer.csproj" />
   <Project Path="BlueprintMaterials/BlueprintMaterials.csproj" />
-  <Project Path="BillThings/BillThings.csproj" />
   <Project Path="ColonistBarJobs/ColonistBarJobs.csproj" />
   <Project Path="DisallowedZone/DisallowedZone.csproj" />
   <Project Path="ImproveTab/ImproveTab.csproj" />
   <Project Path="NatureTab/NatureTab.csproj" />
-  <Project Path="OutfitPlanner/OutfitPlanner.csproj" />
-  <Project Path="PolicyThings/PolicyThings.csproj" />
   <Project Path="LegendaryIsUnique/LegendaryIsUnique.csproj" />
   <Project Path="MechUpgradesUi\MechUpgradesUi.csproj" />
   <!-- The MultiFloors fork: a separate private repo, git-ignored here. Shows as not loaded without it. -->

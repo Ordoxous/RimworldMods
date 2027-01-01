@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <!-- Bill window button and menu, bill row tag -->
+  <Ordo_BillThings_NoPolicy>No crafting policy</Ordo_BillThings_NoPolicy>
+  <Ordo_BillThings_PolicyButton>Policy: {0}</Ordo_BillThings_PolicyButton>
+  <Ordo_BillThings_NoPolicyTip>Give this bill a crafting policy to share its settings with other bills. Editing any bill under a policy changes that setting on all of them, except the settings the policy keeps per bill.</Ordo_BillThings_NoPolicyTip>
+  <Ordo_BillThings_PolicyTip>This bill uses the crafting policy {0}, shared with {1} other bills. Changing a shared setting here changes it on all of them.</Ordo_BillThings_PolicyTip>
+  <Ordo_BillThings_TagTip>Crafting policy: {0}, shared with {1} other bills. Click to change.</Ordo_BillThings_TagTip>
+  <Ordo_BillThings_NoPolicyOption>None</Ordo_BillThings_NoPolicyOption>
+  <Ordo_BillThings_NewFromBill>New policy from this bill...</Ordo_BillThings_NewFromBill>
+  <Ordo_BillThings_Manage>Manage crafting policies...</Ordo_BillThings_Manage>
+  <Ordo_BillThings_NewPolicyName>Crafting policy {0}</Ordo_BillThings_NewPolicyName>
+  <Ordo_BillThings_PolicyFromBill>{0} policy</Ordo_BillThings_PolicyFromBill>
+
+  <!-- Bills that can't take a setting -->
+  <Ordo_BillThings_MismatchTip>Some of the policy's settings don't apply to this bill, so it keeps its own:</Ordo_BillThings_MismatchTip>
+  <Ordo_BillThings_Reason_CantCount>"{0}" needs a product it can count, and this recipe's can't be counted</Ordo_BillThings_Reason_CantCount>
+  <Ordo_BillThings_Reason_Surplus>"{0}" needs a recipe with one ingredient</Ordo_BillThings_Reason_Surplus>
+  <Ordo_BillThings_Reason_OtherMap>{0} is on another map</Ordo_BillThings_Reason_OtherMap>
+  <Ordo_BillThings_Reason_NoStockpile>the policy names no stockpile</Ordo_BillThings_Reason_NoStockpile>
+  <Ordo_BillThings_Reason_Differs>the bill has {0}, the policy {1}</Ordo_BillThings_Reason_Differs>
+  <Ordo_BillThings_Reapply>Re-apply</Ordo_BillThings_Reapply>
+  <Ordo_BillThings_ReapplyAll>Re-apply to all</Ordo_BillThings_ReapplyAll>
+  <Ordo_BillThings_ReapplyTip>Give the bill every shared setting of its policy again. Settings that can't apply to it stay as they are.</Ordo_BillThings_ReapplyTip>
+
+  <!-- Manage window -->
+  <Ordo_BillThings_ManageTitle>Manage crafting policies</Ordo_BillThings_ManageTitle>
+  <Ordo_BillThings_ManageTip>Bill settings shared by several bills. Edit them here or from any bill that uses the policy.</Ordo_BillThings_ManageTip>
+  <Ordo_BillThings_PageSettings>Settings</Ordo_BillThings_PageSettings>
+  <Ordo_BillThings_PageBills>Bills ({0})</Ordo_BillThings_PageBills>
+  <Ordo_BillThings_PageNewBills>New bills</Ordo_BillThings_PageNewBills>
+  <Ordo_BillThings_SettingHeader>Setting</Ordo_BillThings_SettingHeader>
+  <Ordo_BillThings_ValueHeader>Value</Ordo_BillThings_ValueHeader>
+  <Ordo_BillThings_SharedHeader>Shared</Ordo_BillThings_SharedHeader>
+  <Ordo_BillThings_PerBill>set per bill</Ordo_BillThings_PerBill>
+  <Ordo_BillThings_SharedTip>Shared: every bill under this policy has this value, and changing it on one changes it on all.</Ordo_BillThings_SharedTip>
+  <Ordo_BillThings_PerBillTip>Per bill: each bill keeps its own value.</Ordo_BillThings_PerBillTip>
+  <Ordo_BillThings_NoBills>No bills use this policy yet. Add some with "Add bills...", or pick the policy from a bill's policy button.</Ordo_BillThings_NoBills>
+  <Ordo_BillThings_BillRowTip>Click to open this bill.</Ordo_BillThings_BillRowTip>
+  <Ordo_BillThings_RemoveBillTip>Take this bill off the policy. It keeps its current settings.</Ordo_BillThings_RemoveBillTip>
+  <Ordo_BillThings_AddBills>Add bills...</Ordo_BillThings_AddBills>
+  <Ordo_BillThings_AddBillsTip>Pick bills from every workbench to put under this policy, or take off it.</Ordo_BillThings_AddBillsTip>
+  <Ordo_BillThings_CounterDefault>Everybody Gets One's default</Ordo_BillThings_CounterDefault>
+  <Ordo_BillThings_CounterCustom>Custom ({0} filters)</Ordo_BillThings_CounterCustom>
+  <Ordo_BillThings_CounterEditTip>Edit who counts as a person, in Everybody Gets One's editor. When it closes, every bill under the policy takes the change, each counting on its own map.</Ordo_BillThings_CounterEditTip>
+  <Ordo_BillThings_CounterNeedsBill>Add a bill to the policy first: the counter starts from a bill's.</Ordo_BillThings_CounterNeedsBill>
+
+  <!-- Add bills window -->
+  <Ordo_BillThings_AddBillsTitle>Bills under {0}</Ordo_BillThings_AddBillsTitle>
+  <Ordo_BillThings_OnlyWithoutPolicy>Hide bills under other policies</Ordo_BillThings_OnlyWithoutPolicy>
+  <Ordo_BillThings_CurrentPolicy>(now {0})</Ordo_BillThings_CurrentPolicy>
+  <Ordo_BillThings_NoBillsFound>No production bills found.</Ordo_BillThings_NoBillsFound>
+
+  <!-- New bills page -->
+  <Ordo_BillThings_NewBillsIntro>New bills start under this policy when they match. A workbench beats what the bill makes, which beats "Any new bill". Each choice belongs to one policy; ticking one here takes it from the other. Copied and pasted bills keep their own policy.</Ordo_BillThings_NewBillsIntro>
+  <Ordo_BillThings_ByProduct>By what the bill makes</Ordo_BillThings_ByProduct>
+  <Ordo_BillThings_ByBench>By workbench</Ordo_BillThings_ByBench>
+  <Ordo_BillThings_ScopeAny>Any new bill</Ordo_BillThings_ScopeAny>
+  <Ordo_BillThings_ScopeOwner>(now {0})</Ordo_BillThings_ScopeOwner>
+  <Ordo_BillThings_Kind_Apparel>Apparel</Ordo_BillThings_Kind_Apparel>
+  <Ordo_BillThings_Kind_Weapons>Weapons</Ordo_BillThings_Kind_Weapons>
+  <Ordo_BillThings_Kind_Meals>Meals</Ordo_BillThings_Kind_Meals>
+  <Ordo_BillThings_Kind_Drugs>Drugs</Ordo_BillThings_Kind_Drugs>
+  <Ordo_BillThings_Kind_Medicine>Medicine</Ordo_BillThings_Kind_Medicine>
+  <Ordo_BillThings_Kind_Furniture>Furniture and buildings</Ordo_BillThings_Kind_Furniture>
+  <Ordo_BillThings_Kind_Other>Everything else (materials, butchering, smelting...)</Ordo_BillThings_Kind_Other>
+
+  <!-- Library -->
+  <Ordo_BillThings_LibraryIntro>Policies saved from the manage window, shared by every save. Stockpiles and named colonists aren't kept, since they belong to one game. Ticked ones are added to every new game.</Ordo_BillThings_LibraryIntro>
+  <Ordo_BillThings_LibraryEmpty>The library is empty. Save a policy to it from the manage window.</Ordo_BillThings_LibraryEmpty>
+  <Ordo_BillThings_AddToNewGames>Add to new games</Ordo_BillThings_AddToNewGames>
+  <Ordo_BillThings_LibraryDeleteTip>Delete from the library. Games that have this policy keep it.</Ordo_BillThings_LibraryDeleteTip>
+  <Ordo_BillThings_LibraryNewBills>new bills: {0}</Ordo_BillThings_LibraryNewBills>
+  <Ordo_BillThings_SaveToLibrary>Save to library</Ordo_BillThings_SaveToLibrary>
+  <Ordo_BillThings_SaveToLibraryTip>Keep this policy in the library, shared by every save. One of the same name is replaced. Manage the library in the mod's settings.</Ordo_BillThings_SaveToLibraryTip>
+  <Ordo_BillThings_SavedToLibrary>{0} saved to the crafting policy library.</Ordo_BillThings_SavedToLibrary>
+  <Ordo_BillThings_AddFromLibrary>Add from library...</Ordo_BillThings_AddFromLibrary>
+  <Ordo_BillThings_AddFromLibraryTip>Make a new policy from one in the library. Its new-bill choices are taken only where no policy here has them.</Ordo_BillThings_AddFromLibraryTip>
+
+  <!-- Settings -->
+  <Ordo_BillThings_Field_RepeatMode>Repeat mode</Ordo_BillThings_Field_RepeatMode>
+  <Ordo_BillThings_Field_RepeatCount>Repeat count</Ordo_BillThings_Field_RepeatCount>
+  <Ordo_BillThings_Field_TargetCount>Target count</Ordo_BillThings_Field_TargetCount>
+  <Ordo_BillThings_Field_PersonCounter>Who counts as a person</Ordo_BillThings_Field_PersonCounter>
+  <Ordo_BillThings_Field_PauseWhenSatisfied>Pause when satisfied</Ordo_BillThings_Field_PauseWhenSatisfied>
+  <Ordo_BillThings_Field_UnpauseWhenYouHave>Unpause at</Ordo_BillThings_Field_UnpauseWhenYouHave>
+  <Ordo_BillThings_Field_CountEquipped>Count equipped</Ordo_BillThings_Field_CountEquipped>
+  <Ordo_BillThings_Field_CountTainted>Count tainted</Ordo_BillThings_Field_CountTainted>
+  <Ordo_BillThings_Field_HitPoints>Hit points</Ordo_BillThings_Field_HitPoints>
+  <Ordo_BillThings_Field_Quality>Quality</Ordo_BillThings_Field_Quality>
+  <Ordo_BillThings_Field_LookIn>Count in</Ordo_BillThings_Field_LookIn>
+  <Ordo_BillThings_Field_CountAway>Count when away</Ordo_BillThings_Field_CountAway>
+  <Ordo_BillThings_Field_StoreMode>Store in</Ordo_BillThings_Field_StoreMode>
+  <Ordo_BillThings_Field_Worker>Worker</Ordo_BillThings_Field_Worker>
+  <Ordo_BillThings_Field_SkillRange>Allowed skill</Ordo_BillThings_Field_SkillRange>
+  <Ordo_BillThings_Field_IngredientRadius>Ingredient radius</Ordo_BillThings_Field_IngredientRadius>
+
+  <Ordo_BillThings_FieldTip_RepeatMode>Repeat a number of times, forever, or until there are enough. A bill whose product can't be counted keeps its own mode when the policy says "Do until X" or a per-person mode.</Ordo_BillThings_FieldTip_RepeatMode>
+  <Ordo_BillThings_FieldTip_RepeatCount>How many times to repeat. When shared, finishing one bill doesn't lower the count of the others.</Ordo_BillThings_FieldTip_RepeatCount>
+  <Ordo_BillThings_FieldTip_TargetCount>For "Do until X", how many to keep. With Everybody Gets One's modes, how many per person, or how many more than the people.</Ordo_BillThings_FieldTip_TargetCount>
+  <Ordo_BillThings_FieldTip_PersonCounter>Everybody Gets One: who counts as a person for "X per person" and "Do until X plus per person". Shared, one policy can say "one per colonist" for every bill; each bill counts the people on its own map.</Ordo_BillThings_FieldTip_PersonCounter>
+  <Ordo_BillThings_FieldTip_PauseWhenSatisfied>For "Do until X", pause once the target is reached, until the count falls to the unpause value.</Ordo_BillThings_FieldTip_PauseWhenSatisfied>
+  <Ordo_BillThings_FieldTip_UnpauseWhenYouHave>For "Do until X" with pause when satisfied, the count at which the bill starts again.</Ordo_BillThings_FieldTip_UnpauseWhenYouHave>
+  <Ordo_BillThings_FieldTip_CountEquipped>Count weapons and apparel that colonists are carrying or wearing.</Ordo_BillThings_FieldTip_CountEquipped>
+  <Ordo_BillThings_FieldTip_CountTainted>Count apparel worn by someone who died.</Ordo_BillThings_FieldTip_CountTainted>
+  <Ordo_BillThings_FieldTip_HitPoints>Only count items within this hit point range.</Ordo_BillThings_FieldTip_HitPoints>
+  <Ordo_BillThings_FieldTip_Quality>Only count items within this quality range.</Ordo_BillThings_FieldTip_Quality>
+  <Ordo_BillThings_FieldTip_LookIn>Where to count products: everywhere, or one stockpile. A stockpile on another map leaves bills there counting where they did.</Ordo_BillThings_FieldTip_LookIn>
+  <Ordo_BillThings_FieldTip_CountAway>Better Workbench Management: count products carried by colonists away from the map.</Ordo_BillThings_FieldTip_CountAway>
+  <Ordo_BillThings_FieldTip_StoreMode>Where to take products. A stockpile on another map leaves bills there storing where they did.</Ordo_BillThings_FieldTip_StoreMode>
+  <Ordo_BillThings_FieldTip_Worker>Who may do the bill: anyone, one colonist, slaves, mechs or non-mechs.</Ordo_BillThings_FieldTip_Worker>
+  <Ordo_BillThings_FieldTip_SkillRange>The skill range of workers allowed to do the bill.</Ordo_BillThings_FieldTip_SkillRange>
+  <Ordo_BillThings_FieldTip_IngredientRadius>How far from the bench to look for ingredients.</Ordo_BillThings_FieldTip_IngredientRadius>
+
+  <!-- Bill tab -->
+  <Ordo_BillThings_QueueHeader>Bill queue</Ordo_BillThings_QueueHeader>
+  <Ordo_BillThings_RecipesHeader>Recipe list</Ordo_BillThings_RecipesHeader>
+  <Ordo_BillThings_explainStatus>Say why each bill isn't being worked on</Ordo_BillThings_explainStatus>
+  <Ordo_BillThings_compactFinished>Shrink satisfied bills to one line</Ordo_BillThings_compactFinished>
+  <Ordo_BillThings_progressBar>Progress bar under "Do until X" bills</Ordo_BillThings_progressBar>
+  <Ordo_BillThings_workProgress>Progress of the item being made, under the bill's icon</Ordo_BillThings_workProgress>
+  <Ordo_BillThings_hoverControls>Show buttons only on the bill under the mouse</Ordo_BillThings_hoverControls>
+  <Ordo_BillThings_queuedMarks>Mark recipes this bench has a bill for</Ordo_BillThings_queuedMarks>
+  <Ordo_BillThings_showStock>Show how many of the product you have</Ordo_BillThings_showStock>
+  <Ordo_BillThings_makeableFilter>"Makeable" button beside the recipe search</Ordo_BillThings_makeableFilter>
+  <Ordo_BillThings_mergeBatches>Put batch sizes of one recipe on one row</Ordo_BillThings_mergeBatches>
+  <Ordo_BillThings_iconBadges>Label recipes that share an icon</Ordo_BillThings_iconBadges>
+
+  <Ordo_BillThings_Suspended>Suspended</Ordo_BillThings_Suspended>
+  <Ordo_BillThings_Working>{0} is working on it</Ordo_BillThings_Working>
+  <Ordo_BillThings_TextDone>{0} ({1} done)</Ordo_BillThings_TextDone>
+  <Ordo_BillThings_WillFinish>{0} will finish it</Ordo_BillThings_WillFinish>
+  <Ordo_BillThings_AnyoneFinishes>Waiting for a worker to finish it</Ordo_BillThings_AnyoneFinishes>
+  <Ordo_BillThings_ItemForbidden>The unfinished item is forbidden</Ordo_BillThings_ItemForbidden>
+  <Ordo_BillThings_StarterAway>Only {0} can finish it, and isn't available</Ordo_BillThings_StarterAway>
+  <Ordo_BillThings_StarterNotAllowed>Only {0} can finish it, and the bill doesn't allow them</Ordo_BillThings_StarterNotAllowed>
+  <Ordo_BillThings_UnfinishedTip>{0}\n\n{1} started it, and only they can finish it.\nDone: {2}\nWork left: {3}</Ordo_BillThings_UnfinishedTip>
+  <Ordo_BillThings_AnyoneTip>{0}\n\nAnyone the bill allows can finish it.\nDone: {1}\nWork left: {2}</Ordo_BillThings_AnyoneTip>
+  <Ordo_BillThings_WorkerTip>{0} is working on it.\nDone: {1}</Ordo_BillThings_WorkerTip>
+  <Ordo_BillThings_InProgress>In progress</Ordo_BillThings_InProgress>
+  <Ordo_BillThings_Ready>Ready, waiting for a worker</Ordo_BillThings_Ready>
+  <Ordo_BillThings_Satisfied>Satisfied</Ordo_BillThings_Satisfied>
+  <Ordo_BillThings_Done>Done</Ordo_BillThings_Done>
+  <Ordo_BillThings_PausedUntil>Paused until you have {0} or fewer</Ordo_BillThings_PausedUntil>
+  <Ordo_BillThings_NotResearched>Not researched</Ordo_BillThings_NotResearched>
+  <Ordo_BillThings_NotAvailable>Not available right now</Ordo_BillThings_NotAvailable>
+  <Ordo_BillThings_NoPower>Bench has no power</Ordo_BillThings_NoPower>
+  <Ordo_BillThings_BrokenDown>Bench is broken down</Ordo_BillThings_BrokenDown>
+  <Ordo_BillThings_NoFuel>Bench has no fuel</Ordo_BillThings_NoFuel>
+  <Ordo_BillThings_NoneAssigned>No one is assigned to {0}</Ordo_BillThings_NoneAssigned>
+  <Ordo_BillThings_PawnNotAssigned>{0} isn't assigned to {1}</Ordo_BillThings_PawnNotAssigned>
+  <Ordo_BillThings_PawnNotHere>{0} isn't here</Ordo_BillThings_PawnNotHere>
+  <Ordo_BillThings_SkillRange>No one has {0} {1} to {2}</Ordo_BillThings_SkillRange>
+  <Ordo_BillThings_WorkerLimits>No one fits this bill's worker limits</Ordo_BillThings_WorkerLimits>
+  <Ordo_BillThings_NeedsSkill>Needs {0} {1}</Ordo_BillThings_NeedsSkill>
+  <Ordo_BillThings_Downed>Downed: {0}</Ordo_BillThings_Downed>
+  <Ordo_BillThings_Missing>Missing {0}</Ordo_BillThings_Missing>
+  <Ordo_BillThings_MissingHave>{0} (have {1})</Ordo_BillThings_MissingHave>
+  <Ordo_BillThings_MissingElsewhere>{0} ({1} on other levels)</Ordo_BillThings_MissingElsewhere>
+  <Ordo_BillThings_MissingHaveElsewhere>{0} (have {1}, {2} on other levels)</Ordo_BillThings_MissingHaveElsewhere>
+
+  <Ordo_BillThings_InStock>{0} in stock</Ordo_BillThings_InStock>
+  <Ordo_BillThings_InStockTip>{0} you can reach for: not forbidden, worn or carried. Any quality and condition.</Ordo_BillThings_InStockTip>
+  <Ordo_BillThings_QueuedTip>Bills for this at this bench: {0}. Click to go to the bill.</Ordo_BillThings_QueuedTip>
+  <Ordo_BillThings_VariantTip>{0}\n\nClick for details, double-click to add a bill.</Ordo_BillThings_VariantTip>
+  <Ordo_BillThings_Makeable>Makeable</Ordo_BillThings_Makeable>
+  <Ordo_BillThings_MakeableTip>List only recipes you have the ingredients for and someone able to make.</Ordo_BillThings_MakeableTip>
+  <Ordo_BillThings_NothingMakeable>Nothing here can be made right now.</Ordo_BillThings_NothingMakeable>
+
+  <!-- Groups in the bill queue -->
+  <Ordo_BillThings_queueGroups>Groups in the bill queue</Ordo_BillThings_queueGroups>
+  <Ordo_BillThings_LibraryHeader>Crafting policy library</Ordo_BillThings_LibraryHeader>
+  <Ordo_BillThings_Grouping_None>No groups</Ordo_BillThings_Grouping_None>
+  <Ordo_BillThings_Grouping_Mine>My groups</Ordo_BillThings_Grouping_Mine>
+  <Ordo_BillThings_Grouping_Product>By product type</Ordo_BillThings_Grouping_Product>
+  <Ordo_BillThings_Grouping_Policy>By crafting policy</Ordo_BillThings_Grouping_Policy>
+  <Ordo_BillThings_GroupingTip>How the queue is grouped. The queue's order is its work order, so grouping by product type or policy only groups bills that are already next to each other. Sort the queue from this menu to bring the rest together.</Ordo_BillThings_GroupingTip>
+  <Ordo_BillThings_SortQueue>Sort the queue into these groups (changes the work order)</Ordo_BillThings_SortQueue>
+  <Ordo_BillThings_CollapseAll>Collapse all</Ordo_BillThings_CollapseAll>
+  <Ordo_BillThings_ExpandAll>Expand all</Ordo_BillThings_ExpandAll>
+  <Ordo_BillThings_NewGroupFromSelected>New group from the selected bills ({0})</Ordo_BillThings_NewGroupFromSelected>
+  <Ordo_BillThings_NewGroup>New group...</Ordo_BillThings_NewGroup>
+  <Ordo_BillThings_NewGroupName>New group</Ordo_BillThings_NewGroupName>
+  <Ordo_BillThings_AddToGroup>Add to group: {0}</Ordo_BillThings_AddToGroup>
+  <Ordo_BillThings_LeaveGroup>Take out of group: {0}</Ordo_BillThings_LeaveGroup>
+  <Ordo_BillThings_CopyGroup>Copy group</Ordo_BillThings_CopyGroup>
+  <Ordo_BillThings_PasteGroup>Paste group: {0} ({1})</Ordo_BillThings_PasteGroup>
+  <Ordo_BillThings_PasteGroupNone>Paste group: {0} (nothing in it can be made here)</Ordo_BillThings_PasteGroupNone>
+  <Ordo_BillThings_PasteSkipped>{0} of the group's bills can't be made here, so they were left out.</Ordo_BillThings_PasteSkipped>
+  <Ordo_BillThings_KeepAsGroup>Keep as a group of mine</Ordo_BillThings_KeepAsGroup>
+  <Ordo_BillThings_RenameGroup>Rename...</Ordo_BillThings_RenameGroup>
+  <Ordo_BillThings_SuspendAll>Suspend all</Ordo_BillThings_SuspendAll>
+  <Ordo_BillThings_ResumeAll>Resume all</Ordo_BillThings_ResumeAll>
+  <Ordo_BillThings_GroupPolicy>Crafting policy for all...</Ordo_BillThings_GroupPolicy>
+  <Ordo_BillThings_GatherGroup>Bring its bills together</Ordo_BillThings_GatherGroup>
+  <Ordo_BillThings_Ungroup>Ungroup (keeps the bills)</Ordo_BillThings_Ungroup>
+  <Ordo_BillThings_DeleteGroup>Delete its bills...</Ordo_BillThings_DeleteGroup>
+  <Ordo_BillThings_DeleteGroupConfirm>Delete the {1} bills in {0}?</Ordo_BillThings_DeleteGroupConfirm>
+  <Ordo_BillThings_GroupCount>{0} bills</Ordo_BillThings_GroupCount>
+  <Ordo_BillThings_GroupCountOne>1 bill</Ordo_BillThings_GroupCountOne>
+  <Ordo_BillThings_GroupBlocked>{0} blocked</Ordo_BillThings_GroupBlocked>
+  <Ordo_BillThings_GroupTip>{0}\n\nClick to collapse or expand, drag to move the whole group, right-click for more. Drop a bill on it to add it.</Ordo_BillThings_GroupTip>
+  <Ordo_BillThings_GroupTipAuto>{0}\n\nClick to collapse or expand, drag to move these bills, right-click for more.</Ordo_BillThings_GroupTipAuto>
+
+  <!-- Default bills, from 1trickPwnyta's Defaults -->
+  <Ordo_BillThings_defaultBills>Default bills button above the queue</Ordo_BillThings_defaultBills>
+  <Ordo_BillThings_DefaultsButton>Default bills: {0}</Ordo_BillThings_DefaultsButton>
+  <Ordo_BillThings_DefaultsTip>Bills a new {0} starts with, compared with this one's. Click to change them.</Ordo_BillThings_DefaultsTip>
+  <Ordo_BillThings_DefaultsTitle>Default bills: {0}</Ordo_BillThings_DefaultsTitle>
+  <Ordo_BillThings_DefaultsIntro>Every new workbench of these kinds starts with these bills, in every game: {0}. Changing them doesn't change benches already built.</Ordo_BillThings_DefaultsIntro>
+  <Ordo_BillThings_DefaultsHeader>Defaults</Ordo_BillThings_DefaultsHeader>
+  <Ordo_BillThings_OthersHeader>Bills here that aren't defaults</Ordo_BillThings_OthersHeader>
+  <Ordo_BillThings_Default_None>No default bills for this workbench yet.</Ordo_BillThings_Default_None>
+  <Ordo_BillThings_Default_Others>Bills here that aren't defaults: {0}</Ordo_BillThings_Default_Others>
+  <Ordo_BillThings_Default_More>and {0} more</Ordo_BillThings_Default_More>
+  <Ordo_BillThings_Default_Same>Same as the bill here</Ordo_BillThings_Default_Same>
+  <Ordo_BillThings_Default_Differs>{0} settings differ from the bill here</Ordo_BillThings_Default_Differs>
+  <Ordo_BillThings_Default_NoBill>No bill for it here</Ordo_BillThings_Default_NoBill>
+  <Ordo_BillThings_Default_Difference>{0}: {1}, here {2}</Ordo_BillThings_Default_Difference>
+  <Ordo_BillThings_Default_Name>Name</Ordo_BillThings_Default_Name>
+  <Ordo_BillThings_Default_Ingredients>Ingredients here</Ordo_BillThings_Default_Ingredients>
+  <Ordo_BillThings_Default_CountItems>Also counted here</Ordo_BillThings_Default_CountItems>
+  <Ordo_BillThings_Default_IngredientHitPoints>Ingredient hit points</Ordo_BillThings_Default_IngredientHitPoints>
+  <Ordo_BillThings_Default_IngredientQuality>Ingredient quality</Ordo_BillThings_Default_IngredientQuality>
+  <Ordo_BillThings_DifferencesTip>The default's value, then the bill's:</Ordo_BillThings_DifferencesTip>
+  <Ordo_BillThings_UpdateAll>Update from this bench ({0})</Ordo_BillThings_UpdateAll>
+  <Ordo_BillThings_UpdateAllTip>Give every default the settings of its bill here, and make the other bills here defaults too. Defaults without a bill here stay as they are.</Ordo_BillThings_UpdateAllTip>
+  <Ordo_BillThings_ReplaceDefaults>Match this bench</Ordo_BillThings_ReplaceDefaults>
+  <Ordo_BillThings_ReplaceDefaultsTip>Make the defaults exactly the bills here, in the same order. Defaults without a bill here are removed.</Ordo_BillThings_ReplaceDefaultsTip>
+  <Ordo_BillThings_ReplaceDefaultsConfirm>These defaults have no bill here and will be removed:\n\n{0}</Ordo_BillThings_ReplaceDefaultsConfirm>
+  <Ordo_BillThings_OwnList>Reorder...</Ordo_BillThings_OwnList>
+  <Ordo_BillThings_OwnListTip>Open the Defaults mod's own list of these bills, where you can drag them into another order.</Ordo_BillThings_OwnListTip>
+  <Ordo_BillThings_RemoveDefaultTip>Remove from the defaults. The bill here stays.</Ordo_BillThings_RemoveDefaultTip>
+  <Ordo_BillThings_UsedTip>Give this bill to new workbenches. Off keeps the default without using it.</Ordo_BillThings_UsedTip>
+  <Ordo_BillThings_EditDefault>Edit...</Ordo_BillThings_EditDefault>
+  <Ordo_BillThings_UpdateFromBill>Update</Ordo_BillThings_UpdateFromBill>
+  <Ordo_BillThings_MakeDefault>Make default</Ordo_BillThings_MakeDefault>
+  <Ordo_BillThings_AddToBench>Add bill here</Ordo_BillThings_AddToBench>
+  <Ordo_BillThings_UpdateDefault>Update its default bill</Ordo_BillThings_UpdateDefault>
+  <Ordo_BillThings_UpdateDefaults>Update the default bills of {0} bills</Ordo_BillThings_UpdateDefaults>
+  <Ordo_BillThings_AddDefault>Make it a default bill</Ordo_BillThings_AddDefault>
+  <Ordo_BillThings_AddDefaults>Make {0} bills default bills</Ordo_BillThings_AddDefaults>
+  <Ordo_BillThings_DefaultsSaved>Default bills updated: {0}</Ordo_BillThings_DefaultsSaved>
+
+  <!-- Recipe groups -->
+  <Ordo_BillThings_recipeTypes>Group recipes by apparel layer, weapon type and body part</Ordo_BillThings_recipeTypes>
+  <Ordo_BillThings_RecipeGroups>Groups</Ordo_BillThings_RecipeGroups>
+  <Ordo_BillThings_RecipeGroupsTip>Show the recipes in groups by what they make.</Ordo_BillThings_RecipeGroupsTip>
+  <Ordo_BillThings_AddAll>Add all</Ordo_BillThings_AddAll>
+  <Ordo_BillThings_AddAllTip>Add a bill for every recipe listed here that this bench has none for, as a bill group.</Ordo_BillThings_AddAllTip>
+  <Ordo_BillThings_AddAllConfirm>Add {0} bills as the group {1}?</Ordo_BillThings_AddAllConfirm>
+  <Ordo_BillThings_AddAllNone>This bench already has a bill for everything here.</Ordo_BillThings_AddAllNone>
+  <Ordo_BillThings_Type_Sharp>Sharp melee</Ordo_BillThings_Type_Sharp>
+  <Ordo_BillThings_Type_Blunt>Blunt melee</Ordo_BillThings_Type_Blunt>
+  <Ordo_BillThings_Type_Short>Short range</Ordo_BillThings_Type_Short>
+  <Ordo_BillThings_Type_Medium>Medium range</Ordo_BillThings_Type_Medium>
+  <Ordo_BillThings_Type_Long>Long range</Ordo_BillThings_Type_Long>
+  <Ordo_BillThings_Type_Thrown>Thrown and launched</Ordo_BillThings_Type_Thrown>
+  <Ordo_BillThings_Type_Head>Head</Ordo_BillThings_Type_Head>
+  <Ordo_BillThings_Type_Torso>Torso and organs</Ordo_BillThings_Type_Torso>
+  <Ordo_BillThings_Type_Arms>Arms</Ordo_BillThings_Type_Arms>
+  <Ordo_BillThings_Type_Legs>Legs</Ordo_BillThings_Type_Legs>
+  <Ordo_BillThings_Type_OtherParts>Other parts</Ordo_BillThings_Type_OtherParts>
+</LanguageData>

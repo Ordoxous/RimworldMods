@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Colony Rules</name>
+  <author>Ordoxous</author>
+  <url>https://github.com/Ordoxous/RimworldMods/tree/master/ColonyRules</url>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <modDependencies>
+    <li>
+      <packageId>brrainz.harmony</packageId>
+      <displayName>Harmony</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+      <downloadUrl>https://github.com/pardeike/HarmonyRimWorld/releases/latest</downloadUrl>
+    </li>
+  </modDependencies>
+  <!-- The mods this one is made of -->
+  <incompatibleWith>
+    <li>Ordo.AllowedThings</li>
+    <li>Ordo.PolicyThings</li>
+    <li>Ordo.BillThings</li>
+    <li>Ordo.OutfitPlanner</li>
+    <li>Ordo.DrugPolicyUi</li>
+    <li>Ordo.BillPolicies</li>
+  </incompatibleWith>
+  <loadAfter>
+    <li>brrainz.harmony</li>
+    <li>SimplePhysics.PerishableSpoilTimeFilter</li>
+    <li>Snues.AutoArm</li>
+    <li>Ordo.Tweaks</li>
+    <li>VanillaExpanded.Ranching</li>
+    <li>falconne.BWM</li>
+    <li>Andromeda.NiceBillTab</li>
+    <li>HICON.NiceBillTabExpansion</li>
+    <li>Dubwise.DubsMintMenus</li>
+    <li>Memegoddess.TDFindLib</li>
+    <li>Memegoddess.EverybodyGetsOne</li>
+    <li>telardo.MultiFloors</li>
+    <li>doug.nojobauthors</li>
+    <li>defaults.1trickPwnyta</li>
+  </loadAfter>
+  <packageId>Ordo.ColonyRules</packageId>
+  <description>What colonists make, wear, take, store and load, in one mod. Each part can be switched off in the mod settings.
+
+Item filters: a new panel wherever the game lets you choose items (storage, bills, policies, pens). Browse by category, search by item, category or mod, and read in one line what's accepted. Conditions such as fresh or tainted sit apart from the items. Save filters as presets that storages can follow, and see all storage in one window.
+
+Policies:
+- Loading policies keep a shuttle loaded with whatever its policy allows, such as every weapon and piece of apparel below excellent, up to a mass limit.
+- Exceptions in apparel policies give some items their own quality, hit points and conditions.
+- Drug groups: one schedule, cooldown and carry limit for similar drugs, such as "one confection every 3 days".
+
+Bills:
+- Crafting policies: set up "Do until X, normal to legendary, best stockpile" once and share it between bills on every bench and map, or through a library with every save.
+- With Nice Bill Tab, a clearer bills tab: why each bill isn't being worked on, your own bill groups, recipes by type with their stock, and a "Makeable" filter.
+
+Outfit planner: plan sets of apparel that can all be worn together, see what each covers and protects, and turn them into bills or a Dubs Mint Menus clone.
+
+Works with, and doesn't need: Nice Bill Tab and its Expansion, Better Workbench Management, Everybody Gets One, Dubs Mint Menus, No Job Authors, Auto Arm, MultiFloors, and 1trickPwnyta's Defaults, which lets new games, storages and benches start with what you've set up.
+
+Replaces Allowed Things, Policy Things, Bill Things and Outfit Planner, and the older Grouped Drug Policies and Crafting Policies: settings and what's in your saves carry over. Safe to add to a save, and safe to remove.</description>
+</ModMetaData>

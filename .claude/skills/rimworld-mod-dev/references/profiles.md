@@ -14,11 +14,11 @@ The table is generated from `tools/profiles/profiles.json`. To add or change a p
 | `mechupgradesui` | both | 6 | Harmony, Core, Biotech, RimBridgeServer, Mechanoid Upgrades (Workshop) and MechUpgradesUi. |
 | `mechupgradesui-showcase` | windowed | 6 | As mechupgradesui, set up for ordo/record_showcase: a 1080p window, no music, and it keeps running and playing sound without focus. |
 | `tabgroups` | both | 5 | Harmony, Core, Biotech, RimBridgeServer and TabGroups (Tab Groups). Biotech for the Mechs button, whose worker overrides Visible. |
-| `policythings` | both | 6 | Harmony, Core, Biotech, Odyssey, RimBridgeServer and PolicyThings (Policy Things). Odyssey for the passenger shuttle. Core has few drugs, so the drug scenarios make their own groups; Biotech only because the copied save has it. |
-| `policythings-mods` | both | 10 | As policythings, plus the mods that change the apparel policy window: AllowedThings, Auto Arm, Better Policies and Defaults. |
+| `policythings` | both | 6 | Harmony, Core, Biotech, Odyssey, RimBridgeServer and ColonyRules (Colony Rules), for its policies. Odyssey for the passenger shuttle. Core has few drugs, so the drug scenarios make their own groups; Biotech only because the copied save has it. |
+| `policythings-mods` | both | 9 | As policythings, plus the mods that change the apparel policy window: Auto Arm, Better Policies and Defaults. |
 | `policythings-multifloors` | headless | 8 | As policythings-headless, plus Prepatcher and MultiFloors (Workshop), for loading a shuttle from other levels. |
 | `improvetab` | both | 5 | Harmony, Core, RimBridgeServer, Simple Improve and ImproveTab (Improve Tab). |
-| `outfitplanner` | both | 8 | Harmony, Core, Biotech, RimBridgeServer, Dubs Mint Menus, TD Find Lib, Everybody Gets One and OutfitPlanner (Outfit Planner). |
+| `outfitplanner` | both | 8 | Harmony, Core, Biotech, RimBridgeServer, Dubs Mint Menus, TD Find Lib, Everybody Gets One and ColonyRules (Colony Rules), for its outfits. |
 | `outfitplanner-dlc` | both | 10 | As outfitplanner, plus Royalty and Ideology, for the requirement and ideoligion checks. |
 | `outfitplanner-billmods` | both | 11 | As outfitplanner, plus Better Workbench Management, Nice Bill Tab and Nice Bill Tab - Expansion. |
 | `naturetab` | both | 4 | Harmony, Core, RimBridgeServer and NatureTab (Nature Tab). |
@@ -30,9 +30,9 @@ The table is generated from `tools/profiles/profiles.json`. To add or change a p
 | `animalgrazing` | both | 4 | Harmony, Core, RimBridgeServer and AnimalGrazing. |
 | `animalgrazing-odyssey` | both | 5 | As animalgrazing, plus Odyssey, for the off-gravship alert. |
 | `animalgrazing-mounts` | both | 8 | As animalgrazing, plus Ideology, Giddy-Up 2 - Continued, Mount Ownership (Workshop) and Saddlebound, for posts and ridden animals. |
-| `allowedthings` | both | 4 | Harmony, Core, RimBridgeServer and AllowedThings. |
+| `allowedthings` | both | 4 | Harmony, Core, RimBridgeServer and ColonyRules (Colony Rules), without any of its optional mods. |
 | `allowedthings-autoarm` | both | 5 | As allowedthings, plus Auto Arm (Workshop), for the autoarm suite. |
-| `allowedthings-tweaks` | both | 12 | As tweaks-tools (with Auto Arm), plus AllowedThings, for weapon policies split by Tweaks. |
+| `allowedthings-tweaks` | both | 12 | As tweaks-tools (with Auto Arm), plus ColonyRules, for weapon policies split by Tweaks. |
 | `allowedthings-mods` | both | 17 | As allowedthings, plus the Workshop mods that use its panel: Defaults, Adaptive Storage and its Global Settings, Better Workbench Management, Dubs Mint Menus, VFE Factory, Vanilla Ranching Expanded, Perishable Spoil Time Filter, MultiFloors and Auto Arm. |
 | `disallowedzone` | both | 4 | Harmony, Core, RimBridgeServer and DisallowedZone. |
 | `biofuelfertilizer` | both | 7 | Harmony, Core, Biotech, RimBridgeServer, Vanilla Expanded Framework, Vanilla Recycling Expanded and BioFuelFertilizer. |
@@ -79,7 +79,7 @@ The table is generated from `tools/profiles/profiles.json`. To add or change a p
 | `mechupgradesui-multifloors` | both | 8 | As mechupgradesui, plus Prepatcher and MultiFloors (Workshop), for auto upgraders on other levels. |
 | `saddlebound-mountownership` | both | 7 | As saddlebound, plus Mount Ownership (Workshop), for the pleasure ride's handling of assigned mounts. |
 | `sillyanimalthings-modlist` | both | 35 | As sillyanimalthings-biotech, plus all four DLCs and every mod in the main modlist that adds animals (Alpha Animals, VAE and its add-ons, Megafauna, Biomes!, ReGrowth, Dark Ages Beasts, VFE Insectoids 2, ...) and their dependencies (Workshop). |
-| `billthings` | both | 6 | Harmony, Core, Odyssey, RimBridgeServer, Nice Bill Tab and BillThings (Bill Things): Nice Bill Tab's own layout. Odyssey only because the copied save has it. |
+| `billthings` | both | 6 | Harmony, Core, Odyssey, RimBridgeServer, Nice Bill Tab and ColonyRules (Colony Rules), for its bills: Nice Bill Tab's own layout. Odyssey only because the copied save has it. |
 | `billthings-billmods` | both | 12 | As billthings, plus Better Workbench Management, Nice Bill Tab - Expansion, TD Find Lib and Everybody Gets One: the player's bill mods together, with the side-by-side layout, the person counter and per-person modes. Also No Job Authors, and 1trickPwnyta's Defaults for the default bills. |
 | `billthings-nojobauthors` | both | 7 | As billthings, plus No Job Authors: unfinished items that anyone can finish. |
 | `billthings-multifloors` | both | 8 | As billthings, plus Prepatcher and MultiFloors (Workshop), for ingredients on other levels. |
@@ -94,7 +94,7 @@ The table is generated from `tools/profiles/profiles.json`. To add or change a p
 | `tweaks-extras` | headless | 32 | As tweaks, plus in one start the mods that a few of its scenarios need each and that work together: those of tweaks-spoiltime, -esmolas, -territories, -dragselect, -autosurgery, -misc, -autocast, -worktab, -puah and -nojobauthors, with Keep Converting, SpeakUp (and Interaction Bubbles), Royalty, Ideology and Odyssey. Those have them a few at a time, to find which mod a failure comes from. |
 | `tweaks-multifloors-extras` | headless | 23 | As tweaks-multifloors-odyssey-headless, plus Better Pawn Control, Toggleable Readouts and Romance On The Rim (Workshop), for the fork's compat with them in one start. |
 | `tweaks-multifloors-mods` | headless | 52 | As tweaks-multifloors, plus in one start every mod of tweaks-multifloors-extras, -machines, -modmachines, -reads, -tools, -puah and -autocast. Those have them a few at a time, to find which mod a failure comes from. |
-| `multifloors-mods` | both | 15 | Prepatcher, MultiFloors, Giddy-Up 2 and Mechanoid Upgrades (Workshop) with Saddlebound, ColonistBarJobs, MechUpgradesUi, PolicyThings and BlueprintMaterials, for their scenarios on other levels. They share it only for those (sharedFor). |
+| `multifloors-mods` | both | 15 | Prepatcher, MultiFloors, Giddy-Up 2 and Mechanoid Upgrades (Workshop) with Saddlebound, ColonistBarJobs, MechUpgradesUi, ColonyRules and BlueprintMaterials, for their scenarios on other levels. They share it only for those (sharedFor). |
 | `wallcabinets` | both | 9 | Harmony, Core, Biotech, Odyssey, RimBridgeServer, Vanilla Expanded Framework, VFE Production, Vanilla Gravship Expanded and WallCabinets (Wall Cabinets). Biotech only because the copied save has it. |
 | `wallcabinets-extras` | both | 13 | As wallcabinets, plus Dubs Bad Hygiene, Progression: Production and Better Architect Menu with its Architect Icons (Workshop), for the patches for them. |
 <!-- profiles:end -->

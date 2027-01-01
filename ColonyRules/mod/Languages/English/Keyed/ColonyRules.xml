@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <Ordo_ColonyRules_SettingsCategory>Colony Rules</Ordo_ColonyRules_SettingsCategory>
+  <Ordo_ColonyRules_PageParts>Parts</Ordo_ColonyRules_PageParts>
+  <Ordo_ColonyRules_PageFilters>Filters</Ordo_ColonyRules_PageFilters>
+  <Ordo_ColonyRules_PagePolicies>Policies</Ordo_ColonyRules_PagePolicies>
+  <Ordo_ColonyRules_PageBills>Bills</Ordo_ColonyRules_PageBills>
+  <Ordo_ColonyRules_PartsIntro>Each part can be switched off. What it has in a save is kept for when it's on again. Changes apply after a restart.</Ordo_ColonyRules_PartsIntro>
+  <Ordo_ColonyRules_NeedsRestart>Restart the game to apply the change.</Ordo_ColonyRules_NeedsRestart>
+  <Ordo_ColonyRules_PartFilters>Item filters</Ordo_ColonyRules_PartFilters>
+  <Ordo_ColonyRules_PartFiltersTip>The panel for choosing items in storage, bills and policies, with presets and the window of all storage.</Ordo_ColonyRules_PartFiltersTip>
+  <Ordo_ColonyRules_PartPolicies>Policies</Ordo_ColonyRules_PartPolicies>
+  <Ordo_ColonyRules_PartPoliciesTip>Loading policies for shuttles, exceptions in apparel policies, and drug groups.</Ordo_ColonyRules_PartPoliciesTip>
+  <Ordo_ColonyRules_PartBills>Bills</Ordo_ColonyRules_PartBills>
+  <Ordo_ColonyRules_PartBillsTip>Crafting policies and, with Nice Bill Tab, the clearer bills tab and bill groups.</Ordo_ColonyRules_PartBillsTip>
+  <Ordo_ColonyRules_PartOutfits>Outfit planner</Ordo_ColonyRules_PartOutfits>
+  <Ordo_ColonyRules_PartOutfitsTip>The tab for planning sets of apparel and turning them into bills.</Ordo_ColonyRules_PartOutfitsTip>
+</LanguageData>

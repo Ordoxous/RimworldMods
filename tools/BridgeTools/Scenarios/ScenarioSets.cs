@@ -13,7 +13,7 @@ public static class ScenarioSets
     public static readonly (string PackageId, Func<List<Scenario>> Scenarios)[] All =
     {
         ("Ordo.SillyAnimalThings", () => SillyAnimalThingsScenarios.All),
-        ("Ordo.AllowedThings", () => AllowedThingsScenarios.All.Concat(AllowedThingsDefaultsScenarios.All).ToList()),
+        ("Ordo.ColonyRules", ColonyRulesScenarios.Everything),
         ("Ordo.MechUpgradesUi", () => MechUpgradesUiScenarios.All),
         ("Ordo.BlueprintMaterials", () => BlueprintMaterialsScenarios.All),
         ("Ordo.LegendaryIsUnique", () => LegendaryIsUniqueScenarios.All),
@@ -22,13 +22,10 @@ public static class ScenarioSets
         ("Ordo.Saddlebound", () => SaddleboundScenarios.All),
         ("Ordo.NatureTab", () => NatureTabScenarios.All),
         ("Ordo.ImproveTab", () => ImproveTabScenarios.All),
-        ("Ordo.OutfitPlanner", () => OutfitPlannerScenarios.All),
         ("Ordo.DisallowedZone", () => DisallowedZoneScenarios.All),
-        ("Ordo.PolicyThings", () => PolicyThingsDrugScenarios.All.Concat(PolicyThingsLoadingScenarios.All).Concat(PolicyThingsApparelScenarios.All).Concat(PolicyThingsDefaultsScenarios.All).ToList()),
         ("Ordo.TabGroups", () => TabGroupsScenarios.All),
         ("Ordo.BioFuelFertilizer", () => BioFuelFertilizerScenarios.All),
         ("Ordo.AnimalGrazing", () => AnimalGrazingScenarios.All),
-        ("Ordo.BillThings", () => BillThingsPolicyScenarios.All.Concat(BillThingsTabScenarios.All).Concat(BillThingsGroupScenarios.All).Concat(BillThingsDefaultsScenarios.All).ToList()),
         ("Ordo.WallCabinets", () => WallCabinetsScenarios.All),
         ("Ordo.RoleThings", () => RoleThingsScenarios.All),
 #if MULTIFLOORS_FORK
