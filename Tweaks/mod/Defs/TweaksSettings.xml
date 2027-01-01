@@ -869,6 +869,19 @@
             </settings>
           </li>
           <li Class="Ordo.Tweaks.RequiresMods">
+            <label>Faction Territories and Vassalage, Worksites Expanded or VFE Deserters</label>
+            <mods><li>jaeger972.factionterritories</li><li>godsfathermixtape.worksitesexpanded</li><li>OskarPotocki.VFE.Deserters</li></mods>
+            <anyOf>true</anyOf>
+            <settings>
+              <li Class="XmlExtensions.Setting.Checkbox">
+                <key>ThreatLetters</key>
+                <defaultValue>true</defaultValue>
+                <label>Faction Territories, Worksites, VFE Deserters: attackers arrive with a threat letter</label>
+                <tooltip>Some mods' attackers arrive with just a line of text, or nothing, so the game doesn't pause for them. With this on, they come with a red letter like a raid's, which pauses by the game's "pause on letter" option and jumps to them: Faction Territories' territory incursions, Worksites Expanded's hellpods launched at your gravship, and VFE Deserters' Imperial responses.</tooltip>
+              </li>
+            </settings>
+          </li>
+          <li Class="Ordo.Tweaks.RequiresMods">
             <label>Performance Esmolas</label>
             <mods><li>Arkymn.PerformanceEsmolas</li></mods>
             <settings>

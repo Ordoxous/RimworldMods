@@ -270,6 +270,11 @@
     "variants": ["windowed", "headless"],
     "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "brrainz.rimbridgeserver", "nozome.mapmodeframework", "jaeger972.factionterritories", "ordo.tweaks"]
   },
+  "tweaks-threatletters": {
+    "description": "As tweaks, plus Royalty, Odyssey, Vanilla Expanded Framework, Map Mode Framework, Faction Territories and Vassalage, Worksites Expanded, VFE Empire and VFE Deserters (Workshop), for the threat_letters suite.",
+    "variants": ["headless"],
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.royalty", "ludeon.rimworld.biotech", "ludeon.rimworld.odyssey", "oskarpotocki.vanillafactionsexpanded.core", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "brrainz.rimbridgeserver", "nozome.mapmodeframework", "jaeger972.factionterritories", "godsfathermixtape.worksitesexpanded", "oskarpotocki.vfe.empire", "oskarpotocki.vfe.deserters", "ordo.tweaks"]
+  },
   "tweaks-preparelanding": {
     "description": "As tweaks, plus Odyssey and Prepare Landing (Workshop), for its highlighted tiles while choosing a gravship's destination.",
     "variants": ["windowed", "headless"],

@@ -86,6 +86,8 @@ internal static class TweaksSettings
         PrepareLandingHighlights.Active && ModCompatibility && GetBool("PrepareLandingKeepHighlights", true);
     public static bool SpeakUpOffMap =>
         Tweaks.SpeakUpOffMap.Active && ModCompatibility && GetBool("SpeakUpOffMap", true);
+    public static bool ThreatLetters =>
+        Tweaks.ThreatLetters.Active && ModCompatibility && GetBool("ThreatLetters", true);
     public static bool NumbersInjuriesColumn =>
         Tweaks.NumbersInjuriesColumn.Active && ModCompatibility && GetBool("NumbersInjuriesColumn", true);
     public static bool SpoilTimeFilterReload =>

@@ -2,6 +2,11 @@
 <LanguageData>
   <Ordo_Tweaks_NeedsMods>Needs {0}, which isn't active.</Ordo_Tweaks_NeedsMods>
 
+  <Ordo_Tweaks_IncursionLetter>Territory incursion: {0}</Ordo_Tweaks_IncursionLetter>
+  <Ordo_Tweaks_HellpodLetter>Hellpod assault: {0}</Ordo_Tweaks_HellpodLetter>
+  <Ordo_Tweaks_ResponseLetter>Imperial response: {0}</Ordo_Tweaks_ResponseLetter>
+  <Ordo_Tweaks_ResponseLetterText>The Empire's response has arrived: {0}.</Ordo_Tweaks_ResponseLetterText>
+
   <Ordo_Tweaks_XenogermForbidden>{0} forbidden</Ordo_Tweaks_XenogermForbidden>
   <Ordo_Tweaks_XenogermFor>one for {0}</Ordo_Tweaks_XenogermFor>
   <Ordo_Tweaks_XenogermForDuplicator>{0} to be duplicated</Ordo_Tweaks_XenogermForDuplicator>
