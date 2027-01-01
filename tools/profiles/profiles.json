@@ -211,9 +211,9 @@
     "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "brrainz.rimbridgeserver", "ordo.tweaks"]
   },
   "tweaks-nojobauthors": {
-    "description": "As tweaks, plus Odyssey, Better Workbench Management and No Job Authors (Workshop), for the bwm_count suite with unfinished items that anyone can finish.",
+    "description": "As tweaks, plus Odyssey, Better Workbench Management, No Job Authors, TD Find Lib, Everybody Gets One and Nice Bill Tab (Workshop), for the bwm_count suite with unfinished items that anyone can finish, and the one_per_adult suite.",
     "variants": ["windowed", "headless"],
-    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "ludeon.rimworld.odyssey", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "falconne.bwm", "doug.nojobauthors", "brrainz.rimbridgeserver", "ordo.tweaks"]
+    "mods": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "ludeon.rimworld.odyssey", "imranfish.xmlextensions", "wvc.sergkart.biotech.moremechanoidsworkmodes", "falconne.bwm", "doug.nojobauthors", "memegoddess.tdfindlib", "memegoddess.everybodygetsone", "andromeda.nicebilltab", "brrainz.rimbridgeserver", "ordo.tweaks"]
   },
   "tweaks-disallowedzone": {
     "description": "As tweaks, plus DisallowedZone, for mechs and mech hauling against the zone.",

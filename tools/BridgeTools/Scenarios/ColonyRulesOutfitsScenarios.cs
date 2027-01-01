@@ -289,7 +289,7 @@ public static class ColonyRulesOutfitsScenarios
     )
     {
         context.Check("do until X starts at 1", OutfitItem.DefaultCount(BillRepeatModeDefOf.TargetCount) == 1);
-        foreach (var name in new[] { "TD_PersonCount", "TD_ColonistCount", "TD_SlaveCount" })
+        foreach (var name in new[] { "TD_PersonCount", "TD_ColonistCount", "TD_SlaveCount", "Ordo_OnePerAdult" })
         {
             if (DefDatabase<BillRepeatModeDef>.GetNamedSilentFail(name) is { } mode)
             {

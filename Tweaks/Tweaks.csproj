@@ -20,6 +20,9 @@
         <!-- Optional, as above: Vanilla Expanded Framework and Better Autocast, for psycasts on items in shuttles -->
         <WorkshopReference Include="VEF" WorkshopId="2023507013" />
         <WorkshopReference Include="BetterAutocastVPE" WorkshopId="3199585285" />
+        <!-- Optional, as above: Everybody Gets One and the TD Find Lib search it counts people with, for "One per adult" -->
+        <WorkshopReference Include="Everybody_Gets_One" WorkshopId="3530806680" />
+        <WorkshopReference Include="TD_Find_Lib" WorkshopId="3529443295" />
     </ItemGroup>
 
     <!-- tools/ holds scripts run on their own (dotnet run tools/X.cs), not the mod's code -->

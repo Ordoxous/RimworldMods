@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- A bill mode beside Everybody Gets One's "One per person (+ X)" that counts only adults; the code is in src/OnePerAdult.cs,
+     which also adds it to the bill's menu. The label follows that mod's own. -->
+<Defs>
+
+  <BillRepeatModeDef MayRequire="Memegoddess.EverybodyGetsOne">
+    <defName>Ordo_OnePerAdult</defName>
+    <label>One per adult (+ X)</label>
+    <listOrder>16</listOrder>
+  </BillRepeatModeDef>
+
+</Defs>

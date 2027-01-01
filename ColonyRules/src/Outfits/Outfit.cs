@@ -111,10 +111,11 @@ public class OutfitItem : IExposable
     public static BillRepeatModeDef DefaultRepeatMode =>
         DefDatabase<BillRepeatModeDef>.GetNamedSilentFail("TD_PersonCount") ?? BillRepeatModeDefOf.TargetCount;
 
-    // Everybody Gets One's "one per person, colonist or slave (+ X)" modes start at X = 0; every other mode at 1
+    // Everybody Gets One's "one per person, colonist or slave (+ X)" modes and Tweaks' "One per adult (+ X)" start at X = 0;
+    // every other mode at 1
     public static int DefaultCount(
         BillRepeatModeDef mode
-    ) => mode.defName is "TD_PersonCount" or "TD_ColonistCount" or "TD_SlaveCount" ? 0 : 1;
+    ) => mode.defName is "TD_PersonCount" or "TD_ColonistCount" or "TD_SlaveCount" or "Ordo_OnePerAdult" ? 0 : 1;
 
     // Why an item can't be made for the outfit, as a translation key, or null when it can
     public const string Missing = "Ordo.OutfitPlanner.Problem.Missing";

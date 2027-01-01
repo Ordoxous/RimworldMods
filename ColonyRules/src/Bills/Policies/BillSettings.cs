@@ -168,10 +168,10 @@ public class BillSettings : IExposable
         }
     }
 
-    // Repeat modes that count products: vanilla's Do until X, and Everybody Gets One's per-person ones
+    // Repeat modes that count products: vanilla's Do until X, Everybody Gets One's per-person ones, and Tweaks' per-adult one
     private static bool CountsProducts(
         BillRepeatModeDef mode
-    ) => mode == BillRepeatModeDefOf.TargetCount || mode.defName is "TD_PersonCount" or "TD_XPerPerson";
+    ) => mode == BillRepeatModeDefOf.TargetCount || mode.defName is "TD_PersonCount" or "TD_XPerPerson" or "Ordo_OnePerAdult";
 
     // Whether this field's value can go on bill, and if not, why, for the manage window and the bill rows
     public bool CanApply(
