@@ -1,5 +1,7 @@
+using System;
 using System.Linq;
 using System.Threading.Tasks;
+using HarmonyLib;
 using Ordo.Tweaks;
 using RimWorld;
 using Verse;
@@ -29,6 +31,29 @@ public static partial class TweaksScenarios
     private static int HeldKind(Building_Storage shelf, string category) =>
         shelf.slotGroup.HeldThings.Count(thing => Ordo.Tweaks.GroupStorage.KeyOf(thing.def).defName == category);
 
+    // Auto Arm, where it's loaded, has colonists take the weapons off the shelves as their own
+    private static async Task WithoutAutoArm(Func<Task> run)
+    {
+        var settings = AccessTools.TypeByName("AutoArm.AutoArmMod") is { } mod ? AccessTools.Field(mod, "settings").GetValue(null) : null;
+        if (settings == null)
+        {
+            await run();
+            return;
+        }
+
+        var enabled = AccessTools.Field(settings.GetType(), "modEnabled");
+        var was = enabled.GetValue(settings);
+        enabled.SetValue(settings, false);
+        try
+        {
+            await run();
+        }
+        finally
+        {
+            enabled.SetValue(settings, was);
+        }
+    }
+
     private static Task GroupGearCategories(ScenarioContext context)
     {
         foreach (var (defName, expected) in new[]
@@ -52,7 +77,7 @@ public static partial class TweaksScenarios
     }
 
     // Different guns count as one kind, and the knife has nowhere to go
-    private static Task GroupGearGathers(ScenarioContext context) => WithSetting("GroupGear", "true", async () =>
+    private static Task GroupGearGathers(ScenarioContext context) => WithoutAutoArm(() => WithSetting("GroupGear", "true", async () =>
     {
         var fewer = GearShelf(context, -3, 0);
         var more = GearShelf(context, 3, 0);
@@ -65,7 +90,7 @@ public static partial class TweaksScenarios
         context.Check($"the knife stays: {Contents(fewer)}", HeldKind(fewer, "WeaponsMelee") == 1);
         await context.Step(GroupStoragePlanTicks);
         context.Check("and nothing more to group", GroupCandidates(hauler).Count == 0);
-    });
+    }));
 
     // Full shelves, each with a piece that belongs on the other. Once by a colonist, and once by a lifter given the job.
     private static Task GroupGearSwaps(ScenarioContext context) => WithSetting("GroupGear", "true", async () =>
@@ -108,7 +133,7 @@ public static partial class TweaksScenarios
         await context.Until("the lifter sorts them", Sorted, 2500, 10);
     });
 
-    private static async Task GroupGearStays(ScenarioContext context)
+    private static Task GroupGearStays(ScenarioContext context) => WithoutAutoArm(async () =>
     {
         var steel = ThingDefOf.Steel;
         var fewer = GearShelf(context, -3, 0);
@@ -153,5 +178,5 @@ public static partial class TweaksScenarios
             context.Check("with only stacks on, the steel goes and the guns stay", await Found(metal) && !await Found(sound))));
         await WithSetting("GroupStorage", "false", () => WithSetting("GroupGear", "true", async () =>
             context.Check("with only gear on, the guns go and the steel stays", await Found(sound) && !await Found(metal))));
-    }
+    });
 }
