@@ -47,6 +47,7 @@ public static partial class TweaksScenarios
 
         new("claimed_storage_takes_nothing", "hauling settings", ClaimedStorage),
         new("generated_storage_takes_nothing", "hauling settings", GeneratedStorage),
+        new("bills_skip_fogged_ingredients", "hauling bills settings", FoggedIngredientsScenario),
 
         new("patch_light_mechs_standard_charger", "patches", LightMechsStandardCharger),
         new("patch_mech_items_at_machining_table", "patches", MechItemsAtMachiningTable),
@@ -428,6 +429,7 @@ public static partial class TweaksScenarios
             ["HaulDownedMechs"] = "true",
             ["HaulUnpoweredMechs"] = "true",
             ["MechsKeepWorkPriorities"] = "true",
+            ["SkipFoggedIngredients"] = "true",
             ["GroupStorage"] = "true",
             ["GroupGear"] = "true",
             ["ToolsCategory"] = "true",
